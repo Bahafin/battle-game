@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BattleGame.Core", "BattleGame.Core\BattleGame.Core.csproj", "{F59E7419-0579-4789-B6C5-0EA735F46803}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BattleGame.Core.Tests", "BattleGame.Core.Tests\BattleGame.Core.Tests.csproj", "{740D244D-2493-4150-9E30-60061731458F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BalanceRunner", "BalanceRunner\BalanceRunner.csproj", "{63665111-DE23-4CE9-A138-ED7B3C411CEB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F59E7419-0579-4789-B6C5-0EA735F46803}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F59E7419-0579-4789-B6C5-0EA735F46803}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F59E7419-0579-4789-B6C5-0EA735F46803}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F59E7419-0579-4789-B6C5-0EA735F46803}.Release|Any CPU.Build.0 = Release|Any CPU
+		{740D244D-2493-4150-9E30-60061731458F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{740D244D-2493-4150-9E30-60061731458F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{740D244D-2493-4150-9E30-60061731458F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{740D244D-2493-4150-9E30-60061731458F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{63665111-DE23-4CE9-A138-ED7B3C411CEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63665111-DE23-4CE9-A138-ED7B3C411CEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63665111-DE23-4CE9-A138-ED7B3C411CEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63665111-DE23-4CE9-A138-ED7B3C411CEB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

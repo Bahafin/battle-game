@@ -1,0 +1,121 @@
+{
+  "id": "cannae",
+  "name": "Battle of Cannae",
+  "year": "216 BC",
+  "briefing": "Apulia, 2 August 216 BC. Hannibal's army of Africans, Gauls, Spaniards and Numidians faces the largest army Rome has ever fielded, under the consuls Varro and Paullus. Rome means to crush him with weight of numbers in the centre. Hannibal means to let them.",
+  "historySummary": "Hannibal placed his weakest troops, the Gauls and Spaniards, in a crescent bulging toward the Romans, with his veteran African infantry held back on both wings. The Roman legions pushed the crescent back until it bent inward, and marched deep into a pocket. Hasdrubal's heavy cavalry beat the Roman horse by the river, rode behind the Roman army to help the Numidians rout the allied cavalry, then fell on the legions from behind. The Africans turned inward on both flanks. Surrounded and packed too tightly to fight, the Roman army was destroyed: tens of thousands were killed and most of the rest captured, for the loss of a few thousand of Hannibal's men.",
+  "sources": [
+    "Polybius, The Histories, Book 3, chapters 107-117",
+    "Livy, History of Rome (Ab Urbe Condita), Book 22, chapters 44-50",
+    "Adrian Goldsworthy, Cannae: Hannibal's Greatest Victory (2001)",
+    "Unit strengths are scaled to fit 10 formations per side; casualty figures follow Polybius and Livy, which disagree, so the benchmark uses a midpoint"
+  ],
+  "maxTurns": 12,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~............",
+      "~.....HH.....",
+      "~.....HH....."
+    ]
+  },
+  "sides": [
+    {
+      "name": "Carthage",
+      "commander": "Hannibal",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "south",
+      "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
+      "flairTarget": 40,
+      "objectives": [
+        { "type": "breakEnemy", "target": 700, "description": "Break the Roman army" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 5, "maxRow": 10 },
+      "historical": {
+        "lossPermille": 130,
+        "objectivePermille": 1000,
+        "completedTurn": 10,
+        "savedPermille": 870,
+        "turnsSurvived": 12,
+        "flairPoints": 40,
+        "note": "About 5,700 (Polybius) to 8,000 (Livy) of roughly 50,000 lost. The Roman army was broken late in the day."
+      }
+    },
+    {
+      "name": "Rome",
+      "commander": "Varro and Paullus",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "north",
+      "weights": { "objective": 25, "casualties": 25, "tempo": 10, "survival": 30, "flair": 10 },
+      "flairTarget": 20,
+      "objectives": [
+        { "type": "survive", "turns": 10, "description": "Keep the army in the field for 10 turns" },
+        { "type": "breakEnemy", "target": 500, "description": "Break half of Hannibal's army" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 0, "maxRow": 3 },
+      "historical": {
+        "lossPermille": 850,
+        "objectivePermille": 580,
+        "completedTurn": 0,
+        "savedPermille": 150,
+        "turnsSurvived": 9,
+        "flairPoints": 0,
+        "note": "Of about 86,000, roughly 48,000-70,000 killed and most of the rest captured; perhaps 15,000 escaped."
+      }
+    }
+  ],
+  "units": [
+    { "id": "c_hcav",     "name": "Hasdrubal's Heavy Cavalry", "side": 0, "type": "cavalry",  "at": [1, 7],  "facing": "N", "strength": 6500, "morale": 85 },
+    { "id": "c_afr_l",    "name": "African Infantry (Left)",   "side": 0, "type": "heavy",    "at": [2, 7],  "facing": "N", "strength": 5000, "morale": 85 },
+    { "id": "c_gaul1",    "name": "Gallic Infantry",           "side": 0, "type": "infantry", "at": [3, 6],  "facing": "N", "strength": 4400, "morale": 75 },
+    { "id": "c_gaul2",    "name": "Spanish Infantry",          "side": 0, "type": "infantry", "at": [4, 6],  "facing": "N", "strength": 4400, "morale": 75 },
+    { "id": "c_gaul3",    "name": "Gallic Centre",             "side": 0, "type": "infantry", "at": [5, 5],  "facing": "N", "strength": 4400, "morale": 80 },
+    { "id": "c_gaul4",    "name": "Spanish Infantry",          "side": 0, "type": "infantry", "at": [6, 6],  "facing": "N", "strength": 4400, "morale": 75 },
+    { "id": "c_gaul5",    "name": "Gallic Infantry",           "side": 0, "type": "infantry", "at": [7, 6],  "facing": "N", "strength": 4400, "morale": 75 },
+    { "id": "c_afr_r",    "name": "African Infantry (Right)",  "side": 0, "type": "heavy",    "at": [8, 7],  "facing": "N", "strength": 5000, "morale": 85 },
+    { "id": "c_slingers", "name": "Balearic Slingers",         "side": 0, "type": "ranged",   "at": [5, 6],  "facing": "N", "strength": 2000, "morale": 70 },
+    { "id": "c_numid",    "name": "Numidian Cavalry",          "side": 0, "type": "cavalry",  "at": [10, 7], "facing": "N", "strength": 4000, "morale": 80 },
+
+    { "id": "r_cav",      "name": "Roman Cavalry",             "side": 1, "type": "cavalry",  "at": [1, 2],  "facing": "S", "strength": 2400, "morale": 75 },
+    { "id": "r_leg1",     "name": "Legion I",                  "side": 1, "type": "heavy",    "at": [3, 2],  "facing": "S", "strength": 10000, "morale": 80 },
+    { "id": "r_leg2",     "name": "Legion II",                 "side": 1, "type": "heavy",    "at": [4, 2],  "facing": "S", "strength": 10000, "morale": 80 },
+    { "id": "r_leg3",     "name": "Legion III",                "side": 1, "type": "heavy",    "at": [5, 2],  "facing": "S", "strength": 10000, "morale": 80 },
+    { "id": "r_leg4",     "name": "Legion IV",                 "side": 1, "type": "heavy",    "at": [6, 2],  "facing": "S", "strength": 10000, "morale": 80 },
+    { "id": "r_leg5",     "name": "Legion V",                  "side": 1, "type": "heavy",    "at": [7, 2],  "facing": "S", "strength": 10000, "morale": 80 },
+    { "id": "r_triarii",  "name": "Triarii Reserve",           "side": 1, "type": "heavy",    "at": [5, 1],  "facing": "S", "strength": 6000, "morale": 85 },
+    { "id": "r_velites",  "name": "Velites",                   "side": 1, "type": "ranged",   "at": [5, 3],  "facing": "S", "strength": 8000, "morale": 65 },
+    { "id": "r_allied",   "name": "Allied Cavalry",            "side": 1, "type": "cavalry",  "at": [9, 2],  "facing": "S", "strength": 3600, "morale": 75 }
+  ],
+  "aiScript": [
+    { "turn": 1, "unit": "c_afr_l", "order": "hold" },
+    { "turn": 1, "unit": "c_afr_r", "order": "hold" },
+    { "turn": 2, "unit": "c_afr_l", "order": "hold" },
+    { "turn": 2, "unit": "c_afr_r", "order": "hold" },
+    { "turn": 2, "unit": "c_gaul3", "order": "withdraw" },
+    { "turn": 3, "unit": "c_gaul3", "order": "withdraw" },
+    { "turn": 3, "unit": "c_afr_l", "order": "hold" },
+    { "turn": 3, "unit": "c_afr_r", "order": "hold" },
+
+    { "turn": 1, "unit": "r_leg1", "order": "move", "to": [3, 4] },
+    { "turn": 1, "unit": "r_leg2", "order": "move", "to": [4, 4] },
+    { "turn": 1, "unit": "r_leg3", "order": "move", "to": [5, 4] },
+    { "turn": 1, "unit": "r_leg4", "order": "move", "to": [6, 4] },
+    { "turn": 1, "unit": "r_leg5", "order": "move", "to": [7, 4] },
+    { "turn": 1, "unit": "r_velites", "order": "attack", "target": "c_gaul3" }
+  ],
+  "events": [
+    { "turn": 1, "text": "Dawn by the Aufidus. A hot south-easterly wind, the Volturnus, blows dust into Roman faces.", "side": 1, "morale": -5 },
+    { "turn": 4, "text": "Hannibal and his brother Mago fight among the Gauls of the centre to keep the line from breaking.", "side": 0, "morale": 5 }
+  ]
+}

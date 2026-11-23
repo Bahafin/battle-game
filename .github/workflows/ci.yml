@@ -1,0 +1,98 @@
+# Runs on every push to main and every pull request.
+# - core-tests: the rules engine tests on plain .NET. Needs no secrets, always runs.
+# - unity-tests / android: need the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets; skipped until they exist.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Rules engine tests
+        run: dotnet test tools/dotnet/BattleGame.Core.Tests/BattleGame.Core.Tests.csproj -c Release
+      - name: Balance check (report only)
+        run: dotnet run --project tools/dotnet/BalanceRunner -c Release -- --runs 200
+
+  secrets-check:
+    runs-on: ubuntu-latest
+    outputs:
+      unity: ${{ steps.check.outputs.unity }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "unity=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "unity=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity secrets not set; skipping Unity tests and the Android build."
+          fi
+
+  unity-tests:
+    needs: secrets-check
+    if: needs.secrets-check.outputs.unity == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-test-
+      - uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  android:
+    needs: secrets-check
+    if: needs.secrets-check.outputs.unity == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space for the Android image
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: false
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-android-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidPackage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: build/Android/*.apk
+          retention-days: 14

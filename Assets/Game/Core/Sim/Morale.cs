@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+
+namespace BattleGame.Core.Sim
+{
+    /// <summary>Winning is mostly a morale contest: formations shake, rout, and spread the panic to neighbors.</summary>
+    public static class Morale
+    {
+        public const int RoutThreshold = 20;
+        public const int ShakenThreshold = 45;
+        public const int RoutSpread = 10;
+        /// <summary>A formation reduced to this share (per mille) of its start strength is gone.</summary>
+        public const int DestroyedPermille = 100;
+
+        public static void Update(BattleState s, Formation f, List<BattleEvent> log)
+        {
+            if (!f.OnField) return;
+            f.Morale = Math.Max(0, Math.Min(100, f.Morale));
+
+            if ((long)f.Strength * 1000 <= (long)f.StartStrength * DestroyedPermille)
+            {
+                f.State = FormationState.Destroyed;
+                log.Add(new BattleEvent { Kind = BattleEventKind.Destroyed, UnitId = f.Id, From = f.Position, Text = f.Name + " is destroyed" });
+                SpreadPanic(s, f, log);
+                return;
+            }
+            if (f.State == FormationState.Routing) return;
+
+            if (f.Morale <= RoutThreshold)
+            {
+                f.State = FormationState.Routing;
+                log.Add(new BattleEvent { Kind = BattleEventKind.Routed, UnitId = f.Id, From = f.Position, Text = f.Name + " breaks and routs" });
+                SpreadPanic(s, f, log);
+            }
+            else if (f.Morale <= ShakenThreshold)
+            {
+                if (f.State == FormationState.Ready)
+                    log.Add(new BattleEvent { Kind = BattleEventKind.Shaken, UnitId = f.Id, From = f.Position, Text = f.Name + " is shaken" });
+                f.State = FormationState.Shaken;
+            }
+        }
+
+        static void SpreadPanic(BattleState s, Formation source, List<BattleEvent> log)
+        {
+            foreach (var u in s.Units)
+            {
+                if (u == source || u.Side != source.Side || !u.IsActive) continue;
+                if (u.Position.DistanceTo(source.Position) != 1) continue;
+                u.Morale -= RoutSpread;
+                Update(s, u, log);
+            }
+        }
+
+        public static void Rally(BattleState s, Formation f, List<BattleEvent> log)
+        {
+            if (!f.OnField || s.AdjacentEnemies(f).Count > 0) return;
+            if (f.State == FormationState.Routing)
+            {
+                f.Morale = Math.Max(f.Morale + 20, RoutThreshold + 5);
+                f.State = FormationState.Shaken;
+            }
+            else
+            {
+                f.Morale += 15;
+            }
+            f.Morale = Math.Min(f.Morale, Math.Max(f.StartMorale, RoutThreshold + 5));
+            if (f.State == FormationState.Shaken && f.Morale > ShakenThreshold) f.State = FormationState.Ready;
+            log.Add(new BattleEvent { Kind = BattleEventKind.Rallied, UnitId = f.Id, From = f.Position, Text = f.Name + " rallies" });
+        }
+    }
+}

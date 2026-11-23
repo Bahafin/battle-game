@@ -1,0 +1,38 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+*.csproj
+!tools/dotnet/**/*.csproj
+*.sln
+!tools/dotnet/*.sln
+*.unityproj
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+
+# dotnet tooling
+tools/dotnet/**/bin/
+tools/dotnet/**/obj/
+TestResults/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Unity 6 generated
+/.utmp/
+*.slnx
+!tools/dotnet/*.slnx
