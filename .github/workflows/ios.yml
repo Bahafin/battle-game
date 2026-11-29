@@ -90,14 +90,15 @@ jobs:
         run: |
           echo "KEY_PATH=$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8" >> "$GITHUB_ENV"
           printf '%s\n' "$APPSTORE_P8" > "$RUNNER_TEMP/AuthKey_$APPSTORE_KEY_ID.p8"
+      # Archive unsigned: signed automatic archives need a development profile, which Apple only issues to
+      # teams with a registered device. The export step below signs for App Store distribution instead.
       - name: Archive
         run: |
           xcodebuild archive \
             -project iOS/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/game.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$APPSTORE_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
       - name: Export and upload to TestFlight
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
