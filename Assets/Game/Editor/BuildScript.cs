@@ -30,6 +30,11 @@ namespace BattleGame.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            // Desktop: start in a resizable 16:9 window rather than taking over the screen.
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.resizableWindow = true;
             EnsurePlaceholderIcon();
             AssetDatabase.SaveAssets();
             Debug.Log("Battle Game: project set up");
