@@ -55,6 +55,8 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          # Unity 6000.3 images are only published as image version 4.
+          containerRegistryImageVersion: '4'
           targetPlatform: iOS
           buildMethod: BattleGame.EditorTools.BuildScript.BuildIOS
           customParameters: -bundleId ${{ vars.IOS_BUNDLE_ID }} -teamId ${{ secrets.APPLE_TEAM_ID }} -buildNumber ${{ github.run_number }}

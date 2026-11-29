@@ -63,6 +63,8 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          # Unity 6000.3 images are only published as image version 4.
+          containerRegistryImageVersion: '4'
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
@@ -89,6 +91,8 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          # Unity 6000.3 images are only published as image version 4.
+          containerRegistryImageVersion: '4'
           targetPlatform: Android
           androidExportType: androidPackage
       - uses: actions/upload-artifact@v4
@@ -116,6 +120,8 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          # Unity 6000.3 images are only published as image version 4.
+          containerRegistryImageVersion: '4'
           targetPlatform: StandaloneWindows64
           buildName: HistoricalBattles
       - uses: actions/upload-artifact@v4
