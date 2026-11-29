@@ -1,4 +1,4 @@
-# Historical Battles
+# Refought
 
 Turn-based tactics on a hex map. Command either side of a famous battle in 10-15 minutes and get graded against the real commander's result.
 

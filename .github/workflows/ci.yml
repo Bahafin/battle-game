@@ -126,7 +126,7 @@ jobs:
           # Unity 6000.3 images are only published as image version 4.
           containerRegistryImageVersion: '4'
           targetPlatform: StandaloneWindows64
-          buildName: HistoricalBattles
+          buildName: Refought
       - uses: actions/upload-artifact@v4
         with:
           name: windows

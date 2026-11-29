@@ -20,10 +20,10 @@ namespace BattleGame.EditorTools
         public static void SetUp()
         {
             EnsureScene();
-            PlayerSettings.companyName = "HistoricalBattles";
-            PlayerSettings.productName = "Historical Battles";
-            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.historicalbattles.game");
-            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.historicalbattles.game");
+            PlayerSettings.companyName = "Refought";
+            PlayerSettings.productName = "Refought";
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.refought.game");
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.refought.game");
             // Landscape first, both ways round.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
@@ -57,14 +57,14 @@ namespace BattleGame.EditorTools
         {
             SetUp();
             EditorUserBuildSettings.buildAppBundle = false;
-            Build(BuildTarget.Android, "Builds/Android/HistoricalBattles.apk");
+            Build(BuildTarget.Android, "Builds/Android/Refought.apk");
         }
 
         [MenuItem("Battle Game/Build Windows")]
         public static void BuildWindows()
         {
             SetUp();
-            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/HistoricalBattles.exe");
+            Build(BuildTarget.StandaloneWindows64, "Builds/Windows/Refought.exe");
         }
 
         /// <summary>
