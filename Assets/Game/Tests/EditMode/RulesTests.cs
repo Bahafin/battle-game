@@ -220,6 +220,17 @@ namespace BattleGame.Core.Tests
         }
     }
 
+    public class FrontageTests
+    {
+        [Test]
+        public void DepthBeyondFrontageStrikesAtAQuarter()
+        {
+            Assert.AreEqual(4000, Combat.FightingStrength(4000));
+            Assert.AreEqual(Combat.Frontage, Combat.FightingStrength(Combat.Frontage));
+            Assert.AreEqual(Combat.Frontage + 1250, Combat.FightingStrength(Combat.Frontage + 5000));
+        }
+    }
+
     public class ReplayHookTests
     {
         [Test]

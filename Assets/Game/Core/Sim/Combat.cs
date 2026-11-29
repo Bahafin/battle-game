@@ -18,6 +18,9 @@ namespace BattleGame.Core.Sim
         public const int HoldDefensePercent = 125;
         public const int HoldAttackPercent = 75;
         public const int RetaliateFrontPercent = 50, RetaliateFlankPercent = 25;
+        /// <summary>Only the front ranks can fight: men beyond this many add staying power, and strike at OverFrontagePercent.</summary>
+        public const int Frontage = 5000;
+        public const int OverFrontagePercent = 25;
         public const int CadetPlayerDealtPercent = 115, CadetPlayerTakenPercent = 85;
 
         /// <summary>Where an attack coming from attackerHex lands, relative to the defender's facing.</summary>
@@ -47,7 +50,7 @@ namespace BattleGame.Core.Sim
         {
             var a = striker.Stats;
             var d = target.Stats;
-            long v = (long)striker.Strength * (ranged ? RangedBase : MeleeBase);
+            long v = (long)FightingStrength(striker.Strength) * (ranged ? RangedBase : MeleeBase);
             v = v * a.Attack / d.Defense;
             v = Pct(v, UnitRules.CounterPercent(striker.Type, target.Type));
             v = Pct(v, PositionPercent(pos));
@@ -73,6 +76,9 @@ namespace BattleGame.Core.Sim
             v /= 1000;
             return (int)Math.Min(v, target.Strength);
         }
+
+        public static int FightingStrength(int strength) =>
+            strength <= Frontage ? strength : Frontage + (int)((long)(strength - Frontage) * OverFrontagePercent / 100);
 
         public static int MoraleLoss(Formation f, int losses) => (int)((long)losses * 100 / Math.Max(1, f.StartStrength));
 
