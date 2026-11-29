@@ -46,6 +46,9 @@ jobs:
 
   unity-tests:
     needs: secrets-check
+    permissions:
+      contents: read
+      checks: write   # the test runner posts a results summary as a check run
     if: needs.secrets-check.outputs.unity == 'yes'
     runs-on: ubuntu-latest
     steps:
