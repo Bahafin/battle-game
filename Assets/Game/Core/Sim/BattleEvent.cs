@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleGame.Core.Hexes;
+using BattleGame.Core.Rules;
 
 namespace BattleGame.Core.Sim
 {
@@ -22,12 +23,31 @@ namespace BattleGame.Core.Sim
         public int AttackerLosses;
         public string Text;
 
+        /// <summary>State of the acting formation (UnitId) and the other one (OtherId) once the step this event belongs to
+        /// has resolved, so a replay can show bars and labels changing step by step. Unset when the event names no unit.</summary>
+        public FormationSnapshot Unit;
+        public FormationSnapshot Other;
+
         public override string ToString() => Text ?? Kind.ToString();
+    }
+
+    public struct FormationSnapshot
+    {
+        public bool Set;
+        public int Strength;
+        public int Morale;
+        public FormationState State;
+        public Hex Position;
+
+        public static FormationSnapshot Of(Formation f) =>
+            f == null ? default : new FormationSnapshot { Set = true, Strength = f.Strength, Morale = f.Morale, State = f.State, Position = f.Position };
     }
 
     public sealed class TurnReport
     {
         public int Turn;
+        /// <summary>Every order both sides gave this turn (filter by the unit's side to show what the enemy did).</summary>
+        public readonly List<Order> Orders = new List<Order>();
         public readonly List<BattleEvent> Events = new List<BattleEvent>();
         public bool BattleEnded;
     }

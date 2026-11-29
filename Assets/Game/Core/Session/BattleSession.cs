@@ -116,6 +116,9 @@ namespace BattleGame.Core.Session
             return true;
         }
 
+        /// <summary>Withdraws a pending order (undo); the formation will hold unless given a new one.</summary>
+        public bool ClearOrder(string unitId) => Phase == BattlePhase.Command && _pending.Remove(unitId);
+
         public Order PendingOrder(string unitId) => _pending.TryGetValue(unitId, out var o) ? o : null;
 
         /// <summary>Fills the player's unassigned formations with the AI's choice (autoplay and balance testing).</summary>

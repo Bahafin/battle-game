@@ -220,6 +220,36 @@ namespace BattleGame.Core.Tests
         }
     }
 
+    public class ReplayHookTests
+    {
+        [Test]
+        public void ReportCarriesOrdersAndPerEventSnapshots()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "def", 1, UnitType.Infantry, 4, 4, HexDir.S);
+            var rear = Hex.FromOffset(4, 4).Neighbor(HexDir.N);
+            TestBattles.Unit(def, "att", 0, UnitType.Infantry, rear.Col, rear.Row, HexDir.S);
+            var s = TestBattles.State(def);
+            var report = TurnResolver.Resolve(s, new System.Collections.Generic.List<Order> { Order.Attack("att", "def"), Order.Hold("def") });
+            Assert.AreEqual(2, report.Orders.Count);
+            Assert.IsTrue(report.Orders.Any(o => o.UnitId == "def" && o.Type == OrderType.Hold));
+            var hit = report.Events.First(e => e.Kind == BattleEventKind.Attacked);
+            Assert.IsTrue(hit.Unit.Set && hit.Other.Set);
+            Assert.Less(hit.Other.Strength, 5000, "snapshot shows the defender after the blow");
+        }
+
+        [Test]
+        public void ClearOrderUndoes()
+        {
+            var session = Session.BattleSession.Start(TestBattles.Cannae(), 0, Difficulty.Normal, 1);
+            session.BeginBattle();
+            var unit = session.State.Units.First(u => u.Side == 0);
+            Assert.IsTrue(session.TryIssueOrder(Order.Hold(unit.Id), out _));
+            Assert.IsTrue(session.ClearOrder(unit.Id));
+            Assert.IsNull(session.PendingOrder(unit.Id));
+        }
+    }
+
     public class MoraleTests
     {
         [Test]

@@ -15,6 +15,13 @@ namespace BattleGame.Core.Sim
         /// <summary>Applies the scripted events for the current turn. Call once at the start of every turn.</summary>
         public static void BeginTurn(BattleState s, List<BattleEvent> log)
         {
+            int stamped = log.Count;
+            BeginTurnEvents(s, log);
+            Stamp(s, log, ref stamped);
+        }
+
+        static void BeginTurnEvents(BattleState s, List<BattleEvent> log)
+        {
             foreach (var e in s.Def.Events)
             {
                 if (e.Turn != s.Turn) continue;
@@ -37,12 +44,14 @@ namespace BattleGame.Core.Sim
 
             var byUnit = new Dictionary<string, Order>();
             foreach (var o in orders) if (o != null && o.UnitId != null) byUnit[o.UnitId] = o;
+            foreach (var u in s.Units) if (byUnit.TryGetValue(u.Id, out var given)) report.Orders.Add(given);
 
             foreach (var u in s.Units) u.Holding = false;
             // Holding is declared before anyone moves, so it protects against attacks this turn.
             foreach (var u in s.Units)
                 if (u.IsActive && (!byUnit.TryGetValue(u.Id, out var o) || o.Type == OrderType.Hold)) u.Holding = true;
 
+            int stamped = 0;
             var queue = InitiativeOrder(s);
             var deferrals = new Dictionary<string, int>();
             for (int i = 0; i < queue.Count; i++)
@@ -71,14 +80,29 @@ namespace BattleGame.Core.Sim
                 if (u.State == FormationState.Routing)
                 {
                     if (order.Type == OrderType.Rally) Morale.Rally(s, u, log);
+                    Stamp(s, log, ref stamped);
                     continue;
                 }
                 Execute(s, u, order, log);
+                Stamp(s, log, ref stamped);
             }
 
             MoralePhase(s, log);
+            Stamp(s, log, ref stamped);
             EndOfTurn(s, report);
+            Stamp(s, log, ref stamped);
             return report;
+        }
+
+        /// <summary>Records the formations' state on every event logged since the last stamp.</summary>
+        public static void Stamp(BattleState s, List<BattleEvent> log, ref int from)
+        {
+            for (; from < log.Count; from++)
+            {
+                var e = log[from];
+                if (e.UnitId != null) e.Unit = FormationSnapshot.Of(s.Find(e.UnitId));
+                if (e.OtherId != null) e.Other = FormationSnapshot.Of(s.Find(e.OtherId));
+            }
         }
 
         /// <summary>Initiative class first; within a class the sides alternate, the leading side swapping each turn.</summary>
