@@ -43,11 +43,31 @@ namespace BattleGame.Core.Sim
             foreach (var u in s.Units)
                 if (u.IsActive && (!byUnit.TryGetValue(u.Id, out var o) || o.Type == OrderType.Hold)) u.Holding = true;
 
-            foreach (var u in InitiativeOrder(s))
+            var queue = InitiativeOrder(s);
+            var deferrals = new Dictionary<string, int>();
+            for (int i = 0; i < queue.Count; i++)
             {
+                var u = queue[i];
                 if (!u.OnField) continue;
                 byUnit.TryGetValue(u.Id, out var order);
                 if (order == null) order = Order.Hold(u.Id);
+                // A formation moving into a hex a friend is about to leave waits until that friend has acted,
+                // so a column can advance in one turn. The cap stops two formations swapping places forever.
+                if (order.Type == OrderType.Move && u.State != FormationState.Routing)
+                {
+                    var blocker = s.UnitAt(order.Destination);
+                    deferrals.TryGetValue(u.Id, out int n);
+                    if (blocker != null && blocker != u && blocker.Side == u.Side && n < 4)
+                    {
+                        int j = queue.IndexOf(blocker, i + 1);
+                        if (j > i)
+                        {
+                            deferrals[u.Id] = n + 1;
+                            queue.Insert(j + 1, u);
+                            continue;
+                        }
+                    }
+                }
                 if (u.State == FormationState.Routing)
                 {
                     if (order.Type == OrderType.Rally) Morale.Rally(s, u, log);

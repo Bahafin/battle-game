@@ -31,6 +31,65 @@ namespace BattleGame.Core.Tests
         }
 
         [Test]
+        public void EnemyHexesBlock()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "a", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "foe", 1, UnitType.Infantry, 4, 3, HexDir.S);
+            var s = TestBattles.State(def);
+            var reach = Pathfinder.Reachable(s, s.Find("a"));
+            Assert.IsFalse(reach.Any(r => r.Hex == Hex.FromOffset(4, 3) || r.Hex == Hex.FromOffset(4, 2)));
+        }
+
+        [Test]
+        public void PlannedVacatedHexCountsAsFree()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "a", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "b", 0, UnitType.Infantry, 4, 3, HexDir.N);
+            var s = TestBattles.State(def);
+            var reach = Pathfinder.Reachable(s, s.Find("a"), treatAsEmpty: new[] { Hex.FromOffset(4, 3) });
+            Assert.IsTrue(reach.Any(r => r.Hex == Hex.FromOffset(4, 3)));
+        }
+
+        [Test]
+        public void RearFormationFollowsIntoHexFriendLeaves()
+        {
+            var def = TestBattles.Field();
+            // "a" is listed first, so it would act before "b" without the wait-for-friend rule.
+            TestBattles.Unit(def, "a", 0, UnitType.Infantry, 4, 5, HexDir.N);
+            TestBattles.Unit(def, "b", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "c", 0, UnitType.Infantry, 4, 3, HexDir.N);
+            TestBattles.Unit(def, "foe", 1, UnitType.Infantry, 0, 8, HexDir.N);
+            var s = TestBattles.State(def);
+            TurnResolver.Resolve(s, new System.Collections.Generic.List<Order>
+            {
+                Order.Move("a", Hex.FromOffset(4, 4)),
+                Order.Move("b", Hex.FromOffset(4, 3)),
+                Order.Move("c", Hex.FromOffset(4, 1)),
+            });
+            Assert.AreEqual(Hex.FromOffset(4, 1), s.Find("c").Position);
+            Assert.AreEqual(Hex.FromOffset(4, 3), s.Find("b").Position);
+            Assert.AreEqual(Hex.FromOffset(4, 4), s.Find("a").Position);
+        }
+
+        [Test]
+        public void SwappingFriendsDoesNotLoop()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "a", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "b", 0, UnitType.Infantry, 4, 3, HexDir.N);
+            TestBattles.Unit(def, "foe", 1, UnitType.Infantry, 0, 8, HexDir.N);
+            var s = TestBattles.State(def);
+            TurnResolver.Resolve(s, new System.Collections.Generic.List<Order>
+            {
+                Order.Move("a", Hex.FromOffset(4, 3)),
+                Order.Move("b", Hex.FromOffset(4, 4)),
+            });
+            Assert.AreNotEqual(s.Find("a").Position, s.Find("b").Position);
+        }
+
+        [Test]
         public void EnemyZoneOfControlStopsMovement()
         {
             var def = TestBattles.Field();

@@ -1,0 +1,369 @@
+# Refought: UX revamp proposal (after playtest 1)
+
+Status: proposal for owner review, 2026-11-29. Nothing here is built yet, and nothing here spends money. Every cost item is marked **[cost: owner approval]**.
+
+Inputs:
+- Owner playtest 1 notes: briefing liked but badly laid out, art weak, pace too fast to follow, map too small to tap, could not tell what the enemy was doing or whether enemy units died or ran.
+- Plan doc (Developer Handover Plan): 10-15 minute battles, 8-12 turns, tap-only, "pinch zoom and pan are optional helpers, never required", 44 pt minimum tap size, combat animation under 2 seconds per exchange, tap-to-expand log, colorblind-safe markers, abstract casualties (no gore) for the age rating.
+- Code read: `Assets/Game/Unity/BattleView.cs`, `UnitToken.cs`, `HexLayout.cs`, `Core/Sim/BattleEvent.cs`, `TurnResolver.cs`, `Morale.cs`, `Session/BattleSession.cs`, `Resources/Battles/cannae.json`.
+
+---
+
+## 0. Why the playtest went the way it did (diagnosis from the code)
+
+Each complaint has a concrete cause in the current prototype. Fixing these causes matters more than any art.
+
+| Complaint | Cause in the code |
+|---|---|
+| "Played so fast I did not understand" | `EndTurn()` resolves the whole turn, then `SyncTokens(snap:false)` lerps every token from its start to its **final** position in one go, in `AnimSeconds = 0.4f`. A turn with 19 formations, a dozen attacks and morale checks plays in 0.4 seconds with no ordering. Attacks, losses and routs are not animated at all. |
+| "Did not know if I was killing units or they were escaping" | `UnitToken.Sync` does `Root.SetActive(f.OnField)`. `Destroyed` and `Fled` both just make the token vanish. Routing only lightens the colour and swaps the letter to "!". The log keeps 3 lines and drops all `Moved` events. |
+| "Could not understand what the opponent was doing" | Enemy orders are chosen inside `BattleSession.EndTurn()` (`EnemyAI.Decide`) and never exposed to the view. Only the player's own orders get lines. |
+| "Map small, hard to select" | `FitCamera()` fits the whole 13x11 map into 70% of the screen height. On an iPhone in landscape (about 844x390 pt) one world unit is about 13 pt, so a hex is about **22 pt tall and a token about 16 pt wide: half the plan's 44 pt minimum**. On iPad (1024x768 pt) a hex is about 43 pt, on the Windows 1280x720 window about 40 px. The phone is where it fails. The top and bottom IMGUI bars take the rest of the height. |
+| "Briefing needs a better design" | `DrawSideSelect` prints the one-paragraph `briefing`, then each side's name, commander, objectives and "Score to beat" as a single run-on label, in the default IMGUI skin. No map, no plan, no explanation of grading, and the briefing is merged with side selection. |
+| "Art needs a lot of work" | Everything is vertex-coloured flat meshes: plain terrain hexes, coloured discs with H/I/C/R letters, LegacyRuntime font, default IMGUI boxes. There is no art yet, so any direction is an improvement. |
+
+Good news: the core already emits most of what a readable playback needs. `BattleEvent` carries `Kind`, `UnitId`, `OtherId`, `From`, `To`, `Position` (Front/Flank/Rear), `Charge`, `Ranged`, `DefenderLosses`, `AttackerLosses`, and events arrive in resolution order (initiative: cavalry, ranged, infantry, heavy; sides alternating; then the morale phase). The fix is mostly in the view, plus three small core additions (section 3.6).
+
+---
+
+## 1. Briefing screen redesign
+
+### 1.1 Principles
+- Split it from side selection. Today one screen does four jobs. Make it a short sequence: **Story -> Choose side -> Your orders (plan + objective + grading) -> Deploy**.
+- One idea per card, readable in about 15 seconds. The plan doc budgets 1 minute for the whole briefing.
+- Show, then tell: every card has a map or illustration, and the text points at it.
+- Always skippable ("Skip to deployment"), and always re-openable in battle from a "Briefing" button.
+
+### 1.2 Story beats (content per card)
+
+| # | Card | Content for Cannae (draft, fact-check before shipping) | Visual |
+|---|---|---|---|
+| 1 | **The situation** | Apulia, summer 216 BC (traditionally 2 August). Hannibal has beaten Rome twice in two years. Rome raises the largest army it has ever fielded to finish him on the plain by the Aufidus river. | Wide illustration: two armies on a dusty plain, river at the left. |
+| 2 | **The forces** | Rome: about 80,000 infantry and 6,000 cavalry (Polybius), consuls Varro and Paullus. Carthage: about 40,000 infantry and 10,000 cavalry: Africans, Gauls, Spaniards, Numidians. "You are outnumbered almost two to one" / "You outnumber him almost two to one". | Two columns of unit cards with type icon, name, strength bar. Bars to scale so the imbalance is visible. |
+| 3 | **The real commander's plan** | Hannibal's plan as 3 animated steps on the battle map: (a) the Gauls and Spaniards bulge forward in a crescent; (b) the legions push it back and walk into a pocket; (c) the Africans turn inward and Hasdrubal's cavalry hits the Roman rear. For Rome: the consuls' plan (break the centre by weight; the Roman cavalry holds the flanks). | Top-down map using the actual game hexes and tokens, with animated arrows. This also teaches the map language before turn 1. |
+| 4 | **Your objective** | Taken from `objectives[].description` for the chosen side: "Break the Roman army" or "Keep the army in the field for 10 turns" and "Break half of Hannibal's army". Show the break threshold as a bar ("Rome breaks at 70% broken"). | Objective icon plus the same bar that appears in the HUD, so the player recognises it later. |
+| 5 | **How you are graded** | Score out of 100 from the five weighted categories (Objective, Casualties, Tempo, Survival, Flair) with this side's weights as a stacked bar, then "Hannibal scored 74. Beat it." (`Scorer.Benchmark`). One line each on what earns points ("Flair: flank and rear attacks, surrounding enemies"). | Horizontal stacked bar, the benchmark as a marker on a 0-100 scale. |
+
+Card 3 is the most important one: the playtest showed the player did not know what "good" looks like at Cannae. Showing Hannibal's plan on the game map is both history lesson and tutorial.
+
+Content rules:
+- Mark uncertain facts as such ("Polybius says...", "Livy says..."). The sources are already in `sources[]`; show them in a small "Sources" footer on card 1.
+- Keep figures consistent with the data file note ("scaled to 10 formations per side").
+- Abstract casualties, no gore (age rating).
+
+### 1.3 Phone layout (landscape, about 844x390 pt)
+
+```
++--------------------------------------------------------------------------------+
+| < Back            BATTLE OF CANNAE · 216 BC                    Skip to deploy > |
++---------------------------------------+----------------------------------------+
+|                                       |  2 / 5   THE FORCES                    |
+|                                       |                                        |
+|      [ illustration or animated       |  ROME  ~86,000          Varro, Paullus |
+|        map, 55% of width ]            |  ##########################  legions   |
+|                                       |  CARTHAGE ~50,000            Hannibal  |
+|                                       |  ###############  Africans, Gauls...   |
+|                                       |                                        |
+|                                       |  Rome outnumbers Hannibal almost       |
+|                                       |  two to one.                           |
++---------------------------------------+----------------------------------------+
+|   o  O  o  o  o                                              [  Next  >  ]     |
++--------------------------------------------------------------------------------+
+```
+
+- Swipe left/right or tap Next. Progress dots show the 5 beats.
+- Text column max about 45 characters per line, 17-18 pt body, 24 pt headings.
+- Next button bottom-right (thumb zone), at least 44x44 pt, ideally 56 pt tall.
+- Portrait (if supported later): illustration on top 45%, text below, Next pinned to the bottom.
+
+### 1.4 PC layout (1280x720 and up)
+
+```
++----------------------------------------------------------------------------------------------+
+|  REFOUGHT                                  BATTLE OF CANNAE · APULIA · 216 BC                |
++----------------------------------------------------------------------------------------------+
+|  1 Situation   2 Forces   [3 The plan]   4 Objective   5 Grading        (tabs, keys 1-5)     |
++--------------------------------------------------------+-------------------------------------+
+|                                                        |  HANNIBAL'S PLAN                    |
+|        [ battle map, animated arrows, 65% ]            |                                     |
+|                                                        |  1. The Gauls and Spaniards bulge   |
+|     ~ river      R R R R R  (legions)                  |     forward in a crescent.          |
+|                   \  \ | /  /                          |  2. The legions push it back and    |
+|                    ( G S G S G )  crescent             |     march into a pocket.            |
+|              A                        A                |  3. The Africans turn inward, the   |
+|       HC                                    N          |     cavalry strikes from behind.    |
+|                                                        |                                     |
+|                                                        |  [ Replay ]                         |
++--------------------------------------------------------+-------------------------------------+
+|  Sources: Polybius 3.107-117 · Livy 22.44-50 · Goldsworthy 2001       [ < Prev ] [ Next > ]  |
++----------------------------------------------------------------------------------------------+
+```
+
+- Arrow keys / Enter / Esc work; controller left/right and A/B (plan: d-pad navigable).
+- Same content, same order; only the layout changes.
+
+### 1.5 Side selection (after card 2)
+
+Two large cards side by side, each with: banner/emblem, commander portrait, difficulty tag ("Normal" / "Hard"), one-line fantasy ("Spring the trap" / "Survive the trap"), objective summary, score to beat. Cadet/Normal as a segmented control under both, not a toggle button. Cards 3-5 then show the chosen side's plan, objective and grading.
+
+### 1.6 Data needed (all data, no code per battle)
+
+Add to the battle JSON, so future battles need no code:
+```json
+"briefingCards": [
+  { "id": "situation", "title": "The situation", "text": "...", "image": "cannae_situation" },
+  { "id": "forces", "title": "The forces", "text": "..." }
+],
+"historicalPlan": {
+  "0": { "title": "Hannibal's plan", "steps": [
+    { "text": "The Gauls and Spaniards bulge forward in a crescent.", "arrows": [ { "unit": "c_gaul3", "to": [5, 4] } ] },
+    { "text": "...", "arrows": [ ... ] } ] },
+  "1": { "title": "The consuls' plan", "steps": [ ... ] }
+}
+```
+Validator: every arrow's unit exists and its hex is on the map.
+
+---
+
+## 2. Battle screen and orders revamp
+
+### 2.1 Fill the screen with the map
+- **Map uses the whole screen.** HUD elements float over it as small translucent panels in the corners, not full-width bars. Camera fit uses 100% of the height, not 70%.
+- **Default framing is the action, not the whole map.** On phones the camera starts zoomed so a hex is at least 40 pt tall and frames both front lines (for Cannae, rows 1-8). At about 19 pt per world unit with a full-height fit, Cannae still only gives a 31 pt hex on a phone, so a phone needs about 1.4-1.6x zoom on top of the full-height fit to reach 44 pt; tablet and PC can show the whole map.
+- **Pan:** one-finger drag on empty map (and right-drag or WASD/edge-scroll on PC). The current tap logic already rejects drags over 40 px; reuse that threshold to switch to pan.
+- **Zoom:** pinch on touch, scroll wheel on PC, plus on-screen `+` / `-` buttons and double-tap to zoom on a point. Because the plan says pinch must never be required, the defaults must work with no zoom at all: the auto-framing (below) and the forgiving hit-test do that.
+- **Auto-camera:** selecting a unit gently centres it if it is near an edge; during playback the camera follows the action (section 3). A "Fit" button resets to the whole field.
+- **Clamp** the camera to the map bounds plus one hex so the player cannot get lost.
+- **Hit-testing:** tap selects the nearest friendly token within 26 pt of the finger, even if the hex math says a neighbour hex. The token hit circle is at least 44 pt across, regardless of zoom. Destination taps snap to the nearest highlighted (reachable) hex within one hex.
+- **Map orientation:** keep the current rule (player at the bottom). Add a north arrow and the river name to the map edge so the history stays legible when the map is flipped for Rome.
+
+### 2.2 Unit selection and the order flow
+
+Today: tap unit -> tap hex/enemy issues the order instantly; Hold/Charge/Withdraw/Rally/Cancel buttons in the bottom bar. Problems: no confirmation, no undo, charge is a hidden mode, and it is not obvious which units still need orders.
+
+Proposed flow (each step at most one tap):
+
+1. **Tap a friendly unit.** It lifts (scale 1.1, yellow ring), the camera nudges it into view, the info card opens, reachable hexes tint, attackable enemies get a red ring with a crossed-swords badge. Enemies you would hit in the **flank or rear** get an orange "Flank" / "Rear" badge, because flanking is the core lever at Cannae.
+2. **Tap a destination or an enemy.** This creates a **preview, not an order**: a ghost token at the destination and an arrow along the actual path (`Pathfinder` already gives reach). For an attack, the badge shows the expected odds in words ("Favourable", "Even", "Risky") and the attack position.
+3. **Confirm:** tap the same hex again, or the large "Confirm" button on the radial/action bar. On PC a single click plus Enter, or a setting "Confirm orders: on/off" for experienced players (default on for touch, off for mouse).
+4. The order is stored, the arrow becomes solid, and the unit gets a small **order badge** (arrow, swords, shield, flag) so the player can see at a glance who has orders.
+5. **Undo:** an "Undo" button in the action bar undoes the last order (stack of pending orders, view-side only). Tapping a unit with an order and choosing "Clear order" removes it. `BattleSession` already overwrites pending orders by unit, so "clear" needs a small `ClearOrder(unitId)` addition (or re-issuing Hold).
+
+Action bar for the selected unit (bottom-centre, contextual, 56 pt buttons, icon plus word):
+```
+[ Move/Attack (default) ]  [ Charge ]  [ Hold ]  [ Withdraw ]  [ Rally ]  [ Undo ]
+```
+- Charge becomes an explicit verb: tap Charge, then the enemy; preview shows an orange arrow. Hide it for ranged units (as now). Disable Rally with a reason ("Only shaken units can rally") rather than letting it fail with an error message.
+- Short help line above the bar in plain words: "Tap a highlighted hex to move, or an enemy to attack."
+
+**Units waiting for orders:** a "3 units without orders" chip next to End Turn; tapping it cycles through them. End Turn asks once "3 units have no orders and will hold. End turn?" (with "Don't ask again").
+
+### 2.3 Order previews on the map
+- Move: white arrow following the path, ghost token at the end with its new facing.
+- Attack: red arrow ending in a crossed-swords marker at the target.
+- Charge: thicker orange arrow with a chevron pattern.
+- Withdraw: blue arrow pointing back, dashed.
+- Hold: shield icon on the token, no arrow. Rally: flag icon.
+- All pending arrows stay visible until End Turn (today they stay too, but as plain 2-point lines; replace `LineRenderer` straight lines with path polylines and an arrowhead mesh).
+- Colour is never the only cue (colorblind rule): each order type has its own icon and line style.
+
+### 2.4 HUD
+
+```
++----------------------------------------------------------------------------------------------+
+| TURN 4 / 12 · YOUR ORDERS          ROME  [######----] 58% broken (breaks at 70%)     [ ≡ ]  |
+| Carthage                           CARTHAGE [##--------] 21% broken                          |
+|                                                                                              |
+|                                                                                              |
+|                                  ( map fills the screen )                                    |
+|                                                                                              |
+|                                                                                  [ + ]       |
+|                                                                                  [ - ]       |
+| +-------------------------------+                                               [Fit]       |
+| | [C] HASDRUBAL'S HEAVY CAVALRY |                                                            |
+| | Cavalry · 5,900 / 6,500       |                                                            |
+| | Morale ######-- 72  Ready     |   [Move] [Charge] [Hold] [Withdraw] [Rally] [Undo]  [END   ]|
+| | Order: charge Roman Cavalry   |                                       3 without orders [TURN]|
+| +-------------------------------+                                                            |
++----------------------------------------------------------------------------------------------+
+```
+
+- **Top-left:** turn counter and **phase name** ("Deployment", "Your orders", "Resolving 3/14", "Turn summary"). The phase name is new and important: the player always knows whether they are expected to act.
+- **Top-centre:** both armies' broken bars, with the break threshold drawn as a notch. This is the morale contest the whole game turns on, so it should be the most prominent number on screen.
+- **Top-right:** menu (briefing, log, settings, speed, quit).
+- **Bottom-left: unit info card.** Type icon, name, strength `current / start` with bar, morale bar with number, state chip (Ready / Shaken / Routing), terrain under it, current order. Tap an enemy to show its card in red trim, including **what it did last turn** (section 3.5).
+- **Bottom-right:** End Turn, large (at least 56x120 pt), with the "N without orders" chip.
+- Log moves into the menu or a pull-up drawer; the per-turn summary (3.4) replaces the 3-line log overlay.
+- Text: replace LegacyRuntime with a real font pair (see 4). Body at least 15 pt on phones.
+
+### 2.5 Tech note
+The IMGUI HUD was right for M0 but makes all of this hard (no layout, styling, safe areas, animation). Recommend moving the HUD to **UI Toolkit** (built into Unity 6, free, supports USS styling, safe areas and data binding) or uGUI with TextMeshPro. Keep `BattleView` as the controller and keep all rules in Core, as now. This is a one-time cost of roughly 4-6 days and pays back on every later screen.
+
+---
+
+## 3. Battle readability
+
+### 3.1 Pacing: step-by-step turn playback
+Replace the single 0.4 s lerp with a **playback queue** built from `TurnReport.Events`, in the order the resolver produced them:
+
+1. **"Orders" beat (about 1 s):** all orders for this turn, both sides, shown as arrows at once (player arrows solid, enemy arrows in the enemy colour). Banner: "Turn 4: Rome advances in the centre; its cavalry attacks on the river flank." (auto-written from enemy orders, see 3.5).
+2. **Event beats**, one per event (or a small group), each with a camera move and an animation:
+   - `Moved`: the token slides hex-by-hex along the path (0.25 s per hex, max 0.8 s).
+   - `Attacked`: attacker lunges toward the target and back (0.3 s), a clash spark, both tokens shake; floating loss numbers ("-600" in red over the defender, "-150" over the attacker); a FLANK or REAR badge pops if `Position` is not Front; charges get a dust trail.
+   - `Shaken` / `Routed` / `Rallied` / `Surrounded`: a state chip pops over the token with a short label.
+   - `Fled` / `Destroyed` / `CutDown`: distinct exits (3.3).
+   - `Message` (scripted historical events, e.g. the Volturnus wind): a parchment banner with the text, held until tapped or 3 s.
+3. **Morale phase beat:** a "Morale" divider banner so the player understands why units break after the fighting.
+4. **Turn summary card** (3.4).
+
+Camera: each beat centres on the hex of `From`/`To`/the defender, zooming slightly in for attacks if the player is zoomed out. Skip camera moves if the next event is already on screen (avoids nausea).
+
+Controls (bottom-centre during playback):
+```
+[ || Pause ]  [ > Next ]  [ Speed: 1x / 2x / 4x ]  [ >> Skip to summary ]
+```
+- Default speed on the first battle: **1x, about 0.6-0.9 s per beat**, which puts a typical turn (10-20 beats) at 10-15 s. That fits the 10-15 minute battle budget at 12 turns while giving time to read. The plan doc's "under 2 seconds per exchange" holds.
+- "Step mode" setting: each beat waits for a tap on Next. Turn it on by default for the tutorial turns (the plan's guided first 3 turns).
+- Remember the speed choice between sessions.
+- Minor beats (a move with no contact far from the action) can play in parallel within the same initiative class to save time; contact events always play alone.
+
+### 3.2 Visual language
+
+| Thing | Shape / motion | Colour (plus non-colour cue) | Text |
+|---|---|---|---|
+| Your units | Token with your banner, facing pip | Side colour (gold now) | type icon, not a letter |
+| Enemy units | Same token, enemy banner | Side colour (red now), plus a different token outline shape (e.g. square vs round) | |
+| Attack | Lunge and clash spark | Red arrow | floating "-600" |
+| Flank attack | Lunge from the side, larger spark | Orange badge | "FLANK" |
+| Rear attack | Lunge from behind, largest spark, short screen shake | Deep orange badge | "REAR" |
+| Charge | Faster lunge with dust trail | Orange chevron arrow | "CHARGE" |
+| Shaken | Token wobbles once, then stays slightly desaturated with a cracked-shield chip | Yellow chip | "Shaken" |
+| Routing | Token turns to face its home edge, jitters, chip with a running-figure icon | White/pale chip, flashing border | "Routing" |
+| Surrounded | Ring of small inward arrows around the token | Red | "Surrounded" |
+| Rallied | Banner raise, chip disappears | Green flash | "Rallied" |
+| Strength | Bar under the token, plus a stack-of-pips count (1 pip = 10%) for colorblind and small screens | Green -> yellow -> red | number on the info card |
+
+### 3.3 Routing / escaping vs destroyed (the owner's specific confusion)
+Three different exits, never just "disappear":
+- **Fled the field** (`Fled`): the token runs to the map edge and slides off it, leaving a dotted retreat trail for that turn. A small marker stays at the edge: "Escaped: Allied Cavalry (2,100 men)". Counts as *saved* for its own side's survival score, so the player learns the difference matters for grading.
+- **Destroyed** (`Destroyed`): the token cracks, fades to a grey "fallen standard" marker that stays on the hex for the rest of the turn and then remains as a small faded marker on the map (the battlefield fills up with the record of what happened). Text: "Legion III destroyed".
+- **Cut down while fleeing** (`CutDown`): the routing token is caught; show the loss number and the destroyed animation if it reaches zero.
+
+A **casualty ledger** in the menu and on the result screen: per side, men lost, men escaped, formations destroyed vs fled. This matches the history summary, which talks about killed vs captured vs escaped.
+
+Note: today `Fled` units are kept with `OnField == false`; the view needs the `To`/edge hex for the slide-off (3.6).
+
+### 3.4 End-of-turn summary: "What happened this turn"
+A half-height card (bottom sheet on phone, right panel on PC) after the playback, dismissed with one tap or auto-hidden at 4x speed:
+
+```
+TURN 4: WHAT HAPPENED
+Rome     -4,800 men   1 formation routing   broken 58% -> breaks at 70%
+Carthage -1,200 men   no formations lost    broken 21%
+
+* Hasdrubal's Heavy Cavalry hit the Roman Cavalry in the FLANK by the river. They rout.   [show]
+* Legions I-III pushed the Gallic centre back one hex.                                     [show]
+* Velites were cut down as they fled.                                                       [show]
+
+ENEMY'S MOVE: Rome is pushing hard in the centre with all five legions.
+NEXT: The legions are now deep in your crescent. Your Africans can strike their flanks.  (Cadet/tutorial only)
+
+[ Replay turn ]                                               [ Continue to orders ]
+```
+- 3-5 bullets, the most important first, ranked by losses, state changes, and flank/rear attacks. Each "show" re-plays that event and moves the camera there.
+- "Replay turn" re-runs the playback queue (the events are kept; no re-simulation needed).
+- The "NEXT" hint line is the historical coaching voice, shown in Cadet and tutorial; it can be data-driven per battle and turn (`coachHints` in JSON, matched to conditions such as "Roman legions in rows 5-7").
+
+### 3.5 Showing what the enemy did (and is about to do)
+- **During playback:** enemy order arrows in the "Orders" beat (needs enemy orders exposed, 3.6).
+- **In the summary:** an "Enemy's move" sentence built from the enemy's orders by simple rules (most common order type by region: left/centre/right relative to the player, e.g. "Rome attacks in the centre and holds its right"). Optionally per-battle authored lines from `aiScript` turns ("The consuls order the legions forward.").
+- **During the next order phase:** faint ghost arrows of each enemy unit's last-turn move ("last seen moving here"), toggled by a "Show enemy moves" eye icon. Tapping an enemy shows "Last turn: attacked Gallic Centre (frontal)" on its card.
+- **Threat preview (later, optional):** when a friendly unit is selected, highlight enemy units that can reach it next turn (reachability is already computable with `Pathfinder` for the enemy unit). This gives Into the Breach-style legibility without revealing AI intent. Not needed for the first fix.
+
+### 3.6 Small core changes the view needs
+All keep the core deterministic and Unity-free:
+1. `TurnReport.EnemyOrders` (and `PlayerOrders`): the order list `EndTurn` already builds, returned instead of thrown away.
+2. Post-event snapshots on `BattleEvent`: `StrengthAfter`, `MoraleAfter`, `StateAfter` for `UnitId` (and `OtherStrengthAfter` for `OtherId`), so bars and chips can update beat by beat instead of jumping to the end state.
+3. Path for `Moved` (list of hexes, or at least From/To as now plus the view re-runs `Pathfinder` on the pre-turn state), and the exit hex for `Fled`. Also emit a `Moved` event for routing flight steps if it does not already.
+4. `BattleSession.ClearOrder(unitId)` for undo.
+Each needs a matching edit-mode test (same seed, same events).
+
+---
+
+## 4. Art direction options
+
+Constraints for all three: top-down readability first (tokens must read at 40 pt on a phone), abstract casualties, colorblind-safe, cheap to extend to Thermopylae, Gaugamela and Zama with the same kit, and a small asset list (about 4 unit types x 2 sides x a few cultures).
+
+### Option A: Painted board game (recommended for the free battle)
+- **Look:** a hand-painted parchment map with soft terrain (wheat-coloured plain, painted river, hatched hills), hex grid drawn as thin ink lines that fade when not needed. Units as **square wooden blocks or counters** with a painted emblem and type icon, like a premium wargame. Briefing illustrations in a matching watercolour/ink style.
+- **References:** *Commands & Colors: Ancients* (block wargame), *Unity of Command II* (map readability), *Field of Glory II* counters mode, the classic West Point Military Academy history atlas maps of Cannae (the briefing plan map).
+- **Why:** it matches the "refight history on a table" fantasy, reads well at small sizes, and hides the low unit count (blocks are expected to be abstract). It is also the most forgiving for AI-assisted or stock art.
+- **Asset needs:** 1 map painting per battle (or a painted terrain tile set: plain, river, hill, forest, marsh, road, about 6 tiles x 3 variants), 8-12 unit emblems (Roman legion, Roman/allied cavalry, velites, triarii; African, Gallic, Spanish infantry, Numidian and heavy cavalry, Balearic slingers), 4 type icons, 5 state chips, 10 order/UI icons, 5 briefing illustrations, 2 commander portraits per battle, parchment UI panels.
+- **Cheap path:** type and order icons from game-icons.net (CC BY 3.0, attribution required, free); Kenney hex/board-game packs (CC0, free) as placeholder tiles; a parchment texture made in-engine with noise; fonts from Google Fonts (e.g. Cinzel for titles, EB Garamond or Alegreya for body, Inter for numbers; all OFL, free). The briefing plan map can be the game's own map with animated arrows, so no illustration is required for card 3.
+- **Costs [cost: owner approval]:** commissioned illustrator for 5 briefing illustrations + 1 map painting + 2 portraits: roughly $400-$1,500 depending on the artist; Unity Asset Store painted terrain/UI packs: roughly $15-$60 each. Zero-cost route exists (icons + generated textures + in-game map only), at lower polish.
+
+### Option B: Clean modern miniatures
+- **Look:** a slightly tilted 3/4 camera over a crisp low-poly diorama table; units are small groups of 3-5 stylised low-poly figures on a coloured base (the base carries the side colour, strength pips and facing). Soft shadows, a tilt-shift feel.
+- **References:** *Into the Breach* (readability, telegraphing), *Polytopia* (low-poly, cheap to produce), *Total War Battles: Kingdom* (mobile tabletop look), tabletop miniature games on felt mats.
+- **Why:** most "game-like" and attractive in trailers and store screenshots; animations (lunge, rout) read naturally with figures.
+- **Asset needs:** a 3D low-poly figure set per culture (about 8-10 figure types), bases, terrain meshes, lighting, URP setup. Animation per figure type (idle, advance, fight, flee), or fake it by moving bases.
+- **Cheap path:** Kenney and Quaternius low-poly packs (CC0, free) as a base, recoloured; Synty POLYGON-style packs on the Asset Store are faster but paid.
+- **Costs [cost: owner approval]:** asset packs roughly $20-$150; custom figures $1,000+ if commissioned. More effort: it changes the camera (perspective, tilted) and the tap-to-hex math, roughly +2-3 weeks over Option A. It also stresses mid-range phones more.
+
+### Option C: Ancient pottery / fresco
+- **Look:** terracotta and black, Greek black-figure and red-figure pottery style for units and illustrations (silhouettes with incised detail), with a Pompeian fresco palette (ochre, Pompeian red, lapis) and meander-pattern borders for UI.
+- **References:** *Apotheon* (a whole game in black-figure style), Attic vase painting, Pompeii frescoes, the Alexander Mosaic for battle scenes.
+- **Why:** the most distinctive look in the genre and great for the brand and store page; silhouettes are very readable at small sizes.
+- **Caveats:** stylistically Greek more than Carthaginian, and Roman frescoes are later than Cannae. It suits Thermopylae and Gaugamela better than Cannae or Zama, so it is a series choice, not a per-battle one. Hard to keep consistent with stock assets, so it practically needs one artist.
+- **Costs [cost: owner approval]:** one illustrator for the full style kit: roughly $1,000-$3,000 for the first battle; fewer free assets exist in this style.
+
+**Recommendation:** Option A for the Cannae revamp now. It solves readability, fits the brand ("Refought", the board-game-of-history feel), works on all target platforms with the current 2D orthographic camera and math, and has a zero-cost route. Option C is a strong candidate for the brand and store art (icon, capsule, briefing illustrations) layered on top of A later. Use the `founder-brand` skill to lock the palette and type with the brand.
+
+Any AI-generated art: note that Steam requires disclosure of AI-generated content, and generated historical imagery must still be checked for accuracy (equipment, dress). Decide this with the owner before using it.
+
+---
+
+## 5. Prioritised backlog ("M2.5 Readability")
+
+Ordered by impact on *understanding the battle*. Effort is for one developer agent, in working days, rough.
+
+| # | Task | Why first | Effort |
+|---|---|---|---|
+| 1 | **Turn playback queue**: play `TurnReport.Events` one by one with camera focus; Pause / Next / Speed (1x, 2x, 4x) / Skip; step mode for tutorial turns | Directly fixes "too fast to understand" | 4-5 d |
+| 2 | **Distinct exits and state chips**: fled (slide off edge + edge marker), destroyed (fallen-standard marker), cut down; shaken/routing/surrounded/rallied chips; floating loss numbers; FLANK/REAR badges | Fixes "killing or escaping?" | 3-4 d |
+| 3 | **Core additions**: expose enemy and player orders on `TurnReport`, post-event snapshots on `BattleEvent`, fled exit hex, `ClearOrder`; tests | Enables 1, 2 and 5 | 2 d |
+| 4 | **Map fills screen + camera**: full-height fit, phone default zoom so hexes are at least 40 pt, pan, pinch/wheel zoom, +/-/Fit buttons, clamp, forgiving 44 pt hit-test | Fixes "map small, hard to select" | 3-4 d |
+| 5 | **Enemy orders shown**: enemy arrows in the Orders beat, "Enemy's move" sentence, last-turn ghost arrows, "last turn" on enemy cards | Fixes "what was the opponent doing" | 2-3 d |
+| 6 | **End-of-turn summary card** with ranked bullets, show/replay, casualty ledger | Turns events into understanding | 2-3 d |
+| 7 | **Order flow**: preview, confirm, undo, order badges, path arrows with styles, "N without orders" chip, Charge as a verb, disabled-with-reason buttons | Fewer mistakes, more control | 3-4 d |
+| 8 | **HUD rebuild in UI Toolkit**: phase name, broken bars with threshold notch, unit info card, action bar, safe areas, real fonts | Clarity + base for all screens | 4-6 d |
+| 9 | **Briefing sequence**: 5 cards, side select cards, animated historical plan on the game map, grading bar; data fields + validator | The part the owner liked, made good | 4-5 d |
+| 10 | **Tutorial / coaching hints** for the first 3 turns (plan MVP item), data-driven `coachHints` | First-time understanding | 2-3 d |
+| 11 | **Art pass, Option A, zero-cost tier**: parchment map shader/texture, terrain tiles, block tokens with emblems, icon set, fonts | Looks like a game | 5-8 d |
+| 12 | **Art pass, paid tier** (illustrations, portraits, painted map) **[cost: owner approval]** | Store-ready polish | external, 2-4 weeks lead time |
+| 13 | Audio cues for clash, rout, banner (free CC0 packs, e.g. Kenney/freesound CC0) | Reinforces events cheaply | 1-2 d |
+| 14 | Threat preview (enemy reach) | Advanced legibility | 2 d |
+
+Items 1-6 (about 16-21 days) answer every playtest complaint except art and the briefing, and should be the next playtest build. Items 7-10 make the next playtest. Items 11-13 run in parallel once the owner picks an art direction.
+
+Playtest 2 checks (pass/fail, owner plays without help):
+- After each turn the owner can say what the enemy did, in one sentence.
+- The owner can say which enemy formations were destroyed and which escaped.
+- The owner can select any unit on an iPhone first time, 10 out of 10 taps.
+- The owner can explain Hannibal's plan after the briefing.
+- Battle length stays within 10-15 minutes at 1x speed.
+
+---
+
+## 6. History fact-check list for the briefing text (before shipping)
+
+Draft facts used above, to be verified against the listed sources (the plan's open item "who signs off on the facts" applies):
+- Date "2 August 216 BC" is the traditional date from the Roman calendar; the Roman calendar was out of step with the seasons, so say "summer 216 BC (traditionally 2 August)".
+- Army sizes: Polybius about 80,000 Roman infantry and over 6,000 cavalry; Hannibal about 40,000 infantry and 10,000 cavalry. Livy gives other figures. Present as "about" and name the source.
+- Command: the consuls alternated daily command; Varro is said to have had command that day (Polybius, Livy). Paullus commanded the Roman cavalry on the right by the river; Varro the allied cavalry on the left (Polybius). The data file places Roman cavalry at the river (col 1), consistent with this.
+- Hasdrubal commanded the Carthaginian left-wing heavy cavalry by the river. Who led the Numidians differs by source (Hanno in Polybius, Maharbal in Livy); avoid naming, or name both.
+- The Volturnus wind and dust is from Livy; Polybius does not mention it. The scripted event already attributes it implicitly; add "(Livy)" in the banner text.
+- Hannibal and Mago in the centre with the Gauls (Polybius); fine as is.
+- Casualty ranges are already handled in the data file notes.
+
+Tools for this: the `deep-research` skill (already enabled) to check each claim against multiple sources with links.

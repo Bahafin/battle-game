@@ -285,6 +285,14 @@ namespace BattleGame.UnityView
             }
 
             // Command phase
+            // A friend that has been ordered away leaves its hex free, so the selected formation may be sent there.
+            if (unit != null && unit.Side == player && _selected != null && unit != _selected && _selected.OnField
+                && PlannedVacated(_selected).Contains(h)
+                && Pathfinder.Reachable(state, _selected, treatAsEmpty: PlannedVacated(_selected)).Exists(r => r.Hex == h))
+            {
+                Issue(Order.Move(_selected.Id, h));
+                return;
+            }
             if (unit != null && unit.Side == player)
             {
                 if (_selected == unit) Deselect(); else Select(unit);
@@ -298,6 +306,21 @@ namespace BattleGame.UnityView
             }
             _inspected = unit;
             RefreshHighlights();
+        }
+
+        /// <summary>Hexes of the player's other formations that have orders taking them away this turn.</summary>
+        HashSet<Hex> PlannedVacated(Formation except)
+        {
+            var result = new HashSet<Hex>();
+            foreach (var u in _session.State.Units)
+            {
+                if (u == except || u.Side != _session.PlayerSide || !u.OnField) continue;
+                var o = _session.PendingOrder(u.Id);
+                if (o == null) continue;
+                if (o.Type == OrderType.Move && o.Destination != u.Position) result.Add(u.Position);
+                else if (o.Type == OrderType.Withdraw) result.Add(u.Position);
+            }
+            return result;
         }
 
         void Select(Formation f)
@@ -404,7 +427,7 @@ namespace BattleGame.UnityView
             }
             else if (_selected != null && _selected.OnField)
             {
-                var reach = Pathfinder.Reachable(state, _selected);
+                var reach = Pathfinder.Reachable(state, _selected, treatAsEmpty: PlannedVacated(_selected));
                 foreach (var r in reach)
                     if (_tiles.TryGetValue(r.Hex, out var mesh)) MeshFactory.SetColor(mesh, Color.Lerp(_tileColors[r.Hex], Color.white, 0.35f));
                 foreach (var e in state.Units)

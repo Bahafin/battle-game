@@ -10,16 +10,19 @@ namespace BattleGame.Core.Sim
         public int Steps;
         public Hex Previous;
         public bool HasPrevious;
+        internal ReachableHex Parent;
     }
 
     /// <summary>
     /// Finds every hex a formation can reach this turn. Rules:
-    /// occupied hexes block, and entering a hex next to an active enemy (its zone of control) ends movement.
+    /// occupied hexes block (friends too: passing through them made deep columns too strong in balance runs);
+    /// entering a hex next to an active enemy (its zone of control) ends movement.
+    /// <paramref name="treatAsEmpty"/> lists hexes whose friendly occupants will have moved off by then (order planning).
     /// Results come back in a fixed order so that callers stay deterministic.
     /// </summary>
     public static class Pathfinder
     {
-        public static List<ReachableHex> Reachable(BattleState state, Formation unit, bool ignoreZoc = false)
+        public static List<ReachableHex> Reachable(BattleState state, Formation unit, bool ignoreZoc = false, ICollection<Hex> treatAsEmpty = null)
         {
             int budget = unit.Stats.MovePoints;
             var best = new Dictionary<Hex, ReachableHex>();
@@ -47,17 +50,23 @@ namespace BattleGame.Core.Sim
                 {
                     var next = cur.Hex.Neighbor(d);
                     if (!state.Map.Contains(next) || closed.Contains(next)) continue;
-                    if (state.UnitAt(next) != null) continue;
+                    if (Occupant(state, next, treatAsEmpty) != null) continue;
                     int cost = cur.Cost + Rules.TerrainRules.MoveCost(state.Map.TerrainAt(next), unit.Type);
                     // A unit may always move one hex if it has not moved yet, even into costly terrain.
                     if (cost > budget && !(startHex && cur.Cost == 0)) continue;
                     if (best.TryGetValue(next, out var known) && known.Cost <= cost) continue;
-                    var node = new ReachableHex { Hex = next, Cost = cost, Steps = cur.Steps + 1, Previous = cur.Hex, HasPrevious = true };
+                    var node = new ReachableHex { Hex = next, Cost = cost, Steps = cur.Steps + 1, Previous = cur.Hex, HasPrevious = true, Parent = cur };
                     best[next] = node;
                     open.Add(node);
                 }
             }
             return result;
+        }
+
+        static Formation Occupant(BattleState state, Hex h, ICollection<Hex> treatAsEmpty)
+        {
+            if (treatAsEmpty != null && treatAsEmpty.Contains(h)) return null;
+            return state.UnitAt(h);
         }
 
         static bool Less(ReachableHex a, ReachableHex b)
@@ -70,14 +79,14 @@ namespace BattleGame.Core.Sim
         /// <summary>The path from the unit's hex to the target, start excluded.</summary>
         public static List<Hex> PathTo(List<ReachableHex> reachable, Hex target)
         {
-            var byHex = new Dictionary<Hex, ReachableHex>();
-            foreach (var r in reachable) byHex[r.Hex] = r;
             var path = new List<Hex>();
-            if (!byHex.TryGetValue(target, out var node)) return path;
-            while (node.HasPrevious)
+            ReachableHex node = null;
+            foreach (var r in reachable) if (r.Hex == target) { node = r; break; }
+            if (node == null) return path;
+            while (node.Parent != null)
             {
                 path.Add(node.Hex);
-                node = byHex[node.Previous];
+                node = node.Parent;
             }
             path.Reverse();
             return path;
