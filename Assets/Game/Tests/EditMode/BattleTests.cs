@@ -105,6 +105,45 @@ namespace BattleGame.Core.Tests
         }
     }
 
+    public class CatalogTests
+    {
+        [Test]
+        public void EveryCatalogBattleLoadsAndIsValid()
+        {
+            var catalog = BattleCatalog.FromJson(TestBattles.ReadBattleJson("index"));
+            Assert.IsNotEmpty(catalog);
+            Assert.AreEqual("free", catalog[0].Pack, "the first battle is free");
+            foreach (var entry in catalog)
+            {
+                var def = BattleLoader.FromJson(TestBattles.ReadBattleJson(entry.Id));
+                Assert.AreEqual(entry.Id, def.Id, "file name and id agree");
+                var errors = BattleValidator.Validate(def);
+                Assert.IsEmpty(errors, entry.Id + ": " + string.Join("; ", errors));
+            }
+        }
+
+        [Test]
+        public void EveryBattleFileIsInTheCatalog()
+        {
+            var ids = BattleCatalog.FromJson(TestBattles.ReadBattleJson("index")).Select(e => e.Id).ToList();
+            string dir = System.IO.Directory.Exists(System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "Battles"))
+                ? System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "Battles")
+                : System.IO.Path.Combine("Assets", "Game", "Resources", "Battles");
+            foreach (var file in System.IO.Directory.GetFiles(dir, "*.json"))
+            {
+                string id = System.IO.Path.GetFileNameWithoutExtension(file);
+                if (id != "index") Assert.Contains(id, ids, "battle file '" + id + "' is not listed in index.json");
+            }
+        }
+
+        [Test]
+        public void BadCatalogsAreRejected()
+        {
+            Assert.Throws<BattleDataException>(() => BattleCatalog.FromJson("{}"));
+            Assert.Throws<BattleDataException>(() => BattleCatalog.FromJson("{\"battles\":[{\"id\":\"a\"},{\"id\":\"a\"}]}"));
+        }
+    }
+
     public class SessionTests
     {
         static BattleSession PlayAiVsAi(BattleDefinition def, int playerSide, ulong seed, int maxTurns = 99)
