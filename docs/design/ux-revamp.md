@@ -1,6 +1,11 @@
 # Refought: UX revamp proposal (after playtest 1)
 
-Status: proposal for owner review, 2026-11-29. Nothing here is built yet, and nothing here spends money. Every cost item is marked **[cost: owner approval]**.
+Status (updated 2026-11-29): approved by the owner; design decisions delegated to the design lead. Cost items still need owner approval (marked **[cost: owner approval]**).
+
+Progress:
+- Built and in PR 1: items 1, 2, 4, 5 of the backlog in section 5 (turn replay, distinct exits and state labels, full-screen map with pan/zoom, enemy orders shown in the replay's orders beat; "Clear order" from item 7). Also built (PR 1): the end-of-turn summary card (item 6: men lost per side, ranked highlights with Show, "Enemy's move" line, running casualty ledger, Replay turn), faint last-turn enemy arrows with a "Foe moves" toggle, and "Last turn" text on a selected or inspected unit. Screen layout contract (safe area, bands, map viewport): `ui-layout.md`. Not yet built: confirm/undo order flow beyond "Clear order", UI Toolkit HUD, 5-card briefing sequence, tutorial hints, threat preview.
+- Art: section 4 is superseded by `art-direction.md` (painted board game chosen, AI-generated art approved, hybrid pipeline, AI art policy). Every AI asset is logged in `ai-art-log.md`.
+- Playtest 1 follow-ups added after this proposal: no main menu exists (add title screen), and UI on the left edge is truncated on iPhone because the UI ignores the screen safe area (notch). Both are in the work order in `art-direction.md` section 6.
 
 Inputs:
 - Owner playtest 1 notes: briefing liked but badly laid out, art weak, pace too fast to follow, map too small to tap, could not tell what the enemy was doing or whether enemy units died or ran.
