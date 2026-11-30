@@ -4,63 +4,70 @@ using UnityEngine;
 
 namespace BattleGame.UnityView
 {
-    /// <summary>The on-map token for one formation: a colored disc, a type letter, a facing pip and a strength bar.</summary>
+    /// <summary>
+    /// The on-map token for one formation: a coloured disc (player) or hexagon-outlined disc (enemy), a type letter,
+    /// a facing pip, a strength bar and a state label. The replay drives it step by step through the Show* methods;
+    /// Sync snaps it to the formation's real state.
+    /// </summary>
     public sealed class UnitToken
     {
         public readonly string Id;
         public readonly GameObject Root;
+        readonly Transform _body;
         readonly Transform _labelGroup;
         readonly Transform _pip;
-        readonly Mesh _body;
+        readonly Mesh _bodyMesh;
         readonly Mesh _ring;
         readonly Transform _barFill;
+        readonly Mesh _barFillMesh;
         readonly TextMesh _label;
+        readonly TextMesh _state;
+        readonly TextMesh _stateShadow;
         readonly Color _sideColor;
 
         Vector3 _from, _to;
 
-        const float BodyRadius = 0.6f;
+        public const float BodyRadius = 0.6f;
         const float BarWidth = 0.9f;
 
         public static readonly Color[] SideColors = { new Color(0.86f, 0.64f, 0.16f), new Color(0.74f, 0.16f, 0.16f) };
 
-        public UnitToken(Formation f, Transform parent, Material mat, Font font)
+        public UnitToken(Formation f, Transform parent, Material mat, Font font, bool enemy)
         {
             Id = f.Id;
             _sideColor = SideColors[f.Side];
             Root = new GameObject("Unit " + f.Id);
             Root.transform.SetParent(parent, false);
 
-            _ring = MeshFactory.Circle(BodyRadius + 0.14f, Color.clear);
-            MeshFactory.Create("Ring", Root.transform, _ring, mat, new Vector3(0, 0, 0.02f));
-            MeshFactory.Create("Outline", Root.transform, MeshFactory.Circle(BodyRadius + 0.05f, new Color(0.1f, 0.1f, 0.1f)), mat, new Vector3(0, 0, 0.01f));
-            _body = MeshFactory.Circle(BodyRadius, _sideColor);
-            MeshFactory.Create("Body", Root.transform, _body, mat, Vector3.zero);
+            _body = new GameObject("Body").transform;
+            _body.SetParent(Root.transform, false);
+
+            _ring = MeshFactory.Circle(BodyRadius + 0.16f, Color.clear);
+            MeshFactory.Create("Ring", _body, _ring, mat, new Vector3(0, 0, 0.02f));
+            // Shape is a second cue next to colour (colour-blind rule): friends are round, enemies have a hexagonal rim.
+            var outline = enemy ? MeshFactory.Circle(BodyRadius + 0.09f, new Color(0.08f, 0.06f, 0.06f), 6)
+                                : MeshFactory.Circle(BodyRadius + 0.05f, new Color(0.1f, 0.1f, 0.1f));
+            MeshFactory.Create("Outline", _body, outline, mat, new Vector3(0, 0, 0.01f));
+            _bodyMesh = MeshFactory.Circle(BodyRadius, _sideColor);
+            MeshFactory.Create("Disc", _body, _bodyMesh, mat, Vector3.zero);
 
             var pipPivot = new GameObject("Facing").transform;
-            pipPivot.SetParent(Root.transform, false);
+            pipPivot.SetParent(_body, false);
             MeshFactory.Create("Pip", pipPivot, MeshFactory.Pip(0.16f, Color.white), mat, new Vector3(BodyRadius - 0.12f, 0, -0.01f));
             _pip = pipPivot;
 
-            // Label and bar counter-rotate with the camera so they stay upright when the map is flipped.
+            // Label, bar and state counter-rotate with the camera so they stay upright when the map is flipped.
             _labelGroup = new GameObject("Labels").transform;
-            _labelGroup.SetParent(Root.transform, false);
+            _labelGroup.SetParent(_body, false);
 
-            var labelGo = new GameObject("Type");
-            labelGo.transform.SetParent(_labelGroup, false);
-            labelGo.transform.localPosition = new Vector3(0, 0.05f, -0.02f);
-            _label = labelGo.AddComponent<TextMesh>();
-            _label.font = font;
-            _label.fontSize = 64;
-            _label.characterSize = 0.09f;
-            _label.anchor = TextAnchor.MiddleCenter;
-            _label.alignment = TextAlignment.Center;
-            _label.color = Color.white;
-            _label.text = Letter(f.Type);
-            labelGo.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            _label = MapFx.MakeText(_labelGroup, font, Letter(f.Type), 0.09f, Color.white, new Vector3(0, 0.05f, -0.02f));
 
-            MeshFactory.Create("BarBack", _labelGroup, MeshFactory.Bar(BarWidth, 0.12f, new Color(0, 0, 0, 0.7f)), mat, new Vector3(-BarWidth / 2, -0.38f, -0.02f));
-            _barFill = MeshFactory.Create("BarFill", _labelGroup, MeshFactory.Bar(BarWidth, 0.08f, new Color(0.3f, 0.9f, 0.35f)), mat, new Vector3(-BarWidth / 2, -0.38f, -0.03f)).transform;
+            MeshFactory.Create("BarBack", _labelGroup, MeshFactory.Bar(BarWidth, 0.14f, new Color(0, 0, 0, 0.75f)), mat, new Vector3(-BarWidth / 2, -0.38f, -0.02f));
+            _barFillMesh = MeshFactory.Bar(BarWidth, 0.09f, new Color(0.3f, 0.9f, 0.35f));
+            _barFill = MeshFactory.Create("BarFill", _labelGroup, _barFillMesh, mat, new Vector3(-BarWidth / 2, -0.38f, -0.03f)).transform;
+
+            _stateShadow = MapFx.MakeText(_labelGroup, font, "", 0.07f, new Color(0, 0, 0, 0.9f), new Vector3(0.025f, 0.8f, -0.03f));
+            _state = MapFx.MakeText(_labelGroup, font, "", 0.07f, Color.white, new Vector3(0, 0.82f, -0.04f));
 
             _from = _to = HexLayout.ToWorld(f.Position, -0.1f);
             Root.transform.position = _to;
@@ -77,26 +84,67 @@ namespace BattleGame.UnityView
             }
         }
 
-        /// <summary>Updates colors, bar and facing from the formation, and sets where to animate to.</summary>
+        public Vector3 Position
+        {
+            get => Root.transform.position;
+            set => Root.transform.position = new Vector3(value.x, value.y, -0.1f);
+        }
+
+        /// <summary>Snaps colours, bar, facing and position to the formation's real state.</summary>
         public void Sync(Formation f, Quaternion uiRotation, bool snap)
         {
             Root.SetActive(f.OnField);
+            _body.localPosition = Vector3.zero;
+            _body.localScale = Vector3.one;
             _from = snap ? HexLayout.ToWorld(f.Position, -0.1f) : Root.transform.position;
             _to = HexLayout.ToWorld(f.Position, -0.1f);
             if (snap) Root.transform.position = _to;
-
-            _pip.localRotation = Quaternion.Euler(0, 0, HexLayout.DirectionAngle(f.Facing));
+            SetFacing(f.Facing);
             _labelGroup.rotation = uiRotation;
-
-            Color body = _sideColor;
-            if (f.State == FormationState.Shaken) body = Color.Lerp(_sideColor, Color.gray, 0.45f);
-            if (f.State == FormationState.Routing) body = Color.Lerp(_sideColor, Color.white, 0.6f);
-            MeshFactory.SetColor(_body, body);
+            ShowState(f.State);
+            ShowStrength(f.Strength, f.StartStrength);
             _label.text = f.State == FormationState.Routing ? "!" : Letter(f.Type);
-
-            float frac = f.StartStrength > 0 ? Mathf.Clamp01((float)f.Strength / f.StartStrength) : 0f;
-            _barFill.localScale = new Vector3(Mathf.Max(0.001f, frac), 1, 1);
         }
+
+        public void SetUiRotation(Quaternion r) => _labelGroup.rotation = r;
+
+        public void SetFacing(int direction) => _pip.localRotation = Quaternion.Euler(0, 0, HexLayout.DirectionAngle(direction));
+
+        public void FaceTowards(Vector3 worldDir)
+        {
+            if (worldDir.sqrMagnitude < 0.0001f) return;
+            _pip.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(worldDir.y, worldDir.x) * Mathf.Rad2Deg);
+        }
+
+        public void ShowStrength(int strength, int start)
+        {
+            float frac = start > 0 ? Mathf.Clamp01((float)strength / start) : 0f;
+            _barFill.localScale = new Vector3(Mathf.Max(0.001f, frac), 1, 1);
+            var c = frac > 0.6f ? new Color(0.3f, 0.9f, 0.35f) : frac > 0.3f ? new Color(0.95f, 0.8f, 0.2f) : new Color(0.95f, 0.3f, 0.2f);
+            MeshFactory.SetColor(_barFillMesh, c);
+        }
+
+        public void ShowState(FormationState s)
+        {
+            Color body = _sideColor;
+            string text = "";
+            Color tc = Color.white;
+            if (s == FormationState.Shaken) { body = Color.Lerp(_sideColor, Color.gray, 0.45f); text = "SHAKEN"; tc = new Color(1f, 0.85f, 0.25f); }
+            if (s == FormationState.Routing) { body = Color.Lerp(_sideColor, Color.white, 0.6f); text = "ROUTING"; tc = Color.white; }
+            if (s == FormationState.Destroyed) body = new Color(0.45f, 0.43f, 0.4f);
+            MeshFactory.SetColor(_bodyMesh, body);
+            _state.text = text;
+            _state.color = tc;
+            _stateShadow.text = text;
+            if (s == FormationState.Routing) _label.text = "!";
+        }
+
+        public void SetLetter(UnitType t) => _label.text = Letter(t);
+
+        /// <summary>Offsets the body from the token's hex without moving the token (lunges and shakes).</summary>
+        public void SetBodyOffset(Vector3 offset) => _body.localPosition = new Vector3(offset.x, offset.y, 0);
+
+        public void SetBodyScale(float s) => _body.localScale = Vector3.one * s;
 
         public void Animate(float t) => Root.transform.position = Vector3.Lerp(_from, _to, Mathf.SmoothStep(0, 1, t));
 

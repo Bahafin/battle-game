@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using BattleGame.Core.Data;
 using BattleGame.Core.Hexes;
@@ -12,9 +14,9 @@ using Terrain = BattleGame.Core.Rules.Terrain;
 namespace BattleGame.UnityView
 {
     /// <summary>
-    /// M0 prototype view. Builds everything in code, so any scene works: the map, the tokens, tap and controller
-    /// input, and a simple on-screen UI. All rules come from BattleSession in the core; this class only shows
-    /// state and turns taps into orders.
+    /// The battle view. Builds everything in code, so any scene works: the map, the tokens, tap and controller
+    /// input, the turn replay and an on-screen UI. All rules come from BattleSession in the core; this class only
+    /// shows state and turns taps into orders.
     /// </summary>
     public sealed class BattleView : MonoBehaviour
     {
@@ -24,12 +26,22 @@ namespace BattleGame.UnityView
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("BattleView").AddComponent<BattleView>();
         }
 
-        enum Screen { SideSelect, Deploy, Command, Animating, Result }
+        enum Mode { SideSelect, Deploy, Command, Replay, Result }
+
+        /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
+        struct Snap
+        {
+            public Hex Pos;
+            public int Facing, Strength, StartStrength;
+            public FormationState State;
+            public UnitType Type;
+            public static Snap Of(Formation f) => new Snap { Pos = f.Position, Facing = f.Facing, Strength = f.Strength, StartStrength = f.StartStrength, State = f.State, Type = f.Type };
+        }
 
         const string BattleId = "cannae";
-        const float AnimSeconds = 0.4f;
+        static readonly float[] Speeds = { 1f, 2f, 4f };
 
-        Screen _screen = Screen.SideSelect;
+        Mode _mode = Mode.SideSelect;
         BattleDefinition _def;
         string _loadError;
         BattleSession _session;
@@ -37,13 +49,17 @@ namespace BattleGame.UnityView
         bool _cadet;
 
         Camera _cam;
+        CameraRig _rig;
+        MapFx _fx;
         Material _mat;
         Font _font;
         Transform _mapRoot, _unitRoot, _lineRoot;
         readonly Dictionary<Hex, Mesh> _tiles = new Dictionary<Hex, Mesh>();
         readonly Dictionary<Hex, Color> _tileColors = new Dictionary<Hex, Color>();
         readonly Dictionary<string, UnitToken> _tokens = new Dictionary<string, UnitToken>();
-        readonly Dictionary<string, LineRenderer> _orderLines = new Dictionary<string, LineRenderer>();
+        readonly Dictionary<string, OrderArrow> _orderArrows = new Dictionary<string, OrderArrow>();
+        readonly List<OrderArrow> _replayArrows = new List<OrderArrow>();
+        readonly HashSet<Hex> _reachSet = new HashSet<Hex>();
         Quaternion _viewRotation = Quaternion.identity;
 
         Formation _selected;
@@ -52,11 +68,20 @@ namespace BattleGame.UnityView
         string _message = "";
         readonly List<string> _log = new List<string>();
         bool _logExpanded;
-        float _animT;
+
+        // Replay
+        Coroutine _replay;
+        bool _paused, _next, _skipBeat, _skipAll, _beatLive;
+        int _speedIdx;
+        string _banner = "";
+        int[] _brokenBefore = new int[2];
+        bool _moraleShown;
+        Dictionary<string, Snap> _run;
 
         // Input
-        Vector2 _pressPos;
-        bool _pressing;
+        Vector2 _pressPos, _lastPos;
+        bool _pressing, _panning;
+        float _lastPinch;
         Hex _cursor;
         bool _cursorVisible;
         readonly List<Rect> _uiRects = new List<Rect>();
@@ -64,7 +89,7 @@ namespace BattleGame.UnityView
 
         // UI scale: buttons are at least 44 points tall on phones.
         float _ui = 1f;
-        GUIStyle _button, _label, _title, _box, _small;
+        GUIStyle _button, _label, _title, _box, _small, _banner2;
         Vector2 _scroll;
 
         // ------------------------------------------------------------------ setup
@@ -75,6 +100,7 @@ namespace BattleGame.UnityView
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
             _mat = new Material(shader);
+            try { _speedIdx = Mathf.Clamp(PlayerPrefs.GetInt("replaySpeed", 0), 0, Speeds.Length - 1); } catch (Exception) { _speedIdx = 0; }
 
             _cam = Camera.main;
             if (_cam == null) _cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
@@ -83,10 +109,12 @@ namespace BattleGame.UnityView
             _cam.backgroundColor = new Color(0.12f, 0.13f, 0.11f);
             _cam.nearClipPlane = 0.1f;
             _cam.farClipPlane = 50f;
+            _rig = new CameraRig(_cam);
 
             _mapRoot = new GameObject("Map").transform;
             _unitRoot = new GameObject("Units").transform;
             _lineRoot = new GameObject("Orders").transform;
+            _fx = new MapFx(_mat, _font);
 
             var text = Resources.Load<TextAsset>("Battles/" + BattleId);
             if (text == null) { _loadError = "Missing Resources/Battles/" + BattleId + ".json"; return; }
@@ -102,6 +130,7 @@ namespace BattleGame.UnityView
 
         void BuildMap()
         {
+            Vector3 min = new Vector3(float.MaxValue, float.MaxValue), max = new Vector3(float.MinValue, float.MinValue);
             for (int row = 0; row < _def.Height; row++)
                 for (int col = 0; col < _def.Width; col++)
                 {
@@ -111,8 +140,12 @@ namespace BattleGame.UnityView
                     MeshFactory.Create("Hex " + h, _mapRoot, mesh, _mat, HexLayout.ToWorld(h, 0.5f));
                     _tiles[h] = mesh;
                     _tileColors[h] = color;
+                    var p = HexLayout.ToWorld(h);
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
                 }
             _cursor = Hex.FromOffset(_def.Width / 2, _def.Height / 2);
+            _rig.Configure(min, max, Quaternion.identity);
         }
 
         static Color TerrainColor(Terrain t)
@@ -130,27 +163,39 @@ namespace BattleGame.UnityView
 
         void StartBattle(int side)
         {
+            StopReplay();
             foreach (var t in _tokens.Values) Destroy(t.Root);
             _tokens.Clear();
-            foreach (var l in _orderLines.Values) Destroy(l.gameObject);
-            _orderLines.Clear();
+            foreach (var l in _orderArrows.Values) l.Destroy();
+            _orderArrows.Clear();
+            ClearReplayArrows();
+            _fx.ClearAll();
             _log.Clear();
+            _banner = "";
             _result = null;
 
-            ulong seed = (ulong)System.DateTime.UtcNow.Ticks;
+            ulong seed = (ulong)DateTime.UtcNow.Ticks;
             _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
 
             // The player's side is always at the bottom of the screen.
             bool playerAtTop = _def.Sides[side].HomeEdge == "north";
             _viewRotation = playerAtTop ? Quaternion.Euler(0, 0, 180) : Quaternion.identity;
+            _rig.SetRotation(_viewRotation);
+            _fx.SetTextRotation(_viewRotation);
 
             foreach (var f in _session.State.Units)
-                _tokens[f.Id] = new UnitToken(f, _unitRoot, _mat, _font);
+                _tokens[f.Id] = new UnitToken(f, _unitRoot, _mat, _font, f.Side != side);
             SyncTokens(snap: true);
+
+            var centroid = Vector3.zero;
+            int n = 0;
+            foreach (var f in _session.State.Units) { centroid += HexLayout.ToWorld(f.Position); n++; }
+            _rig.DefaultFrame(n > 0 ? centroid / n : Vector3.zero);
+
             _selected = null;
             _inspected = null;
             _message = "Deployment: tap a formation, then a highlighted hex to move it. Tap Begin when ready.";
-            _screen = Screen.Deploy;
+            _mode = Mode.Deploy;
             RefreshHighlights();
         }
 
@@ -158,69 +203,141 @@ namespace BattleGame.UnityView
 
         void Update()
         {
-            FitCamera();
             if (_def == null) return;
-
-            if (_screen == Screen.Animating)
+            _rig.Tick(Time.deltaTime);
+            _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
+            HandleCameraKeys();
+            if (_mode == Mode.Replay)
             {
-                _animT += Time.deltaTime / AnimSeconds;
-                foreach (var t in _tokens.Values) t.Animate(Mathf.Min(1f, _animT));
-                if (_animT >= 1f) FinishTurnAnimation();
+                HandlePointer(allowTap: false);
+                HandleReplayKeys();
                 return;
             }
-            if (_screen == Screen.Deploy || _screen == Screen.Command)
+            if (_mode == Mode.Deploy || _mode == Mode.Command)
             {
-                HandlePointer();
+                HandlePointer(allowTap: true);
                 HandleGamepad();
             }
         }
 
-        void FitCamera()
-        {
-            if (_def == null) return;
-            var min = HexLayout.ToWorld(Hex.FromOffset(0, 0));
-            var max = min;
-            for (int row = 0; row < _def.Height; row++)
-                for (int col = 0; col < _def.Width; col++)
-                {
-                    var p = HexLayout.ToWorld(Hex.FromOffset(col, row));
-                    min = Vector3.Min(min, p);
-                    max = Vector3.Max(max, p);
-                }
-            var center = (min + max) / 2f;
-            float halfW = (max.x - min.x) / 2f + 1.2f;
-            float halfH = (max.y - min.y) / 2f + 1.2f;
-            // Leave room for the top and bottom UI bars (about 30% of the screen together).
-            float usable = 0.70f;
-            float aspect = (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height);
-            _cam.orthographicSize = Mathf.Max(halfH / usable, halfW / aspect / usable);
-            // Shift the map up slightly because the bottom bar is taller than the top bar.
-            var offset = _viewRotation * new Vector3(0, -_cam.orthographicSize * 0.06f, 0);
-            _cam.transform.SetPositionAndRotation(new Vector3(center.x, center.y, -10f) + offset, _viewRotation);
-        }
-
         // ------------------------------------------------------------------ input
 
-        void HandlePointer()
+        void HandleCameraKeys()
         {
+            var k = Keyboard.current;
+            if (k == null || _mode == Mode.SideSelect || _mode == Mode.Result) return;
+            float dt = Time.deltaTime;
+            Vector2 pan = Vector2.zero;
+            if (k.leftArrowKey.isPressed || k.aKey.isPressed) pan.x += 1;
+            if (k.rightArrowKey.isPressed || k.dKey.isPressed) pan.x -= 1;
+            if (k.upArrowKey.isPressed || k.wKey.isPressed) pan.y -= 1;
+            if (k.downArrowKey.isPressed || k.sKey.isPressed) pan.y += 1;
+            if (pan != Vector2.zero) _rig.Pan(pan * 700f * dt);
+            if (k.equalsKey.wasPressedThisFrame || k.numpadPlusKey.wasPressedThisFrame) _rig.ZoomStep(0.8f);
+            if (k.minusKey.wasPressedThisFrame || k.numpadMinusKey.wasPressedThisFrame) _rig.ZoomStep(1.25f);
+            if (k.fKey.wasPressedThisFrame) _rig.FitAll();
+        }
+
+        void HandleReplayKeys()
+        {
+            var k = Keyboard.current;
+            if (k != null)
+            {
+                if (k.spaceKey.wasPressedThisFrame) _paused = !_paused;
+                if (k.nKey.wasPressedThisFrame) ReplayNext();
+                if (k.enterKey.wasPressedThisFrame) _skipAll = true;
+            }
+            var g = Gamepad.current;
+            if (g != null)
+            {
+                if (g.buttonSouth.wasPressedThisFrame) _paused = !_paused;
+                if (g.buttonEast.wasPressedThisFrame) ReplayNext();
+                if (g.startButton.wasPressedThisFrame) _skipAll = true;
+            }
+        }
+
+        void HandlePointer(bool allowTap)
+        {
+            // Two fingers: pinch to zoom.
+            var ts = Touchscreen.current;
+            if (ts != null)
+            {
+                int count = 0;
+                Vector2 a = default, b = default;
+                foreach (var t in ts.touches)
+                {
+                    if (!t.isInProgress) continue;
+                    if (count == 0) a = t.position.ReadValue(); else if (count == 1) b = t.position.ReadValue();
+                    count++;
+                }
+                if (count >= 2)
+                {
+                    float d = (a - b).magnitude;
+                    if (_lastPinch > 1f && d > 1f) _rig.Zoom(_lastPinch / d, (a + b) / 2f);
+                    _lastPinch = d;
+                    _pressing = false;
+                    _panning = false;
+                    return;
+                }
+                _lastPinch = 0f;
+            }
+
             var p = Pointer.current;
             if (p == null) return;
+
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                float scroll = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > 0.01f && !OverUi(mouse.position.ReadValue()))
+                    _rig.Zoom(scroll > 0 ? 0.87f : 1.15f, mouse.position.ReadValue());
+            }
+
+            var pos = p.position.ReadValue();
             if (p.press.wasPressedThisFrame)
             {
-                _pressPos = p.position.ReadValue();
-                _pressing = !OverUi(_pressPos);
+                _pressPos = _lastPos = pos;
+                _pressing = !OverUi(pos);
+                _panning = false;
+            }
+            if (_pressing && p.press.isPressed)
+            {
+                // A drag longer than 12 points pans the map; anything shorter is still a tap.
+                if (!_panning && (pos - _pressPos).magnitude > 12f * _ui) _panning = true;
+                if (_panning) _rig.Pan(pos - _lastPos);
+                _lastPos = pos;
             }
             if (p.press.wasReleasedThisFrame && _pressing)
             {
                 _pressing = false;
-                var pos = p.position.ReadValue();
-                if ((pos - _pressPos).magnitude < 40f * _ui && !OverUi(pos))
+                if (!_panning && allowTap && !OverUi(pos))
                 {
                     _cursorVisible = false;
-                    var world = _cam.ScreenToWorldPoint(new Vector3(pos.x, pos.y, 10f));
-                    OnTap(HexLayout.FromWorld(world));
+                    TapScreen(pos);
                 }
+                _panning = false;
             }
+        }
+
+        /// <summary>Turns a tap into a hex. A tap that misses every unit selects the nearest friendly token within 26 points.</summary>
+        void TapScreen(Vector2 pos)
+        {
+            var world = _cam.ScreenToWorldPoint(new Vector3(pos.x, pos.y, 10f));
+            var hex = HexLayout.FromWorld(world);
+            var state = _session.State;
+            if (state.Map.Contains(hex) && state.UnitAt(hex) == null && !_reachSet.Contains(hex))
+            {
+                Formation best = null;
+                float bestD = 26f * _ui;
+                foreach (var u in state.Units)
+                {
+                    if (!u.OnField || u.Side != _session.PlayerSide) continue;
+                    float d = _rig.ScreenDistance(HexLayout.ToWorld(u.Position), pos);
+                    if (d < bestD) { bestD = d; best = u; }
+                }
+                if (best != null) hex = best.Position;
+            }
+            OnTap(hex);
         }
 
         void HandleGamepad()
@@ -239,19 +356,20 @@ namespace BattleGame.UnityView
                 int col = Mathf.Clamp(_cursor.Col + dc, 0, _def.Width - 1);
                 int row = Mathf.Clamp(_cursor.Row + dr, 0, _def.Height - 1);
                 _cursor = Hex.FromOffset(col, row);
+                _rig.Focus(HexLayout.ToWorld(_cursor));
                 RefreshHighlights();
             }
             if (g.buttonSouth.wasPressedThisFrame) { _cursorVisible = true; OnTap(_cursor); }
             if (g.buttonEast.wasPressedThisFrame) { Deselect(); }
-            if (_selected != null && _screen == Screen.Command)
+            if (_selected != null && _mode == Mode.Command)
             {
                 if (g.buttonNorth.wasPressedThisFrame) Issue(Order.Hold(_selected.Id));
                 if (g.buttonWest.wasPressedThisFrame) { _chargeMode = !_chargeMode; }
             }
             if (g.startButton.wasPressedThisFrame)
             {
-                if (_screen == Screen.Deploy) BeginCommand();
-                else if (_screen == Screen.Command) EndTurn();
+                if (_mode == Mode.Deploy) BeginCommand();
+                else if (_mode == Mode.Command) EndTurn();
             }
         }
 
@@ -269,7 +387,7 @@ namespace BattleGame.UnityView
             var unit = state.UnitAt(h);
             int player = _session.PlayerSide;
 
-            if (_screen == Screen.Deploy)
+            if (_mode == Mode.Deploy)
             {
                 if (_selected != null && (unit == null || unit.Side == player) && unit != _selected)
                 {
@@ -329,6 +447,7 @@ namespace BattleGame.UnityView
             _inspected = null;
             _chargeMode = false;
             _message = "";
+            _rig.Focus(HexLayout.ToWorld(f.Position), 0.25f);
             RefreshHighlights();
         }
 
@@ -351,6 +470,15 @@ namespace BattleGame.UnityView
             else _message = err;
         }
 
+        void ClearSelectedOrder()
+        {
+            if (_selected == null) return;
+            string id = _selected.Id;
+            if (_session.ClearOrder(id)) { UpdateOrderLine(id); _message = _selected.Name + ": order cleared (it will hold)."; }
+            else _message = "No order to clear.";
+            RefreshHighlights();
+        }
+
         string Describe(Order o)
         {
             switch (o.Type)
@@ -366,39 +494,413 @@ namespace BattleGame.UnityView
         {
             _session.BeginBattle();
             foreach (var e in _session.TurnStartEvents) _log.Add(e.Text);
-            _screen = Screen.Command;
+            _mode = Mode.Command;
             _message = "Tap a formation, then tap a hex to move or an enemy to attack. End the turn when ready.";
             Deselect(keepMessage: true);
             SyncTokens(snap: true);
         }
 
+        // ------------------------------------------------------------------ turn replay
+
+        bool Frozen => _paused && !_beatLive;
+        float Speed => Speeds[_speedIdx];
+
         void EndTurn()
         {
-            int turn = _session.State.Turn;
+            var state = _session.State;
+            int turn = state.Turn;
+
+            // EndTurn changes the session's state in place, so the replay starts from a copy taken now.
+            var pre = new Dictionary<string, Snap>();
+            foreach (var f in state.Units) pre[f.Id] = Snap.Of(f);
+            _brokenBefore[0] = state.BrokenPermille(0);
+            _brokenBefore[1] = state.BrokenPermille(1);
+
             var report = _session.EndTurn();
+            // Events after the resolution belong to the next turn's start (scripted events, morale effects).
+            int tail = _session.Phase == BattlePhase.Ended ? 0 : _session.TurnStartEvents.Count;
+
             _log.Clear();
             _log.Add("Turn " + turn);
             foreach (var e in report.Events)
                 if (e.Kind != BattleEventKind.Moved) _log.Add(e.Text);
-            foreach (var l in _orderLines.Values) l.enabled = false;
+
+            foreach (var l in _orderArrows.Values) l.Hide();
             Deselect();
             _inspected = null;
-            _animT = 0f;
-            SyncTokens(snap: false);
-            _screen = Screen.Animating;
+            _message = "";
+
+            _mode = Mode.Replay;
+            StopReplay();
+            _replay = StartCoroutine(PlayTurn(report, pre, tail, turn));
         }
 
-        void FinishTurnAnimation()
+        void StopReplay()
         {
+            if (_replay != null) StopCoroutine(_replay);
+            _replay = null;
+            _paused = _next = _skipBeat = _skipAll = _beatLive = false;
+        }
+
+        void ReplayNext() { _next = true; _skipBeat = true; }
+        void ReplayPause() { _paused = !_paused; }
+        void ReplaySkip() { _skipAll = true; _paused = false; }
+        void ReplaySpeed()
+        {
+            _speedIdx = (_speedIdx + 1) % Speeds.Length;
+            try { PlayerPrefs.SetInt("replaySpeed", _speedIdx); } catch (Exception) { }
+        }
+
+        IEnumerator Tween(float seconds, Action<float> apply)
+        {
+            float t = 0f;
+            while (t < seconds)
+            {
+                if (_skipAll || _skipBeat) break;
+                if (!Frozen) t += Time.deltaTime * Speed;
+                apply(Mathf.Clamp01(t / seconds));
+                yield return null;
+            }
+            apply(1f);
+        }
+
+        IEnumerator BeatStart()
+        {
+            while (_paused && !_next && !_skipAll) yield return null;
+            _next = false;
+            _skipBeat = false;
+            _beatLive = _paused;
+        }
+
+        void BeatEnd()
+        {
+            _next = false;
+            _skipBeat = false;
+            _beatLive = false;
+        }
+
+        void ApplySnap(string id, Snap s)
+        {
+            var t = _tokens[id];
+            bool onField = s.State != FormationState.Destroyed && s.State != FormationState.Fled;
+            t.Root.SetActive(onField);
+            t.SetBodyOffset(Vector3.zero);
+            t.SetBodyScale(1f);
+            t.Position = HexLayout.ToWorld(s.Pos);
+            t.SetFacing(s.Facing);
+            t.SetLetter(s.Type);
+            t.ShowState(s.State);
+            t.ShowStrength(s.Strength, s.StartStrength);
+            t.SetUiRotation(_viewRotation);
+            t.SetRing(Color.clear);
+        }
+
+        Vector3 Up(float amount) => _viewRotation * new Vector3(0, amount, 0);
+
+        string OrderSummary(int side)
+        {
+            int move = 0, attack = 0, charge = 0, hold = 0, withdraw = 0, rally = 0;
+            foreach (var o in _lastOrders)
+            {
+                if (_session.State.Find(o.UnitId)?.Side != side) continue;
+                switch (o.Type)
+                {
+                    case OrderType.Move: move++; break;
+                    case OrderType.Attack: attack++; break;
+                    case OrderType.Charge: charge++; break;
+                    case OrderType.Withdraw: withdraw++; break;
+                    case OrderType.Rally: rally++; break;
+                    default: hold++; break;
+                }
+            }
+            var parts = new List<string>();
+            if (attack > 0) parts.Add(attack + " attack");
+            if (charge > 0) parts.Add(charge + " charge");
+            if (move > 0) parts.Add(move + " advance");
+            if (withdraw > 0) parts.Add(withdraw + " withdraw");
+            if (rally > 0) parts.Add(rally + " rally");
+            if (hold > 0) parts.Add(hold + " hold");
+            return parts.Count == 0 ? "no orders" : string.Join(", ", parts);
+        }
+
+        List<Order> _lastOrders = new List<Order>();
+
+        void ClearReplayArrows()
+        {
+            foreach (var a in _replayArrows) a.Destroy();
+            _replayArrows.Clear();
+        }
+
+        IEnumerator PlayTurn(TurnReport report, Dictionary<string, Snap> pre, int tail, int turn)
+        {
+            var state = _session.State;
+            _run = new Dictionary<string, Snap>(pre);
+            _lastOrders = report.Orders;
+            _moraleShown = false;
+            foreach (var kv in pre) ApplySnap(kv.Key, kv.Value);
+            _fx.ClearFloaters();
+
+            // Beat 1: everyone's orders at once, with the whole field in view.
+            yield return BeatStart();
+            _rig.FitAll();
+            int player = _session.PlayerSide;
+            _banner = "TURN " + turn + " ORDERS\n" + _def.Sides[1 - player].Name + ": " + OrderSummary(1 - player) +
+                      "\nYou: " + OrderSummary(player);
+            ClearReplayArrows();
+            foreach (var o in report.Orders)
+            {
+                if (!pre.TryGetValue(o.UnitId, out var fromSnap)) continue;
+                var unit = state.Find(o.UnitId);
+                Hex? to = null;
+                float width = 0.1f;
+                if (o.Type == OrderType.Move && o.Destination != fromSnap.Pos) to = o.Destination;
+                else if ((o.Type == OrderType.Attack || o.Type == OrderType.Charge) && o.TargetId != null && pre.TryGetValue(o.TargetId, out var tgt))
+                {
+                    to = tgt.Pos;
+                    width = o.Type == OrderType.Charge ? 0.2f : 0.15f;
+                }
+                if (to == null) continue;
+                bool mine = unit.Side == player;
+                Color c = UnitToken.SideColors[unit.Side];
+                if (!mine) c = Color.Lerp(c, Color.white, 0.15f);
+                var arrow = new OrderArrow(_lineRoot, _mat, "Replay " + o.UnitId);
+                arrow.Show(HexLayout.ToWorld(fromSnap.Pos, -0.3f), HexLayout.ToWorld(to.Value, -0.3f), c, width);
+                _replayArrows.Add(arrow);
+            }
+            yield return Tween(2.2f, _ => { });
+            ClearReplayArrows();
+            BeatEnd();
+
+            int mainCount = report.Events.Count - tail;
+            for (int i = 0; i < report.Events.Count; i++)
+            {
+                if (i == mainCount && tail > 0)
+                {
+                    yield return BeatStart();
+                    _banner = "TURN " + (turn + 1) + " BEGINS";
+                    yield return Tween(0.8f, _ => { });
+                    BeatEnd();
+                }
+                var ev = report.Events[i];
+                yield return BeatStart();
+                yield return HandleEvent(ev, turn);
+                BeatEnd();
+            }
+
+            // Final check: the running copy must end where the session is.
+            FinishReplay();
+        }
+
+        IEnumerator HandleEvent(BattleEvent ev, int turn)
+        {
+            UnitToken tok = ev.UnitId != null && _tokens.TryGetValue(ev.UnitId, out var t0) ? t0 : null;
+            var unit = ev.UnitId != null ? _session.State.Find(ev.UnitId) : null;
+            if (ev.Text != null) _banner = ev.Text;
+
+            switch (ev.Kind)
+            {
+                case BattleEventKind.Moved:
+                {
+                    if (tok == null) yield break;
+                    var run = _run[ev.UnitId];
+                    if (run.State == FormationState.Routing) yield return MoraleBanner();
+                    var a = tok.Position;
+                    var b = HexLayout.ToWorld(ev.To, -0.1f);
+                    tok.FaceTowards(b - a);
+                    _rig.Focus(b);
+                    float dur = Mathf.Clamp(0.28f * ev.From.DistanceTo(ev.To), 0.3f, 0.9f);
+                    yield return Tween(dur, p => tok.Position = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, p)));
+                    run.Pos = ev.To;
+                    _run[ev.UnitId] = run;
+                    yield return Tween(0.12f, _ => { });
+                    break;
+                }
+                case BattleEventKind.Attacked:
+                {
+                    if (tok == null || !_tokens.TryGetValue(ev.OtherId, out var def)) yield break;
+                    var a = tok.Position;
+                    var d = def.Position;
+                    var dir = d - a; dir.z = 0;
+                    dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.up;
+                    tok.FaceTowards(dir);
+                    _rig.Focus((a + d) / 2f);
+                    bool hit = false;
+                    float reach = ev.Charge ? 1.15f : ev.Ranged ? 0.25f : 0.8f;
+                    yield return Tween(ev.Charge ? 0.3f : 0.4f, p =>
+                    {
+                        tok.SetBodyOffset(dir * reach * Mathf.Sin(Mathf.PI * p));
+                        if (p >= 0.5f && !hit)
+                        {
+                            hit = true;
+                            ApplyAttackImpact(ev, tok, def, d, a);
+                        }
+                        if (hit && p < 1f) def.SetBodyOffset(UnityEngine.Random.insideUnitCircle * 0.1f);
+                        else if (p >= 1f) { def.SetBodyOffset(Vector3.zero); def.SetRing(Color.clear); }
+                    });
+                    tok.SetBodyOffset(Vector3.zero);
+                    yield return Tween(0.55f, _ => { });
+                    break;
+                }
+                case BattleEventKind.Shaken:
+                case BattleEventKind.Routed:
+                case BattleEventKind.Rallied:
+                {
+                    if (tok == null) yield break;
+                    var run = _run[ev.UnitId];
+                    run.State = ev.Kind == BattleEventKind.Shaken ? FormationState.Shaken :
+                                ev.Kind == BattleEventKind.Routed ? FormationState.Routing : FormationState.Ready;
+                    _run[ev.UnitId] = run;
+                    tok.ShowState(run.State);
+                    _rig.Focus(tok.Position);
+                    string word = ev.Kind == BattleEventKind.Shaken ? "SHAKEN" : ev.Kind == BattleEventKind.Routed ? "ROUTED!" : "RALLIED";
+                    var col = ev.Kind == BattleEventKind.Rallied ? new Color(0.45f, 0.95f, 0.5f) : ev.Kind == BattleEventKind.Routed ? Color.white : new Color(1f, 0.85f, 0.25f);
+                    Pop(tok.Position + Up(1.0f), word, col, 0.1f);
+                    yield return Wobble(tok, ev.Kind == BattleEventKind.Rallied ? 0.05f : 0.12f, 0.35f);
+                    yield return Tween(0.4f, _ => { });
+                    break;
+                }
+                case BattleEventKind.Surrounded:
+                {
+                    if (tok == null) yield break;
+                    yield return MoraleBanner();
+                    _banner = ev.Text;
+                    _rig.Focus(tok.Position);
+                    Pop(tok.Position + Up(1.0f), "SURROUNDED", new Color(1f, 0.35f, 0.25f), 0.09f);
+                    yield return Wobble(tok, 0.08f, 0.3f);
+                    yield return Tween(0.4f, _ => { });
+                    break;
+                }
+                case BattleEventKind.CutDown:
+                {
+                    if (tok == null) yield break;
+                    yield return MoraleBanner();
+                    _banner = ev.Text;
+                    var run = _run[ev.UnitId];
+                    run.Strength = Mathf.Max(0, run.Strength - ev.DefenderLosses);
+                    _run[ev.UnitId] = run;
+                    tok.ShowStrength(run.Strength, run.StartStrength);
+                    _rig.Focus(tok.Position);
+                    Pop(tok.Position + Up(1.0f), "-" + ev.DefenderLosses, new Color(1f, 0.3f, 0.25f), 0.13f);
+                    Pop(tok.Position + Up(1.75f), "CUT DOWN", new Color(1f, 0.55f, 0.2f), 0.07f);
+                    yield return Wobble(tok, 0.14f, 0.4f);
+                    yield return Tween(0.4f, _ => { });
+                    break;
+                }
+                case BattleEventKind.Fled:
+                {
+                    if (tok == null) yield break;
+                    yield return MoraleBanner();
+                    var run = _run[ev.UnitId];
+                    // The unit leaves through its own side's home edge: north is the top row, which is world +y.
+                    var dirOut = _def.Sides[unit.Side].HomeEdge == "north" ? Vector3.up : Vector3.down;
+                    var a = tok.Position;
+                    var edge = HexLayout.ToWorld(ev.From) + dirOut * (HexLayout.Size * 0.87f);
+                    _rig.Focus(edge);
+                    Pop(a + Up(1.0f), "ESCAPED", new Color(0.8f, 0.9f, 1f), 0.09f);
+                    tok.FaceTowards(dirOut);
+                    var b = a + dirOut * 2.4f;
+                    yield return Tween(0.8f, p =>
+                    {
+                        tok.Position = Vector3.Lerp(a, b, p * p);
+                        tok.SetBodyScale(1f - 0.5f * p);
+                    });
+                    tok.Root.SetActive(false);
+                    tok.SetBodyScale(1f);
+                    run.State = FormationState.Fled;
+                    _run[ev.UnitId] = run;
+                    _fx.AddEscaped(edge, dirOut, turn, "Escaped: " + unit.Name + " (" + run.Strength + ")", UnitToken.SideColors[unit.Side]);
+                    yield return Tween(0.35f, _ => { });
+                    break;
+                }
+                case BattleEventKind.Destroyed:
+                {
+                    if (tok == null) yield break;
+                    var run = _run[ev.UnitId];
+                    _rig.Focus(tok.Position);
+                    Pop(tok.Position + Up(1.0f), "DESTROYED", new Color(1f, 0.3f, 0.25f), 0.1f);
+                    var pos = tok.Position;
+                    yield return Tween(0.7f, p =>
+                    {
+                        tok.SetBodyOffset(p < 0.5f ? UnityEngine.Random.insideUnitCircle * 0.12f : Vector3.zero);
+                        tok.SetBodyScale(p < 0.5f ? 1f : 1f - (p - 0.5f) * 2f);
+                    });
+                    tok.Root.SetActive(false);
+                    tok.SetBodyScale(1f);
+                    tok.SetBodyOffset(Vector3.zero);
+                    run.State = FormationState.Destroyed;
+                    run.Strength = 0;
+                    _run[ev.UnitId] = run;
+                    _fx.AddFallen(pos, turn, UnitToken.Letter(run.Type));
+                    yield return Tween(0.4f, _ => { });
+                    break;
+                }
+                case BattleEventKind.BattleEnded:
+                    yield return Tween(1.5f, _ => { });
+                    break;
+                default: // Message: scripted historical event, held long enough to read.
+                    yield return Tween(2.6f, _ => { });
+                    break;
+            }
+        }
+
+        void ApplyAttackImpact(BattleEvent ev, UnitToken att, UnitToken def, Vector3 defPos, Vector3 attPos)
+        {
+            var d = _run[ev.OtherId];
+            d.Strength = Mathf.Max(0, d.Strength - ev.DefenderLosses);
+            _run[ev.OtherId] = d;
+            def.ShowStrength(d.Strength, d.StartStrength);
+            var a = _run[ev.UnitId];
+            a.Strength = Mathf.Max(0, a.Strength - ev.AttackerLosses);
+            _run[ev.UnitId] = a;
+            att.ShowStrength(a.Strength, a.StartStrength);
+            def.SetRing(Color.white);
+
+            Pop(defPos + Up(1.0f), "-" + ev.DefenderLosses, new Color(1f, 0.3f, 0.25f), 0.14f);
+            if (ev.AttackerLosses > 0) Pop(attPos + Up(1.0f), "-" + ev.AttackerLosses, new Color(1f, 0.65f, 0.25f), 0.09f);
+            string badge = null;
+            Color bc = Color.white;
+            if (ev.Position == AttackPosition.Rear) { badge = "REAR!"; bc = new Color(1f, 0.4f, 0.1f); }
+            else if (ev.Position == AttackPosition.Flank) { badge = "FLANK!"; bc = new Color(1f, 0.62f, 0.15f); }
+            else if (ev.Charge) { badge = "CHARGE"; bc = new Color(1f, 0.75f, 0.35f); }
+            else if (ev.Ranged) { badge = "VOLLEY"; bc = new Color(0.85f, 0.9f, 1f); }
+            if (badge != null) Pop(attPos + Up(1.75f), badge, bc, 0.09f);
+        }
+
+        void Pop(Vector3 world, string text, Color color, float size)
+        {
+            if (_skipAll) return;
+            _fx.Float(world, text, color, size);
+        }
+
+        IEnumerator Wobble(UnitToken tok, float amount, float seconds)
+        {
+            yield return Tween(seconds, p => tok.SetBodyOffset(p < 1f ? (Vector3)(UnityEngine.Random.insideUnitCircle * amount * (1f - p)) : Vector3.zero));
+        }
+
+        IEnumerator MoraleBanner()
+        {
+            if (_moraleShown) yield break;
+            _moraleShown = true;
+            _banner = "MORALE PHASE\nBeaten units break, flee or are cut down.";
+            yield return Tween(1.0f, _ => { });
+        }
+
+        void FinishReplay()
+        {
+            _replay = null;
+            _paused = _next = _skipBeat = _skipAll = _beatLive = false;
+            _fx.ClearFloaters();
+            ClearReplayArrows();
             SyncTokens(snap: true);
+            _banner = "";
             if (_session.Phase == BattlePhase.Ended)
             {
                 _result = _session.GetResult();
-                _screen = Screen.Result;
+                _mode = Mode.Result;
             }
             else
             {
-                _screen = Screen.Command;
+                _mode = Mode.Command;
                 _message = "";
             }
             RefreshHighlights();
@@ -415,11 +917,12 @@ namespace BattleGame.UnityView
         void RefreshHighlights()
         {
             foreach (var kv in _tiles) MeshFactory.SetColor(kv.Value, _tileColors[kv.Key]);
+            _reachSet.Clear();
             if (_session == null) return;
             foreach (var t in _tokens.Values) t.SetRing(Color.clear);
             var state = _session.State;
 
-            if (_screen == Screen.Deploy)
+            if (_mode == Mode.Deploy)
             {
                 var zone = _def.Sides[_session.PlayerSide].Deployment;
                 foreach (var kv in _tiles)
@@ -429,7 +932,10 @@ namespace BattleGame.UnityView
             {
                 var reach = Pathfinder.Reachable(state, _selected, treatAsEmpty: PlannedVacated(_selected));
                 foreach (var r in reach)
+                {
+                    _reachSet.Add(r.Hex);
                     if (_tiles.TryGetValue(r.Hex, out var mesh)) MeshFactory.SetColor(mesh, Color.Lerp(_tileColors[r.Hex], Color.white, 0.35f));
+                }
                 foreach (var e in state.Units)
                     if (e.Side != _selected.Side && e.OnField && Tactics.BestAttackHex(state, _selected, e, reach, out _))
                         _tokens[e.Id].SetRing(new Color(0.95f, 0.2f, 0.15f));
@@ -443,42 +949,32 @@ namespace BattleGame.UnityView
         {
             var order = _session.PendingOrder(unitId);
             var unit = _session.State.Find(unitId);
-            if (!_orderLines.TryGetValue(unitId, out var line))
+            if (!_orderArrows.TryGetValue(unitId, out var arrow))
             {
-                var go = new GameObject("Order " + unitId);
-                go.transform.SetParent(_lineRoot, false);
-                line = go.AddComponent<LineRenderer>();
-                line.sharedMaterial = _mat;
-                line.positionCount = 2;
-                line.widthMultiplier = 0.1f;
-                line.useWorldSpace = true;
-                _orderLines[unitId] = line;
+                arrow = new OrderArrow(_lineRoot, _mat, "Order " + unitId);
+                _orderArrows[unitId] = arrow;
             }
             if (order == null || (order.Type != OrderType.Move && order.Type != OrderType.Attack && order.Type != OrderType.Charge))
             {
-                line.enabled = false;
+                arrow.Hide();
                 return;
             }
             Hex to = order.Type == OrderType.Move ? order.Destination : _session.State.Find(order.TargetId).Position;
-            Color c = order.Type == OrderType.Move ? new Color(1f, 1f, 1f, 0.85f) : order.Type == OrderType.Charge ? new Color(1f, 0.45f, 0.1f) : new Color(1f, 0.2f, 0.2f);
-            line.startColor = line.endColor = c;
-            line.SetPosition(0, HexLayout.ToWorld(unit.Position, -0.3f));
-            line.SetPosition(1, HexLayout.ToWorld(to, -0.3f));
-            line.enabled = true;
+            Color c = order.Type == OrderType.Move ? new Color(1f, 1f, 1f, 0.9f) : order.Type == OrderType.Charge ? new Color(1f, 0.45f, 0.1f) : new Color(1f, 0.2f, 0.2f);
+            arrow.Show(HexLayout.ToWorld(unit.Position, -0.3f), HexLayout.ToWorld(to, -0.3f), c, order.Type == OrderType.Charge ? 0.2f : 0.13f);
         }
 
-        // ------------------------------------------------------------------ UI (IMGUI for the prototype)
+        // ------------------------------------------------------------------ UI (IMGUI until the UI Toolkit rebuild)
 
         void SetupStyles()
         {
-            float dpi = UnityEngine.Screen.dpi;
-            _ui = dpi > 0 ? Mathf.Max(1f, dpi / 160f) : UnityEngine.Screen.height / 720f;
-            _ui = Mathf.Clamp(_ui, 1f, 4f);
+            _ui = CameraRig.PixelsPerPoint;
             if (_button != null && Mathf.Approximately(_button.fontSize, Mathf.RoundToInt(17 * _ui))) return;
             _button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(17 * _ui), wordWrap = true };
             _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16 * _ui), wordWrap = true, richText = true };
             _small = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(13 * _ui) };
             _title = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(28 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _banner2 = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(19 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             _box = new GUIStyle(GUI.skin.box);
         }
 
@@ -501,7 +997,7 @@ namespace BattleGame.UnityView
             if (Event.current.type == EventType.Layout) { _uiRects.Clear(); _uiRects.AddRange(_uiRectsNext); _uiRectsNext.Clear(); }
 
             float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height;
-            float pad = 8 * _ui, btnH = Mathf.Max(44 * _ui, 44f);
+            float pad = 8 * _ui, btnH = 44f * _ui;
 
             if (_loadError != null)
             {
@@ -509,10 +1005,10 @@ namespace BattleGame.UnityView
                 return;
             }
 
-            switch (_screen)
+            switch (_mode)
             {
-                case Screen.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
-                case Screen.Result: DrawResult(w, h, pad, btnH); break;
+                case Mode.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
+                case Mode.Result: DrawResult(w, h, pad, btnH); break;
                 default: DrawBattleHud(w, h, pad, btnH); break;
             }
         }
@@ -553,17 +1049,34 @@ namespace BattleGame.UnityView
         void DrawBattleHud(float w, float h, float pad, float btnH)
         {
             var state = _session.State;
-            // Top bar: turn and army status.
+            bool replay = _mode == Mode.Replay;
+
+            // Top bar: turn, phase and army status. During the replay it shows the start-of-turn figures, so the result is not given away.
             var top = new Rect(0, 0, w, btnH + pad * 2);
             Panel(top);
-            string phase = _screen == Screen.Deploy ? "Deployment" : "Turn " + Mathf.Min(state.Turn, _def.MaxTurns) + " of " + _def.MaxTurns;
-            string status = phase + "    " + _def.Sides[0].Name + " broken " + state.BrokenPermille(0) / 10 + "%    " +
-                            _def.Sides[1].Name + " broken " + state.BrokenPermille(1) / 10 + "%    You: " + _def.Sides[_session.PlayerSide].Name;
+            string phase = _mode == Mode.Deploy ? "Deployment" : replay ? "Turn " + Mathf.Min(state.Turn - 1, _def.MaxTurns) + ": resolving"
+                         : "Turn " + Mathf.Min(state.Turn, _def.MaxTurns) + " of " + _def.MaxTurns + ": your orders";
+            int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
+            string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
+                            _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
             GUI.Label(new Rect(pad, pad, w - btnH * 4, btnH), status, _label);
 
             var endRect = new Rect(w - btnH * 3.2f - pad, pad, btnH * 3.2f, btnH);
-            if (_screen == Screen.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
-            else if (_screen == Screen.Command) { if (Button(endRect, "End turn")) EndTurn(); }
+            if (_mode == Mode.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
+            else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) EndTurn(); }
+
+            // Camera buttons on the right edge.
+            float zb = btnH;
+            float zx = w - zb - pad, zy = top.height + pad;
+            if (Button(new Rect(zx, zy, zb, zb), "+")) _rig.ZoomStep(0.8f);
+            if (Button(new Rect(zx, zy + zb + pad, zb, zb), "-")) _rig.ZoomStep(1.25f);
+            if (Button(new Rect(zx, zy + (zb + pad) * 2, zb, zb), "Fit")) _rig.FitAll();
+
+            if (replay)
+            {
+                DrawReplayControls(w, h, pad, btnH);
+                return;
+            }
 
             // Combat log, tap to expand.
             if (_log.Count > 0)
@@ -578,10 +1091,13 @@ namespace BattleGame.UnityView
                 if (GUI.Button(logRect, GUIContent.none, GUIStyle.none)) _logExpanded = !_logExpanded;
             }
 
-            // Bottom bar: the selected or inspected formation, and order buttons.
-            var bottom = new Rect(0, h - btnH * 2 - pad * 3, w, btnH * 2 + pad * 3);
-            Panel(bottom);
+            // Bottom bar: the selected or inspected formation, and order buttons. Only drawn when it has something to say.
             var shown = _selected ?? _inspected;
+            if (shown == null && string.IsNullOrEmpty(_message) && !_chargeMode) return;
+            bool hasButtons = _mode == Mode.Command && _selected != null;
+            float barH = hasButtons ? btnH * 2 + pad * 3 : btnH + pad * 2;
+            var bottom = new Rect(0, h - barH, w, barH);
+            Panel(bottom);
             string info = shown == null ? _message :
                 shown.Name + " (" + TypeName(shown.Type) + ")   " + shown.Strength + " men   morale " + shown.Morale + "   " + shown.State +
                 (_session.PendingOrder(shown.Id) != null ? "   order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
@@ -589,9 +1105,9 @@ namespace BattleGame.UnityView
             if (_chargeMode) info = "Charge: tap the enemy to charge.";
             GUI.Label(new Rect(pad, bottom.y + pad, w - pad * 2, btnH), info, _label);
 
-            if (_screen == Screen.Command && _selected != null)
+            if (hasButtons)
             {
-                float bw = Mathf.Min(btnH * 3f, (w - pad * 6) / 5f);
+                float bw = Mathf.Min(btnH * 3f, (w - pad * 7) / 6f);
                 float y = bottom.y + btnH + pad * 2;
                 float x = pad;
                 if (Button(new Rect(x, y, bw, btnH), "Hold")) Issue(Order.Hold(_selected.Id));
@@ -602,8 +1118,36 @@ namespace BattleGame.UnityView
                 x += bw + pad;
                 if (Button(new Rect(x, y, bw, btnH), "Rally")) Issue(Order.Rally(_selected.Id));
                 x += bw + pad;
+                if (Button(new Rect(x, y, bw, btnH), "Clear order")) ClearSelectedOrder();
+                x += bw + pad;
                 if (Button(new Rect(x, y, bw, btnH), "Cancel")) Deselect();
             }
+        }
+
+        void DrawReplayControls(float w, float h, float pad, float btnH)
+        {
+            // What is happening now, in words.
+            if (!string.IsNullOrEmpty(_banner))
+            {
+                int lines = _banner.Split('\n').Length;
+                float bh = (lines * 26 + 14) * _ui;
+                var br = new Rect(w * 0.15f, btnH + pad * 3, w * 0.7f, bh);
+                Panel(br);
+                GUI.Label(new Rect(br.x + pad, br.y + 4 * _ui, br.width - pad * 2, br.height - 8 * _ui), _banner, _banner2);
+            }
+
+            float bw = Mathf.Min(btnH * 3.2f, (w - pad * 6) / 4f);
+            float total = bw * 4 + pad * 3;
+            float x = (w - total) / 2f;
+            float y = h - btnH - pad;
+            Panel(new Rect(x - pad, y - pad, total + pad * 2, btnH + pad * 2));
+            if (Button(new Rect(x, y, bw, btnH), _paused ? "Play" : "Pause")) ReplayPause();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Next")) ReplayNext();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Speed " + Speeds[_speedIdx] + "x")) ReplaySpeed();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Skip >>")) ReplaySkip();
         }
 
         static string TypeName(UnitType t)
@@ -635,7 +1179,7 @@ namespace BattleGame.UnityView
             GUILayout.Label("What actually happened", _label);
             GUILayout.Label(_def.HistorySummary, _small);
             GUILayout.EndScrollView();
-            if (GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _screen = Screen.SideSelect; _scroll = Vector2.zero; }
+            if (GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
             GUILayout.EndArea();
         }
     }
