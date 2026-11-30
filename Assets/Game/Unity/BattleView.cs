@@ -26,7 +26,8 @@ namespace BattleGame.UnityView
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("BattleView").AddComponent<BattleView>();
         }
 
-        enum Mode { SideSelect, Deploy, Command, Replay, Result }
+        enum Mode { Title, SideSelect, Deploy, Command, Replay, Result }
+        enum MenuPage { Main, Settings, Credits }
 
         /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
         struct Snap
@@ -41,7 +42,10 @@ namespace BattleGame.UnityView
         const string BattleId = "cannae";
         static readonly float[] Speeds = { 1f, 2f, 4f };
 
-        Mode _mode = Mode.SideSelect;
+        Mode _mode = Mode.Title;
+        MenuPage _page = MenuPage.Main;
+        bool _confirmLeave;
+        Rect _safe;
         BattleDefinition _def;
         string _loadError;
         BattleSession _session;
@@ -980,13 +984,13 @@ namespace BattleGame.UnityView
 
         bool Button(Rect r, string text)
         {
-            _uiRectsNext.Add(r);
+            _uiRectsNext.Add(new Rect(r.x + _safe.x, r.y + _safe.y, r.width, r.height));
             return GUI.Button(r, text, _button);
         }
 
         void Panel(Rect r)
         {
-            _uiRectsNext.Add(r);
+            _uiRectsNext.Add(new Rect(r.x + _safe.x, r.y + _safe.y, r.width, r.height));
             GUI.Box(r, GUIContent.none, _box);
             GUI.Box(r, GUIContent.none, _box);
         }
@@ -996,21 +1000,87 @@ namespace BattleGame.UnityView
             SetupStyles();
             if (Event.current.type == EventType.Layout) { _uiRects.Clear(); _uiRects.AddRange(_uiRectsNext); _uiRectsNext.Clear(); }
 
-            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height;
+            // Keep every control inside the safe area (notch, rounded corners, home bar). Desktop: the whole window.
+            var sa = UnityEngine.Screen.safeArea;
+            _safe = new Rect(sa.x, UnityEngine.Screen.height - sa.yMax, sa.width, sa.height);
+            float w = _safe.width, h = _safe.height;
             float pad = 8 * _ui, btnH = 44f * _ui;
 
+            GUI.BeginGroup(_safe);
             if (_loadError != null)
             {
                 GUI.Label(new Rect(pad, pad, w - 2 * pad, h - 2 * pad), _loadError, _label);
-                return;
             }
-
-            switch (_mode)
+            else
             {
-                case Mode.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
-                case Mode.Result: DrawResult(w, h, pad, btnH); break;
-                default: DrawBattleHud(w, h, pad, btnH); break;
+                switch (_mode)
+                {
+                    case Mode.Title: DrawTitle(w, h, pad, btnH); break;
+                    case Mode.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
+                    case Mode.Result: DrawResult(w, h, pad, btnH); break;
+                    default: DrawBattleHud(w, h, pad, btnH); break;
+                }
+                if (_confirmLeave && _mode != Mode.Title && _mode != Mode.SideSelect) DrawLeaveConfirm(w, h, pad, btnH);
             }
+            GUI.EndGroup();
+        }
+
+        void DrawLeaveConfirm(float w, float h, float pad, float btnH)
+        {
+            Panel(new Rect(0, 0, w, h));
+            float pw = Mathf.Min(w * 0.6f, 520 * _ui), ph = btnH * 3.2f + pad * 4;
+            var r = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
+            Panel(r);
+            GUI.Label(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, btnH * 1.8f), "Leave this battle? Your progress will be lost.", _banner2);
+            float bw = (r.width - pad * 3) / 2f;
+            if (Button(new Rect(r.x + pad, r.yMax - btnH - pad, bw, btnH), "Stay")) _confirmLeave = false;
+            if (Button(new Rect(r.x + pad * 2 + bw, r.yMax - btnH - pad, bw, btnH), "Leave"))
+            {
+                _confirmLeave = false;
+                StopReplay();
+                _mode = Mode.Title;
+                _page = MenuPage.Main;
+            }
+        }
+
+        void DrawTitle(float w, float h, float pad, float btnH)
+        {
+            float pw = Mathf.Min(w * 0.6f, 560 * _ui);
+            var panel = new Rect((w - pw) / 2f, h * 0.1f, pw, h * 0.8f);
+            Panel(panel);
+            GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
+            if (_page == MenuPage.Main)
+            {
+                GUILayout.FlexibleSpace();
+                GUILayout.Label("REFOUGHT", _title);
+                GUILayout.Label("Refight history. Beat the real commander.", _banner2);
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Play: Battle of Cannae", _button, GUILayout.Height(btnH * 1.4f))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+                GUILayout.Space(pad);
+                if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
+                GUILayout.Space(pad);
+                if (GUILayout.Button("Credits", _button, GUILayout.Height(btnH))) _page = MenuPage.Credits;
+                GUILayout.FlexibleSpace();
+            }
+            else if (_page == MenuPage.Settings)
+            {
+                GUILayout.Label("Settings", _title);
+                GUILayout.Space(pad);
+                _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier enemy)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+                GUILayout.Space(pad);
+                if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, GUILayout.Height(btnH))) ReplaySpeed();
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+            }
+            else
+            {
+                GUILayout.Label("Credits", _title);
+                GUILayout.Space(pad);
+                GUILayout.Label("Refought is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.", _label);
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+            }
+            GUILayout.EndArea();
         }
 
         void DrawSideSelect(float w, float h, float pad, float btnH)
@@ -1032,6 +1102,7 @@ namespace BattleGame.UnityView
             GUILayout.EndScrollView();
             GUILayout.Space(pad);
             _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            if (GUILayout.Button("< Back to menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.BeginHorizontal();
             for (int s = 0; s < 2; s++)
                 if (GUILayout.Button("Command " + _def.Sides[s].Name, _button, GUILayout.Height(btnH * 1.3f))) StartBattle(s);
@@ -1059,8 +1130,10 @@ namespace BattleGame.UnityView
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
                             _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
-            GUI.Label(new Rect(pad, pad, w - btnH * 4, btnH), status, _label);
+            GUI.Label(new Rect(pad, pad, w - btnH * 6.5f, btnH), status, _label);
 
+            var menuRect = new Rect(w - btnH * 3.2f - btnH * 1.6f - pad * 2, pad, btnH * 1.6f, btnH);
+            if (!replay && Button(menuRect, "Menu")) _confirmLeave = true;
             var endRect = new Rect(w - btnH * 3.2f - pad, pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
             else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) EndTurn(); }
@@ -1179,7 +1252,10 @@ namespace BattleGame.UnityView
             GUILayout.Label("What actually happened", _label);
             GUILayout.Label(_def.HistorySummary, _small);
             GUILayout.EndScrollView();
+            GUILayout.BeginHorizontal();
             if (GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
     }
