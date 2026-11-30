@@ -110,7 +110,7 @@ namespace BattleGame.UnityView
             if (_cam == null) _cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
             _cam.orthographic = true;
             _cam.clearFlags = CameraClearFlags.SolidColor;
-            _cam.backgroundColor = new Color(0.12f, 0.13f, 0.11f);
+            _cam.backgroundColor = ArtKit.Table;
             _cam.nearClipPlane = 0.1f;
             _cam.farClipPlane = 50f;
             _rig = new CameraRig(_cam);
@@ -139,30 +139,23 @@ namespace BattleGame.UnityView
                 for (int col = 0; col < _def.Width; col++)
                 {
                     var h = Hex.FromOffset(col, row);
-                    var color = TerrainColor(_def.TerrainAt(col, row));
-                    var mesh = MeshFactory.Hexagon(HexLayout.Size * 0.95f, color);
-                    MeshFactory.Create("Hex " + h, _mapRoot, mesh, _mat, HexLayout.ToWorld(h, 0.5f));
+                    // Transparent overlay hexes: used only to tint reachable and selected hexes over the painted map.
+                    var mesh = MeshFactory.Hexagon(HexLayout.Size * 0.97f, Color.clear);
+                    MeshFactory.Create("Hex " + h, _mapRoot, mesh, _mat, HexLayout.ToWorld(h, 0.3f));
                     _tiles[h] = mesh;
-                    _tileColors[h] = color;
+                    _tileColors[h] = Color.clear;
                     var p = HexLayout.ToWorld(h);
                     min = Vector3.Min(min, p);
                     max = Vector3.Max(max, p);
                 }
             _cursor = Hex.FromOffset(_def.Width / 2, _def.Height / 2);
             _rig.Configure(min, max, Quaternion.identity);
-        }
 
-        static Color TerrainColor(Terrain t)
-        {
-            switch (t)
-            {
-                case Terrain.Forest: return new Color(0.24f, 0.42f, 0.24f);
-                case Terrain.Hill: return new Color(0.64f, 0.55f, 0.38f);
-                case Terrain.River: return new Color(0.28f, 0.48f, 0.78f);
-                case Terrain.Marsh: return new Color(0.38f, 0.50f, 0.44f);
-                case Terrain.Road: return new Color(0.72f, 0.66f, 0.52f);
-                default: return new Color(0.58f, 0.67f, 0.40f);
-            }
+            // The painted board: wooden table, painted parchment map, thin ink hex lines.
+            var table = MeshFactory.Create("Table", _mapRoot, ArtKit.QuadMesh(Rect.MinMaxRect(-80f, -80f, 80f, 80f), Color.white, 26f), ArtKit.TableMaterial(), new Vector3(0, 0, 0.9f));
+            var tex = ArtKit.BuildMapTexture(_def, min, max, out var rect);
+            MeshFactory.Create("Painted map", _mapRoot, ArtKit.QuadMesh(rect, Color.white), ArtKit.TextureMaterial(tex), new Vector3(0, 0, 0.6f));
+            MeshFactory.Create("Hex lines", _mapRoot, ArtKit.HexInkMesh(_def, 0.035f, new Color(ArtKit.Ink.r, ArtKit.Ink.g, ArtKit.Ink.b, 0.42f)), _mat, new Vector3(0, 0, 0.5f));
         }
 
         void StartBattle(int side)
@@ -930,7 +923,7 @@ namespace BattleGame.UnityView
             {
                 var zone = _def.Sides[_session.PlayerSide].Deployment;
                 foreach (var kv in _tiles)
-                    if (zone.Contains(kv.Key)) MeshFactory.SetColor(kv.Value, Color.Lerp(_tileColors[kv.Key], Color.white, 0.25f));
+                    if (zone.Contains(kv.Key)) MeshFactory.SetColor(kv.Value, new Color(1f, 0.95f, 0.55f, 0.30f));
             }
             else if (_selected != null && _selected.OnField)
             {
@@ -938,7 +931,7 @@ namespace BattleGame.UnityView
                 foreach (var r in reach)
                 {
                     _reachSet.Add(r.Hex);
-                    if (_tiles.TryGetValue(r.Hex, out var mesh)) MeshFactory.SetColor(mesh, Color.Lerp(_tileColors[r.Hex], Color.white, 0.35f));
+                    if (_tiles.TryGetValue(r.Hex, out var mesh)) MeshFactory.SetColor(mesh, new Color(1f, 1f, 0.85f, 0.42f));
                 }
                 foreach (var e in state.Units)
                     if (e.Side != _selected.Side && e.OnField && Tactics.BestAttackHex(state, _selected, e, reach, out _))
@@ -946,7 +939,7 @@ namespace BattleGame.UnityView
             }
             if (_selected != null) _tokens[_selected.Id].SetRing(new Color(1f, 0.92f, 0.2f));
             if (_inspected != null && _tokens.TryGetValue(_inspected.Id, out var it)) it.SetRing(new Color(0.8f, 0.8f, 0.8f));
-            if (_cursorVisible && _tiles.TryGetValue(_cursor, out var cm)) MeshFactory.SetColor(cm, new Color(1f, 1f, 0.6f));
+            if (_cursorVisible && _tiles.TryGetValue(_cursor, out var cm)) MeshFactory.SetColor(cm, new Color(1f, 1f, 0.6f, 0.55f));
         }
 
         void UpdateOrderLine(string unitId)
@@ -980,6 +973,7 @@ namespace BattleGame.UnityView
             _title = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(28 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             _banner2 = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(19 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             _box = new GUIStyle(GUI.skin.box);
+            ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2);
         }
 
         bool Button(Rect r, string text)
@@ -991,7 +985,6 @@ namespace BattleGame.UnityView
         void Panel(Rect r)
         {
             _uiRectsNext.Add(new Rect(r.x + _safe.x, r.y + _safe.y, r.width, r.height));
-            GUI.Box(r, GUIContent.none, _box);
             GUI.Box(r, GUIContent.none, _box);
         }
 
@@ -1027,7 +1020,12 @@ namespace BattleGame.UnityView
 
         void DrawLeaveConfirm(float w, float h, float pad, float btnH)
         {
-            Panel(new Rect(0, 0, w, h));
+            var dim = new Rect(0, 0, w, h);
+            _uiRectsNext.Add(new Rect(dim.x + _safe.x, dim.y + _safe.y, dim.width, dim.height));
+            var oldCol = GUI.color;
+            GUI.color = new Color(0, 0, 0, 0.55f);
+            GUI.DrawTexture(dim, Texture2D.whiteTexture);
+            GUI.color = oldCol;
             float pw = Mathf.Min(w * 0.6f, 520 * _ui), ph = btnH * 3.2f + pad * 4;
             var r = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
             Panel(r);

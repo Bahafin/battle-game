@@ -21,8 +21,10 @@ namespace BattleGame.UnityView
         readonly Transform _barFill;
         readonly Mesh _barFillMesh;
         readonly TextMesh _label;
+        readonly MeshRenderer _iconRenderer;
         readonly TextMesh _state;
         readonly TextMesh _stateShadow;
+        readonly TextMesh _stateShadow2;
         readonly Color _sideColor;
 
         Vector3 _from, _to;
@@ -48,8 +50,9 @@ namespace BattleGame.UnityView
             var outline = enemy ? MeshFactory.Circle(BodyRadius + 0.09f, new Color(0.08f, 0.06f, 0.06f), 6)
                                 : MeshFactory.Circle(BodyRadius + 0.05f, new Color(0.1f, 0.1f, 0.1f));
             MeshFactory.Create("Outline", _body, outline, mat, new Vector3(0, 0, 0.01f));
-            _bodyMesh = MeshFactory.Circle(BodyRadius, _sideColor);
-            MeshFactory.Create("Disc", _body, _bodyMesh, mat, Vector3.zero);
+            // A wooden counter: the shared counter texture tinted by the side colour.
+            _bodyMesh = ArtKit.TexturedCircle(BodyRadius, _sideColor);
+            MeshFactory.Create("Disc", _body, _bodyMesh, ArtKit.CounterMaterial(), Vector3.zero);
 
             var pipPivot = new GameObject("Facing").transform;
             pipPivot.SetParent(_body, false);
@@ -60,13 +63,17 @@ namespace BattleGame.UnityView
             _labelGroup = new GameObject("Labels").transform;
             _labelGroup.SetParent(_body, false);
 
-            _label = MapFx.MakeText(_labelGroup, font, Letter(f.Type), 0.09f, Color.white, new Vector3(0, 0.05f, -0.02f));
+            // Vector unit icon (shield, sword, horseshoe, arrow); the "!" label shows instead while routing.
+            _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Type), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
+            _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
+            _label.gameObject.SetActive(false);
 
             MeshFactory.Create("BarBack", _labelGroup, MeshFactory.Bar(BarWidth, 0.14f, new Color(0, 0, 0, 0.75f)), mat, new Vector3(-BarWidth / 2, -0.38f, -0.02f));
             _barFillMesh = MeshFactory.Bar(BarWidth, 0.09f, new Color(0.3f, 0.9f, 0.35f));
             _barFill = MeshFactory.Create("BarFill", _labelGroup, _barFillMesh, mat, new Vector3(-BarWidth / 2, -0.38f, -0.03f)).transform;
 
-            _stateShadow = MapFx.MakeText(_labelGroup, font, "", 0.07f, new Color(0, 0, 0, 0.9f), new Vector3(0.025f, 0.8f, -0.03f));
+            _stateShadow = MapFx.MakeText(_labelGroup, font, "", 0.07f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(0.05f, 0.77f, -0.03f));
+            _stateShadow2 = MapFx.MakeText(_labelGroup, font, "", 0.07f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(-0.05f, 0.87f, -0.03f));
             _state = MapFx.MakeText(_labelGroup, font, "", 0.07f, Color.white, new Vector3(0, 0.82f, -0.04f));
 
             _from = _to = HexLayout.ToWorld(f.Position, -0.1f);
@@ -103,7 +110,7 @@ namespace BattleGame.UnityView
             _labelGroup.rotation = uiRotation;
             ShowState(f.State);
             ShowStrength(f.Strength, f.StartStrength);
-            _label.text = f.State == FormationState.Routing ? "!" : Letter(f.Type);
+            SetLetter(f.Type);
         }
 
         public void SetUiRotation(Quaternion r) => _labelGroup.rotation = r;
@@ -136,10 +143,13 @@ namespace BattleGame.UnityView
             _state.text = text;
             _state.color = tc;
             _stateShadow.text = text;
-            if (s == FormationState.Routing) _label.text = "!";
+            _stateShadow2.text = text;
+            bool routing = s == FormationState.Routing;
+            _label.gameObject.SetActive(routing);
+            _iconRenderer.enabled = !routing;
         }
 
-        public void SetLetter(UnitType t) => _label.text = Letter(t);
+        public void SetLetter(UnitType t) => _iconRenderer.sharedMaterial = ArtKit.IconMaterial(t);
 
         /// <summary>Offsets the body from the token's hex without moving the token (lunges and shakes).</summary>
         public void SetBodyOffset(Vector3 offset) => _body.localPosition = new Vector3(offset.x, offset.y, 0);

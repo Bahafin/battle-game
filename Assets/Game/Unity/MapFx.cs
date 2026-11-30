@@ -65,8 +65,12 @@ namespace BattleGame.UnityView
             var start = new Vector3(world.x, world.y, -1.5f);
             tm.transform.SetPositionAndRotation(start, _textRotation);
             // A dark copy behind the text keeps it readable over any terrain.
-            var shadow = MakeText(tm.transform, _font, text, size, new Color(0, 0, 0, 0.85f), new Vector3(0.03f, -0.03f, 0.01f));
-            shadow.name = "Shadow";
+            // Four dark copies around the text make an outline that reads on parchment, grass and water alike.
+            foreach (var o in new[] { new Vector2(0.04f, 0.04f), new Vector2(-0.04f, 0.04f), new Vector2(0.04f, -0.04f), new Vector2(-0.04f, -0.04f) })
+            {
+                var shadow = MakeText(tm.transform, _font, text, size, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(o.x, o.y, 0.01f));
+                shadow.name = "Outline";
+            }
             _floaters.Add(new Floater { Text = tm, Tf = tm.transform, Start = start, Life = life, Rise = rise, Color = color });
         }
 

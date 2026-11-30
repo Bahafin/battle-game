@@ -61,6 +61,11 @@ Phase 1 (visual target, no AI needed): title screen mock, battle screen mock, pa
 Phase 2 (AI): parchment ground texture, grass / hill / river / forest / marsh textures, title-screen illustration, 5 briefing illustrations, 2 commander portraits per side.
 Phase 3: store capsule and key art, app icon (from the owner's chosen illustration).
 
+## 5b. Status: art kit v1 (2026-11-29, code-made)
+
+Built in `Assets/Game/Unity/ArtKit.cs`: painted parchment map generated from the battle's terrain, wooden table, ink hex lines, wooden counters with vector icons (shield, sword, horseshoe, arrow), serif UI font and parchment panels/buttons. Screenshot: `screens/art-kit-v1-battle.png`.
+Known gaps: the IMGUI skin is a stopgap until the UI Toolkit rebuild; fonts are OS serifs (Georgia and fallbacks), which Android may not have, so real OFL fonts (Cinzel, EB Garamond) should be bundled once the owner approves the download; no forest or hills in Cannae so those terrain looks are untested on a real battle; icons are plain and should be tested for readability at phone size; painted scenes and portraits still need an illustrator or an AI route.
+
 ## 6. Work order
 
 1. Safe-area fix and main menu (title, play, continue, settings, credits). Code only.
