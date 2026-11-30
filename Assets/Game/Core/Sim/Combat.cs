@@ -72,6 +72,7 @@ namespace BattleGame.Core.Sim
                 if (striker.Side == s.PlayerSide) v = Pct(v, CadetPlayerDealtPercent);
                 else if (target.Side == s.PlayerSide) v = Pct(v, CadetPlayerTakenPercent);
             }
+            if (striker.Side != s.PlayerSide) v = Pct(v, s.Def.Sides[striker.Side].AiDamagePercent);
             v = Pct(v, randomPercent);
             v /= 1000;
             return (int)Math.Min(v, target.Strength);

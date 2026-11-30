@@ -231,6 +231,23 @@ namespace BattleGame.Core.Tests
         }
     }
 
+    public class AiStrengthTests
+    {
+        [Test]
+        public void ComputerSideDealsItsAiDamagePercentAndAPlayerSideDoesNot()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "a", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "b", 1, UnitType.Infantry, 4, 3, HexDir.S);
+            def.Sides[1].AiDamagePercent = 150;
+            var asAi = TestBattles.State(def, playerSide: 0);
+            var asPlayer = TestBattles.State(def, playerSide: 1);
+            int ai = Combat.ComputeLosses(asAi, asAi.Find("b"), asAi.Find("b").Position, asAi.Find("a"), AttackPosition.Front, false, false, 100, 100);
+            int human = Combat.ComputeLosses(asPlayer, asPlayer.Find("b"), asPlayer.Find("b").Position, asPlayer.Find("a"), AttackPosition.Front, false, false, 100, 100);
+            Assert.AreEqual(human * 150 / 100, ai, 1);
+        }
+    }
+
     public class ReplayHookTests
     {
         [Test]

@@ -34,7 +34,7 @@
       "commander": "Hannibal",
       "historicallyWon": true,
       "difficultyTag": "Normal",
-      "homeEdge": "south",
+      "homeEdge": "south", "aiDamagePercent": 120,
       "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
       "flairTarget": 40,
       "objectives": [
