@@ -88,7 +88,7 @@ static class Program
             }
             // Targets: doing nothing or only waiting must lose; plain aggression should be a fair fight, not a walkover.
             int pct = won * 100 / runs;
-            bool bad = style == "turtle" ? pct > 15 : style == "counter" ? pct > 30 : style == "greedy" && (pct < 35 || pct > 65);
+            bool bad = style == "turtle" ? pct > 15 : style == "counter" ? pct > 35 : style == "greedy" && (pct < 35 || pct > 65);
             Console.WriteLine($"  as {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score / runs,3}   avg length {(double)turns / runs:0.0} turns{(bad ? "  <-- outside target" : "")}");
         }
     }

@@ -25,6 +25,11 @@ jobs:
         run: dotnet test tools/dotnet/BattleGame.Core.Tests/BattleGame.Core.Tests.csproj -c Release
       - name: Balance check (report only)
         run: dotnet run --project tools/dotnet/BalanceRunner -c Release -- --runs 200
+      - name: Balance check against simple player styles (report only)
+        run: |
+          for style in turtle counter greedy scripted; do
+            dotnet run --project tools/dotnet/BalanceRunner -c Release -- --human $style --runs 100
+          done
 
   secrets-check:
     runs-on: ubuntu-latest
