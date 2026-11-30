@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+
+namespace BattleGame.Core.Online
+{
+    /// <summary>
+    /// What the game talks to. Every finished battle goes to the local board at once, then to the shared board if
+    /// one is available; if delivery fails the result waits in a queue and is retried (call Flush on app start,
+    /// after sign-in, and when the network comes back). The game never waits on the network.
+    /// </summary>
+    public sealed class OnlineService
+    {
+        readonly LocalScoreBoard _local;
+        IScoreService _remote;
+        bool _flushing;
+
+        public OnlineService(LocalScoreBoard local, IScoreService remote = null)
+        {
+            _local = local ?? throw new ArgumentNullException(nameof(local));
+            _remote = remote;
+        }
+
+        public LocalScoreBoard Local => _local;
+        public bool HasRemote => _remote != null;
+
+        /// <summary>Attach (or detach with null) the shared board, e.g. once sign-in has finished.</summary>
+        public void SetRemote(IScoreService remote)
+        {
+            _remote = remote;
+            Flush();
+        }
+
+        /// <summary>Returns true if this is a new personal best.</summary>
+        public bool Report(ScoreSubmission s)
+        {
+            bool best = _local.Record(s);
+            _local.Enqueue(s);
+            Flush();
+            return best;
+        }
+
+        public void Flush()
+        {
+            if (_remote == null || _flushing || _local.Pending.Count == 0) return;
+            _flushing = true;
+            DeliverNext();
+        }
+
+        void DeliverNext()
+        {
+            if (_remote == null || _local.Pending.Count == 0) { _flushing = false; return; }
+            var next = _local.Pending[0];
+            _remote.Submit(next, ok =>
+            {
+                if (!ok) { _flushing = false; return; } // stays queued; tried again at the next Flush
+                _local.Dequeue(next);
+                DeliverNext();
+            });
+        }
+
+        /// <summary>Shared board if available, falling back to the device board with an explanation.</summary>
+        public void Fetch(BoardKey board, int limit, Action<List<BoardRow>, string> done)
+        {
+            if (_remote == null)
+            {
+                _local.Fetch(board, limit, (rows, e) => done(rows, "Offline: showing your best results on this device."));
+                return;
+            }
+            _remote.Fetch(board, limit, (rows, err) =>
+            {
+                if (err != null || rows == null)
+                    _local.Fetch(board, limit, (lrows, e) => done(lrows, "Could not reach the leaderboard: showing this device only."));
+                else done(rows, null);
+            });
+        }
+    }
+}

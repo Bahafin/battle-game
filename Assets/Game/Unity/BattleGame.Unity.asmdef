@@ -3,6 +3,7 @@
     "rootNamespace": "BattleGame.UnityView",
     "references": [
         "BattleGame.Core",
+        "BattleGame.Online",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

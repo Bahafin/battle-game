@@ -991,6 +991,15 @@ namespace BattleGame.UnityView
             if (_session.Phase == BattlePhase.Ended)
             {
                 _result = _session.GetResult();
+                // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
+                if (!_cadet && BattleGame.Online.OnlineHost.Service != null)
+                    BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
+                    {
+                        Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
+                        Score = _result.Score.Total,
+                        Turns = _result.TurnsPlayed,
+                        Seed = _session.Seed,
+                    });
                 _mode = Mode.Result;
             }
             else
