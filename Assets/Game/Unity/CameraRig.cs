@@ -49,7 +49,29 @@ namespace BattleGame.UnityView
 
         public void SetRotation(Quaternion r) { _rotation = r; Apply(); }
 
-        float Aspect => (float)Screen.width / Mathf.Max(1, Screen.height);
+        float ViewH => Mathf.Max(1f, _cam.pixelRect.height);
+        float ViewW => Mathf.Max(1f, _cam.pixelRect.width);
+        float Aspect => ViewW / ViewH;
+
+        /// <summary>The camera's viewport in screen pixels (bottom-left origin): the only area the map is drawn in.</summary>
+        public Rect ViewPixels => _cam.pixelRect;
+
+        /// <summary>
+        /// Limits the camera to a part of the screen so UI bands never cover the map. Keeps the on-screen size of hexes
+        /// the same when the viewport height changes (a new band appearing does not zoom the map).
+        /// </summary>
+        public void SetViewport(NormRect r)
+        {
+            var nr = new Rect(r.X, r.Y, Mathf.Max(0.01f, r.W), Mathf.Max(0.01f, r.H));
+            var cur = _cam.rect;
+            if (Mathf.Abs(cur.x - nr.x) < 1e-5f && Mathf.Abs(cur.y - nr.y) < 1e-5f && Mathf.Abs(cur.width - nr.width) < 1e-5f && Mathf.Abs(cur.height - nr.height) < 1e-5f) return;
+            float oldH = ViewH;
+            _cam.rect = nr;
+            float newH = ViewH;
+            if (_configured) _size = Mathf.Clamp(_size * newH / oldH, MinSize, MaxSize);
+            if (_targetSize.HasValue) _targetSize = Mathf.Clamp(_targetSize.Value * newH / oldH, MinSize, MaxSize);
+            if (_configured) { Clamp(); Apply(); }
+        }
 
         /// <summary>Orthographic size that shows the whole field, leaving a thin strip for the top HUD.</summary>
         public float FitSize
@@ -58,12 +80,12 @@ namespace BattleGame.UnityView
             {
                 float halfW = (_max.x - _min.x) / 2f + 1.1f;
                 float halfH = (_max.y - _min.y) / 2f + 1.1f;
-                return Mathf.Max(halfH / 0.88f, halfW / Aspect / 0.98f);
+                return Mathf.Max(halfH / 0.97f, halfW / Aspect / 0.98f);
             }
         }
 
         /// <summary>Largest orthographic size at which a hex is still at least 44 points tall.</summary>
-        public float TapSafeSize => HexHeight * Screen.height / (2f * MinTapPoints * PixelsPerPoint);
+        public float TapSafeSize => HexHeight * ViewH / (2f * MinTapPoints * PixelsPerPoint);
 
         float MinSize => 3.2f;
         float MaxSize => FitSize * 1.15f;
@@ -82,6 +104,15 @@ namespace BattleGame.UnityView
         {
             _targetSize = FitSize;
             _targetCenter = (Vector2)((_min + _max) / 2f);
+        }
+
+        /// <summary>The current framing, so it can be restored after the replay zooms out to show everything.</summary>
+        public (Vector2 centre, float size) SaveView() => (_center, _size);
+
+        public void RestoreView((Vector2 centre, float size) v)
+        {
+            _targetCenter = v.centre;
+            _targetSize = Mathf.Clamp(v.size, MinSize, MaxSize);
         }
 
         /// <summary>Centres the camera on a point even if it is already in view.</summary>
@@ -109,7 +140,7 @@ namespace BattleGame.UnityView
         public void Pan(Vector2 screenDelta)
         {
             _targetCenter = null;
-            float worldPerPixel = 2f * _size / Mathf.Max(1, Screen.height);
+            float worldPerPixel = 2f * _size / ViewH;
             var d = _rotation * new Vector3(screenDelta.x * worldPerPixel, screenDelta.y * worldPerPixel, 0);
             _center -= (Vector2)d;
             Clamp();
@@ -129,7 +160,7 @@ namespace BattleGame.UnityView
             Apply();
         }
 
-        public void ZoomStep(float factor) => Zoom(factor, new Vector2(Screen.width / 2f, Screen.height / 2f));
+        public void ZoomStep(float factor) => Zoom(factor, _cam.pixelRect.center);
 
         public void Tick(float dt)
         {

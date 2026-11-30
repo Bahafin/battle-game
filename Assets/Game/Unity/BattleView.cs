@@ -113,7 +113,10 @@ namespace BattleGame.UnityView
 
         // UI scale: buttons are at least 44 points tall on phones.
         float _ui = 1f;
-        GUIStyle _button, _label, _title, _box, _small, _banner2;
+        GUIStyle _button, _label, _title, _box, _small, _banner2, _info, _btnSmall;
+        ViewBands _bands;
+        Mode _layoutMode = (Mode)(-1);
+        Camera _backdrop;
         Vector2 _scroll;
 
         // ------------------------------------------------------------------ setup
@@ -129,8 +132,15 @@ namespace BattleGame.UnityView
             _cam = Camera.main;
             if (_cam == null) _cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
             _cam.orthographic = true;
-            _cam.clearFlags = CameraClearFlags.SolidColor;
-            _cam.backgroundColor = ArtKit.Table;
+            // The map camera draws only into the part of the screen no UI band uses (see ScreenLayout). A second camera
+            // behind it paints the table colour everywhere else, so the bands and safe-area margins have a background.
+            _cam.clearFlags = CameraClearFlags.Depth;
+            _cam.depth = 0f;
+            _backdrop = new GameObject("Backdrop camera").AddComponent<Camera>();
+            _backdrop.clearFlags = CameraClearFlags.SolidColor;
+            _backdrop.backgroundColor = ArtKit.Table;
+            _backdrop.cullingMask = 0;
+            _backdrop.depth = -10f;
             _cam.nearClipPlane = 0.1f;
             _cam.farClipPlane = 50f;
             _rig = new CameraRig(_cam);
@@ -211,6 +221,8 @@ namespace BattleGame.UnityView
             var centroid = Vector3.zero;
             int n = 0;
             foreach (var f in _session.State.Units) { centroid += HexLayout.ToWorld(f.Position); n++; }
+            _mode = Mode.Deploy;
+            ApplyLayout();
             _rig.DefaultFrame(n > 0 ? centroid / n : Vector3.zero);
 
             _selected = null;
@@ -225,6 +237,7 @@ namespace BattleGame.UnityView
         void Update()
         {
             if (_def == null) return;
+            ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
             HandleCameraKeys();
@@ -242,6 +255,63 @@ namespace BattleGame.UnityView
         }
 
         // ------------------------------------------------------------------ input
+
+        /// <summary>
+        /// Splits the screen into HUD bands and gives the map camera only what is left, every frame, so rotation, safe-area
+        /// changes and panels opening or closing are all handled in one place. In battle modes no hex lies under a band.
+        /// </summary>
+        void ApplyLayout()
+        {
+            float sw = UnityEngine.Screen.width, sh = UnityEngine.Screen.height;
+            var sa = SafeAreaPixels();
+            var safe = ScreenLayout.SafeAreaTopLeft(sw, sh, sa.x, sa.y, sa.width, sa.height);
+            bool battle = _mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay;
+            float ui = CameraRig.PixelsPerPoint, pad = 8 * ui, btnH = 44 * ui;
+            if (battle)
+            {
+                float rightW = btnH + pad * 2;
+                if (_summaryOpen && _mode == Mode.Command) rightW += Mathf.Min(safe.W * 0.38f, 440 * ui);
+                _bands = ScreenLayout.Split(safe, btnH + pad * 2, btnH + pad * 2, rightW);
+                _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
+            }
+            else
+            {
+                _bands = ScreenLayout.Split(safe, 0, 0, 0);
+                _rig.SetViewport(new NormRect(0, 0, 1, 1));
+                if (_layoutMode != _mode) _rig.FitAll();
+            }
+            _layoutMode = _mode;
+        }
+
+        static bool _insetsParsed, _hasDebugInsets;
+        static Vector4 _debugInsets;
+
+        /// <summary>
+        /// Screen.safeArea in pixels (origin bottom-left). Test hook: the launch argument -safe-insets=L,T,R,B (pixels) fakes
+        /// insets on a desktop window, e.g. -safe-insets=59,0,59,21 with a 932x430 window mimics an iPhone 14 Pro Max in landscape.
+        /// </summary>
+        static Rect SafeAreaPixels()
+        {
+            if (!_insetsParsed)
+            {
+                _insetsParsed = true;
+                foreach (var arg in Environment.GetCommandLineArgs())
+                {
+                    if (!arg.StartsWith("-safe-insets=")) continue;
+                    var parts = arg.Substring("-safe-insets=".Length).Split(',');
+                    if (parts.Length == 4 && float.TryParse(parts[0], out var l) && float.TryParse(parts[1], out var t) && float.TryParse(parts[2], out var r) && float.TryParse(parts[3], out var b))
+                    {
+                        _debugInsets = new Vector4(l, t, r, b);
+                        _hasDebugInsets = true;
+                    }
+                }
+            }
+            if (_hasDebugInsets)
+                return new Rect(_debugInsets.x, _debugInsets.w, UnityEngine.Screen.width - _debugInsets.x - _debugInsets.z, UnityEngine.Screen.height - _debugInsets.y - _debugInsets.w);
+            return UnityEngine.Screen.safeArea;
+        }
+
+        bool InMap(Vector2 screenPos) => _rig.ViewPixels.Contains(screenPos);
 
         void HandleCameraKeys()
         {
@@ -310,7 +380,7 @@ namespace BattleGame.UnityView
             if (mouse != null)
             {
                 float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > 0.01f && !OverUi(mouse.position.ReadValue()))
+                if (Mathf.Abs(scroll) > 0.01f && !OverUi(mouse.position.ReadValue()) && InMap(mouse.position.ReadValue()))
                     _rig.Zoom(scroll > 0 ? 0.87f : 1.15f, mouse.position.ReadValue());
             }
 
@@ -318,7 +388,7 @@ namespace BattleGame.UnityView
             if (p.press.wasPressedThisFrame)
             {
                 _pressPos = _lastPos = pos;
-                _pressing = !OverUi(pos);
+                _pressing = !OverUi(pos) && InMap(pos);
                 _panning = false;
             }
             if (_pressing && p.press.isPressed)
@@ -516,7 +586,7 @@ namespace BattleGame.UnityView
             _session.BeginBattle();
             foreach (var e in _session.TurnStartEvents) _log.Add(e.Text);
             _mode = Mode.Command;
-            _message = "Tap a formation, then tap a hex to move or an enemy to attack. End the turn when ready.";
+            _message = _session.TurnStartEvents.Count > 0 ? string.Join(" ", _session.TurnStartEvents.ConvertAll(e => e.Text)) : "";
             Deselect(keepMessage: true);
             SyncTokens(snap: true);
         }
@@ -659,6 +729,7 @@ namespace BattleGame.UnityView
         {
             var state = _session.State;
             _run = new Dictionary<string, Snap>(pre);
+            var viewBefore = _rig.SaveView();
             _lastOrders = report.Orders;
             _moraleShown = false;
             foreach (var kv in pre) ApplySnap(kv.Key, kv.Value);
@@ -668,8 +739,8 @@ namespace BattleGame.UnityView
             yield return BeatStart();
             _rig.FitAll();
             int player = _session.PlayerSide;
-            _banner = "TURN " + turn + " ORDERS\n" + _def.Sides[1 - player].Name + ": " + OrderSummary(1 - player) +
-                      "\nYou: " + OrderSummary(player);
+            _banner = "Turn " + turn + " orders. " + _def.Sides[1 - player].Name + ": " + OrderSummary(1 - player) +
+                      ". You: " + OrderSummary(player) + ".";
             ClearReplayArrows();
             foreach (var o in report.Orders)
             {
@@ -711,6 +782,7 @@ namespace BattleGame.UnityView
                 BeatEnd();
             }
 
+            _rig.RestoreView(viewBefore);
             FinishReplay(again);
         }
 
@@ -904,7 +976,7 @@ namespace BattleGame.UnityView
         {
             if (_moraleShown) yield break;
             _moraleShown = true;
-            _banner = "MORALE PHASE\nBeaten units break, flee or are cut down.";
+            _banner = "Morale phase. Beaten units break, flee or are cut down.";
             yield return Tween(1.0f, _ => { });
         }
 
@@ -1100,8 +1172,10 @@ namespace BattleGame.UnityView
             _small = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(13 * _ui) };
             _title = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(28 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             _banner2 = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(19 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(14 * _ui), alignment = TextAnchor.MiddleLeft };
             _box = new GUIStyle(GUI.skin.box);
-            ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2);
+            ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2, _info);
+            _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui), wordWrap = false, clipping = TextClipping.Clip };
         }
 
         bool Button(Rect r, string text)
@@ -1122,7 +1196,7 @@ namespace BattleGame.UnityView
             if (Event.current.type == EventType.Layout) { _uiRects.Clear(); _uiRects.AddRange(_uiRectsNext); _uiRectsNext.Clear(); }
 
             // Keep every control inside the safe area (notch, rounded corners, home bar). Desktop: the whole window.
-            var sa = UnityEngine.Screen.safeArea;
+            var sa = SafeAreaPixels();
             _safe = new Rect(sa.x, UnityEngine.Screen.height - sa.yMax, sa.width, sa.height);
             float w = _safe.width, h = _safe.height;
             float pad = 8 * _ui, btnH = 44f * _ui;
@@ -1228,8 +1302,10 @@ namespace BattleGame.UnityView
             }
             GUILayout.EndScrollView();
             GUILayout.Space(pad);
-            _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
-            if (GUILayout.Button("< Back to menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            GUILayout.BeginHorizontal();
+            _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            if (GUILayout.Button("< Menu", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             for (int s = 0; s < 2; s++)
                 if (GUILayout.Button("Command " + _def.Sides[s].Name, _button, GUILayout.Height(btnH * 1.3f))) StartBattle(s);
@@ -1244,104 +1320,119 @@ namespace BattleGame.UnityView
             return string.Join("; ", parts);
         }
 
+        Rect L(Box b) => new Rect(b.X - _safe.x, b.Y - _safe.y, b.W, b.H);
+
+        bool Button(Rect r, string text, GUIStyle style)
+        {
+            _uiRectsNext.Add(new Rect(r.x + _safe.x, r.y + _safe.y, r.width, r.height));
+            return GUI.Button(r, text, style);
+        }
+
+        /// <summary>
+        /// Battle HUD in four bands (top status, bottom info or replay controls, right camera buttons and summary).
+        /// The map camera is confined to what remains (ApplyLayout), so a hex is never under a panel and every hex can be tapped.
+        /// </summary>
         void DrawBattleHud(float w, float h, float pad, float btnH)
         {
             var state = _session.State;
             bool replay = _mode == Mode.Replay;
+            var top = L(_bands.Top);
+            var bottom = L(_bands.Bottom);
+            var right = L(_bands.Right);
+            float zoomW = btnH + pad * 2;
 
-            // Top bar: turn, phase and army status. During the replay it shows the start-of-turn figures, so the result is not given away.
-            var top = new Rect(0, 0, w, btnH + pad * 2);
+            // ---- top band: turn, phase, army status, menu and the main action
             Panel(top);
             string phase = _mode == Mode.Deploy ? "Deployment" : replay ? "Turn " + Mathf.Min(state.Turn - 1, _def.MaxTurns) + ": resolving"
                          : "Turn " + Mathf.Min(state.Turn, _def.MaxTurns) + " of " + _def.MaxTurns + ": your orders";
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
                             _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
-            GUI.Label(new Rect(pad, pad, w - btnH * 6.5f, btnH), status, _label);
-
-            var menuRect = new Rect(w - btnH * 3.2f - btnH * 1.6f - pad * 2, pad, btnH * 1.6f, btnH);
+            GUI.Label(new Rect(top.x + pad, top.y + pad, top.width - btnH * 6.5f, btnH), status, _label);
+            var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
             if (!replay && Button(menuRect, "Menu")) _confirmLeave = true;
-            var endRect = new Rect(w - btnH * 3.2f - pad, pad, btnH * 3.2f, btnH);
+            var endRect = new Rect(top.xMax - btnH * 3.2f - pad, top.y + pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
             else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) EndTurn(); }
 
-            // Camera buttons on the right edge.
-            float zb = btnH;
-            float zx = w - zb - pad, zy = top.height + pad;
-            if (Button(new Rect(zx, zy, zb, zb), "+")) _rig.ZoomStep(0.8f);
-            if (Button(new Rect(zx, zy + zb + pad, zb, zb), "-")) _rig.ZoomStep(1.25f);
-            if (Button(new Rect(zx, zy + (zb + pad) * 2, zb, zb), "Fit")) _rig.FitAll();
+            // ---- right band: camera buttons in a column; the turn summary sits left of it, never over the map
+            float zx = right.xMax - zoomW + pad, zy = right.y + pad;
+            if (Button(new Rect(zx, zy, btnH, btnH), "+")) _rig.ZoomStep(0.8f);
+            if (Button(new Rect(zx, zy + (btnH + pad), btnH, btnH), "-")) _rig.ZoomStep(1.25f);
+            if (Button(new Rect(zx, zy + (btnH + pad) * 2, btnH, btnH), "Fit")) _rig.FitAll();
             if (_mode == Mode.Command && _lastReport != null)
             {
                 var oldC = GUI.color;
                 if (!_showGhosts) GUI.color = new Color(1, 1, 1, 0.55f);
-                if (Button(new Rect(zx - zb * 0.9f, zy + (zb + pad) * 3, zb * 1.9f, zb), "Foe moves")) { _showGhosts = !_showGhosts; BuildGhosts(); }
+                if (Button(new Rect(zx, zy + (btnH + pad) * 3, btnH, btnH), "Foe", _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
                 GUI.color = oldC;
             }
+            if (_summaryOpen && _summary != null && _mode == Mode.Command)
+                DrawSummary(new Rect(right.x, right.y, right.width - zoomW, right.height), pad, btnH);
 
-            if (replay)
-            {
-                DrawReplayControls(w, h, pad, btnH);
-                return;
-            }
-
-            if (_summaryOpen && _summary != null) DrawSummary(w, h, pad, btnH);
-
-            // Combat log, tap to expand.
-            if (_log.Count > 0 && !_summaryOpen)
-            {
-                int lines = _logExpanded ? Mathf.Min(_log.Count, 14) : Mathf.Min(_log.Count, 3);
-                float lineH = 20 * _ui;
-                var logRect = new Rect(pad, top.height + pad, Mathf.Min(w * 0.45f, 520 * _ui), lines * lineH + pad * 2);
-                Panel(logRect);
-                int start = _logExpanded ? 0 : Mathf.Max(0, _log.Count - lines);
-                for (int i = 0; i < lines && start + i < _log.Count; i++)
-                    GUI.Label(new Rect(logRect.x + pad, logRect.y + pad + i * lineH, logRect.width - pad * 2, lineH), _log[start + i], _small);
-                if (GUI.Button(logRect, GUIContent.none, GUIStyle.none)) _logExpanded = !_logExpanded;
-            }
-
-            // Bottom bar: the selected or inspected formation, and order buttons. Only drawn when it has something to say.
-            var shown = _selected ?? _inspected;
-            if (shown == null && string.IsNullOrEmpty(_message) && !_chargeMode) return;
-            bool hasButtons = _mode == Mode.Command && _selected != null;
-            float barH = hasButtons ? btnH * 2 + pad * 3 : btnH + pad * 2;
-            var bottom = new Rect(0, h - barH, w, barH);
+            // ---- bottom band: unit info and orders, or the replay controls
             Panel(bottom);
-            string info = shown == null ? _message :
-                shown.Name + " (" + TypeName(shown.Type) + ")   " + shown.Strength + " men   morale " + shown.Morale + "   " + shown.State +
-                (_session.PendingOrder(shown.Id) != null ? "   order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
-                (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
-                (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
-            if (_chargeMode) info = "Charge: tap the enemy to charge.";
-            GUI.Label(new Rect(pad, bottom.y + pad, w - pad * 2, btnH), info, _label);
-
-            if (hasButtons)
-            {
-                float bw = Mathf.Min(btnH * 3f, (w - pad * 7) / 6f);
-                float y = bottom.y + btnH + pad * 2;
-                float x = pad;
-                if (Button(new Rect(x, y, bw, btnH), "Hold")) Issue(Order.Hold(_selected.Id));
-                x += bw + pad;
-                if (_selected.Type != UnitType.Ranged && Button(new Rect(x, y, bw, btnH), _chargeMode ? "Charge..." : "Charge")) _chargeMode = !_chargeMode;
-                x += bw + pad;
-                if (Button(new Rect(x, y, bw, btnH), "Withdraw")) Issue(Order.Withdraw(_selected.Id));
-                x += bw + pad;
-                if (Button(new Rect(x, y, bw, btnH), "Rally")) Issue(Order.Rally(_selected.Id));
-                x += bw + pad;
-                if (Button(new Rect(x, y, bw, btnH), "Clear order")) ClearSelectedOrder();
-                x += bw + pad;
-                if (Button(new Rect(x, y, bw, btnH), "Cancel")) Deselect();
-            }
+            if (replay) DrawReplayBar(bottom, pad, btnH); else DrawInfoBar(bottom, pad, btnH);
         }
 
-        void DrawSummary(float w, float h, float pad, float btnH)
+        void DrawInfoBar(Rect bottom, float pad, float btnH)
+        {
+            var shown = _selected ?? _inspected;
+            bool hasButtons = _mode == Mode.Command && _selected != null;
+            int count = hasButtons ? (_selected.Type == UnitType.Ranged ? 5 : 6) : 0;
+            float bw = hasButtons ? Mathf.Min(btnH * 2.1f, (bottom.width * 0.66f - pad * (count + 1)) / count) : 0f;
+            float buttonsW = hasButtons ? bw * count + pad * (count - 1) : 0f;
+
+            string info;
+            if (shown != null)
+                info = "<b>" + shown.Name + "</b> (" + TypeName(shown.Type) + ")  " + shown.Strength.ToString("N0") + " men  morale " + shown.Morale + "  " + shown.State +
+                       (_session.PendingOrder(shown.Id) != null ? "  order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
+                       (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
+                       (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
+            else if (_chargeMode) info = "Charge: tap the enemy to charge.";
+            else info = _message.Length > 0 ? _message : _mode == Mode.Deploy ? "Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready."
+                                                                             : "Tap a formation, then a hex to move or an enemy to attack.";
+            if (_chargeMode && shown != null) info = "Charge: tap the enemy to charge.";
+            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, bottom.height - pad), info, _info);
+
+            if (!hasButtons) return;
+            float x = bottom.xMax - buttonsW - pad;
+            float y = bottom.y + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Hold", _btnSmall)) Issue(Order.Hold(_selected.Id));
+            x += bw + pad;
+            if (_selected.Type != UnitType.Ranged)
+            {
+                if (Button(new Rect(x, y, bw, btnH), _chargeMode ? "Charge..." : "Charge", _btnSmall)) _chargeMode = !_chargeMode;
+                x += bw + pad;
+            }
+            if (Button(new Rect(x, y, bw, btnH), "Withdraw", _btnSmall)) Issue(Order.Withdraw(_selected.Id));
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Rally", _btnSmall)) Issue(Order.Rally(_selected.Id));
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Clear", _btnSmall)) ClearSelectedOrder();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Cancel", _btnSmall)) Deselect();
+        }
+
+        void DrawReplayBar(Rect bottom, float pad, float btnH)
+        {
+            float bw = Mathf.Min(btnH * 2.3f, (bottom.width * 0.55f - pad * 4) / 4f);
+            float total = bw * 4 + pad * 3;
+            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - total - pad * 3, bottom.height - pad), _banner, _info);
+            float x = bottom.xMax - total - pad;
+            float y = bottom.y + pad;
+            if (Button(new Rect(x, y, bw, btnH), _paused ? "Play" : "Pause", _btnSmall)) ReplayPause();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Next", _btnSmall)) ReplayNext();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Speed " + Speeds[_speedIdx] + "x", _btnSmall)) ReplaySpeed();
+            x += bw + pad;
+            if (Button(new Rect(x, y, bw, btnH), "Skip >>", _btnSmall)) ReplaySkip();
+        }
+
+        void DrawSummary(Rect r, float pad, float btnH)
         {
             var sum = _summary;
-            float pw = Mathf.Min(w * 0.40f, 460 * _ui);
-            float x = w - pw - btnH * 1.9f - pad * 2;
-            if (x < pad) x = pad;
-            float y = btnH + pad * 3;
-            var r = new Rect(x, y, pw, h - y - pad);
             Panel(r);
             GUILayout.BeginArea(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2));
             GUILayout.Label("TURN " + sum.Turn + ": WHAT HAPPENED", _banner2);
@@ -1363,8 +1454,8 @@ namespace BattleGame.UnityView
             foreach (var line in sum.Lines)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("* " + line.Text, _label);
-                if (line.HasAt && GUILayout.Button("Show", _button, GUILayout.Width(btnH * 1.3f), GUILayout.Height(btnH)))
+                GUILayout.Label("* " + line.Text, _small);
+                if (line.HasAt && GUILayout.Button("Show", _btnSmall, GUILayout.Width(btnH * 1.3f), GUILayout.Height(btnH)))
                 {
                     _rig.CenterOn(HexLayout.ToWorld(line.At));
                     _rig.ZoomTo(Mathf.Min(_rig.Size, 9f));
@@ -1372,41 +1463,15 @@ namespace BattleGame.UnityView
                 GUILayout.EndHorizontal();
             }
             GUILayout.Space(pad);
-            GUILayout.Label("<b>Enemy's move.</b> " + sum.EnemyLine, _label);
+            GUILayout.Label("<b>Enemy's move.</b> " + sum.EnemyLine, _small);
             GUILayout.Space(pad);
             GUILayout.Label("<i>So far.</i> " + LedgerText(0) + " " + LedgerText(1), _small);
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Replay turn", _button, GUILayout.Height(btnH))) ReplayLastTurn();
-            if (GUILayout.Button("Continue", _button, GUILayout.Height(btnH))) _summaryOpen = false;
+            if (GUILayout.Button("Replay turn", _btnSmall, GUILayout.Height(btnH))) ReplayLastTurn();
+            if (GUILayout.Button("Hide", _btnSmall, GUILayout.Height(btnH))) _summaryOpen = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
-        }
-
-        void DrawReplayControls(float w, float h, float pad, float btnH)
-        {
-            // What is happening now, in words.
-            if (!string.IsNullOrEmpty(_banner))
-            {
-                int lines = _banner.Split('\n').Length;
-                float bh = (lines * 26 + 14) * _ui;
-                var br = new Rect(w * 0.15f, btnH + pad * 3, w * 0.7f, bh);
-                Panel(br);
-                GUI.Label(new Rect(br.x + pad, br.y + 4 * _ui, br.width - pad * 2, br.height - 8 * _ui), _banner, _banner2);
-            }
-
-            float bw = Mathf.Min(btnH * 3.2f, (w - pad * 6) / 4f);
-            float total = bw * 4 + pad * 3;
-            float x = (w - total) / 2f;
-            float y = h - btnH - pad;
-            Panel(new Rect(x - pad, y - pad, total + pad * 2, btnH + pad * 2));
-            if (Button(new Rect(x, y, bw, btnH), _paused ? "Play" : "Pause")) ReplayPause();
-            x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), "Next")) ReplayNext();
-            x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), "Speed " + Speeds[_speedIdx] + "x")) ReplaySpeed();
-            x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), "Skip >>")) ReplaySkip();
         }
 
         static string TypeName(UnitType t)
