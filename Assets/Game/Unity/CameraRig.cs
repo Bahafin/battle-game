@@ -84,6 +84,12 @@ namespace BattleGame.UnityView
             _targetCenter = (Vector2)((_min + _max) / 2f);
         }
 
+        /// <summary>Centres the camera on a point even if it is already in view.</summary>
+        public void CenterOn(Vector3 world) { _targetCenter = world; }
+
+        /// <summary>Eases to a given orthographic size (smaller = closer), within the allowed range.</summary>
+        public void ZoomTo(float size) { _targetSize = Mathf.Clamp(size, MinSize, MaxSize); }
+
         public bool ZoomedIn => _size < FitSize * 0.97f;
 
         /// <summary>Moves the camera so the point is in view; does nothing if it already is (avoids constant motion).</summary>

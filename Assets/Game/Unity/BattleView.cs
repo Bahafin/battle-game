@@ -73,6 +73,26 @@ namespace BattleGame.UnityView
         readonly List<string> _log = new List<string>();
         bool _logExpanded;
 
+        // Turn summary and last-turn memory
+        sealed class SummaryLine { public string Text; public Hex At; public bool HasAt; public int Score; }
+        sealed class TurnSummary
+        {
+            public int Turn;
+            public int[] Lost = new int[2], Destroyed = new int[2], Fled = new int[2], Routed = new int[2];
+            public int[] BrokenBefore = new int[2], BrokenAfter = new int[2];
+            public readonly List<SummaryLine> Lines = new List<SummaryLine>();
+            public string EnemyLine;
+        }
+        TurnSummary _summary;
+        bool _summaryOpen;
+        TurnReport _lastReport;
+        Dictionary<string, Snap> _lastPre;
+        int _lastTail, _lastTurnNum;
+        readonly Dictionary<string, string> _lastTurnText = new Dictionary<string, string>();
+        readonly List<OrderArrow> _ghosts = new List<OrderArrow>();
+        bool _showGhosts = true;
+        Vector2 _sumScroll;
+
         // Replay
         Coroutine _replay;
         bool _paused, _next, _skipBeat, _skipAll, _beatLive;
@@ -166,6 +186,10 @@ namespace BattleGame.UnityView
             foreach (var l in _orderArrows.Values) l.Destroy();
             _orderArrows.Clear();
             ClearReplayArrows();
+            ClearGhosts();
+            _summary = null;
+            _summaryOpen = false;
+            _lastTurnText.Clear();
             _fx.ClearAll();
             _log.Clear();
             _banner = "";
@@ -527,9 +551,12 @@ namespace BattleGame.UnityView
             _inspected = null;
             _message = "";
 
+            _lastReport = report; _lastPre = pre; _lastTail = tail; _lastTurnNum = turn;
+            _summaryOpen = false;
+            ClearGhosts();
             _mode = Mode.Replay;
             StopReplay();
-            _replay = StartCoroutine(PlayTurn(report, pre, tail, turn));
+            _replay = StartCoroutine(PlayTurn(report, pre, tail, turn, again: false));
         }
 
         void StopReplay()
@@ -628,7 +655,7 @@ namespace BattleGame.UnityView
             _replayArrows.Clear();
         }
 
-        IEnumerator PlayTurn(TurnReport report, Dictionary<string, Snap> pre, int tail, int turn)
+        IEnumerator PlayTurn(TurnReport report, Dictionary<string, Snap> pre, int tail, int turn, bool again)
         {
             var state = _session.State;
             _run = new Dictionary<string, Snap>(pre);
@@ -684,8 +711,7 @@ namespace BattleGame.UnityView
                 BeatEnd();
             }
 
-            // Final check: the running copy must end where the session is.
-            FinishReplay();
+            FinishReplay(again);
         }
 
         IEnumerator HandleEvent(BattleEvent ev, int turn)
@@ -882,7 +908,7 @@ namespace BattleGame.UnityView
             yield return Tween(1.0f, _ => { });
         }
 
-        void FinishReplay()
+        void FinishReplay(bool again)
         {
             _replay = null;
             _paused = _next = _skipBeat = _skipAll = _beatLive = false;
@@ -899,8 +925,110 @@ namespace BattleGame.UnityView
             {
                 _mode = Mode.Command;
                 _message = "";
+                if (!again || _summary == null) BuildSummary();
+                _summaryOpen = true;
+                BuildGhosts();
             }
             RefreshHighlights();
+        }
+
+        void ReplayLastTurn()
+        {
+            if (_lastReport == null || _mode != Mode.Command) return;
+            _summaryOpen = false;
+            ClearGhosts();
+            _fx.RemoveMarkersFrom(_lastTurnNum);
+            _mode = Mode.Replay;
+            StopReplay();
+            _replay = StartCoroutine(PlayTurn(_lastReport, _lastPre, _lastTail, _lastTurnNum, again: true));
+        }
+
+        // ------------------------------------------------------------------ summary, ledger, last-turn arrows
+
+        int SideOf(string unitId) => _session.State.Find(unitId).Side;
+
+        void BuildSummary()
+        {
+            var st = _session.State;
+            var sum = new TurnSummary { Turn = _lastTurnNum };
+            sum.BrokenBefore[0] = _brokenBefore[0]; sum.BrokenBefore[1] = _brokenBefore[1];
+            sum.BrokenAfter[0] = st.BrokenPermille(0); sum.BrokenAfter[1] = st.BrokenPermille(1);
+            _lastTurnText.Clear();
+            int main = _lastReport.Events.Count - _lastTail;
+            for (int i = 0; i < main; i++)
+            {
+                var ev = _lastReport.Events[i];
+                int score = 0;
+                Hex at = ev.From;
+                switch (ev.Kind)
+                {
+                    case BattleEventKind.Attacked:
+                        sum.Lost[SideOf(ev.OtherId)] += ev.DefenderLosses;
+                        sum.Lost[SideOf(ev.UnitId)] += ev.AttackerLosses;
+                        score = ev.DefenderLosses + (ev.Position == AttackPosition.Rear ? 1000 : ev.Position == AttackPosition.Flank ? 500 : 0) + (ev.Charge ? 100 : 0);
+                        at = ev.To;
+                        _lastTurnText[ev.UnitId] = ev.Text;
+                        _lastTurnText[ev.OtherId] = ev.Text;
+                        break;
+                    case BattleEventKind.CutDown: sum.Lost[SideOf(ev.UnitId)] += ev.DefenderLosses; score = 800 + ev.DefenderLosses; break;
+                    case BattleEventKind.Destroyed: sum.Destroyed[SideOf(ev.UnitId)]++; score = 3000; break;
+                    case BattleEventKind.Fled: sum.Fled[SideOf(ev.UnitId)]++; score = 1500; break;
+                    case BattleEventKind.Routed: sum.Routed[SideOf(ev.UnitId)]++; score = 2000; break;
+                    case BattleEventKind.Surrounded: score = 1200; break;
+                    case BattleEventKind.Shaken: score = 300; break;
+                    case BattleEventKind.Rallied: score = 400; break;
+                    case BattleEventKind.Message: score = 2500; at = default; break;
+                    case BattleEventKind.Moved:
+                        _lastTurnText[ev.UnitId] = ev.Text;
+                        continue;
+                    default: continue;
+                }
+                if (ev.UnitId != null && ev.Kind != BattleEventKind.Message && ev.Kind != BattleEventKind.Attacked) _lastTurnText[ev.UnitId] = ev.Text;
+                sum.Lines.Add(new SummaryLine { Text = ev.Text, At = at, HasAt = ev.Kind != BattleEventKind.Message, Score = score });
+            }
+            sum.Lines.Sort((a, b) => b.Score.CompareTo(a.Score));
+            if (sum.Lines.Count > 5) sum.Lines.RemoveRange(5, sum.Lines.Count - 5);
+            int player = _session.PlayerSide;
+            sum.EnemyLine = _def.Sides[1 - player].Name + " ordered: " + OrderSummary(1 - player) + ".";
+            _summary = sum;
+        }
+
+        /// <summary>Whole-battle casualty ledger for a side, read from the real state: men lost, men escaped, formations destroyed.</summary>
+        string LedgerText(int side)
+        {
+            int lost = 0, escaped = 0, destroyed = 0, fled = 0;
+            foreach (var u in _session.State.Units)
+            {
+                if (u.Side != side) continue;
+                lost += u.StartStrength - u.Strength;
+                if (u.State == FormationState.Destroyed) destroyed++;
+                if (u.State == FormationState.Fled) { fled++; escaped += u.Strength; }
+            }
+            return _def.Sides[side].Name + ": " + lost.ToString("N0") + " men lost, " + destroyed + " formations destroyed, " + fled + " escaped (" + escaped.ToString("N0") + " men).";
+        }
+
+        void ClearGhosts()
+        {
+            foreach (var g in _ghosts) g.Destroy();
+            _ghosts.Clear();
+        }
+
+        /// <summary>Faint arrows showing where each enemy formation moved last turn.</summary>
+        void BuildGhosts()
+        {
+            ClearGhosts();
+            if (!_showGhosts || _lastPre == null) return;
+            int player = _session.PlayerSide;
+            foreach (var u in _session.State.Units)
+            {
+                if (u.Side == player || !_lastPre.TryGetValue(u.Id, out var pre)) continue;
+                if (pre.State == FormationState.Destroyed || pre.State == FormationState.Fled) continue;
+                if (!u.OnField || pre.Pos == u.Position) continue;
+                var c = UnitToken.SideColors[u.Side];
+                var arrow = new OrderArrow(_lineRoot, _mat, "Last turn " + u.Id);
+                arrow.Show(HexLayout.ToWorld(pre.Pos, -0.25f), HexLayout.ToWorld(u.Position, -0.25f), new Color(c.r, c.g, c.b, 0.75f), 0.13f, -0.25f);
+                _ghosts.Add(arrow);
+            }
         }
 
         // ------------------------------------------------------------------ visuals
@@ -1036,6 +1164,7 @@ namespace BattleGame.UnityView
             {
                 _confirmLeave = false;
                 StopReplay();
+                ClearGhosts();
                 _mode = Mode.Title;
                 _page = MenuPage.Main;
             }
@@ -1142,6 +1271,13 @@ namespace BattleGame.UnityView
             if (Button(new Rect(zx, zy, zb, zb), "+")) _rig.ZoomStep(0.8f);
             if (Button(new Rect(zx, zy + zb + pad, zb, zb), "-")) _rig.ZoomStep(1.25f);
             if (Button(new Rect(zx, zy + (zb + pad) * 2, zb, zb), "Fit")) _rig.FitAll();
+            if (_mode == Mode.Command && _lastReport != null)
+            {
+                var oldC = GUI.color;
+                if (!_showGhosts) GUI.color = new Color(1, 1, 1, 0.55f);
+                if (Button(new Rect(zx - zb * 0.9f, zy + (zb + pad) * 3, zb * 1.9f, zb), "Foe moves")) { _showGhosts = !_showGhosts; BuildGhosts(); }
+                GUI.color = oldC;
+            }
 
             if (replay)
             {
@@ -1149,8 +1285,10 @@ namespace BattleGame.UnityView
                 return;
             }
 
+            if (_summaryOpen && _summary != null) DrawSummary(w, h, pad, btnH);
+
             // Combat log, tap to expand.
-            if (_log.Count > 0)
+            if (_log.Count > 0 && !_summaryOpen)
             {
                 int lines = _logExpanded ? Mathf.Min(_log.Count, 14) : Mathf.Min(_log.Count, 3);
                 float lineH = 20 * _ui;
@@ -1172,7 +1310,8 @@ namespace BattleGame.UnityView
             string info = shown == null ? _message :
                 shown.Name + " (" + TypeName(shown.Type) + ")   " + shown.Strength + " men   morale " + shown.Morale + "   " + shown.State +
                 (_session.PendingOrder(shown.Id) != null ? "   order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
-                (_message.Length > 0 && shown == _selected ? "\n" + _message : "");
+                (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
+                (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
             if (_chargeMode) info = "Charge: tap the enemy to charge.";
             GUI.Label(new Rect(pad, bottom.y + pad, w - pad * 2, btnH), info, _label);
 
@@ -1193,6 +1332,55 @@ namespace BattleGame.UnityView
                 x += bw + pad;
                 if (Button(new Rect(x, y, bw, btnH), "Cancel")) Deselect();
             }
+        }
+
+        void DrawSummary(float w, float h, float pad, float btnH)
+        {
+            var sum = _summary;
+            float pw = Mathf.Min(w * 0.40f, 460 * _ui);
+            float x = w - pw - btnH * 1.9f - pad * 2;
+            if (x < pad) x = pad;
+            float y = btnH + pad * 3;
+            var r = new Rect(x, y, pw, h - y - pad);
+            Panel(r);
+            GUILayout.BeginArea(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2));
+            GUILayout.Label("TURN " + sum.Turn + ": WHAT HAPPENED", _banner2);
+            _sumScroll = GUILayout.BeginScrollView(_sumScroll, GUILayout.ExpandHeight(true));
+            for (int s = 0; s < 2; s++)
+            {
+                string side = _def.Sides[s].Name;
+                string lost = "<b>" + side + "</b>: " + sum.Lost[s].ToString("N0") + " men lost";
+                var bits = new List<string>();
+                if (sum.Destroyed[s] > 0) bits.Add(sum.Destroyed[s] + " destroyed");
+                if (sum.Routed[s] > 0) bits.Add(sum.Routed[s] + " routed");
+                if (sum.Fled[s] > 0) bits.Add(sum.Fled[s] + " escaped");
+                if (bits.Count > 0) lost += ", " + string.Join(", ", bits);
+                lost += ". Broken " + sum.BrokenBefore[s] / 10 + "% to " + sum.BrokenAfter[s] / 10 + "% (breaks at " + _def.BreakThreshold / 10 + "%).";
+                GUILayout.Label(lost, _label);
+            }
+            GUILayout.Space(pad);
+            if (sum.Lines.Count == 0) GUILayout.Label("Nothing decisive happened: the lines closed but did not fight.", _label);
+            foreach (var line in sum.Lines)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("* " + line.Text, _label);
+                if (line.HasAt && GUILayout.Button("Show", _button, GUILayout.Width(btnH * 1.3f), GUILayout.Height(btnH)))
+                {
+                    _rig.CenterOn(HexLayout.ToWorld(line.At));
+                    _rig.ZoomTo(Mathf.Min(_rig.Size, 9f));
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(pad);
+            GUILayout.Label("<b>Enemy's move.</b> " + sum.EnemyLine, _label);
+            GUILayout.Space(pad);
+            GUILayout.Label("<i>So far.</i> " + LedgerText(0) + " " + LedgerText(1), _small);
+            GUILayout.EndScrollView();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Replay turn", _button, GUILayout.Height(btnH))) ReplayLastTurn();
+            if (GUILayout.Button("Continue", _button, GUILayout.Height(btnH))) _summaryOpen = false;
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
         }
 
         void DrawReplayControls(float w, float h, float pad, float btnH)
@@ -1247,6 +1435,9 @@ namespace BattleGame.UnityView
                 GUILayout.Label(c.Category + ":  " + (c.Tenths / 10f).ToString("0.0") + " of " + c.Weight, _label);
             GUILayout.Space(pad);
             _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.Label("Casualty ledger", _label);
+            GUILayout.Label(LedgerText(0) + "\n" + LedgerText(1), _small);
+            GUILayout.Space(pad);
             GUILayout.Label("What actually happened", _label);
             GUILayout.Label(_def.HistorySummary, _small);
             GUILayout.EndScrollView();
