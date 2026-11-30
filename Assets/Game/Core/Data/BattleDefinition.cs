@@ -40,6 +40,8 @@ namespace BattleGame.Core.Data
         public bool HistoricallyWon;
         /// <summary>Shown on side selection, e.g. "Normal" or "Hard".</summary>
         public string DifficultyTag;
+        /// <summary>Damage this side deals while the computer commands it (100 = as written). Lets a battle make its AI a tougher opponent than the same army is when a person plays it.</summary>
+        public int AiDamagePercent = 100;
         /// <summary>Which map edge the side retreats toward: "north" or "south".</summary>
         public string HomeEdge;
         public ScoreWeights Weights = new ScoreWeights();

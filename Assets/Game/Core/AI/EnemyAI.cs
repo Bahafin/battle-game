@@ -15,20 +15,21 @@ namespace BattleGame.Core.AI
         const int HoldObjectiveScore = 400;
         const int FlankValue = 80, RearValue = 150;
 
-        public static List<Order> Decide(BattleState s, int side)
+        /// <param name="useScript">false ignores the battle file's historical orders (a player's stand-in, for balance runs).</param>
+        public static List<Order> Decide(BattleState s, int side, bool useScript = true)
         {
             var orders = new List<Order>();
             foreach (var u in s.Units)
             {
                 if (u.Side != side || !u.OnField) continue;
-                orders.Add(DecideOne(s, u));
+                orders.Add(DecideOne(s, u, useScript));
             }
             return orders;
         }
 
-        public static Order DecideOne(BattleState s, Formation u)
+        public static Order DecideOne(BattleState s, Formation u, bool useScript = true)
         {
-            var scripted = Scripted(s, u);
+            var scripted = useScript ? Scripted(s, u) : null;
             if (scripted != null && (u.IsActive || scripted.Type == OrderType.Rally)) return scripted;
 
             if (u.State == FormationState.Routing) return Order.Rally(u.Id);

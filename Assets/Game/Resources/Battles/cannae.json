@@ -34,7 +34,7 @@
       "commander": "Hannibal",
       "historicallyWon": true,
       "difficultyTag": "Normal",
-      "homeEdge": "south",
+      "homeEdge": "south", "aiDamagePercent": 120,
       "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
       "flairTarget": 40,
       "objectives": [
@@ -87,15 +87,15 @@
     { "id": "c_slingers", "name": "Balearic Slingers",         "side": 0, "type": "ranged",   "at": [5, 6],  "facing": "N", "strength": 2000, "morale": 70 },
     { "id": "c_numid",    "name": "Numidian Cavalry",          "side": 0, "type": "cavalry",  "at": [10, 7], "facing": "N", "strength": 4000, "morale": 80 },
 
-    { "id": "r_cav",      "name": "Roman Cavalry",             "side": 1, "type": "cavalry",  "at": [1, 2],  "facing": "S", "strength": 2400, "morale": 75 },
-    { "id": "r_leg1",     "name": "Legion I",                  "side": 1, "type": "heavy",    "at": [3, 2],  "facing": "S", "strength": 10000, "morale": 80 },
-    { "id": "r_leg2",     "name": "Legion II",                 "side": 1, "type": "heavy",    "at": [4, 2],  "facing": "S", "strength": 10000, "morale": 80 },
-    { "id": "r_leg3",     "name": "Legion III",                "side": 1, "type": "heavy",    "at": [5, 2],  "facing": "S", "strength": 10000, "morale": 80 },
-    { "id": "r_leg4",     "name": "Legion IV",                 "side": 1, "type": "heavy",    "at": [6, 2],  "facing": "S", "strength": 10000, "morale": 80 },
-    { "id": "r_leg5",     "name": "Legion V",                  "side": 1, "type": "heavy",    "at": [7, 2],  "facing": "S", "strength": 10000, "morale": 80 },
-    { "id": "r_triarii",  "name": "Triarii Reserve",           "side": 1, "type": "heavy",    "at": [5, 1],  "facing": "S", "strength": 6000, "morale": 85 },
-    { "id": "r_velites",  "name": "Velites",                   "side": 1, "type": "ranged",   "at": [5, 3],  "facing": "S", "strength": 8000, "morale": 65 },
-    { "id": "r_allied",   "name": "Allied Cavalry",            "side": 1, "type": "cavalry",  "at": [9, 2],  "facing": "S", "strength": 3600, "morale": 75 }
+    { "id": "r_cav",      "name": "Roman Cavalry",             "side": 1, "type": "cavalry",  "at": [1, 2],  "facing": "S", "strength": 2016, "morale": 75 },
+    { "id": "r_leg1",     "name": "Legion I",                  "side": 1, "type": "heavy",    "at": [3, 2],  "facing": "S", "strength": 8400, "morale": 80 },
+    { "id": "r_leg2",     "name": "Legion II",                 "side": 1, "type": "heavy",    "at": [4, 2],  "facing": "S", "strength": 8400, "morale": 80 },
+    { "id": "r_leg3",     "name": "Legion III",                "side": 1, "type": "heavy",    "at": [5, 2],  "facing": "S", "strength": 8400, "morale": 80 },
+    { "id": "r_leg4",     "name": "Legion IV",                 "side": 1, "type": "heavy",    "at": [6, 2],  "facing": "S", "strength": 8400, "morale": 80 },
+    { "id": "r_leg5",     "name": "Legion V",                  "side": 1, "type": "heavy",    "at": [7, 2],  "facing": "S", "strength": 8400, "morale": 80 },
+    { "id": "r_triarii",  "name": "Triarii Reserve",           "side": 1, "type": "heavy",    "at": [5, 1],  "facing": "S", "strength": 5040, "morale": 85 },
+    { "id": "r_velites",  "name": "Velites",                   "side": 1, "type": "ranged",   "at": [5, 3],  "facing": "S", "strength": 6720, "morale": 65 },
+    { "id": "r_allied",   "name": "Allied Cavalry",            "side": 1, "type": "cavalry",  "at": [9, 2],  "facing": "S", "strength": 3024, "morale": 75 }
   ],
   "aiScript": [
     { "turn": 1, "unit": "c_afr_l", "order": "hold" },
@@ -111,8 +111,7 @@
     { "turn": 1, "unit": "r_leg2", "order": "move", "to": [4, 4] },
     { "turn": 1, "unit": "r_leg3", "order": "move", "to": [5, 4] },
     { "turn": 1, "unit": "r_leg4", "order": "move", "to": [6, 4] },
-    { "turn": 1, "unit": "r_leg5", "order": "move", "to": [7, 4] },
-    { "turn": 1, "unit": "r_velites", "order": "attack", "target": "c_gaul3" }
+    { "turn": 1, "unit": "r_leg5", "order": "move", "to": [7, 4] }
   ],
   "events": [
     { "turn": 1, "text": "Dawn by the Aufidus. A hot south-easterly wind, the Volturnus, blows dust into Roman faces.", "side": 1, "morale": -5 },

@@ -128,6 +128,7 @@ namespace BattleGame.Core.Data
                 DifficultyTag = OptStr(o, "difficultyTag") ?? "Normal",
                 HomeEdge = Str(o, "homeEdge", path),
                 FlairTarget = OptInt(o, "flairTarget", 30),
+                AiDamagePercent = OptInt(o, "aiDamagePercent", 100),
             };
 
             var w = Obj(Get(o, "weights", path), path + ".weights");
