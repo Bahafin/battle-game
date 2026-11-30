@@ -1,5 +1,6 @@
 {
   "battles": [
-    { "id": "cannae", "pack": "free" }
+    { "id": "cannae", "pack": "free" },
+    { "id": "thermopylae", "pack": "ancient" }
   ]
 }

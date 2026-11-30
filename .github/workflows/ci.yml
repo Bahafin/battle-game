@@ -27,8 +27,10 @@ jobs:
         run: dotnet run --project tools/dotnet/BalanceRunner -c Release -- --runs 200
       - name: Balance check against simple player styles (report only)
         run: |
-          for style in turtle counter greedy scripted; do
-            dotnet run --project tools/dotnet/BalanceRunner -c Release -- --human $style --runs 100
+          for battle in cannae thermopylae; do
+            for style in turtle counter greedy scripted; do
+              dotnet run --project tools/dotnet/BalanceRunner -c Release -- --battle Assets/Game/Resources/Battles/$battle.json --human $style --runs 100
+            done
           done
 
   secrets-check:
