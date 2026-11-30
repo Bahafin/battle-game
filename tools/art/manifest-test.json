@@ -1,0 +1,27 @@
+{
+  "style_file": "docs/design/art-prompts.md",
+  "model": "gemini-2.5-flash-image",
+  "assets": [
+    {
+      "id": "parchment_ground",
+      "use": "Map ground / UI paper texture",
+      "out": "Assets/Game/Art/AI/test/parchment_ground.png",
+      "aspect": "1:1",
+      "prompt": "A seamless tileable texture of aged cream parchment paper, soft warm tone, very subtle mottled stains and fine paper fibres, even lighting with no vignette and no visible edges, uniform density across the whole image so it tiles without seams. Flat top-down, no objects, no marks."
+    },
+    {
+      "id": "terrain_grass",
+      "use": "Map terrain texture: dry plain",
+      "out": "Assets/Game/Art/AI/test/terrain_grass.png",
+      "aspect": "1:1",
+      "prompt": "A seamless tileable top-down painted texture of a dry Mediterranean plain in late summer: ochre and olive-green grass with scattered tiny tufts and dust, hand-painted gouache brush strokes, low contrast so game pieces on top stay readable, uniform density with no focal point and no visible edges, no horizon, no objects."
+    },
+    {
+      "id": "title_scene",
+      "use": "Title screen background illustration",
+      "out": "Assets/Game/Art/AI/test/title_scene.png",
+      "aspect": "16:9",
+      "prompt": "A wide painted scene of two ancient armies facing each other across a dusty plain in southern Italy at dawn: on the left a dense formation of Roman legionaries with red-and-bronze helmets, large oval shields and javelins; on the right Carthaginian lines of Africans, Gauls and Spaniards with round shields and long spears; Numidian light cavalry riding on the far flank; a winding river along the left edge; a low hill village in the distance; golden dust in the air. Seen from slightly above like an atlas painting, figures small and stylised, a quiet tense atmosphere before the battle. Leave the upper centre of the picture relatively empty sky so a title can be placed there."
+    }
+  ]
+}

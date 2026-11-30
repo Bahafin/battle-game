@@ -49,7 +49,9 @@ This machine has an Intel HD 620 integrated GPU and 8 GB RAM, so **local Stable 
 | C. A rented or borrowed GPU (cloud notebook) running Stable Diffusion | free to a few dollars | Fiddly, session limits, no automation. |
 | D. Commissioned illustrator | about $400-1,500 for the first battle | Highest and most consistent quality; the "later" option for store art. |
 
-**Recommendation:** A for the working art and textures, D later for the hero store art if the game sells. The model must have commercial-friendly terms (verify at the time: FLUX.1 schnell is Apache 2.0, SDXL uses the OpenRAIL++ licence; FLUX.1 dev has a non-commercial licence for the weights and needs a closer read).
+**[decided, 2026-11-29]** Route A with the **Gemini API image models ("Nano Banana": `gemini-2.5-flash-image`; better but costlier: `gemini-3.1-flash-image`, `gemini-3-pro-image`)**. Tooling: `tools/art/generate.py`, brief and style bible: `art-prompts.md`. The key lives outside the repo (`~/.refought/gemini_api_key` or `GEMINI_API_KEY`). Status: the key authenticates, but the image models return quota errors (free-tier limit 0), so **billing must be enabled on the Google project** before anything generates. Open item: read and record Google's current terms for commercial use of Gemini API outputs (and the invisible SynthID watermark) in the log header before any image ships.
+
+**Recommendation (original):** A for the working art and textures, D later for the hero store art if the game sells. The model must have commercial-friendly terms (verify at the time: FLUX.1 schnell is Apache 2.0, SDXL uses the OpenRAIL++ licence; FLUX.1 dev has a non-commercial licence for the weights and needs a closer read).
 
 ## 5. First asset list (Cannae kit)
 
