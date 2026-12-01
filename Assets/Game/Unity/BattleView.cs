@@ -18,7 +18,7 @@ namespace BattleGame.UnityView
     /// input, the turn replay and an on-screen UI. All rules come from BattleSession in the core; this class only
     /// shows state and turns taps into orders.
     /// </summary>
-    public sealed class BattleView : MonoBehaviour
+    public sealed partial class BattleView : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -26,7 +26,7 @@ namespace BattleGame.UnityView
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("BattleView").AddComponent<BattleView>();
         }
 
-        enum Mode { Title, BattleSelect, SideSelect, Deploy, Command, Replay, Result }
+        enum Mode { Title, BattleSelect, SideSelect, Deploy, Command, Replay, Result, Leaderboard, Account }
         enum MenuPage { Main, Settings, Credits }
 
         /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
@@ -1487,12 +1487,14 @@ namespace BattleGame.UnityView
                 {
                     case Mode.Title: DrawTitle(w, h, pad, btnH); break;
                     case Mode.BattleSelect: DrawBattleSelect(w, h, pad, btnH); break;
+                    case Mode.Leaderboard: DrawLeaderboard(w, h, pad, btnH); break;
+                    case Mode.Account: DrawAccount(w, h, pad, btnH); break;
                     case Mode.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
                     case Mode.Result: DrawResult(w, h, pad, btnH); break;
                     default: DrawBattleHud(w, h, pad, btnH); break;
                 }
                 if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
-                if (_confirmLeave && _mode != Mode.Title && _mode != Mode.SideSelect && _mode != Mode.BattleSelect) DrawLeaveConfirm(w, h, pad, btnH);
+                if (_confirmLeave && (_mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay || _mode == Mode.Result)) DrawLeaveConfirm(w, h, pad, btnH);
             }
             if (_painting && !RecordingOptions.Active)
                 GUI.Label(new Rect(pad, pad, w * 0.5f, btnH), "Painting the battlefield...", _info);
@@ -1537,9 +1539,15 @@ namespace BattleGame.UnityView
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("Play", _button, GUILayout.Height(btnH * 1.4f))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
                 GUILayout.Space(pad);
-                if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Leaderboards", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
+                if (GUILayout.Button("Account", _button, GUILayout.Height(btnH))) OpenAccount(Mode.Title);
+                GUILayout.EndHorizontal();
                 GUILayout.Space(pad);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
                 if (GUILayout.Button("Credits", _button, GUILayout.Height(btnH))) _page = MenuPage.Credits;
+                GUILayout.EndHorizontal();
                 GUILayout.FlexibleSpace();
             }
             else if (_page == MenuPage.Settings)
@@ -1813,6 +1821,7 @@ namespace BattleGame.UnityView
             float pw = Mathf.Min(w * 0.7f, 600 * _ui), ph = btnH * 4f + pad * 5;
             var r = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
             Panel(r);
+            GUI.Box(r, GUIContent.none, _box);
             GUI.Label(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, btnH * 1.6f),
                       n + (n == 1 ? " formation has" : " formations have") + " no orders and will hold. End the turn?", _banner2);
             _dontAskAgain = GUI.Toggle(new Rect(r.x + pad, r.y + pad * 2 + btnH * 1.6f, r.width - pad * 2, btnH), _dontAskAgain, _dontAskAgain ? "  [x] Don't ask again" : "  [  ] Don't ask again", _button);
@@ -1941,6 +1950,7 @@ namespace BattleGame.UnityView
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
             if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
