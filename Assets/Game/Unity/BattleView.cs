@@ -345,6 +345,7 @@ namespace BattleGame.UnityView
             if (_def == null) return;
             if (RecordingOptions.Active) AutoDrive();
             UpdateTutorial();
+            UpdateReviewPrompt();
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
@@ -1286,6 +1287,7 @@ namespace BattleGame.UnityView
             if (_session.Phase == BattlePhase.Ended)
             {
                 _result = _session.GetResult();
+                NoteResultForReview();
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
                 if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && BattleGame.Online.OnlineHost.Service != null)
