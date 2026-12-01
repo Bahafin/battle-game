@@ -45,6 +45,32 @@ namespace BattleGame.Online
                 _account.Changed += () => { if (!string.IsNullOrEmpty(_account.Current.DisplayName)) local.PlayerName = _account.Current.DisplayName; };
                 _service.SetRemote(new UgsScoreService(_account));
             });
+            // Setup check for the owner/CI: Refought.exe -onlinesmoke result.txt  (signs in as a guest, reads one board, quits).
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-onlinesmoke") StartCoroutine(Smoke(args[i + 1]));
+        }
+
+        System.Collections.IEnumerator Smoke(string file)
+        {
+            Application.runInBackground = true;
+            float t = 0f;
+            while (!_account.Ready && t < 20f) { t += Time.unscaledDeltaTime; yield return null; }
+            string text = "ready=" + _account.Ready + " signedIn=" + _account.Current.SignedIn + " hasPlayerId=" + !string.IsNullOrEmpty(_account.Current.PlayerId);
+            if (_account.Ready)
+            {
+                bool done = false;
+                new UgsScoreService(_account).Fetch(new BoardKey("cannae", 0), 5, (rows, err) =>
+                {
+                    text += " board_cannae_s0=" + (err == null ? "ok rows=" + rows.Count : "ERROR " + err);
+                    done = true;
+                });
+                t = 0f;
+                while (!done && t < 20f) { t += Time.unscaledDeltaTime; yield return null; }
+                if (!done) text += " board_cannae_s0=timeout";
+            }
+            try { File.WriteAllText(file, text); } catch (Exception) { }
+            Application.Quit();
         }
 
         void OnApplicationFocus(bool focus)
