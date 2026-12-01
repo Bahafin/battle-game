@@ -10,6 +10,45 @@ namespace BattleGame.UnityView
     public sealed partial class BattleView
     {
         bool _newBest;
+        string _shareNote = "";
+        float _reviewAt = -1f;
+
+        static string AppVersion => Application.version ?? "";
+
+        /// <summary>Counts a normal-difficulty win and, when the policy allows, schedules the store's review prompt for a moment after the result appears.</summary>
+        void NoteResultForReview()
+        {
+            _shareNote = "";
+            _reviewAt = -1f;
+            if (_result == null || RecordingOptions.Active || ShotOptions.Active || PerfActive || _cadet) return;
+            bool won = _result.Winner == _result.PlayerSide;
+            int wins = 0;
+            string asked = "";
+            try
+            {
+                wins = PlayerPrefs.GetInt("wins", 0) + (won ? 1 : 0);
+                PlayerPrefs.SetInt("wins", wins);
+                asked = PlayerPrefs.GetString("reviewAskedVersion", "");
+            }
+            catch (System.Exception) { }
+            if (ReviewPolicy.ShouldAsk(won, wins, asked, AppVersion, false)) _reviewAt = Time.unscaledTime + 2.5f;
+        }
+
+        void UpdateReviewPrompt()
+        {
+            if (_reviewAt < 0f || _mode != Mode.Result || Time.unscaledTime < _reviewAt) return;
+            _reviewAt = -1f;
+            try { PlayerPrefs.SetString("reviewAskedVersion", AppVersion); } catch (System.Exception) { }
+            Platform.Current.RequestReview();
+        }
+
+        void ShareResult()
+        {
+            var r = _result;
+            string text = ReviewPolicy.ShareMessage(r.Score.Total, _def.Name, _def.Sides[r.PlayerSide].Name, _def.Sides[r.PlayerSide].Commander, r.Benchmark);
+            Platform.Current.ShareText(text);
+            _shareNote = Platform.Current.HasShareSheet ? "" : "Copied to the clipboard.";
+        }
 
         void DrawBar(Rect r, float fill01, Color fill)
         {
@@ -79,9 +118,11 @@ namespace BattleGame.UnityView
 
             GUILayout.BeginHorizontal();
             if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, Opt.H(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (!RecordingOptions.Active && GUILayout.Button("Share", _button, Opt.H(btnH))) ShareResult();
             if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, Opt.H(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
             if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndHorizontal();
+            if (!string.IsNullOrEmpty(_shareNote)) GUILayout.Label("<i>" + _shareNote + "</i>", _small);
             GUILayout.EndArea();
         }
     }
