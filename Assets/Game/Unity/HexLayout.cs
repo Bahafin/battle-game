@@ -82,11 +82,15 @@ namespace BattleGame.UnityView
             return m;
         }
 
+        static Color[] _colorBuffer = new Color[8];
+
+        /// <summary>Sets every vertex of a mesh to one colour. Uses one shared buffer (the mesh copies it), so tinting 150 hexes allocates nothing.</summary>
         public static void SetColor(Mesh m, Color color)
         {
-            var c = new Color[m.vertexCount];
-            for (int i = 0; i < c.Length; i++) c[i] = color;
-            m.colors = c;
+            int n = m.vertexCount;
+            if (_colorBuffer.Length < n) _colorBuffer = new Color[n];
+            for (int i = 0; i < n; i++) _colorBuffer[i] = color;
+            m.SetColors(_colorBuffer, 0, n);
         }
 
         public static GameObject Create(string name, Transform parent, Mesh mesh, Material mat, Vector3 localPos)

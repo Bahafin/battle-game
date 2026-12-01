@@ -73,7 +73,7 @@ namespace BattleGame.UnityView
             string battleName = _defs[_lbBattle].Name;
             if (_catalog.Count > 1)
             {
-                if (GUILayout.Button(battleName + "  (tap to change)", _button, GUILayout.Height(btnH)))
+                if (GUILayout.Button(battleName + "  (tap to change)", _button, Opt.H(btnH)))
                 {
                     int i = _catalog.FindIndex(c => c.Id == _lbBattle);
                     _lbBattle = _catalog[(i + 1) % _catalog.Count].Id;
@@ -85,36 +85,36 @@ namespace BattleGame.UnityView
             {
                 var old = GUI.color;
                 if (s != _lbSide) GUI.color = new Color(1, 1, 1, 0.6f);
-                if (GUILayout.Button(_defs[_lbBattle].Sides[s].Name, _button, GUILayout.Height(btnH)) && s != _lbSide) { _lbSide = s; FetchBoard(); }
+                if (GUILayout.Button(_defs[_lbBattle].Sides[s].Name, _button, Opt.H(btnH)) && s != _lbSide) { _lbSide = s; FetchBoard(); }
                 GUI.color = old;
             }
             GUILayout.EndHorizontal();
 
             if (!string.IsNullOrEmpty(_lbMessage)) GUILayout.Label("<i>" + _lbMessage + "</i>", _small);
-            _lbScroll = GUILayout.BeginScrollView(_lbScroll, GUILayout.ExpandHeight(true));
+            _lbScroll = GUILayout.BeginScrollView(_lbScroll, Opt.ExpandH);
             if (_lbLoading) GUILayout.Label("Loading...", _label);
             else if (_lbRows != null && _lbRows.Count == 0) GUILayout.Label("No results on this board yet. Be the first.", _label);
             else if (_lbRows != null)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("<b>#</b>", _small, GUILayout.Width(btnH * 1.1f));
+                GUILayout.Label("<b>#</b>", _small, Opt.W(btnH * 1.1f));
                 GUILayout.Label("<b>Player</b>", _small);
-                GUILayout.Label("<b>Score</b>", _small, GUILayout.Width(btnH * 1.5f));
-                GUILayout.Label("<b>Turns</b>", _small, GUILayout.Width(btnH * 1.5f));
+                GUILayout.Label("<b>Score</b>", _small, Opt.W(btnH * 1.5f));
+                GUILayout.Label("<b>Turns</b>", _small, Opt.W(btnH * 1.5f));
                 GUILayout.EndHorizontal();
                 foreach (var row in _lbRows)
                 {
                     string open = row.IsYou ? "<b>" : "", close = row.IsYou ? "</b>" : "";
                     GUILayout.BeginHorizontal();
-                    GUILayout.Label(open + row.Rank + close, _label, GUILayout.Width(btnH * 1.1f));
+                    GUILayout.Label(open + row.Rank + close, _label, Opt.W(btnH * 1.1f));
                     GUILayout.Label(open + (string.IsNullOrEmpty(row.PlayerName) ? "Player" : row.PlayerName) + (row.IsYou ? "  (you)" : "") + close, _label);
-                    GUILayout.Label(open + row.Score + close, _label, GUILayout.Width(btnH * 1.5f));
-                    GUILayout.Label(open + row.Turns + close, _label, GUILayout.Width(btnH * 1.5f));
+                    GUILayout.Label(open + row.Score + close, _label, Opt.W(btnH * 1.5f));
+                    GUILayout.Label(open + row.Turns + close, _label, Opt.W(btnH * 1.5f));
                     GUILayout.EndHorizontal();
                 }
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("< Back", _button, GUILayout.Height(btnH))) _mode = _onlineReturn;
+            if (GUILayout.Button("< Back", _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
         }
 
@@ -137,7 +137,7 @@ namespace BattleGame.UnityView
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             GUILayout.Label("Account", _title);
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
 
             if (acc == null || !acc.Current.SignedIn)
             {
@@ -157,11 +157,11 @@ namespace BattleGame.UnityView
                 var field = new GUIStyle(GUI.skin.textField) { fontSize = Mathf.RoundToInt(17 * _ui), font = ArtKit.Serif, alignment = TextAnchor.MiddleLeft, border = new RectOffset(8, 8, 8, 8), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), 4, 4) };
                 field.normal.background = field.hover.background = field.focused.background = field.active.background = ArtKit.FieldTexture;
                 field.normal.textColor = ArtKit.Ink; field.hover.textColor = ArtKit.Ink; field.focused.textColor = ArtKit.Ink; field.active.textColor = ArtKit.Ink;
-                _nameField = GUILayout.TextField(_nameField ?? "", NameRules.MaxLength, field, GUILayout.Height(btnH));
+                _nameField = GUILayout.TextField(_nameField ?? "", NameRules.MaxLength, field, Opt.H(btnH));
                 string problem = NameRules.Check(_nameField);
                 bool changed = (_nameField ?? "").Trim() != (acc.Current.DisplayName ?? "");
                 GUI.enabled = !_acctBusy && changed && problem == null;
-                if (GUILayout.Button("Save", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH)))
+                if (GUILayout.Button("Save", _button, Opt.WH(btnH * 2.2f, btnH)))
                 {
                     _acctBusy = true;
                     _acctMessage = "Saving...";
@@ -180,7 +180,7 @@ namespace BattleGame.UnityView
                 if (acc.AppleAvailable && acc.Current.Kind == AccountKind.Guest)
                 {
                     GUI.enabled = !_acctBusy;
-                    if (GUILayout.Button("Sign in with Apple", _button, GUILayout.Height(btnH * 1.2f)))
+                    if (GUILayout.Button("Sign in with Apple", _button, Opt.H(btnH * 1.2f)))
                     {
                         _acctBusy = true;
                         _acctMessage = "Waiting for Apple...";
@@ -203,13 +203,13 @@ namespace BattleGame.UnityView
 
                 // Delete account: required by the App Store, with a confirmation.
                 GUI.enabled = !_acctBusy;
-                if (GUILayout.Button("Delete account", _button, GUILayout.Height(btnH))) _confirmDelete = true;
+                if (GUILayout.Button("Delete account", _button, Opt.H(btnH))) _confirmDelete = true;
                 GUI.enabled = true;
             }
 
             if (!string.IsNullOrEmpty(_acctMessage)) { GUILayout.Space(pad); GUILayout.Label(_acctMessage, _label); }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("< Back", _button, GUILayout.Height(btnH))) _mode = _onlineReturn;
+            if (GUILayout.Button("< Back", _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
 
             if (_confirmSwitch)
