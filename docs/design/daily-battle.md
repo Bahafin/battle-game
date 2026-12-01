@@ -1,6 +1,6 @@
-# Refought: "Battle of the day" (design note, not built)
+# Refought: daily battle ("Battle of the day") design note, not built
 
-Status: idea for the owner to accept, change or drop, 2026-12-02. Nothing here is built. Nothing here costs money by itself; the one cost question is at the end.
+Status: idea for the owner to accept, change or drop, 2026-12-02 (renamed from `battle-of-the-day.md`). Nothing here is built. Nothing here costs money by itself; the one cost question is at the end.
 
 ## The idea
 Once a day the game offers one featured battle, on one side, with one fixed seed, the same for every player. You refight it, get your 0-100 score against the real commander as always, and see how you rank against everyone who played the same day. Tomorrow it is a different battle.
@@ -44,3 +44,9 @@ Rough size: UI about 2 to 3 days, core and online about 2 days (app session), no
 
 ## Not in this note
 Weekly or seasonal events, friend boards, sharing a result as an image (the screenshot tool could make that card), and push notifications for "today's battle is live".
+
+## Seed and board in one page (for the app session)
+- **Fixed seed:** `seed = hash("refought-daily", yyyy-mm-dd UTC)`; battle and side from `hash(date) mod (battles x 2)`, never the same battle two days running. All pure functions of the date, so offline devices agree. Cadet excluded.
+- **Daily board:** one Unity leaderboard with a daily reset (`ugs/leaderboards/daily.lb`, sort descending, reset 00:00 UTC), score key `ScoreSubmission.RankValue`, keep best. A submission carries the seed; the server rejects a seed that is not that day's and, once built, replays it with `ReplayVerifier` before it counts.
+- **Needed in Core:** `DailyChallenge.For(utcDate, catalog)` (battle id, side, seed), `BoardKey` for the daily board, tests for determinism and for consecutive days differing.
+- **Needed in the view (design lead):** title card with countdown and best-today, a "Daily challenge" briefing variant, daily rank and streak on the result screen, a Daily tab on the leaderboard.
