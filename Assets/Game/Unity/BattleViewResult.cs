@@ -36,10 +36,10 @@ namespace BattleGame.UnityView
             GUILayout.Label(won ? "Victory" : "Defeat", _title);
             GUILayout.Label("<b>" + Scorer.VerdictText(r.Verdict) + "</b>: you scored " + r.Score.Total + ", " + side.Commander + " scored " + r.Benchmark + " in history.", _banner2);
 
-            GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
+            GUILayout.BeginHorizontal(Opt.ExpandH);
 
             // ---- left: the score
-            GUILayout.BeginVertical(GUILayout.Width(inner.width * 0.47f));
+            GUILayout.BeginVertical(Opt.W(inner.width * 0.47f));
             GUILayout.Label("<size=" + Mathf.RoundToInt(30 * _ui) + "><b>" + r.Score.Total + " / 100</b></size>   after " + r.TurnsPlayed + " turns" + (_newBest ? "   <b>New personal best!</b>" : ""), _label);
             var scale = GUILayoutUtility.GetRect(1, btnH * 0.42f, GUILayout.ExpandWidth(true));
             DrawBar(scale, r.Score.Total / 100f, new Color(0.80f, 0.58f, 0.14f));
@@ -66,7 +66,7 @@ namespace BattleGame.UnityView
 
             // ---- right: what happened
             GUILayout.BeginVertical();
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
             GUILayout.Label("<b>Casualties</b>", _label);
             GUILayout.Label(LedgerText(0) + "\n" + LedgerText(1), _small);
             GUILayout.Space(pad);
@@ -78,9 +78,9 @@ namespace BattleGame.UnityView
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
-            if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
-            if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, Opt.H(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, Opt.H(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
+            if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
