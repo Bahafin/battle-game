@@ -92,9 +92,21 @@ namespace BattleGame.UnityView
         /// </summary>
         public static Texture2D BuildMapTexture(BattleDefinition def, Vector3 mapMin, Vector3 mapMax, out Rect world)
         {
+            Texture2D result = null;
+            Rect rect = default;
+            var routine = BuildMapTextureRoutine(def, mapMin, mapMax, (t, r) => { result = t; rect = r; });
+            while (routine.MoveNext()) { }
+            world = rect;
+            return result;
+        }
+
+        /// <summary>Same painting, spread over many frames (yields every few rows) so the game never freezes while a battle's map is made.</summary>
+        public static System.Collections.IEnumerator BuildMapTextureRoutine(BattleDefinition def, Vector3 mapMin, Vector3 mapMax, System.Action<Texture2D, Rect> done)
+        {
             const float pad = 1.6f;
             const float ppu = 40f; // pixels per world unit
-            world = Rect.MinMaxRect(mapMin.x - pad, mapMin.y - pad, mapMax.x + pad, mapMax.y + pad);
+            var budget = System.Diagnostics.Stopwatch.StartNew(); // work for about 12 ms, then let a frame render
+            var world = Rect.MinMaxRect(mapMin.x - pad, mapMin.y - pad, mapMax.x + pad, mapMax.y + pad);
             int w = Mathf.CeilToInt(world.width * ppu), h = Mathf.CeilToInt(world.height * ppu);
             int n = w * h;
 
@@ -102,6 +114,7 @@ namespace BattleGame.UnityView
             var r = new float[n]; var g = new float[n]; var b = new float[n];
             for (int y = 0; y < h; y++)
             {
+                if (budget.ElapsedMilliseconds >= 12) { yield return null; budget.Restart(); }
                 for (int x = 0; x < w; x++)
                 {
                     var p = new Vector3(world.xMin + (x + 0.5f) / ppu, world.yMin + (y + 0.5f) / ppu, 0f);
@@ -119,12 +132,15 @@ namespace BattleGame.UnityView
             // Soft edges between terrains, like wet washes bleeding into each other.
             for (int pass = 0; pass < 2; pass++)
             {
-                BoxBlur(r, w, h, 11); BoxBlur(g, w, h, 11); BoxBlur(b, w, h, 11);
+                BoxBlur(r, w, h, 11); yield return null;
+                BoxBlur(g, w, h, 11); yield return null;
+                BoxBlur(b, w, h, 11); yield return null;
             }
 
             var px = new Color32[n];
             for (int y = 0; y < h; y++)
             {
+                if (budget.ElapsedMilliseconds >= 12) { yield return null; budget.Restart(); }
                 for (int x = 0; x < w; x++)
                 {
                     int i = y * w + x;
@@ -207,7 +223,7 @@ namespace BattleGame.UnityView
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Painted map" };
             tex.SetPixels32(px);
             tex.Apply(true, true);
-            return tex;
+            done(tex, world);
         }
 
         static float Smooth(float a, float b, float v)
