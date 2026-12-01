@@ -1,0 +1,34 @@
+# Waiting on the owner
+
+The one list of decisions and tasks only the owner can do. Updated 2026-12-02. Tick items off or tell the App dev session and it will update this file.
+
+## 1. Do these soon (they block or test finished work)
+- [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
+- [ ] **Play the latest TestFlight build** on the iPhone 14 Pro Max and report: landscape edges and notch, panels over hexes, ordering troops with the summary open, the new order flow, battle select, the account screen, save and resume, tutorial. Send what you see to the App dev session; it relays to the design lead.
+- [ ] **Try Sign in with Apple on the device** (account screen). The Apple provider (Unity) and the capability (Apple portal) are already set. Confirm it links, and what happens if the Apple account is already used elsewhere.
+- [ ] **Fact sign-off** on scenario numbers (every battle file lists them in its sources): Cannae (Roman army scaled to ~84% for balance, now about 1.3:1 instead of ~1.6:1), Thermopylae, Marathon, Leuctra. Research notes are in `docs/battles/`.
+
+## 2. App Store and legal (owner-side)
+- [ ] **Publish a privacy policy** at a public URL. Draft with checklist: `docs/legal/privacy-policy-draft.md` (fill the brackets, get a review).
+- [ ] **App Store Connect > App Privacy**: declare User ID, Gameplay content (scores), Name (display name); all linked to the user, for app functionality, not tracking.
+- [ ] **Unity DSA notice** for apps using Authentication: https://docs.unity.com/en-us/authentication/dsa-notifications (not built yet).
+- [ ] **Trademark searches** (USPTO, EUIPO) and **buy the domain** for Refought (research: `docs/marketing/naming.md`).
+- [ ] **TestFlight internal tester group** (so builds reach your phone without manual steps).
+- [ ] **Published contact address** for support and reports (needed by the privacy policy and moderation).
+
+## 3. Decisions
+- [ ] **New unit type for chariots/elephants?** Gaugamela and Zama need it. It is a non-MVP feature, so it needs your approval.
+- [ ] **Does Android ship?** It builds in CI but you cannot test it. If not, Google sign-in and Play Games stay out.
+- [ ] **Unity Leaderboards is "free for a limited time"** with no published end date. Accept the risk, or move to Cloudflare Workers + D1 (hard stops on the free plan, 3-5 extra days). No billing is attached today.
+- [ ] **Cheating and moderation:** scores are accepted from the device. A replay verifier exists (`ReplayVerifier`) but no server runs it. How much cheating is acceptable at launch, and who handles reports?
+- [ ] **Account deletion leaves leaderboard rows** (Unity removes the login only). Build a cleanup (needs Cloud Code or the admin API, which may add cost), or promise removal on request in the policy.
+- [ ] **Art:** the current look is painted board-game, code-drawn plus free assets. Any paid or AI-generated art needs your approval (policy: `docs/design/`). The AI image route hit "prepaid credits depleted" (HTTP 402).
+- [ ] **Steam model, prices, rank names** (open items from the plan doc).
+- [ ] **Videos:** OBS did not install (admin prompt was cancelled). Not needed now; the in-game recorder replaced it. Say if you want OBS anyway.
+
+## 4. Where things are
+- Plan doc: https://claude.ai/artifact/EosYdfernKBohZfytyL4jR
+- Online setup and known gaps: `docs/features/online-setup.md`
+- Online options research: `docs/features/online-features.md`
+- Video options and tools: `docs/marketing/video-options.md`, `tools/video/`
+- Design docs: `docs/design/`
