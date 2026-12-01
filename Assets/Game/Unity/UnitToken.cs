@@ -35,6 +35,17 @@ namespace BattleGame.UnityView
 
         public static readonly Color[] SideColors = { new Color(0.86f, 0.64f, 0.16f), new Color(0.74f, 0.16f, 0.16f) };
 
+        /// <summary>
+        /// Switches the two side colours to blue and orange, a pair people with red-green colour blindness can tell apart
+        /// (they also differ strongly in lightness). Tokens made after the call use it; shape (round or hexagonal rim) is the
+        /// second cue in either palette.
+        /// </summary>
+        public static void SetColourBlindPalette(bool on)
+        {
+            SideColors[0] = on ? new Color(0.96f, 0.62f, 0.10f) : new Color(0.86f, 0.64f, 0.16f);
+            SideColors[1] = on ? new Color(0.14f, 0.38f, 0.78f) : new Color(0.74f, 0.16f, 0.16f);
+        }
+
         public UnitToken(Formation f, Transform parent, Material mat, Font font, bool enemy)
         {
             Id = f.Id;
