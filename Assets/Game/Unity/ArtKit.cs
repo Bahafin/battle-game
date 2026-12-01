@@ -12,7 +12,7 @@ namespace BattleGame.UnityView
     /// wooden counters, vector unit icons, ink hex lines and the parchment UI skin. Everything is procedural, so it is
     /// reproducible, owned outright, and needs no licence. See docs/design/art-direction.md.
     /// </summary>
-    public static class ArtKit
+    public static partial class ArtKit
     {
         // ---- palette (muted gouache: ochre, olive, sienna, slate blue, cream paper)
         public static readonly Color Parchment = new Color(0.90f, 0.83f, 0.67f);
@@ -222,7 +222,7 @@ namespace BattleGame.UnityView
 
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Painted map" };
             tex.SetPixels32(px);
-            tex.Apply(true, true);
+            tex.Apply(true, !KeepReadable);
             done(tex, world);
         }
 
@@ -326,7 +326,7 @@ namespace BattleGame.UnityView
                     }
                 _tableTex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, name = "Table wood" };
                 _tableTex.SetPixels32(px);
-                _tableTex.Apply(true, true);
+                _tableTex.Apply(true, !KeepReadable);
             }
             return TextureMaterial(_tableTex);
         }
@@ -340,7 +340,7 @@ namespace BattleGame.UnityView
         public static Material CounterMaterial()
         {
             if (_counterMat != null) return _counterMat;
-            const int s = 128;
+            int s = KeepReadable ? 512 : 128;
             var px = new Color32[s * s];
             for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++)
@@ -357,7 +357,7 @@ namespace BattleGame.UnityView
                 }
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Counter" };
             tex.SetPixels32(px);
-            tex.Apply(true, true);
+            tex.Apply(true, !KeepReadable);
             return _counterMat = TextureMaterial(tex);
         }
 
@@ -373,7 +373,7 @@ namespace BattleGame.UnityView
         {
             int idx = type == UnitType.HeavyInfantry ? 0 : type == UnitType.Cavalry ? 1 : type == UnitType.Ranged ? 2 : 3;
             if (_iconMats[idx] != null) return _iconMats[idx];
-            const int s = 96;
+            int s = KeepReadable ? 512 : 96;
             var px = new Color32[s * s];
             for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++)
@@ -415,7 +415,7 @@ namespace BattleGame.UnityView
                 }
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Icon " + type };
             tex.SetPixels32(px);
-            tex.Apply(true, true);
+            tex.Apply(true, !KeepReadable);
             return _iconMats[idx] = TextureMaterial(tex);
         }
 
@@ -457,7 +457,7 @@ namespace BattleGame.UnityView
                 }
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Order badge " + type };
             tex.SetPixels32(px);
-            tex.Apply(true, true);
+            tex.Apply(true, !KeepReadable);
             return _badgeMats[idx] = TextureMaterial(tex);
         }
 

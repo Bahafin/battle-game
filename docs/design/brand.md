@@ -1,0 +1,20 @@
+# Refought: app icon and launch screen
+
+Status: v1, 2026-12-02. Made in code, in the game's own painted style, under the free-assets policy in `art-direction.md` (no AI image model, nothing downloaded).
+
+## What it is
+A painted hexagon (parchment rim, ink line, the game's plain-and-river ground) on the dark wooden table, with a gold counter carrying a sword and a red counter carrying a shield: the two armies, on the board. It is the game's own look at icon size, so the store icon matches what the player sees.
+
+## Files (Assets/Game/Art/Brand)
+- `AppIcon-1024.png`: 1024x1024, RGB, **no alpha** (App Store requirement), no rounded corners (the OS rounds them).
+- `Launch-landscape-1600x1200.png` and `Launch-portrait-1200x1600.png`: the emblem centred on the wood, with room round it for any screen shape.
+
+## How it is made and wired
+`Battle Game > Make Icon And Splash` (or `Unity.exe -batchmode -quit -projectPath . -executeMethod BattleGame.EditorTools.BrandTool.Make`) paints the three images with `ArtKitBrand.cs`, imports them with alpha off, scales the icon to every size the iPhone and desktop targets ask for, and sets the iOS launch screen (image on the table colour, iPhone and iPad). Run it again after changing the art; it overwrites the same files.
+
+## Not done / needs a decision
+- **No wordmark** on the launch image or icon: text would need a font rasteriser in the editor. The title screen shows the name right after launch. An icon without text is normal for the App Store.
+- **Android icons:** the tool found no Android icon slots to fill in this editor setup, so Android still uses the generic icon until adaptive icon layers (foreground and background) are added. Android 12+ shows a system splash made from the app icon.
+- **Unity splash:** "Made with Unity" is still on (`m_ShowUnitySplashScreen`). Turning it off is allowed on current Unity Personal but is the owner's call and a licence-terms question.
+- **Not seen on a device:** the iOS launch image scaling on notched phones and iPads, and the icon on a home screen, are unchecked. Check on the next TestFlight build.
+- Icon art is simple on purpose (reads at 60 px). A painted or illustrated icon would be a paid or AI step and needs the owner's decision.
