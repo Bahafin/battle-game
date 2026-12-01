@@ -1,0 +1,103 @@
+{
+  "id": "leuctra",
+  "name": "Battle of Leuctra",
+  "year": "371 BC",
+  "briefing": "Leuctra, Boeotia, 371 BC. For a generation no one has beaten Sparta in open battle. Now King Cleombrotus has marched into Boeotia with the Spartan army and its allies, and Thebes has one chance to stop him. The Theban general Epaminondas does something no Greek commander has done: he abandons the usual line, packs his best troops fifty ranks deep on the left, directly against the Spartans and their king, and holds the rest of his army back out of the fight.",
+  "historySummary": "The cavalry fought first and the Spartan horse were beaten, riding back into their own infantry. Epaminondas then advanced with the left wing leading and the right held back. The Sacred Band and the deep Theban column drove into the Spartan right, where the king stood. Cleombrotus was wounded and died, and after a hard fight around his body the Spartans gave way. Xenophon counts about a thousand Spartan dead, four hundred of them full Spartiates out of seven hundred present. The defeat broke Sparta's reputation for invincibility and ended its dominance of Greece.",
+  "sources": [
+    "Xenophon, Hellenica, Book 6, chapter 4, sections 1-15 (the armies, the Theban depth, the cavalry, the Spartan losses)",
+    "Diodorus Siculus, Library of History, Book 15, chapters 52-56 (the oblique advance, the death of the king, a larger Spartan loss)",
+    "Plutarch, Pelopidas 20-23 (the Sacred Band, the charge); Pausanias, Description of Greece 9.13 (the numbers and the dead)",
+    "Victor Davis Hanson, The Western Way of War (1989); J. Buckler, The Theban Hegemony 371-362 BC (1980); J. F. Lazenby, The Spartan Army (1985)",
+    "Draft scaling, pending sign-off: the Boeotians about 7,000 (the elite column of about 3,000 is an inference from 'fifty deep', and the fifty-deep depth itself comes from Xenophon); the Spartan side about 11,000 including the Peloponnesian allies and cavalry. The column is one unit because the engine's frontage cap forbids stacking a deep line. Jason of Pherae's Thessalians are left out (Xenophon places them after the battle). The low rise, the army positions and all strengths are scenario choices; research notes in docs/battles/leuctra-research.md"
+  ],
+  "maxTurns": 9,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".HH..........",
+      ".HH..........",
+      ".HH..........",
+      ".............",
+      ".............",
+      "............."
+    ]
+  },
+  "sides": [
+    {
+      "name": "Thebes and Boeotia",
+      "commander": "Epaminondas",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "south",
+      "aiDamagePercent": 100,
+      "weights": { "objective": 35, "casualties": 20, "tempo": 20, "survival": 10, "flair": 15 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "breakEnemy", "target": 450, "description": "Break the Spartan army" },
+        { "type": "capture", "hexes": [[3, 1], [4, 1]], "description": "Reach the Spartan camp" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 5, "maxRow": 10 },
+      "historical": { "lossPermille": 40, "objectivePermille": 900, "completedTurn": 7, "savedPermille": 960, "turnsSurvived": 9, "flairPoints": 8,
+        "note": "Scenario estimate, pending sign-off. Pausanias and Diodorus give Boeotian dead of the order of 47 to 300 out of about 7,000; raised so players are not scored against an almost casualty-free day." }
+    },
+    {
+      "name": "Sparta and allies",
+      "commander": "Cleombrotus",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "north",
+      "aiDamagePercent": 108,
+      "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "hold", "hexes": [[3, 1], [4, 1]], "description": "Hold the camp" },
+        { "type": "breakEnemy", "target": 500, "description": "Break the Theban army" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 0, "maxRow": 4 },
+      "historical": { "lossPermille": 120, "objectivePermille": 200, "completedTurn": 0, "savedPermille": 880, "turnsSurvived": 9, "flairPoints": 4,
+        "note": "Scenario estimate, pending sign-off. Xenophon: about 1,000 dead of about 11,000 (about 90 per mille; 400 of 700 Spartiates); Diodorus claims 4,000." }
+    }
+  ],
+  "units": [
+    { "id": "b_column", "name": "Theban column, fifty deep (Epaminondas)", "side": 0, "type": "heavy", "at": [3, 7], "facing": "N", "strength": 3000, "morale": 90 },
+    { "id": "b_sacred", "name": "Sacred Band (Pelopidas)", "side": 0, "type": "heavy", "at": [4, 7], "facing": "N", "strength": 300, "morale": 98 },
+    { "id": "b_right1", "name": "Boeotian right, held back", "side": 0, "type": "infantry", "at": [6, 8], "facing": "N", "strength": 1200, "morale": 70 },
+    { "id": "b_right2", "name": "Boeotian centre-right", "side": 0, "type": "infantry", "at": [8, 8], "facing": "N", "strength": 1200, "morale": 70 },
+    { "id": "b_right3", "name": "Boeotian right wing", "side": 0, "type": "infantry", "at": [10, 8], "facing": "N", "strength": 1200, "morale": 70 },
+    { "id": "b_cav1", "name": "Boeotian cavalry (left)", "side": 0, "type": "cavalry", "at": [5, 5], "facing": "N", "strength": 350, "morale": 82 },
+    { "id": "b_cav2", "name": "Boeotian cavalry (right)", "side": 0, "type": "cavalry", "at": [9, 5], "facing": "N", "strength": 350, "morale": 82 },
+    { "id": "s_king", "name": "Spartiates with King Cleombrotus", "side": 1, "type": "heavy", "at": [3, 3], "facing": "S", "strength": 1050, "morale": 92 },
+    { "id": "s_laced", "name": "Lacedaemonians", "side": 1, "type": "heavy", "at": [4, 3], "facing": "S", "strength": 975, "morale": 85 },
+    { "id": "s_ally1", "name": "Peloponnesian allies", "side": 1, "type": "infantry", "at": [5, 3], "facing": "S", "strength": 975, "morale": 66 },
+    { "id": "s_ally2", "name": "Peloponnesian allies", "side": 1, "type": "infantry", "at": [7, 3], "facing": "S", "strength": 975, "morale": 66 },
+    { "id": "s_ally3", "name": "Peloponnesian allies", "side": 1, "type": "infantry", "at": [9, 3], "facing": "S", "strength": 975, "morale": 66 },
+    { "id": "s_ally4", "name": "Peloponnesian allies (left)", "side": 1, "type": "infantry", "at": [11, 3], "facing": "S", "strength": 975, "morale": 64 },
+    { "id": "s_peltasts", "name": "Peltasts", "side": 1, "type": "ranged", "at": [6, 2], "facing": "S", "strength": 375, "morale": 62 },
+    { "id": "s_cav1", "name": "Spartan cavalry", "side": 1, "type": "cavalry", "at": [6, 4], "facing": "S", "strength": 375, "morale": 58 },
+    { "id": "s_cav2", "name": "Spartan cavalry", "side": 1, "type": "cavalry", "at": [10, 4], "facing": "S", "strength": 375, "morale": 58 }
+  ],
+  "aiScript": [
+    { "turn": 1, "unit": "b_right1", "order": "hold" },
+    { "turn": 1, "unit": "b_right2", "order": "hold" },
+    { "turn": 1, "unit": "b_right3", "order": "hold" },
+    { "turn": 2, "unit": "b_right1", "order": "hold" },
+    { "turn": 2, "unit": "b_right2", "order": "hold" },
+    { "turn": 2, "unit": "b_right3", "order": "hold" },
+    { "turn": 3, "unit": "b_right1", "order": "hold" },
+    { "turn": 3, "unit": "b_right2", "order": "hold" },
+    { "turn": 3, "unit": "b_right3", "order": "hold" }
+  ],
+  "events": [
+    { "turn": 1, "text": "Epaminondas has drawn up the Thebans fifty deep on the left, against the Spartans and their king, and holds the rest of his line back. Cavalry meet first, in front of the armies." },
+    { "turn": 2, "text": "The Spartan horse are beaten and ride back through their own infantry, throwing the ranks into disorder.", "side": 1, "morale": -6 },
+    { "turn": 3, "text": "The Theban column and the Sacred Band charge the Spartan right.", "side": 0, "morale": 6 },
+    { "turn": 5, "text": "King Cleombrotus is carried wounded from the line and dies. The Spartans fight on around his body, but the right wing is breaking.", "side": 1, "morale": -8 }
+  ]
+}
