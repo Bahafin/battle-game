@@ -17,6 +17,8 @@ namespace BattleGame.EditorTools
         public const string IconPath = Dir + "/AppIcon-1024.png";
         public const string SplashLandscape = Dir + "/Launch-landscape-1600x1200.png";
         public const string SplashPortrait = Dir + "/Launch-portrait-1200x1600.png";
+        /// <summary>Small copy of the icon art that the title screen shows (loaded with Resources.Load, so it lives in a Resources folder).</summary>
+        public const string TitleLogo = "Assets/Game/Resources/Brand/TitleLogo.png";
 
         [MenuItem("Battle Game/Make Icon And Splash")]
         public static void Make()
@@ -30,8 +32,11 @@ namespace BattleGame.EditorTools
             File.WriteAllBytes(SplashLandscape, land.EncodeToPNG());
             var port = ArtKit.BuildSplashTexture(1200, 1600);
             File.WriteAllBytes(SplashPortrait, port.EncodeToPNG());
+            Directory.CreateDirectory(Path.GetDirectoryName(TitleLogo));
+            File.WriteAllBytes(TitleLogo, ArtKit.BuildIconTexture(320).EncodeToPNG());
             AssetDatabase.Refresh();
             foreach (var p in new[] { IconPath, SplashLandscape, SplashPortrait }) SetImportSettings(p);
+            SetImportSettings(TitleLogo, readable: false, max: 512);
 
             var master = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
             WireIcons(master);
@@ -40,7 +45,7 @@ namespace BattleGame.EditorTools
             Debug.Log("Battle Game: icon and launch images made and wired");
         }
 
-        static void SetImportSettings(string path)
+        static void SetImportSettings(string path, bool readable = true, int max = 2048)
         {
             var imp = (TextureImporter)AssetImporter.GetAtPath(path);
             if (imp == null) return;
@@ -49,9 +54,9 @@ namespace BattleGame.EditorTools
             imp.alphaIsTransparency = false;
             imp.mipmapEnabled = false;
             imp.npotScale = TextureImporterNPOTScale.None;
-            imp.maxTextureSize = 2048;
+            imp.maxTextureSize = max;
             imp.textureCompression = TextureImporterCompression.Uncompressed;
-            imp.isReadable = true; // PlayerSettings.SetIcons scales from it
+            imp.isReadable = readable; // PlayerSettings.SetIcons scales from the icon, so it stays readable
             imp.SaveAndReimport();
         }
 

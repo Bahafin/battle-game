@@ -75,10 +75,14 @@ namespace BattleGame.UnityView
                 // The replay: on the chosen turn, wait for a good hit and capture it mid-animation.
                 while (_mode == Mode.Replay)
                 {
-                    if (actionTurn && !tookAction && _shotStrongImpact && Time.unscaledTime - _shotImpactAt > 0.25f)
+                    if (actionTurn && !tookAction && _shotStrongImpact && Time.unscaledTime - _shotImpactAt > 0.1f)
                     {
                         tookAction = true;
+                        // Freeze the replay on the hit so its numbers and badges stay on screen, and give the camera a moment to settle.
+                        _paused = true;
+                        yield return new WaitForSecondsRealtime(1.2f);
                         yield return Shoot("2-fight");
+                        _paused = false;
                     }
                     yield return null;
                 }

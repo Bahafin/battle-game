@@ -1044,6 +1044,8 @@ namespace BattleGame.UnityView
             }
             yield return Tween(2.2f, _ => { });
             ClearReplayArrows();
+            // Back to the player's zoom for the action: on a phone the whole-field view made the hexes too small to follow.
+            _rig.ZoomTo(viewBefore.size);
             BeatEnd();
 
             int mainCount = report.Events.Count - tail;
@@ -1552,18 +1554,50 @@ namespace BattleGame.UnityView
             }
         }
 
+        Texture2D _titleLogo;
+        bool _titleLogoTried;
+
+        Texture2D TitleLogo()
+        {
+            if (!_titleLogoTried) { _titleLogoTried = true; _titleLogo = Resources.Load<Texture2D>("Brand/TitleLogo"); }
+            return _titleLogo;
+        }
+
         void DrawTitle(float w, float h, float pad, float btnH)
         {
-            float pw = Mathf.Min(w * 0.6f, 560 * _ui);
+            bool wide = w > h * 1.25f && _page == MenuPage.Main;
+            float pw = wide ? Mathf.Min(w * 0.86f, 820 * _ui) : Mathf.Min(w * 0.6f, 560 * _ui);
             var panel = new Rect((w - pw) / 2f, h * 0.04f, pw, h * 0.92f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             if (_page == MenuPage.Main)
             {
+                var logo = TitleLogo();
+                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
+                // Left: the emblem (the same picture as the app icon), the name and the promise.
+                if (wide && logo != null)
+                {
+                    GUILayout.BeginVertical(GUILayout.Width(pw * 0.40f));
+                    GUILayout.FlexibleSpace();
+                    float side = Mathf.Min(pw * 0.34f, panel.height * 0.52f);
+                    var lr = GUILayoutUtility.GetRect(side, side, GUILayout.ExpandWidth(false));
+                    lr.x += (pw * 0.40f - side) / 2f - pad;
+                    GUI.DrawTexture(lr, logo, ScaleMode.ScaleToFit, true);
+                    GUILayout.Space(pad);
+                    GUILayout.Label("REFOUGHT", _title);
+                    GUILayout.Label("Refight history. Beat the real commander.", _banner2);
+                    GUILayout.FlexibleSpace();
+                    GUILayout.EndVertical();
+                    GUILayout.Space(pad * 2);
+                }
+                GUILayout.BeginVertical();
                 GUILayout.FlexibleSpace();
-                GUILayout.Label("REFOUGHT", _title);
-                GUILayout.Label("Refight history. Beat the real commander.", _banner2);
-                GUILayout.FlexibleSpace();
+                if (!wide || logo == null)
+                {
+                    GUILayout.Label("REFOUGHT", _title);
+                    GUILayout.Label("Refight history. Beat the real commander.", _banner2);
+                    GUILayout.FlexibleSpace();
+                }
                 if (_save != null && !RecordingOptions.Active)
                 {
                     if (GUILayout.Button(ResumeLabel(), _button, GUILayout.Height(btnH * 1.4f))) { _saveNotice = ""; ResumeGame(); }
@@ -1582,6 +1616,9 @@ namespace BattleGame.UnityView
                 if (GUILayout.Button("Credits", _button, GUILayout.Height(btnH))) _page = MenuPage.Credits;
                 GUILayout.EndHorizontal();
                 GUILayout.FlexibleSpace();
+                GUILayout.Label("<size=" + Mathf.RoundToInt(11 * _ui) + ">" + Application.productName + " " + Application.version + "</size>", _small);
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
             }
             else if (_page == MenuPage.Settings)
             {

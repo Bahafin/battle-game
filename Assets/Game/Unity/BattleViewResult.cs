@@ -33,14 +33,14 @@ namespace BattleGame.UnityView
             Panel(panel);
             var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
             GUILayout.BeginArea(inner);
-            GUILayout.Label((won ? "Victory" : "Defeat") + ": " + Scorer.VerdictText(r.Verdict), _title);
+            GUILayout.Label(won ? "Victory" : "Defeat", _title);
+            GUILayout.Label("<b>" + Scorer.VerdictText(r.Verdict) + "</b>: you scored " + r.Score.Total + ", " + side.Commander + " scored " + r.Benchmark + " in history.", _banner2);
 
             GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
 
             // ---- left: the score
             GUILayout.BeginVertical(GUILayout.Width(inner.width * 0.47f));
             GUILayout.Label("<size=" + Mathf.RoundToInt(30 * _ui) + "><b>" + r.Score.Total + " / 100</b></size>   after " + r.TurnsPlayed + " turns" + (_newBest ? "   <b>New personal best!</b>" : ""), _label);
-            GUILayout.Label(side.Commander + " scored " + r.Benchmark + " in history.", _small);
             var scale = GUILayoutUtility.GetRect(1, btnH * 0.42f, GUILayout.ExpandWidth(true));
             DrawBar(scale, r.Score.Total / 100f, new Color(0.80f, 0.58f, 0.14f));
             if (Event.current.type == EventType.Repaint)

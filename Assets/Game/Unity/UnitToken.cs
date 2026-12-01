@@ -53,6 +53,9 @@ namespace BattleGame.UnityView
             Root = new GameObject("Unit " + f.Id);
             Root.transform.SetParent(parent, false);
 
+            // A soft shadow under the counter gives it weight; it stays on the board while the body lunges.
+            MeshFactory.Create("Shadow", Root.transform, ArtKit.TexturedCircle(BodyRadius + 0.06f, new Color(0.08f, 0.05f, 0.02f, 0.38f)), ArtKit.ShadowMaterial(), new Vector3(0.07f, -0.09f, 0.04f));
+
             _body = new GameObject("Body").transform;
             _body.SetParent(Root.transform, false);
 
