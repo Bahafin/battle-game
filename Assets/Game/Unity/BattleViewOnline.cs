@@ -47,7 +47,7 @@ namespace BattleGame.UnityView
             if (service == null)
             {
                 _lbLoading = false;
-                _lbMessage = "Leaderboards are not available right now.";
+                _lbMessage = S.T("online.leaderboards_are_not_available_right");
                 return;
             }
             _lbLoading = true;
@@ -66,7 +66,7 @@ namespace BattleGame.UnityView
             var panel = new Rect(w * 0.06f, h * 0.03f, w * 0.88f, h * 0.94f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
-            GUILayout.Label("Leaderboard", _title);
+            GUILayout.Label(S.T("online.leaderboard"), _title);
 
             // Which board: the battle (tap to cycle) and the side.
             GUILayout.BeginHorizontal();
@@ -92,29 +92,29 @@ namespace BattleGame.UnityView
 
             if (!string.IsNullOrEmpty(_lbMessage)) GUILayout.Label("<i>" + _lbMessage + "</i>", _small);
             _lbScroll = GUILayout.BeginScrollView(_lbScroll, Opt.ExpandH);
-            if (_lbLoading) GUILayout.Label("Loading...", _label);
-            else if (_lbRows != null && _lbRows.Count == 0) GUILayout.Label("No results on this board yet. Be the first.", _label);
+            if (_lbLoading) GUILayout.Label(S.T("online.loading"), _label);
+            else if (_lbRows != null && _lbRows.Count == 0) GUILayout.Label(S.T("online.no_results_on_this_board"), _label);
             else if (_lbRows != null)
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("<b>#</b>", _small, Opt.W(btnH * 1.1f));
-                GUILayout.Label("<b>Player</b>", _small);
-                GUILayout.Label("<b>Score</b>", _small, Opt.W(btnH * 1.5f));
-                GUILayout.Label("<b>Turns</b>", _small, Opt.W(btnH * 1.5f));
+                GUILayout.Label(S.T("online.player"), _small);
+                GUILayout.Label(S.T("online.score"), _small, Opt.W(btnH * 1.5f));
+                GUILayout.Label(S.T("online.turns"), _small, Opt.W(btnH * 1.5f));
                 GUILayout.EndHorizontal();
                 foreach (var row in _lbRows)
                 {
                     string open = row.IsYou ? "<b>" : "", close = row.IsYou ? "</b>" : "";
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(open + row.Rank + close, _label, Opt.W(btnH * 1.1f));
-                    GUILayout.Label(open + (string.IsNullOrEmpty(row.PlayerName) ? "Player" : row.PlayerName) + (row.IsYou ? "  (you)" : "") + close, _label);
+                    GUILayout.Label(open + (string.IsNullOrEmpty(row.PlayerName) ? S.T("online.player_2") : row.PlayerName) + (row.IsYou ? S.T("online.you") : "") + close, _label);
                     GUILayout.Label(open + row.Score + close, _label, Opt.W(btnH * 1.5f));
                     GUILayout.Label(open + row.Turns + close, _label, Opt.W(btnH * 1.5f));
                     GUILayout.EndHorizontal();
                 }
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("< Back", _button, Opt.H(btnH))) _mode = _onlineReturn;
+            if (GUILayout.Button(S.T("online.back"), _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
         }
 
@@ -136,23 +136,23 @@ namespace BattleGame.UnityView
             var panel = new Rect(w * 0.1f, h * 0.03f, w * 0.8f, h * 0.94f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
-            GUILayout.Label("Account", _title);
+            GUILayout.Label(S.T("online.account"), _title);
             _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
 
             if (acc == null || !acc.Current.SignedIn)
             {
-                GUILayout.Label("You are not signed in, so your results stay on this device. Online play needs a connection; the game keeps working without one.", _label);
+                GUILayout.Label(S.T("online.you_are_not_signed_in"), _label);
             }
             else
             {
                 string kind = acc.Current.Kind == AccountKind.Apple ? "Sign in with Apple" : "a guest account on this device";
                 GUILayout.Label("You are playing with " + kind + ".", _label);
                 if (acc.Current.Kind == AccountKind.Guest)
-                    GUILayout.Label("<i>Sign in with Apple to keep your scores if you change phone.</i>", _small);
+                    GUILayout.Label(S.T("online.sign_in_with_apple_to"), _small);
                 GUILayout.Space(pad);
 
                 // Display name
-                GUILayout.Label("Name on the leaderboard", _label);
+                GUILayout.Label(S.T("online.name_on_the_leaderboard"), _label);
                 GUILayout.BeginHorizontal();
                 var field = new GUIStyle(GUI.skin.textField) { fontSize = Mathf.RoundToInt(17 * _ui), font = ArtKit.Serif, alignment = TextAnchor.MiddleLeft, border = new RectOffset(8, 8, 8, 8), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), 4, 4) };
                 field.normal.background = field.hover.background = field.focused.background = field.active.background = ArtKit.FieldTexture;
@@ -161,14 +161,14 @@ namespace BattleGame.UnityView
                 string problem = NameRules.Check(_nameField);
                 bool changed = (_nameField ?? "").Trim() != (acc.Current.DisplayName ?? "");
                 GUI.enabled = !_acctBusy && changed && problem == null;
-                if (GUILayout.Button("Save", _button, Opt.WH(btnH * 2.2f, btnH)))
+                if (GUILayout.Button(S.T("online.save"), _button, Opt.WH(btnH * 2.2f, btnH)))
                 {
                     _acctBusy = true;
-                    _acctMessage = "Saving...";
+                    _acctMessage = S.T("online.saving");
                     acc.SetDisplayName(_nameField, err =>
                     {
                         _acctBusy = false;
-                        _acctMessage = err ?? "Name saved.";
+                        _acctMessage = err ?? S.T("online.name_saved");
                     });
                 }
                 GUI.enabled = true;
@@ -180,20 +180,20 @@ namespace BattleGame.UnityView
                 if (acc.AppleAvailable && acc.Current.Kind == AccountKind.Guest)
                 {
                     GUI.enabled = !_acctBusy;
-                    if (GUILayout.Button("Sign in with Apple", _button, Opt.H(btnH * 1.2f)))
+                    if (GUILayout.Button(S.T("online.sign_in_with_apple"), _button, Opt.H(btnH * 1.2f)))
                     {
                         _acctBusy = true;
-                        _acctMessage = "Waiting for Apple...";
+                        _acctMessage = S.T("online.waiting_for_apple");
                         acc.LinkApple(outcome =>
                         {
                             _acctBusy = false;
                             switch (outcome)
                             {
-                                case LinkOutcome.Linked: _acctMessage = "Done. Your scores now follow your Apple account."; break;
+                                case LinkOutcome.Linked: _acctMessage = S.T("online.done_your_scores_now_follow"); break;
                                 case LinkOutcome.AlreadyLinkedElsewhere: _acctMessage = ""; _confirmSwitch = true; break;
                                 case LinkOutcome.Cancelled: _acctMessage = ""; break;
-                                case LinkOutcome.Unavailable: _acctMessage = "Sign in with Apple is not available on this device."; break;
-                                default: _acctMessage = "Could not sign in with Apple. Try again later."; break;
+                                case LinkOutcome.Unavailable: _acctMessage = S.T("online.sign_in_with_apple_is"); break;
+                                default: _acctMessage = S.T("online.could_not_sign_in_with"); break;
                             }
                         });
                     }
@@ -203,13 +203,13 @@ namespace BattleGame.UnityView
 
                 // Delete account: required by the App Store, with a confirmation.
                 GUI.enabled = !_acctBusy;
-                if (GUILayout.Button("Delete account", _button, Opt.H(btnH))) _confirmDelete = true;
+                if (GUILayout.Button(S.T("online.delete_account"), _button, Opt.H(btnH))) _confirmDelete = true;
                 GUI.enabled = true;
             }
 
             if (!string.IsNullOrEmpty(_acctMessage)) { GUILayout.Space(pad); GUILayout.Label(_acctMessage, _label); }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("< Back", _button, Opt.H(btnH))) _mode = _onlineReturn;
+            if (GUILayout.Button(S.T("online.back"), _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
 
             if (_confirmSwitch)
@@ -218,11 +218,11 @@ namespace BattleGame.UnityView
                     "Switch", "Stay as guest",
                     () =>
                     {
-                        _confirmSwitch = false; _acctBusy = true; _acctMessage = "Switching...";
+                        _confirmSwitch = false; _acctBusy = true; _acctMessage = S.T("online.switching");
                         OnlineHost.Account.SwitchToApple(o =>
                         {
                             _acctBusy = false;
-                            _acctMessage = o == LinkOutcome.Linked ? "Switched to your Apple account." : "Could not switch accounts. Try again later.";
+                            _acctMessage = o == LinkOutcome.Linked ? S.T("online.switched_to_your_apple_account") : S.T("online.could_not_switch_accounts_try");
                             var a = OnlineHost.Account;
                             if (a != null && a.Current.SignedIn) _nameField = a.Current.DisplayName ?? "";
                         });
@@ -234,11 +234,11 @@ namespace BattleGame.UnityView
                     "Delete account", "Keep my account",
                     () =>
                     {
-                        _confirmDelete = false; _acctBusy = true; _acctMessage = "Deleting...";
+                        _confirmDelete = false; _acctBusy = true; _acctMessage = S.T("online.deleting");
                         OnlineHost.Account.DeleteAccount(err =>
                         {
                             _acctBusy = false;
-                            _acctMessage = err ?? "Your account was deleted. You can keep playing; results stay on this device.";
+                            _acctMessage = err ?? S.T("online.your_account_was_deleted_you");
                         });
                     },
                     () => _confirmDelete = false);

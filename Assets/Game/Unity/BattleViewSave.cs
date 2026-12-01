@@ -82,7 +82,7 @@ namespace BattleGame.UnityView
             {
                 Debug.LogWarning("Could not resume the battle: " + e.Message);
                 DeleteSave();
-                _saveNotice = "That saved battle could not be loaded, so it was removed.";
+                _saveNotice = S.T("save.that_saved_battle_could_not");
             }
         }
     }

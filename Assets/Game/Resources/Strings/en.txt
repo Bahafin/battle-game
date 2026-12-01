@@ -1,0 +1,218 @@
+# Refought interface text. key = text (one per line, \n for a line break). Keep every key when translating.
+
+# coach
+coach.good_orders_show_as_arrows = Good. Orders show as arrows and badges. Give more orders, or tap End turn. Formations without orders hold their ground.
+coach.skip_tips = Skip tips
+coach.tap_a_highlighted_hex_to = Tap a highlighted hex to move there, or an enemy with a red ring to attack it.
+coach.tap_confirm_or_the_same = Tap Confirm (or the same spot again) to give the order. Cancel if you changed your mind.
+coach.tap_one_of_your_formations = Tap one of your formations to give it an order. Yours are at the bottom; the enemy is at the top.
+coach.watch_the_broken_percentages_at = Watch the broken percentages at the top. An army breaks at 70% lost, routed or fled. Break theirs before yours breaks.
+coach.your_formations_start_at_the = Your formations start at the bottom. Tap one, then a highlighted hex, to place it. Tap Begin battle when you are ready.
+
+# help
+help.back = Back
+help.each_turn = Each turn
+help.flanks_and_rear = Flanks and rear
+help.giving_orders = Giving orders
+help.how_to_play = How to play
+help.morale_and_breaking = Morale and breaking
+help.seeing_the_battle = Seeing the battle
+help.the_goal = The goal
+
+# online
+online.account = Account
+online.back = < Back
+online.could_not_sign_in_with = Could not sign in with Apple. Try again later.
+online.could_not_switch_accounts_try = Could not switch accounts. Try again later.
+online.delete_account = Delete account
+online.deleting = Deleting...
+online.done_your_scores_now_follow = Done. Your scores now follow your Apple account.
+online.leaderboard = Leaderboard
+online.leaderboards_are_not_available_right = Leaderboards are not available right now.
+online.loading = Loading...
+online.name_on_the_leaderboard = Name on the leaderboard
+online.name_saved = Name saved.
+online.no_results_on_this_board = No results on this board yet. Be the first.
+online.player = <b>Player</b>
+online.player_2 = Player
+online.save = Save
+online.saving = Saving...
+online.score = <b>Score</b>
+online.sign_in_with_apple = Sign in with Apple
+online.sign_in_with_apple_is = Sign in with Apple is not available on this device.
+online.sign_in_with_apple_to = <i>Sign in with Apple to keep your scores if you change phone.</i>
+online.switched_to_your_apple_account = Switched to your Apple account.
+online.switching = Switching...
+online.turns = <b>Turns</b>
+online.waiting_for_apple = Waiting for Apple...
+online.you =   (you)
+online.you_are_not_signed_in = You are not signed in, so your results stay on this device. Online play needs a connection; the game keeps working without one.
+online.your_account_was_deleted_you = Your account was deleted. You can keep playing; results stay on this device.
+
+# result
+result.casualties = <b>Casualties</b>
+result.copied_to_the_clipboard = Copied to the clipboard.
+result.defeat = Defeat
+result.leaderboard = Leaderboard
+result.main_menu = Main menu
+result.new_personal_best =    <b>New personal best!</b>
+result.play_again = Play again
+result.share = Share
+result.victory = Victory
+result.what_actually_happened = <b>What actually happened</b>
+
+# save
+save.that_saved_battle_could_not = That saved battle could not be loaded, so it was removed.
+
+# settings
+settings.accessibility = <b>Accessibility</b>
+settings.account_and_privacy = <b>Account and privacy</b>
+settings.account_name_and_delete_account = Account, name and delete account
+settings.back = Back
+settings.colour_blind_friendly_colours_blue = Colour-blind friendly colours (blue and orange)
+settings.confirm_each_order = Confirm each order
+settings.large_text = Large text
+settings.playing = <b>Playing</b>
+settings.privacy_policy = Privacy policy
+settings.reduce_motion_no_shaking_or = Reduce motion (no shaking or lunging)
+settings.settings = Settings
+settings.sound = <b>Sound</b>
+settings.sound_effects_and_music = Sound effects and music
+settings.starting_difficulty_cadet_easier_enemy =   Starting difficulty: Cadet (easier enemy)
+settings.starting_difficulty_normal =   Starting difficulty: Normal
+settings.the_privacy_policy_is_not = The privacy policy is not published yet. It will open here once it is.
+settings.there_is_no_sound_in = <i>There is no sound in this version yet; this setting will apply when it arrives.</i>
+settings.tips_in_the_first_battle = Tips in the first battle
+settings.warn_about_idle_formations = Warn about idle formations
+
+# token
+token.routing = ROUTING
+token.shaken = SHAKEN
+
+# view
+view.account = Account
+view.back = Back
+view.back_2 = < Back
+view.begin_battle = Begin battle
+view.cadet_easier =   Cadet (easier)
+view.cancel = Cancel
+view.charge = Charge...
+view.charge_2 = Charge
+view.charge_tap_the_enemy_to = Charge: tap the enemy to charge.
+view.choose_a_battle = Choose a battle
+view.clear = Clear
+view.confirm = Confirm
+view.credits = Credits
+view.cut_down = CUT DOWN
+view.deployment_tap_a_formation_then = Deployment: tap a formation, then a highlighted hex to move it. Tap Begin when ready.
+view.destroyed = DESTROYED
+view.don_t_ask_again =   [  ] Don't ask again
+view.end_turn = End turn
+view.escaped = ESCAPED
+view.fit = Fit
+view.foe = Foe
+view.go_back = Go back
+view.heavy_infantry = heavy infantry
+view.hide = Hide
+view.hold = Hold
+view.how_to_play = How to play
+view.leaderboards = Leaderboards
+view.leave = Leave
+view.menu = < Menu
+view.menu_2 = Menu
+view.morale_phase_beaten_units_break = Morale phase. Beaten units break, flee or are cut down.
+view.new_battle = New battle
+view.next = Next
+view.next_unit = Next unit
+view.no_order_to_clear = No order to clear.
+view.normal_difficulty =   Normal difficulty
+view.nothing_decisive_happened_the_lines = Nothing decisive happened: the lines closed but did not fight.
+view.painting_the_battlefield = Painting the battlefield...
+view.pause = Pause
+view.play = Play
+view.rally = Rally
+view.refight_history_beat_the_real = Refight history. Beat the real commander.
+view.refought = REFOUGHT
+view.refought_is_a_work_in = Refought is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.
+view.replay_turn = Replay turn
+view.settings = Settings
+view.show = Show
+view.skip = Skip >>
+view.stay = Stay
+view.surrounded = SURROUNDED
+view.tap_a_formation_then_a = Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready.
+view.undo = Undo
+view.withdraw = Withdraw
+view.x_don_t_ask_again =   [x] Don't ask again
+
+# composed sentences ({0}, {1} are filled in by the code)
+info.idle_many = {0} formations have no orders and will hold.
+info.idle_one = {0} formation has no orders and will hold.
+preview.move = Move {0} here.
+preview.move_far = Move {0} here. It is out of reach, so it will go as far as it can.
+status.deployment = Deployment
+status.line = {0}    {1} broken {2}%    {3} broken {4}%    (breaks at {5}%)
+status.resolving = Turn {0}: resolving
+status.your_orders = Turn {0} of {1}: your orders
+summary.broken = . Broken {0}% to {1}% (breaks at {2}%).
+summary.destroyed = {0} destroyed
+summary.enemy_move = <b>Enemy's move.</b> {0}
+summary.escaped = {0} escaped
+summary.lost = <b>{0}</b>: {1} men lost
+summary.routed = {0} routed
+summary.so_far = <i>So far.</i> {0} {1}
+summary.title = TURN {0}: WHAT HAPPENED
+
+# more composed sentences
+banner.orders = Turn {0} orders. {1}: {2}. You: {3}.
+banner.turn_begins = TURN {0} BEGINS
+info.last_turn = \nLast turn: {0}
+info.order =   order: {0}
+info.unit = <b>{0}</b> ({1})  {2} men  morale {3}  {4}
+ledger.line = {0}: {1} men lost, {2} formations destroyed, {3} escaped ({4} men).
+log.turn = Turn {0}
+msg.order_cleared = {0}: order cleared (it will hold).
+msg.resumed = Battle resumed at turn {0}.
+msg.undid = Undid the last order ({0}).
+order.attack = attack {0}
+order.charge = charge {0}
+order.hold = hold
+order.move = move
+order.rally = rally
+order.withdraw = withdraw
+orders.advance = {0} advance
+orders.attack = {0} attack
+orders.charge = {0} charge
+orders.hold = {0} hold
+orders.none = no orders
+orders.rally = {0} rally
+orders.withdraw = {0} withdraw
+preview.attack = Attack {0} {1}. Your {2} men against their {3}.
+preview.charge = Charge {0} {1}. Your {2} men against their {3}.
+preview.from_behind = from behind
+preview.from_the_front = from the front
+preview.in_the_flank = in the flank
+preview.unreachable = {0} cannot be reached this turn: {1} will advance toward it.
+replay.speed = Speed {0}x
+result.score_line = <size={0}><b>{1} / 100</b></size>   after {2} turns
+result.verdict = <b>{0}</b>: you scored {1}, {2} scored {3} in history.
+settings.replay_speed = Replay speed: {0}x (tap to change)
+settings.toggle_off = {0}: off
+settings.toggle_on = {0}: on
+state.destroyed = Destroyed
+state.fled = Fled
+state.ready = Ready
+state.routing = Routing
+state.shaken = Shaken
+
+# floating labels and unit types
+pop.shaken = SHAKEN
+pop.routed = ROUTED!
+pop.rallied = RALLIED
+pop.rear = REAR!
+pop.flank = FLANK!
+pop.charge = CHARGE
+pop.volley = VOLLEY
+type.cavalry = cavalry
+type.ranged = ranged
+type.infantry = infantry

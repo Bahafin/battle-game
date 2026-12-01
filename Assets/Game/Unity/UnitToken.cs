@@ -162,8 +162,8 @@ namespace BattleGame.UnityView
             Color body = _sideColor;
             string text = "";
             Color tc = Color.white;
-            if (s == FormationState.Shaken) { body = Color.Lerp(_sideColor, Color.gray, 0.45f); text = "SHAKEN"; tc = new Color(1f, 0.85f, 0.25f); }
-            if (s == FormationState.Routing) { body = Color.Lerp(_sideColor, Color.white, 0.6f); text = "ROUTING"; tc = Color.white; }
+            if (s == FormationState.Shaken) { body = Color.Lerp(_sideColor, Color.gray, 0.45f); text = S.T("token.shaken"); tc = new Color(1f, 0.85f, 0.25f); }
+            if (s == FormationState.Routing) { body = Color.Lerp(_sideColor, Color.white, 0.6f); text = S.T("token.routing"); tc = Color.white; }
             if (s == FormationState.Destroyed) body = new Color(0.45f, 0.43f, 0.4f);
             MeshFactory.SetColor(_bodyMesh, body);
             _state.text = text;
