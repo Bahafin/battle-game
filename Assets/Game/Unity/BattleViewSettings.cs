@@ -26,6 +26,7 @@ namespace BattleGame.UnityView
                 _reduceMotion = PlayerPrefs.GetInt("reduceMotion", 0) == 1;
                 _cadet = PlayerPrefs.GetInt("cadetDefault", 0) == 1;
                 _sound = PlayerPrefs.GetInt("sound", 1) == 1;
+                GameAudio.Enabled = _sound;
             }
             catch (Exception) { }
             // Test switches for checking layouts without clicking through Settings: -text-scale=1.25 and -colour-blind.
@@ -82,7 +83,7 @@ namespace BattleGame.UnityView
             if (SettingToggle("Reduce motion (no shaking or lunging)", _reduceMotion, btnH)) { _reduceMotion = !_reduceMotion; SavePref("reduceMotion", _reduceMotion ? 1 : 0); }
             GUILayout.Space(pad);
             GUILayout.Label("<b>Sound</b>", _label);
-            if (SettingToggle("Sound effects and music", _sound, btnH)) { _sound = !_sound; SavePref("sound", _sound ? 1 : 0); }
+            if (SettingToggle("Sound effects and music", _sound, btnH)) { _sound = !_sound; GameAudio.Enabled = _sound; SavePref("sound", _sound ? 1 : 0); }
             GUILayout.Label("<i>There is no sound in this version yet; this setting will apply when it arrives.</i>", _small);
 
             GUILayout.Space(pad);

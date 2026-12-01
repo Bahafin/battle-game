@@ -147,6 +147,25 @@ namespace BattleGame.UnityView
             return tex;
         }
 
+        /// <summary>
+        /// Android adaptive icon layers: a wooden background and the emblem on a transparent foreground. The launcher crops the
+        /// layers to its own shape (circle, squircle, ...) and keeps only the middle 66%, so the emblem is drawn small enough to survive that.
+        /// </summary>
+        public static void BuildAdaptiveLayers(int size, out Texture2D background, out Texture2D foreground)
+        {
+            var bg = new Color32[size * size];
+            FillWood(bg, size, size, 1.0f);
+            background = new Texture2D(size, size, TextureFormat.RGB24, false) { name = "Adaptive background" };
+            background.SetPixels32(bg);
+            background.Apply();
+
+            var fg = new Color32[size * size]; // all transparent
+            PaintEmblem(fg, size, size, size / 2f, size / 2f, size * 0.30f, withShadow: true);
+            foreground = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Adaptive foreground" };
+            foreground.SetPixels32(fg);
+            foreground.Apply();
+        }
+
         /// <summary>A launch image: the emblem on the wooden table, centred, with room around it for any screen shape.</summary>
         public static Texture2D BuildSplashTexture(int width, int height)
         {

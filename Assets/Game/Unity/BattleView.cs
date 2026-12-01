@@ -27,7 +27,7 @@ namespace BattleGame.UnityView
         }
 
         enum Mode { Title, BattleSelect, SideSelect, Deploy, Command, Replay, Result, Leaderboard, Account }
-        enum MenuPage { Main, Settings, Credits }
+        enum MenuPage { Main, Settings, Credits, Help }
 
         /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
         struct Snap
@@ -667,6 +667,7 @@ namespace BattleGame.UnityView
         {
             ClearPreview();
             _selected = f;
+            GameAudio.Play(SoundCue.SelectUnit);
             _inspected = null;
             _chargeMode = false;
             _message = "";
@@ -688,6 +689,7 @@ namespace BattleGame.UnityView
             var prev = _session.PendingOrder(order.UnitId);
             if (_session.TryIssueOrder(order, out var err))
             {
+                GameAudio.Play(SoundCue.OrderGiven);
                 _undo.Push(new KeyValuePair<string, Order>(order.UnitId, prev));
                 _message = _session.State.Find(order.UnitId).Name + ": " + Describe(order);
                 UpdateOrderLine(order.UnitId);
@@ -784,6 +786,7 @@ namespace BattleGame.UnityView
             if (_undo.Count == 0 || _mode != Mode.Command) return;
             var e = _undo.Pop();
             ClearPreview();
+            GameAudio.Play(SoundCue.OrderCleared);
             if (e.Value == null) _session.ClearOrder(e.Key); else _session.TryIssueOrder(e.Value, out _);
             UpdateOrderLine(e.Key);
             RefreshOrderBadges();
@@ -1085,6 +1088,7 @@ namespace BattleGame.UnityView
                     var b = HexLayout.ToWorld(ev.To, -0.1f);
                     tok.FaceTowards(b - a);
                     _rig.Focus(b);
+                    GameAudio.Play(SoundCue.Move);
                     float dur = Mathf.Clamp(0.28f * ev.From.DistanceTo(ev.To), 0.3f, 0.9f);
                     yield return Tween(dur, p => tok.Position = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, p)));
                     run.Pos = ev.To;
@@ -1128,6 +1132,7 @@ namespace BattleGame.UnityView
                                 ev.Kind == BattleEventKind.Routed ? FormationState.Routing : FormationState.Ready;
                     _run[ev.UnitId] = run;
                     tok.ShowState(run.State);
+                    GameAudio.Play(ev.Kind == BattleEventKind.Shaken ? SoundCue.Shaken : ev.Kind == BattleEventKind.Routed ? SoundCue.Rout : SoundCue.Rally);
                     _rig.Focus(tok.Position);
                     string word = ev.Kind == BattleEventKind.Shaken ? "SHAKEN" : ev.Kind == BattleEventKind.Routed ? "ROUTED!" : "RALLIED";
                     var col = ev.Kind == BattleEventKind.Rallied ? new Color(0.45f, 0.95f, 0.5f) : ev.Kind == BattleEventKind.Routed ? Color.white : new Color(1f, 0.85f, 0.25f);
@@ -1142,6 +1147,7 @@ namespace BattleGame.UnityView
                     yield return MoraleBanner();
                     _banner = ev.Text;
                     _rig.Focus(tok.Position);
+                    GameAudio.Play(SoundCue.Surrounded);
                     Pop(tok.Position + Up(1.0f), "SURROUNDED", new Color(1f, 0.35f, 0.25f), 0.09f);
                     yield return Wobble(tok, 0.08f, 0.3f);
                     yield return Tween(0.4f, _ => { });
@@ -1173,6 +1179,7 @@ namespace BattleGame.UnityView
                     var a = tok.Position;
                     var edge = HexLayout.ToWorld(ev.From) + dirOut * (HexLayout.Size * 0.87f);
                     _rig.Focus(edge);
+                    GameAudio.Play(SoundCue.Escaped);
                     Pop(a + Up(1.0f), "ESCAPED", new Color(0.8f, 0.9f, 1f), 0.09f);
                     tok.FaceTowards(dirOut);
                     var b = a + dirOut * 2.4f;
@@ -1194,6 +1201,7 @@ namespace BattleGame.UnityView
                     if (tok == null) yield break;
                     var run = _run[ev.UnitId];
                     _rig.Focus(tok.Position);
+                    GameAudio.Play(SoundCue.Destroyed);
                     Pop(tok.Position + Up(1.0f), "DESTROYED", new Color(1f, 0.3f, 0.25f), 0.1f);
                     var pos = tok.Position;
                     yield return Tween(0.7f, p =>
@@ -1215,6 +1223,7 @@ namespace BattleGame.UnityView
                     yield return Tween(1.5f, _ => { });
                     break;
                 default: // Message: scripted historical event, held long enough to read.
+                    GameAudio.Play(SoundCue.Message);
                     yield return Tween(2.6f, _ => { });
                     break;
             }
@@ -1222,6 +1231,8 @@ namespace BattleGame.UnityView
 
         void ApplyAttackImpact(BattleEvent ev, UnitToken att, UnitToken def, Vector3 defPos, Vector3 attPos)
         {
+            GameAudio.Play(ev.Charge ? SoundCue.Charge : ev.Ranged ? SoundCue.Volley : SoundCue.Clash);
+            if (ev.Position != AttackPosition.Front) GameAudio.Play(SoundCue.Flank);
             NoteImpactForShots(ev);
             var d = _run[ev.OtherId];
             d.Strength = Mathf.Max(0, d.Strength - ev.DefenderLosses);
@@ -1275,6 +1286,7 @@ namespace BattleGame.UnityView
             if (_session.Phase == BattlePhase.Ended)
             {
                 _result = _session.GetResult();
+                GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
                 if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && BattleGame.Online.OnlineHost.Service != null)
                     _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
@@ -1290,6 +1302,7 @@ namespace BattleGame.UnityView
             {
                 _mode = Mode.Command;
                 _message = "";
+                GameAudio.Play(SoundCue.TurnBegins);
                 RefreshOrderBadges();
                 if (!again || _summary == null) BuildSummary();
                 _summaryOpen = true;
@@ -1612,6 +1625,7 @@ namespace BattleGame.UnityView
                 GUILayout.EndHorizontal();
                 GUILayout.Space(pad);
                 GUILayout.BeginHorizontal();
+                if (GUILayout.Button("How to play", _button, GUILayout.Height(btnH))) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
                 if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
                 if (GUILayout.Button("Credits", _button, GUILayout.Height(btnH))) _page = MenuPage.Credits;
                 GUILayout.EndHorizontal();
@@ -1623,6 +1637,10 @@ namespace BattleGame.UnityView
             else if (_page == MenuPage.Settings)
             {
                 DrawSettingsPage(pad, btnH);
+            }
+            else if (_page == MenuPage.Help)
+            {
+                DrawHowToPlay(pad, btnH);
             }
             else
             {
@@ -1729,7 +1747,9 @@ namespace BattleGame.UnityView
         bool Button(Rect r, string text, GUIStyle style)
         {
             _uiRectsNext.Add(new Rect(r.x + _safe.x, r.y + _safe.y, r.width, r.height));
-            return GUI.Button(r, text, style);
+            bool tapped = GUI.Button(r, text, style);
+            if (tapped) GameAudio.Play(SoundCue.ButtonTap);
+            return tapped;
         }
 
         /// <summary>
