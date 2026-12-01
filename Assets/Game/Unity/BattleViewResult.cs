@@ -47,7 +47,7 @@ namespace BattleGame.UnityView
             var r = _result;
             string text = ReviewPolicy.ShareMessage(r.Score.Total, _def.Name, _def.Sides[r.PlayerSide].Name, _def.Sides[r.PlayerSide].Commander, r.Benchmark);
             Platform.Current.ShareText(text);
-            _shareNote = Platform.Current.HasShareSheet ? "" : "Copied to the clipboard.";
+            _shareNote = Platform.Current.HasShareSheet ? "" : S.T("result.copied_to_the_clipboard");
         }
 
         void DrawBar(Rect r, float fill01, Color fill)
@@ -72,14 +72,14 @@ namespace BattleGame.UnityView
             Panel(panel);
             var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
             GUILayout.BeginArea(inner);
-            GUILayout.Label(won ? "Victory" : "Defeat", _title);
-            GUILayout.Label("<b>" + Scorer.VerdictText(r.Verdict) + "</b>: you scored " + r.Score.Total + ", " + side.Commander + " scored " + r.Benchmark + " in history.", _banner2);
+            GUILayout.Label(won ? S.T("result.victory") : S.T("result.defeat"), _title);
+            GUILayout.Label(S.F("result.verdict", Scorer.VerdictText(r.Verdict), r.Score.Total, side.Commander, r.Benchmark), _banner2);
 
             GUILayout.BeginHorizontal(Opt.ExpandH);
 
             // ---- left: the score
             GUILayout.BeginVertical(Opt.W(inner.width * 0.47f));
-            GUILayout.Label("<size=" + Mathf.RoundToInt(30 * _ui) + "><b>" + r.Score.Total + " / 100</b></size>   after " + r.TurnsPlayed + " turns" + (_newBest ? "   <b>New personal best!</b>" : ""), _label);
+            GUILayout.Label(S.F("result.score_line", Mathf.RoundToInt(30 * _ui), r.Score.Total, r.TurnsPlayed) + (_newBest ? S.T("result.new_personal_best") : ""), _label);
             var scale = GUILayoutUtility.GetRect(1, btnH * 0.42f, GUILayout.ExpandWidth(true));
             DrawBar(scale, r.Score.Total / 100f, new Color(0.80f, 0.58f, 0.14f));
             if (Event.current.type == EventType.Repaint)
@@ -106,10 +106,10 @@ namespace BattleGame.UnityView
             // ---- right: what happened
             GUILayout.BeginVertical();
             _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
-            GUILayout.Label("<b>Casualties</b>", _label);
+            GUILayout.Label(S.T("result.casualties"), _label);
             GUILayout.Label(LedgerText(0) + "\n" + LedgerText(1), _small);
             GUILayout.Space(pad);
-            GUILayout.Label("<b>What actually happened</b>", _label);
+            GUILayout.Label(S.T("result.what_actually_happened"), _label);
             GUILayout.Label(_def.HistorySummary, _small);
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -117,10 +117,10 @@ namespace BattleGame.UnityView
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, Opt.H(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
-            if (!RecordingOptions.Active && GUILayout.Button("Share", _button, Opt.H(btnH))) ShareResult();
-            if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, Opt.H(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
-            if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            if (!RecordingOptions.Active && GUILayout.Button(S.T("result.play_again"), _button, Opt.H(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (!RecordingOptions.Active && GUILayout.Button(S.T("result.share"), _button, Opt.H(btnH))) ShareResult();
+            if (!RecordingOptions.Active && GUILayout.Button(S.T("result.leaderboard"), _button, Opt.H(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
+            if (!RecordingOptions.Active && GUILayout.Button(S.T("result.main_menu"), _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(_shareNote)) GUILayout.Label("<i>" + _shareNote + "</i>", _small);
             GUILayout.EndArea();

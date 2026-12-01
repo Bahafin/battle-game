@@ -45,60 +45,60 @@ namespace BattleGame.UnityView
 
         bool SettingToggle(string label, bool value, float btnH)
         {
-            return GUILayout.Button(label + ": " + (value ? "on" : "off"), _button, Opt.H(btnH));
+            return GUILayout.Button((value ? S.F("settings.toggle_on", label) : S.F("settings.toggle_off", label)), _button, Opt.H(btnH));
         }
 
         void DrawSettingsPage(float pad, float btnH)
         {
-            GUILayout.Label("Settings", _title);
+            GUILayout.Label(S.T("settings.settings"), _title);
             _settingsScroll = GUILayout.BeginScrollView(_settingsScroll, Opt.ExpandH);
 
-            GUILayout.Label("<b>Playing</b>", _label);
-            bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? "  Starting difficulty: Cadet (easier enemy)" : "  Starting difficulty: Normal", _button, Opt.H(btnH));
+            GUILayout.Label(S.T("settings.playing"), _label);
+            bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? S.T("settings.starting_difficulty_cadet_easier_enemy") : S.T("settings.starting_difficulty_normal"), _button, Opt.H(btnH));
             if (cadetNow != _cadet) { _cadet = cadetNow; SavePref("cadetDefault", _cadet ? 1 : 0); }
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, Opt.H(btnH))) ReplaySpeed();
+            if (GUILayout.Button(S.F("settings.replay_speed", Speeds[_speedIdx]), _button, Opt.H(btnH))) ReplaySpeed();
             GUILayout.Space(pad / 2);
-            if (SettingToggle("Confirm each order", _confirmOrders, btnH)) { _confirmOrders = !_confirmOrders; SavePref("confirmOrders", _confirmOrders ? 1 : 0); }
+            if (SettingToggle(S.T("settings.confirm_each_order"), _confirmOrders, btnH)) { _confirmOrders = !_confirmOrders; SavePref("confirmOrders", _confirmOrders ? 1 : 0); }
             GUILayout.Space(pad / 2);
-            if (SettingToggle("Warn about idle formations", _warnNoOrders, btnH)) { _warnNoOrders = !_warnNoOrders; SavePref("warnNoOrders", _warnNoOrders ? 1 : 0); }
+            if (SettingToggle(S.T("settings.warn_about_idle_formations"), _warnNoOrders, btnH)) { _warnNoOrders = !_warnNoOrders; SavePref("warnNoOrders", _warnNoOrders ? 1 : 0); }
             GUILayout.Space(pad / 2);
-            if (SettingToggle("Tips in the first battle", _tutorialOn, btnH)) SetTutorial(!_tutorialOn);
+            if (SettingToggle(S.T("settings.tips_in_the_first_battle"), _tutorialOn, btnH)) SetTutorial(!_tutorialOn);
 
             GUILayout.Space(pad);
-            GUILayout.Label("<b>Accessibility</b>", _label);
-            if (SettingToggle("Large text", _textScale > 1f, btnH))
+            GUILayout.Label(S.T("settings.accessibility"), _label);
+            if (SettingToggle(S.T("settings.large_text"), _textScale > 1f, btnH))
             {
                 _textScale = _textScale > 1f ? 1f : 1.25f;
                 SavePref("largeText", _textScale > 1f ? 1 : 0);
             }
             GUILayout.Space(pad / 2);
-            if (SettingToggle("Colour-blind friendly colours (blue and orange)", _colourBlind, btnH))
+            if (SettingToggle(S.T("settings.colour_blind_friendly_colours_blue"), _colourBlind, btnH))
             {
                 _colourBlind = !_colourBlind;
                 SavePref("colourBlind", _colourBlind ? 1 : 0);
                 UnitToken.SetColourBlindPalette(_colourBlind);
             }
             GUILayout.Space(pad / 2);
-            if (SettingToggle("Reduce motion (no shaking or lunging)", _reduceMotion, btnH)) { _reduceMotion = !_reduceMotion; SavePref("reduceMotion", _reduceMotion ? 1 : 0); }
+            if (SettingToggle(S.T("settings.reduce_motion_no_shaking_or"), _reduceMotion, btnH)) { _reduceMotion = !_reduceMotion; SavePref("reduceMotion", _reduceMotion ? 1 : 0); }
             GUILayout.Space(pad);
-            GUILayout.Label("<b>Sound</b>", _label);
-            if (SettingToggle("Sound effects and music", _sound, btnH)) { _sound = !_sound; GameAudio.Enabled = _sound; SavePref("sound", _sound ? 1 : 0); }
-            GUILayout.Label("<i>There is no sound in this version yet; this setting will apply when it arrives.</i>", _small);
+            GUILayout.Label(S.T("settings.sound"), _label);
+            if (SettingToggle(S.T("settings.sound_effects_and_music"), _sound, btnH)) { _sound = !_sound; GameAudio.Enabled = _sound; SavePref("sound", _sound ? 1 : 0); }
+            GUILayout.Label(S.T("settings.there_is_no_sound_in"), _small);
 
             GUILayout.Space(pad);
-            GUILayout.Label("<b>Account and privacy</b>", _label);
-            if (GUILayout.Button("Account, name and delete account", _button, Opt.H(btnH))) OpenAccount(Mode.Title);
+            GUILayout.Label(S.T("settings.account_and_privacy"), _label);
+            if (GUILayout.Button(S.T("settings.account_name_and_delete_account"), _button, Opt.H(btnH))) OpenAccount(Mode.Title);
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Privacy policy", _button, Opt.H(btnH)))
+            if (GUILayout.Button(S.T("settings.privacy_policy"), _button, Opt.H(btnH)))
             {
-                if (string.IsNullOrEmpty(PrivacyPolicyUrl)) _settingsNote = "The privacy policy is not published yet. It will open here once it is.";
+                if (string.IsNullOrEmpty(PrivacyPolicyUrl)) _settingsNote = S.T("settings.the_privacy_policy_is_not");
                 else Application.OpenURL(PrivacyPolicyUrl);
             }
             if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
             GUILayout.EndScrollView();
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Back", _button, Opt.H(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
+            if (GUILayout.Button(S.T("settings.back"), _button, Opt.H(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
         }
     }
 }
