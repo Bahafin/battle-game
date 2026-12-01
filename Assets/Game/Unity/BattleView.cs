@@ -26,7 +26,7 @@ namespace BattleGame.UnityView
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("BattleView").AddComponent<BattleView>();
         }
 
-        enum Mode { Title, SideSelect, Deploy, Command, Replay, Result }
+        enum Mode { Title, BattleSelect, SideSelect, Deploy, Command, Replay, Result }
         enum MenuPage { Main, Settings, Credits }
 
         /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
@@ -39,7 +39,6 @@ namespace BattleGame.UnityView
             public static Snap Of(Formation f) => new Snap { Pos = f.Position, Facing = f.Facing, Strength = f.Strength, StartStrength = f.StartStrength, State = f.State, Type = f.Type };
         }
 
-        static string BattleId => RecordingOptions.Battle ?? "cannae";
         static readonly float[] Speeds = { 1f, 2f, 4f };
 
         Mode _mode = Mode.Title;
@@ -47,6 +46,10 @@ namespace BattleGame.UnityView
         bool _confirmLeave;
         Rect _safe;
         BattleDefinition _def;
+        List<CatalogEntry> _catalog = new List<CatalogEntry>();
+        readonly Dictionary<string, BattleDefinition> _defs = new Dictionary<string, BattleDefinition>();
+        Texture2D _mapTex;
+        Vector2 _battleScroll;
         string _loadError;
         BattleSession _session;
         BattleResult _result;
@@ -123,7 +126,7 @@ namespace BattleGame.UnityView
 
         // UI scale: buttons are at least 44 points tall on phones.
         float _ui = 1f;
-        GUIStyle _button, _label, _title, _box, _small, _banner2, _info, _btnSmall;
+        GUIStyle _button, _label, _title, _box, _small, _banner2, _info, _btnSmall, _card;
         ViewBands _bands;
         Mode _layoutMode = (Mode)(-1);
         Camera _backdrop;
@@ -179,16 +182,69 @@ namespace BattleGame.UnityView
             MeshFactory.Create("Ghost disc", _ghost.transform, _ghostMesh, ArtKit.CounterMaterial(), Vector3.zero);
             _ghost.SetActive(false);
 
-            var text = Resources.Load<TextAsset>("Battles/" + BattleId);
-            if (text == null) { _loadError = "Missing Resources/Battles/" + BattleId + ".json"; return; }
-            try
+            LoadCatalog();
+            if (_loadError == null) SelectBattle(RecordingOptions.Battle ?? _catalog[0].Id);
+        }
+
+        /// <summary>Reads Resources/Battles/index.json (the battle list) and every battle in it. -battle in recording mode still picks one by id.</summary>
+        void LoadCatalog()
+        {
+            var idx = Resources.Load<TextAsset>("Battles/index");
+            try { _catalog = idx != null ? BattleCatalog.FromJson(idx.text) : new List<CatalogEntry>(); }
+            catch (BattleDataException e) { _loadError = e.Message; return; }
+            if (RecordingOptions.Battle != null && !_catalog.Exists(c => c.Id == RecordingOptions.Battle))
+                _catalog.Add(new CatalogEntry { Id = RecordingOptions.Battle, Pack = "free" });
+            if (_catalog.Count == 0) _catalog.Add(new CatalogEntry { Id = "cannae", Pack = "free" });
+
+            var errorsAll = new List<string>();
+            foreach (var entry in _catalog.ToArray())
             {
-                _def = BattleLoader.FromJson(text.text);
-                var errors = BattleValidator.Validate(_def);
-                if (errors.Count > 0) _loadError = "Battle file errors:\n" + string.Join("\n", errors);
+                var text = Resources.Load<TextAsset>("Battles/" + entry.Id);
+                if (text == null) { errorsAll.Add("Missing Resources/Battles/" + entry.Id + ".json"); _catalog.Remove(entry); continue; }
+                try
+                {
+                    var def = BattleLoader.FromJson(text.text);
+                    var errors = BattleValidator.Validate(def);
+                    if (errors.Count > 0) { errorsAll.Add("Battle file errors in " + entry.Id + ":\n" + string.Join("\n", errors)); _catalog.Remove(entry); continue; }
+                    _defs[entry.Id] = def;
+                }
+                catch (BattleDataException e) { errorsAll.Add(entry.Id + ": " + e.Message); _catalog.Remove(entry); }
             }
-            catch (BattleDataException e) { _loadError = e.Message; }
-            if (_def != null) BuildMap();
+            if (_catalog.Count == 0) _loadError = string.Join("\n", errorsAll);
+            else if (errorsAll.Count > 0) Debug.LogWarning(string.Join("\n", errorsAll));
+        }
+
+        /// <summary>Makes a battle the current one and paints its map.</summary>
+        bool SelectBattle(string id)
+        {
+            if (!_defs.TryGetValue(id, out var def)) return false;
+            if (_def == def && _tiles.Count > 0) return true;
+            _def = def;
+            foreach (Transform child in _mapRoot) Destroy(child.gameObject);
+            foreach (var m in _tiles.Values) Destroy(m);
+            _tiles.Clear();
+            _tileColors.Clear();
+            BuildMap();
+            return true;
+        }
+
+        Coroutine _paintRoutine;
+        int _paintId;
+        bool _painting;
+
+        IEnumerator PaintMap(BattleDefinition def, Vector3 min, Vector3 max, int id)
+        {
+            _painting = true;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Texture2D tex = null;
+            Rect rect = default;
+            yield return ArtKit.BuildMapTextureRoutine(def, min, max, (t, r) => { tex = t; rect = r; });
+            if (id != _paintId || tex == null) { if (tex != null) Destroy(tex); yield break; }
+            if (_mapTex != null) Destroy(_mapTex);
+            _mapTex = tex;
+            MeshFactory.Create("Painted map", _mapRoot, ArtKit.QuadMesh(rect, Color.white), ArtKit.TextureMaterial(tex), new Vector3(0, 0, 0.6f));
+            _painting = false;
+            Debug.Log("Map " + def.Id + " painted in " + sw.ElapsedMilliseconds + " ms (" + tex.width + "x" + tex.height + ")");
         }
 
         void BuildMap()
@@ -212,9 +268,10 @@ namespace BattleGame.UnityView
 
             // The painted board: wooden table, painted parchment map, thin ink hex lines.
             var table = MeshFactory.Create("Table", _mapRoot, ArtKit.QuadMesh(Rect.MinMaxRect(-80f, -80f, 80f, 80f), Color.white, 26f), ArtKit.TableMaterial(), new Vector3(0, 0, 0.9f));
-            var tex = ArtKit.BuildMapTexture(_def, min, max, out var rect);
-            MeshFactory.Create("Painted map", _mapRoot, ArtKit.QuadMesh(rect, Color.white), ArtKit.TextureMaterial(tex), new Vector3(0, 0, 0.6f));
             MeshFactory.Create("Hex lines", _mapRoot, ArtKit.HexInkMesh(_def, 0.035f, new Color(ArtKit.Ink.r, ArtKit.Ink.g, ArtKit.Ink.b, 0.42f)), _mat, new Vector3(0, 0, 0.5f));
+            // The painted map is made over several frames, so choosing a battle never freezes the game.
+            if (_paintRoutine != null) StopCoroutine(_paintRoutine);
+            _paintRoutine = StartCoroutine(PaintMap(_def, min, max, ++_paintId));
         }
 
         void StartBattle(int side)
@@ -1388,6 +1445,7 @@ namespace BattleGame.UnityView
             _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(14 * _ui), alignment = TextAnchor.MiddleLeft };
             _box = new GUIStyle(GUI.skin.box);
             ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2, _info);
+            _card = new GUIStyle(_button) { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true, fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(14 * _ui), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(6 * _ui), Mathf.RoundToInt(6 * _ui)) };
             _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui), wordWrap = false, clipping = TextClipping.Clip };
         }
 
@@ -1428,13 +1486,16 @@ namespace BattleGame.UnityView
                 switch (_mode)
                 {
                     case Mode.Title: DrawTitle(w, h, pad, btnH); break;
+                    case Mode.BattleSelect: DrawBattleSelect(w, h, pad, btnH); break;
                     case Mode.SideSelect: DrawSideSelect(w, h, pad, btnH); break;
                     case Mode.Result: DrawResult(w, h, pad, btnH); break;
                     default: DrawBattleHud(w, h, pad, btnH); break;
                 }
                 if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
-                if (_confirmLeave && _mode != Mode.Title && _mode != Mode.SideSelect) DrawLeaveConfirm(w, h, pad, btnH);
+                if (_confirmLeave && _mode != Mode.Title && _mode != Mode.SideSelect && _mode != Mode.BattleSelect) DrawLeaveConfirm(w, h, pad, btnH);
             }
+            if (_painting && !RecordingOptions.Active)
+                GUI.Label(new Rect(pad, pad, w * 0.5f, btnH), "Painting the battlefield...", _info);
             GUI.EndGroup();
         }
 
@@ -1474,7 +1535,7 @@ namespace BattleGame.UnityView
                 GUILayout.Label("REFOUGHT", _title);
                 GUILayout.Label("Refight history. Beat the real commander.", _banner2);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Play: Battle of Cannae", _button, GUILayout.Height(btnH * 1.4f))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+                if (GUILayout.Button("Play", _button, GUILayout.Height(btnH * 1.4f))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
                 GUILayout.Space(pad);
                 if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
                 GUILayout.Space(pad);
@@ -1514,31 +1575,82 @@ namespace BattleGame.UnityView
             GUILayout.EndArea();
         }
 
-        void DrawSideSelect(float w, float h, float pad, float btnH)
+        static string FirstSentences(string text, int max)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= max) return text;
+            int cut = text.LastIndexOf('.', max);
+            return cut > max / 3 ? text.Substring(0, cut + 1) : text.Substring(0, max).TrimEnd() + "...";
+        }
+
+        static string PackLabel(string pack) =>
+            string.IsNullOrEmpty(pack) || pack == "free" ? "Free" : char.ToUpperInvariant(pack[0]) + pack.Substring(1) + " pack";
+
+        void DrawBattleSelect(float w, float h, float pad, float btnH)
         {
             var panel = new Rect(w * 0.1f, h * 0.06f, w * 0.8f, h * 0.88f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
-            GUILayout.Label(_def.Name + " (" + _def.Year + ")", _title);
+            GUILayout.Label("Choose a battle", _title);
             GUILayout.Space(pad);
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
-            GUILayout.Label(_def.Briefing, _label);
-            GUILayout.Space(pad);
-            for (int s = 0; s < 2; s++)
+            _battleScroll = GUILayout.BeginScrollView(_battleScroll, GUILayout.ExpandHeight(true));
+            foreach (var entry in _catalog)
             {
-                var side = _def.Sides[s];
-                GUILayout.Label("<b>" + side.Name + "</b> (" + side.Commander + ", " + side.DifficultyTag + "): " + ObjectivesText(side) +
-                                ". Score to beat: " + Scorer.Benchmark(_def, s) + ".", _label);
+                var def = _defs[entry.Id];
+                string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
+                              FirstSentences(def.Briefing, 170) + "\n" +
+                              "<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
+                if (GUILayout.Button(text, _card, GUILayout.MinHeight(btnH * 2.6f)))
+                {
+                    SelectBattle(entry.Id);
+                    _mode = Mode.SideSelect;
+                    _scroll = Vector2.zero;
+                }
+                GUILayout.Space(pad);
             }
             GUILayout.EndScrollView();
+            if (GUILayout.Button("< Menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            GUILayout.EndArea();
+        }
+
+        string SideCardText(int s)
+        {
+            var side = _def.Sides[s];
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<b>Command ").Append(side.Name).Append("</b>\n");
+            sb.Append(side.Commander).Append("  ·  ").Append(side.DifficultyTag).Append("\n");
+            foreach (var o in side.Objectives) sb.Append("- ").Append(o.Description ?? o.Type.ToString()).Append("\n");
+            sb.Append("Score to beat: ").Append(Scorer.Benchmark(_def, s));
+            return sb.ToString();
+        }
+
+        void DrawSideSelect(float w, float h, float pad, float btnH)
+        {
+            var panel = new Rect(w * 0.06f, h * 0.03f, w * 0.88f, h * 0.94f);
+            Panel(panel);
+            var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
+            GUILayout.BeginArea(inner);
+            GUILayout.Label(_def.Name + " (" + _def.Year + ")", _title);
+            GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(inner.width * 0.46f));
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.Label(_def.Briefing, _label);
+            GUILayout.EndScrollView();
+            GUILayout.EndVertical();
             GUILayout.Space(pad);
+            GUILayout.BeginVertical();
+            for (int s = 0; s < 2; s++)
+            {
+                if (GUILayout.Button(SideCardText(s), _card, GUILayout.ExpandHeight(true))) StartBattle(s);
+                GUILayout.Space(pad);
+            }
             GUILayout.BeginHorizontal();
             _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
-            if (GUILayout.Button("< Menu", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            if (GUILayout.Button("< Back", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH)))
+            {
+                if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
+            }
             GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            for (int s = 0; s < 2; s++)
-                if (GUILayout.Button("Command " + _def.Sides[s].Name, _button, GUILayout.Height(btnH * 1.3f))) StartBattle(s);
+            GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
