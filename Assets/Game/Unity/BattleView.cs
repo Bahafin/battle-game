@@ -186,6 +186,7 @@ namespace BattleGame.UnityView
             if (_loadError == null) SelectBattle(RecordingOptions.Battle ?? _catalog[0].Id);
             if (_loadError == null) LoadSaveInfo();
             LoadTutorialPref();
+            LoadAccessibilityPrefs();
         }
 
         /// <summary>Reads Resources/Battles/index.json (the battle list) and every battle in it. -battle in recording mode still picks one by id.</summary>
@@ -391,7 +392,8 @@ namespace BattleGame.UnityView
             {
                 float rightW = btnH + pad * 2;
                 if (_summaryOpen && _mode == Mode.Command) rightW += Mathf.Min(safe.W * 0.38f, 440 * ui);
-                _bands = ScreenLayout.Split(safe, btnH + pad * 2, btnH + pad * 2 + (CoachTip() != null ? CoachHeight : 0f), rightW);
+                float bandH = (btnH + pad * 2) * (1f + (_textScale - 1f) * 0.9f); // taller bands keep larger text from clipping
+                _bands = ScreenLayout.Split(safe, bandH, bandH + (CoachTip() != null ? CoachHeight : 0f), rightW);
                 _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
             }
             else
@@ -1097,7 +1099,7 @@ namespace BattleGame.UnityView
                     tok.FaceTowards(dir);
                     _rig.Focus((a + d) / 2f);
                     bool hit = false;
-                    float reach = ev.Charge ? 1.15f : ev.Ranged ? 0.25f : 0.8f;
+                    float reach = _reduceMotion ? 0f : ev.Charge ? 1.15f : ev.Ranged ? 0.25f : 0.8f;
                     yield return Tween(ev.Charge ? 0.3f : 0.4f, p =>
                     {
                         tok.SetBodyOffset(dir * reach * Mathf.Sin(Mathf.PI * p));
@@ -1106,7 +1108,7 @@ namespace BattleGame.UnityView
                             hit = true;
                             ApplyAttackImpact(ev, tok, def, d, a);
                         }
-                        if (hit && p < 1f) def.SetBodyOffset(UnityEngine.Random.insideUnitCircle * 0.1f);
+                        if (hit && p < 1f) def.SetBodyOffset(UnityEngine.Random.insideUnitCircle * (_reduceMotion ? 0f : 0.1f));
                         else if (p >= 1f) { def.SetBodyOffset(Vector3.zero); def.SetRing(Color.clear); }
                     });
                     tok.SetBodyOffset(Vector3.zero);
@@ -1193,7 +1195,7 @@ namespace BattleGame.UnityView
                     var pos = tok.Position;
                     yield return Tween(0.7f, p =>
                     {
-                        tok.SetBodyOffset(p < 0.5f ? UnityEngine.Random.insideUnitCircle * 0.12f : Vector3.zero);
+                        tok.SetBodyOffset(p < 0.5f ? UnityEngine.Random.insideUnitCircle * (_reduceMotion ? 0f : 0.12f) : Vector3.zero);
                         tok.SetBodyScale(p < 0.5f ? 1f : 1f - (p - 0.5f) * 2f);
                     });
                     tok.Root.SetActive(false);
@@ -1246,6 +1248,7 @@ namespace BattleGame.UnityView
 
         IEnumerator Wobble(UnitToken tok, float amount, float seconds)
         {
+            if (_reduceMotion) { yield return Tween(seconds * 0.5f, _ => { }); yield break; }
             yield return Tween(seconds, p => tok.SetBodyOffset(p < 1f ? (Vector3)(UnityEngine.Random.insideUnitCircle * amount * (1f - p)) : Vector3.zero));
         }
 
@@ -1455,17 +1458,17 @@ namespace BattleGame.UnityView
         void SetupStyles()
         {
             _ui = CameraRig.PixelsPerPoint;
-            if (_button != null && Mathf.Approximately(_button.fontSize, Mathf.RoundToInt(17 * _ui))) return;
-            _button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(17 * _ui), wordWrap = true };
-            _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(16 * _ui), wordWrap = true, richText = true };
-            _small = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(13 * _ui) };
-            _title = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(28 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            _banner2 = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(19 * _ui), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(14 * _ui), alignment = TextAnchor.MiddleLeft };
+            if (_button != null && Mathf.Approximately(_button.fontSize, Mathf.RoundToInt(17 * _ui * _textScale))) return;
+            _button = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(17 * _ui * _textScale), wordWrap = true };
+            _label = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(17 * _ui * _textScale), wordWrap = true, richText = true };
+            _small = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(14 * _ui * _textScale) };
+            _title = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(28 * _ui * _textScale), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _banner2 = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(19 * _ui * _textScale), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(15 * _ui * _textScale), alignment = TextAnchor.MiddleLeft };
             _box = new GUIStyle(GUI.skin.box);
             ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2, _info);
-            _card = new GUIStyle(_button) { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true, fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(14 * _ui), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(6 * _ui), Mathf.RoundToInt(6 * _ui)) };
-            _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui), wordWrap = false, clipping = TextClipping.Clip };
+            _card = new GUIStyle(_button) { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true, fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(14 * _ui * _textScale), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(6 * _ui), Mathf.RoundToInt(6 * _ui)) };
+            _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui * Mathf.Min(_textScale, 1.1f)), wordWrap = false, clipping = TextClipping.Clip };
         }
 
         bool Button(Rect r, string text)
@@ -1580,27 +1583,7 @@ namespace BattleGame.UnityView
             }
             else if (_page == MenuPage.Settings)
             {
-                GUILayout.Label("Settings", _title);
-                GUILayout.Space(pad);
-                _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier enemy)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
-                GUILayout.Space(pad);
-                if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, GUILayout.Height(btnH))) ReplaySpeed();
-                GUILayout.Space(pad);
-                if (GUILayout.Button("Confirm each order: " + (_confirmOrders ? "on" : "off"), _button, GUILayout.Height(btnH)))
-                {
-                    _confirmOrders = !_confirmOrders;
-                    try { PlayerPrefs.SetInt("confirmOrders", _confirmOrders ? 1 : 0); } catch (Exception) { }
-                }
-                GUILayout.Space(pad);
-                if (GUILayout.Button("Show tips in the first battle: " + (_tutorialOn ? "on" : "off"), _button, GUILayout.Height(btnH))) SetTutorial(!_tutorialOn);
-                GUILayout.Space(pad);
-                if (GUILayout.Button("Warn about idle formations: " + (_warnNoOrders ? "on" : "off"), _button, GUILayout.Height(btnH)))
-                {
-                    _warnNoOrders = !_warnNoOrders;
-                    try { PlayerPrefs.SetInt("warnNoOrders", _warnNoOrders ? 1 : 0); } catch (Exception) { }
-                }
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+                DrawSettingsPage(pad, btnH);
             }
             else
             {
@@ -1637,7 +1620,8 @@ namespace BattleGame.UnityView
                 string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
                               FirstSentences(def.Briefing, 170) + "\n" +
                               "<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
-                if (GUILayout.Button(text, _card, GUILayout.MinHeight(btnH * 2.0f)))
+                float cardWidth = panel.width - pad * 4 - 24f * _ui;
+                if (GUILayout.Button(text, _card, GUILayout.Height(Mathf.Max(btnH * 2.0f, _card.CalcHeight(new GUIContent(text), cardWidth)))))
                 {
                     SelectBattle(entry.Id);
                     _mode = Mode.SideSelect;
@@ -1728,10 +1712,10 @@ namespace BattleGame.UnityView
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
                             _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
-            GUI.Label(new Rect(top.x + pad, top.y + pad, top.width - btnH * (_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f), btnH), status, _label);
+            GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - btnH * (_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f), top.height - pad), status, _info);
             var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
-            if (!replay && Button(menuRect, "Menu")) _confirmLeave = true;
-            if (_mode == Mode.Command && _undo.Count > 0 && Button(new Rect(menuRect.x - btnH * 1.6f - pad, menuRect.y, btnH * 1.6f, btnH), "Undo")) Undo();
+            if (!replay && Button(menuRect, "Menu", _btnSmall)) _confirmLeave = true;
+            if (_mode == Mode.Command && _undo.Count > 0 && Button(new Rect(menuRect.x - btnH * 1.6f - pad, menuRect.y, btnH * 1.6f, btnH), "Undo", _btnSmall)) Undo();
             var endRect = new Rect(top.xMax - btnH * 3.2f - pad, top.y + pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
             else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) TryEndTurn(); }

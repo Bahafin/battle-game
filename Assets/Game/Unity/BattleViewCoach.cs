@@ -14,7 +14,7 @@ namespace BattleGame.UnityView
     {
         bool _tutorialOn = true;
 
-        float CoachHeight => 40f * CameraRig.PixelsPerPoint;
+        float CoachHeight => 52f * CameraRig.PixelsPerPoint;
 
         void LoadTutorialPref()
         {
@@ -74,7 +74,7 @@ namespace BattleGame.UnityView
             GUI.color = oldCol;
             float skipW = btnH * 2.2f;
             GUI.Label(new Rect(strip.x + pad, strip.y, strip.width - skipW - pad * 3, strip.height), "<b>Tip:</b> " + tip, _info);
-            if (Button(new Rect(strip.xMax - skipW - pad, strip.y + (strip.height - btnH * 0.8f) / 2f, skipW, btnH * 0.8f), "Skip tips", _btnSmall)) SetTutorial(false);
+            if (Button(new Rect(strip.xMax - skipW - pad, strip.y + (strip.height - btnH) / 2f, skipW, btnH), "Skip tips", _btnSmall)) SetTutorial(false);
         }
     }
 }
