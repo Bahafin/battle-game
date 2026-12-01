@@ -551,7 +551,7 @@ namespace BattleGame.UnityView
         {
             if (_panel == null)
             {
-                _panel = MakePanelTexture(Parchment, Ink, 0.95f, false);
+                _panel = MakePanelTexture(Parchment, Ink, 0.985f, false);
                 _btn = MakePanelTexture(new Color(0.80f, 0.69f, 0.48f), Ink, 1f, true);
                 _btnHover = MakePanelTexture(new Color(0.90f, 0.79f, 0.55f), Ink, 1f, true);
                 _btnActive = MakePanelTexture(new Color(0.66f, 0.55f, 0.37f), Ink, 1f, false);

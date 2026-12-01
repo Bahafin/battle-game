@@ -185,6 +185,7 @@ namespace BattleGame.UnityView
             LoadCatalog();
             if (_loadError == null) SelectBattle(RecordingOptions.Battle ?? _catalog[0].Id);
             if (_loadError == null) LoadSaveInfo();
+            LoadTutorialPref();
         }
 
         /// <summary>Reads Resources/Battles/index.json (the battle list) and every battle in it. -battle in recording mode still picks one by id.</summary>
@@ -293,6 +294,7 @@ namespace BattleGame.UnityView
             _log.Clear();
             _banner = "";
             _result = null;
+            _newBest = false;
 
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
@@ -340,6 +342,7 @@ namespace BattleGame.UnityView
         {
             if (_def == null) return;
             if (RecordingOptions.Active) AutoDrive();
+            UpdateTutorial();
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
@@ -388,7 +391,7 @@ namespace BattleGame.UnityView
             {
                 float rightW = btnH + pad * 2;
                 if (_summaryOpen && _mode == Mode.Command) rightW += Mathf.Min(safe.W * 0.38f, 440 * ui);
-                _bands = ScreenLayout.Split(safe, btnH + pad * 2, btnH + pad * 2, rightW);
+                _bands = ScreenLayout.Split(safe, btnH + pad * 2, btnH + pad * 2 + (CoachTip() != null ? CoachHeight : 0f), rightW);
                 _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
             }
             else
@@ -1267,7 +1270,7 @@ namespace BattleGame.UnityView
                 _result = _session.GetResult();
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
                 if (!_cadet && !RecordingOptions.Active && BattleGame.Online.OnlineHost.Service != null)
-                    BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
+                    _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
                         Score = _result.Score.Total,
@@ -1589,6 +1592,8 @@ namespace BattleGame.UnityView
                     try { PlayerPrefs.SetInt("confirmOrders", _confirmOrders ? 1 : 0); } catch (Exception) { }
                 }
                 GUILayout.Space(pad);
+                if (GUILayout.Button("Show tips in the first battle: " + (_tutorialOn ? "on" : "off"), _button, GUILayout.Height(btnH))) SetTutorial(!_tutorialOn);
+                GUILayout.Space(pad);
                 if (GUILayout.Button("Warn about idle formations: " + (_warnNoOrders ? "on" : "off"), _button, GUILayout.Height(btnH)))
                 {
                     _warnNoOrders = !_warnNoOrders;
@@ -1748,7 +1753,15 @@ namespace BattleGame.UnityView
 
             // ---- bottom band: unit info and orders, or the replay controls
             Panel(bottom);
-            if (replay) DrawReplayBar(bottom, pad, btnH); else DrawInfoBar(bottom, pad, btnH);
+            string tip = CoachTip();
+            var infoRect = bottom;
+            if (tip != null)
+            {
+                float ch = CoachHeight;
+                DrawCoachStrip(new Rect(bottom.x + pad / 2, bottom.y + pad / 2, bottom.width - pad, ch - pad / 2), pad, btnH, tip);
+                infoRect = new Rect(bottom.x, bottom.y + ch, bottom.width, bottom.height - ch);
+            }
+            if (replay) DrawReplayBar(infoRect, pad, btnH); else DrawInfoBar(infoRect, pad, btnH);
         }
 
         bool ButtonIf(Rect r, string text, bool enabled, GUIStyle style)
@@ -1952,33 +1965,5 @@ namespace BattleGame.UnityView
             }
         }
 
-        void DrawResult(float w, float h, float pad, float btnH)
-        {
-            var r = _result;
-            var side = _def.Sides[r.PlayerSide];
-            var panel = new Rect(w * 0.1f, h * 0.05f, w * 0.8f, h * 0.9f);
-            Panel(panel);
-            GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
-            GUILayout.Label(Scorer.VerdictText(r.Verdict), _title);
-            GUILayout.Label((r.Winner == r.PlayerSide ? "Victory" : "Defeat") + " after " + r.TurnsPlayed + " turns.   Your score " +
-                            r.Score.Total + " / 100   vs " + side.Commander + "'s " + r.Benchmark, _label);
-            GUILayout.Space(pad);
-            foreach (var c in r.Score.Categories)
-                GUILayout.Label(c.Category + ":  " + (c.Tenths / 10f).ToString("0.0") + " of " + c.Weight, _label);
-            GUILayout.Space(pad);
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
-            GUILayout.Label("Casualty ledger", _label);
-            GUILayout.Label(LedgerText(0) + "\n" + LedgerText(1), _small);
-            GUILayout.Space(pad);
-            GUILayout.Label("What actually happened", _label);
-            GUILayout.Label(_def.HistorySummary, _small);
-            GUILayout.EndScrollView();
-            GUILayout.BeginHorizontal();
-            if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
-            if (!RecordingOptions.Active && GUILayout.Button("Leaderboard", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def.Id, r.PlayerSide, Mode.Result);
-            if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-        }
     }
 }
