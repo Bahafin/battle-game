@@ -403,6 +403,73 @@ namespace BattleGame.UnityView
             return _iconMats[idx] = TextureMaterial(tex);
         }
 
+        static readonly Material[] _badgeMats = new Material[6];
+
+        /// <summary>
+        /// Small round badge for a pending order, shown on the token: a coloured disc with a white glyph.
+        /// Shape differs per order as well as colour (colour-blind rule): arrow, sword, double chevron, shield, back arrow, flag.
+        /// </summary>
+        public static Material OrderBadgeMaterial(OrderType type)
+        {
+            int idx = (int)type;
+            if (idx < 0 || idx >= _badgeMats.Length) idx = 0;
+            if (_badgeMats[idx] != null) return _badgeMats[idx];
+            const int s = 80;
+            Color disc;
+            switch (type)
+            {
+                case OrderType.Attack: disc = new Color(0.75f, 0.17f, 0.13f); break;
+                case OrderType.Charge: disc = new Color(0.90f, 0.48f, 0.08f); break;
+                case OrderType.Hold: disc = new Color(0.34f, 0.38f, 0.46f); break;
+                case OrderType.Withdraw: disc = new Color(0.20f, 0.52f, 0.60f); break;
+                case OrderType.Rally: disc = new Color(0.25f, 0.60f, 0.28f); break;
+                default: disc = new Color(0.28f, 0.40f, 0.68f); break; // move
+            }
+            var px = new Color32[s * s];
+            for (int y = 0; y < s; y++)
+                for (int x = 0; x < s; x++)
+                {
+                    var p = new Vector2((x + 0.5f) / s * 2f - 1f, (y + 0.5f) / s * 2f - 1f);
+                    float r = p.magnitude;
+                    float cover = 1f - Smooth(0.90f, 0.98f, r);
+                    float rim = Smooth(0.80f, 0.88f, r);
+                    float d = GlyphDistance(type, p);
+                    float glyph = 1f - Smooth(-0.03f, 0.03f, d);
+                    var c = Color.Lerp(disc, new Color(0.1f, 0.07f, 0.05f), rim);
+                    c = Color.Lerp(c, Color.white, glyph);
+                    px[y * s + x] = new Color32((byte)(c.r * 255), (byte)(c.g * 255), (byte)(c.b * 255), (byte)(cover * 255));
+                }
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Order badge " + type };
+            tex.SetPixels32(px);
+            tex.Apply(true, true);
+            return _badgeMats[idx] = TextureMaterial(tex);
+        }
+
+        static float GlyphDistance(OrderType type, Vector2 p)
+        {
+            const float t = 0.10f;
+            switch (type)
+            {
+                case OrderType.Attack: // sword
+                    return Mathf.Min(SegDist(p, new Vector2(0, -0.30f), new Vector2(0, 0.55f)) - t,
+                           Mathf.Min(SegDist(p, new Vector2(-0.30f, -0.12f), new Vector2(0.30f, -0.12f)) - t * 0.9f, (p - new Vector2(0, -0.45f)).magnitude - 0.11f));
+                case OrderType.Charge: // double chevron pointing up
+                    return Mathf.Min(Mathf.Min(SegDist(p, new Vector2(-0.38f, -0.05f), new Vector2(0, 0.30f)) - t * 0.9f, SegDist(p, new Vector2(0.38f, -0.05f), new Vector2(0, 0.30f)) - t * 0.9f),
+                           Mathf.Min(SegDist(p, new Vector2(-0.38f, -0.40f), new Vector2(0, -0.05f)) - t * 0.9f, SegDist(p, new Vector2(0.38f, -0.40f), new Vector2(0, -0.05f)) - t * 0.9f));
+                case OrderType.Hold: // shield
+                    return Mathf.Min(Mathf.Abs(p.magnitude - 0.40f) - 0.07f, p.magnitude - 0.13f);
+                case OrderType.Withdraw: // arrow pointing back (down)
+                    return Mathf.Min(SegDist(p, new Vector2(0, 0.45f), new Vector2(0, -0.40f)) - t,
+                           Mathf.Min(SegDist(p, new Vector2(0, -0.45f), new Vector2(-0.30f, -0.12f)) - t, SegDist(p, new Vector2(0, -0.45f), new Vector2(0.30f, -0.12f)) - t));
+                case OrderType.Rally: // flag
+                    return Mathf.Min(SegDist(p, new Vector2(-0.28f, -0.50f), new Vector2(-0.28f, 0.50f)) - t * 0.8f,
+                           Mathf.Min(SegDist(p, new Vector2(-0.28f, 0.42f), new Vector2(0.42f, 0.22f)) - t, SegDist(p, new Vector2(0.42f, 0.22f), new Vector2(-0.28f, 0.0f)) - t));
+                default: // move: arrow pointing up
+                    return Mathf.Min(SegDist(p, new Vector2(0, -0.45f), new Vector2(0, 0.40f)) - t,
+                           Mathf.Min(SegDist(p, new Vector2(0, 0.45f), new Vector2(-0.30f, 0.12f)) - t, SegDist(p, new Vector2(0, 0.45f), new Vector2(0.30f, 0.12f)) - t));
+            }
+        }
+
         /// <summary>A disc (or a regular polygon if few segments) with planar UVs, so a texture sits across it.</summary>
         public static Mesh TexturedCircle(float radius, Color color, int segments = 40)
         {

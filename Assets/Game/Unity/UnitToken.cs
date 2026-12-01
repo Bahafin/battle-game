@@ -22,6 +22,7 @@ namespace BattleGame.UnityView
         readonly Mesh _barFillMesh;
         readonly TextMesh _label;
         readonly MeshRenderer _iconRenderer;
+        readonly MeshRenderer _badge;
         readonly TextMesh _state;
         readonly TextMesh _stateShadow;
         readonly TextMesh _stateShadow2;
@@ -67,6 +68,9 @@ namespace BattleGame.UnityView
             _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Type), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
             _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
             _label.gameObject.SetActive(false);
+            // Pending-order badge, top right of the counter (upright with the labels).
+            _badge = MeshFactory.Create("Order badge", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.36f, -0.36f, 0.36f, 0.36f), Color.white), ArtKit.OrderBadgeMaterial(OrderType.Move), new Vector3(0.55f, 0.52f, -0.06f)).GetComponent<MeshRenderer>();
+            _badge.enabled = false;
 
             MeshFactory.Create("BarBack", _labelGroup, MeshFactory.Bar(BarWidth, 0.14f, new Color(0, 0, 0, 0.75f)), mat, new Vector3(-BarWidth / 2, -0.38f, -0.02f));
             _barFillMesh = MeshFactory.Bar(BarWidth, 0.09f, new Color(0.3f, 0.9f, 0.35f));
@@ -111,6 +115,14 @@ namespace BattleGame.UnityView
             ShowState(f.State);
             ShowStrength(f.Strength, f.StartStrength);
             SetLetter(f.Type);
+        }
+
+        /// <summary>Shows the badge for a pending order, or hides it when the formation has none.</summary>
+        public void SetOrderBadge(OrderType? type)
+        {
+            if (type == null) { _badge.enabled = false; return; }
+            _badge.sharedMaterial = ArtKit.OrderBadgeMaterial(type.Value);
+            _badge.enabled = true;
         }
 
         public void SetUiRotation(Quaternion r) => _labelGroup.rotation = r;

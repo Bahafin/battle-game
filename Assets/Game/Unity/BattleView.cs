@@ -69,6 +69,16 @@ namespace BattleGame.UnityView
         Formation _selected;
         Formation _inspected;
         bool _chargeMode;
+
+        // Order flow: preview, confirm, undo
+        sealed class OrderPreview { public Order Order; public string Text; public Hex? GhostAt; public Hex Target; }
+        OrderPreview _preview;
+        OrderArrow _previewArrow;
+        GameObject _ghost;
+        Mesh _ghostMesh;
+        readonly Stack<KeyValuePair<string, Order>> _undo = new Stack<KeyValuePair<string, Order>>();
+        bool _confirmOrders, _warnNoOrders = true, _confirmEnd, _dontAskAgain;
+        int _unorderedCursor;
         string _message = "";
         readonly List<string> _log = new List<string>();
         bool _logExpanded;
@@ -134,6 +144,14 @@ namespace BattleGame.UnityView
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
             _mat = new Material(shader);
             try { _speedIdx = Mathf.Clamp(PlayerPrefs.GetInt("replaySpeed", 0), 0, Speeds.Length - 1); } catch (Exception) { _speedIdx = 0; }
+            try
+            {
+                // Touch players confirm each order by default; mouse players give orders with one click and can undo.
+                int c = PlayerPrefs.GetInt("confirmOrders", -1);
+                _confirmOrders = c < 0 ? Touchscreen.current != null : c == 1;
+                _warnNoOrders = PlayerPrefs.GetInt("warnNoOrders", 1) == 1;
+            }
+            catch (Exception) { }
 
             _cam = Camera.main;
             if (_cam == null) _cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
@@ -155,6 +173,11 @@ namespace BattleGame.UnityView
             _unitRoot = new GameObject("Units").transform;
             _lineRoot = new GameObject("Orders").transform;
             _fx = new MapFx(_mat, _font);
+            _previewArrow = new OrderArrow(_lineRoot, _mat, "Order preview");
+            _ghost = new GameObject("Order ghost");
+            _ghostMesh = ArtKit.TexturedCircle(UnitToken.BodyRadius, new Color(1, 1, 1, 0.5f));
+            MeshFactory.Create("Ghost disc", _ghost.transform, _ghostMesh, ArtKit.CounterMaterial(), Vector3.zero);
+            _ghost.SetActive(false);
 
             var text = Resources.Load<TextAsset>("Battles/" + BattleId);
             if (text == null) { _loadError = "Missing Resources/Battles/" + BattleId + ".json"; return; }
@@ -205,6 +228,8 @@ namespace BattleGame.UnityView
             ClearGhosts();
             _summary = null;
             _summaryOpen = false;
+            _undo.Clear();
+            ClearPreview();
             _lastTurnText.Clear();
             _fx.ClearAll();
             _log.Clear();
@@ -248,6 +273,7 @@ namespace BattleGame.UnityView
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
             HandleCameraKeys();
+            HandleOrderKeys();
             if (_mode == Mode.Replay)
             {
                 HandlePointer(allowTap: false);
@@ -285,7 +311,7 @@ namespace BattleGame.UnityView
             float sw = UnityEngine.Screen.width, sh = UnityEngine.Screen.height;
             var sa = SafeAreaPixels();
             var safe = ScreenLayout.SafeAreaTopLeft(sw, sh, sa.x, sa.y, sa.width, sa.height);
-            bool battle = _mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay;
+            bool battle = (_mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay) && !RecordingOptions.Active;
             float ui = CameraRig.PixelsPerPoint, pad = 8 * ui, btnH = 44 * ui;
             if (battle)
             {
@@ -347,6 +373,15 @@ namespace BattleGame.UnityView
             if (k.equalsKey.wasPressedThisFrame || k.numpadPlusKey.wasPressedThisFrame) _rig.ZoomStep(0.8f);
             if (k.minusKey.wasPressedThisFrame || k.numpadMinusKey.wasPressedThisFrame) _rig.ZoomStep(1.25f);
             if (k.fKey.wasPressedThisFrame) _rig.FitAll();
+        }
+
+        void HandleOrderKeys()
+        {
+            var k = Keyboard.current;
+            if (k == null || _mode != Mode.Command) return;
+            if (k.enterKey.wasPressedThisFrame && _preview != null) ConfirmPreview();
+            else if (k.escapeKey.wasPressedThisFrame) { if (_preview != null) { ClearPreview(); RefreshHighlights(); } else if (_selected != null) Deselect(); }
+            if (k.zKey.wasPressedThisFrame && k.ctrlKey.isPressed) Undo();
         }
 
         void HandleReplayKeys()
@@ -480,7 +515,7 @@ namespace BattleGame.UnityView
             if (g.startButton.wasPressedThisFrame)
             {
                 if (_mode == Mode.Deploy) BeginCommand();
-                else if (_mode == Mode.Command) EndTurn();
+                else if (_mode == Mode.Command) TryEndTurn();
             }
         }
 
@@ -519,7 +554,7 @@ namespace BattleGame.UnityView
                 && PlannedVacated(_selected).Contains(h)
                 && Pathfinder.Reachable(state, _selected, treatAsEmpty: PlannedVacated(_selected)).Exists(r => r.Hex == h))
             {
-                Issue(Order.Move(_selected.Id, h));
+                TryOrder(Order.Move(_selected.Id, h));
                 return;
             }
             if (unit != null && unit.Side == player)
@@ -529,8 +564,7 @@ namespace BattleGame.UnityView
             }
             if (_selected != null)
             {
-                if (unit != null) Issue(_chargeMode ? Order.Charge(_selected.Id, unit.Id) : Order.Attack(_selected.Id, unit.Id));
-                else Issue(Order.Move(_selected.Id, h));
+                TryOrder(unit != null ? (_chargeMode ? Order.Charge(_selected.Id, unit.Id) : Order.Attack(_selected.Id, unit.Id)) : Order.Move(_selected.Id, h));
                 return;
             }
             _inspected = unit;
@@ -554,6 +588,7 @@ namespace BattleGame.UnityView
 
         void Select(Formation f)
         {
+            ClearPreview();
             _selected = f;
             _inspected = null;
             _chargeMode = false;
@@ -564,6 +599,7 @@ namespace BattleGame.UnityView
 
         void Deselect(bool keepMessage = false)
         {
+            ClearPreview();
             _selected = null;
             _chargeMode = false;
             if (!keepMessage) _message = "";
@@ -572,20 +608,162 @@ namespace BattleGame.UnityView
 
         void Issue(Order order)
         {
+            var prev = _session.PendingOrder(order.UnitId);
             if (_session.TryIssueOrder(order, out var err))
             {
+                _undo.Push(new KeyValuePair<string, Order>(order.UnitId, prev));
                 _message = _session.State.Find(order.UnitId).Name + ": " + Describe(order);
                 UpdateOrderLine(order.UnitId);
                 Deselect(keepMessage: true);
+                RefreshOrderBadges();
             }
             else _message = err;
+        }
+
+        static bool SameOrder(Order a, Order b) =>
+            a.Type == b.Type && a.UnitId == b.UnitId && a.TargetId == b.TargetId && (a.Type != OrderType.Move || a.Destination == b.Destination);
+
+        /// <summary>
+        /// A tap on a destination or an enemy. With "confirm orders" on it only previews (ghost, arrow, words); a second tap
+        /// on the same spot, or the Confirm button, gives the order. With it off, it gives the order straight away (and Undo is there).
+        /// </summary>
+        void TryOrder(Order o)
+        {
+            if (_selected != null && _selected.State == FormationState.Routing && o.Type != OrderType.Rally)
+            {
+                _message = _selected.Name + " is routing and can only rally.";
+                return;
+            }
+            if (!_confirmOrders) { Issue(o); return; }
+            if (_preview != null && SameOrder(_preview.Order, o)) { ConfirmPreview(); return; }
+            ClearPreview();
+            _preview = BuildPreview(o);
+            ShowPreview();
+            RefreshHighlights();
+        }
+
+        OrderPreview BuildPreview(Order o)
+        {
+            var state = _session.State;
+            var u = state.Find(o.UnitId);
+            var p = new OrderPreview { Order = o };
+            if (o.Type == OrderType.Move)
+            {
+                bool reach = _reachSet.Contains(o.Destination);
+                p.Target = o.Destination;
+                p.GhostAt = reach ? o.Destination : (Hex?)null;
+                p.Text = "Move " + u.Name + " here." + (reach ? "" : " It is out of reach, so it will go as far as it can.");
+                return p;
+            }
+            var t = state.Find(o.TargetId);
+            p.Target = t.Position;
+            string verb = o.Type == OrderType.Charge ? "Charge " : "Attack ";
+            var reachable = Pathfinder.Reachable(state, u, treatAsEmpty: PlannedVacated(u));
+            if (Tactics.BestAttackHex(state, u, t, reachable, out var from))
+            {
+                var pos = Combat.PositionOf(t, from);
+                string where = pos == AttackPosition.Rear ? "from behind" : pos == AttackPosition.Flank ? "in the flank" : "from the front";
+                p.Text = verb + t.Name + " " + where + ". Your " + u.Strength.ToString("N0") + " men against their " + t.Strength.ToString("N0") + ".";
+                if (from != u.Position) p.GhostAt = from;
+            }
+            else p.Text = t.Name + " cannot be reached this turn: " + u.Name + " will advance toward it.";
+            return p;
+        }
+
+        void ShowPreview()
+        {
+            if (_preview == null) return;
+            var u = _session.State.Find(_preview.Order.UnitId);
+            var o = _preview.Order;
+            Color c = o.Type == OrderType.Move ? new Color(1f, 1f, 1f, 0.85f) : o.Type == OrderType.Charge ? new Color(1f, 0.55f, 0.15f, 0.9f) : new Color(1f, 0.3f, 0.25f, 0.9f);
+            _previewArrow.Show(HexLayout.ToWorld(u.Position, -0.35f), HexLayout.ToWorld(_preview.Target, -0.35f), c, 0.16f, -0.35f);
+            if (_preview.GhostAt.HasValue)
+            {
+                var sc = UnitToken.SideColors[u.Side];
+                MeshFactory.SetColor(_ghostMesh, new Color(sc.r, sc.g, sc.b, 0.55f));
+                _ghost.transform.position = HexLayout.ToWorld(_preview.GhostAt.Value, -0.2f);
+                _ghost.SetActive(true);
+            }
+            else _ghost.SetActive(false);
+        }
+
+        void ClearPreview()
+        {
+            _preview = null;
+            if (_previewArrow != null) _previewArrow.Hide();
+            if (_ghost != null) _ghost.SetActive(false);
+        }
+
+        void ConfirmPreview()
+        {
+            if (_preview == null) return;
+            var o = _preview.Order;
+            ClearPreview();
+            Issue(o);
+        }
+
+        void Undo()
+        {
+            if (_undo.Count == 0 || _mode != Mode.Command) return;
+            var e = _undo.Pop();
+            ClearPreview();
+            if (e.Value == null) _session.ClearOrder(e.Key); else _session.TryIssueOrder(e.Value, out _);
+            UpdateOrderLine(e.Key);
+            RefreshOrderBadges();
+            RefreshHighlights();
+            _message = "Undid the last order (" + _session.State.Find(e.Key).Name + ").";
+        }
+
+        /// <summary>Shows or hides the pending-order badge on each of the player's tokens.</summary>
+        void RefreshOrderBadges()
+        {
+            foreach (var f in _session.State.Units)
+            {
+                if (!_tokens.TryGetValue(f.Id, out var t)) continue;
+                OrderType? type = null;
+                if (_mode == Mode.Command && f.Side == _session.PlayerSide && f.OnField)
+                {
+                    var o = _session.PendingOrder(f.Id);
+                    if (o != null) type = o.Type;
+                }
+                t.SetOrderBadge(type);
+            }
+        }
+
+        int UnorderedCount()
+        {
+            int n = 0;
+            foreach (var u in _session.State.Units)
+                if (u.Side == _session.PlayerSide && u.OnField && _session.PendingOrder(u.Id) == null) n++;
+            return n;
+        }
+
+        void SelectNextUnordered()
+        {
+            var units = _session.State.Units;
+            for (int k = 1; k <= units.Count; k++)
+            {
+                var u = units[(_unorderedCursor + k) % units.Count];
+                if (u.Side != _session.PlayerSide || !u.OnField || _session.PendingOrder(u.Id) != null) continue;
+                _unorderedCursor = units.IndexOf(u);
+                Select(u);
+                return;
+            }
+        }
+
+        void TryEndTurn()
+        {
+            if (_mode != Mode.Command) return;
+            if (UnorderedCount() > 0 && _warnNoOrders) { _confirmEnd = true; _dontAskAgain = false; return; }
+            EndTurn();
         }
 
         void ClearSelectedOrder()
         {
             if (_selected == null) return;
             string id = _selected.Id;
-            if (_session.ClearOrder(id)) { UpdateOrderLine(id); _message = _selected.Name + ": order cleared (it will hold)."; }
+            var prevOrder = _session.PendingOrder(id);
+            if (_session.ClearOrder(id)) { _undo.Push(new KeyValuePair<string, Order>(id, prevOrder)); RefreshOrderBadges(); UpdateOrderLine(id); _message = _selected.Name + ": order cleared (it will hold)."; }
             else _message = "No order to clear.";
             RefreshHighlights();
         }
@@ -606,6 +784,7 @@ namespace BattleGame.UnityView
             _session.BeginBattle();
             foreach (var e in _session.TurnStartEvents) _log.Add(e.Text);
             _mode = Mode.Command;
+            _undo.Clear();
             _message = _session.TurnStartEvents.Count > 0 ? string.Join(" ", _session.TurnStartEvents.ConvertAll(e => e.Text)) : "";
             Deselect(keepMessage: true);
             SyncTokens(snap: true);
@@ -643,8 +822,10 @@ namespace BattleGame.UnityView
 
             _lastReport = report; _lastPre = pre; _lastTail = tail; _lastTurnNum = turn;
             _summaryOpen = false;
+            _undo.Clear();
             ClearGhosts();
             _mode = Mode.Replay;
+            RefreshOrderBadges();
             StopReplay();
             _replay = StartCoroutine(PlayTurn(report, pre, tail, turn, again: false));
         }
@@ -1026,6 +1207,7 @@ namespace BattleGame.UnityView
             {
                 _mode = Mode.Command;
                 _message = "";
+                RefreshOrderBadges();
                 if (!again || _summary == null) BuildSummary();
                 _summaryOpen = true;
                 BuildGhosts();
@@ -1040,6 +1222,7 @@ namespace BattleGame.UnityView
             ClearGhosts();
             _fx.RemoveMarkersFrom(_lastTurnNum);
             _mode = Mode.Replay;
+            RefreshOrderBadges();
             StopReplay();
             _replay = StartCoroutine(PlayTurn(_lastReport, _lastPre, _lastTail, _lastTurnNum, again: true));
         }
@@ -1166,6 +1349,7 @@ namespace BattleGame.UnityView
                     if (e.Side != _selected.Side && e.OnField && Tactics.BestAttackHex(state, _selected, e, reach, out _))
                         _tokens[e.Id].SetRing(new Color(0.95f, 0.2f, 0.15f));
             }
+            if (_preview != null && _preview.Order.TargetId != null && _tokens.TryGetValue(_preview.Order.TargetId, out var pt)) pt.SetRing(new Color(1f, 0.55f, 0.1f));
             if (_selected != null) _tokens[_selected.Id].SetRing(new Color(1f, 0.92f, 0.2f));
             if (_inspected != null && _tokens.TryGetValue(_inspected.Id, out var it)) it.SetRing(new Color(0.8f, 0.8f, 0.8f));
             if (_cursorVisible && _tiles.TryGetValue(_cursor, out var cm)) MeshFactory.SetColor(cm, new Color(1f, 1f, 0.6f, 0.55f));
@@ -1235,6 +1419,10 @@ namespace BattleGame.UnityView
             {
                 GUI.Label(new Rect(pad, pad, w - 2 * pad, h - 2 * pad), _loadError, _label);
             }
+            else if (RecordingOptions.Active)
+            {
+                DrawRecordingOverlay(w, h, pad, btnH);
+            }
             else
             {
                 switch (_mode)
@@ -1244,6 +1432,7 @@ namespace BattleGame.UnityView
                     case Mode.Result: DrawResult(w, h, pad, btnH); break;
                     default: DrawBattleHud(w, h, pad, btnH); break;
                 }
+                if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
                 if (_confirmLeave && _mode != Mode.Title && _mode != Mode.SideSelect) DrawLeaveConfirm(w, h, pad, btnH);
             }
             GUI.EndGroup();
@@ -1299,6 +1488,18 @@ namespace BattleGame.UnityView
                 _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier enemy)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
                 GUILayout.Space(pad);
                 if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, GUILayout.Height(btnH))) ReplaySpeed();
+                GUILayout.Space(pad);
+                if (GUILayout.Button("Confirm each order: " + (_confirmOrders ? "on" : "off"), _button, GUILayout.Height(btnH)))
+                {
+                    _confirmOrders = !_confirmOrders;
+                    try { PlayerPrefs.SetInt("confirmOrders", _confirmOrders ? 1 : 0); } catch (Exception) { }
+                }
+                GUILayout.Space(pad);
+                if (GUILayout.Button("Warn about idle formations: " + (_warnNoOrders ? "on" : "off"), _button, GUILayout.Height(btnH)))
+                {
+                    _warnNoOrders = !_warnNoOrders;
+                    try { PlayerPrefs.SetInt("warnNoOrders", _warnNoOrders ? 1 : 0); } catch (Exception) { }
+                }
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
             }
@@ -1377,12 +1578,13 @@ namespace BattleGame.UnityView
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
                             _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
-            GUI.Label(new Rect(top.x + pad, top.y + pad, top.width - btnH * 6.5f, btnH), status, _label);
+            GUI.Label(new Rect(top.x + pad, top.y + pad, top.width - btnH * (_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f), btnH), status, _label);
             var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
             if (!replay && Button(menuRect, "Menu")) _confirmLeave = true;
+            if (_mode == Mode.Command && _undo.Count > 0 && Button(new Rect(menuRect.x - btnH * 1.6f - pad, menuRect.y, btnH * 1.6f, btnH), "Undo")) Undo();
             var endRect = new Rect(top.xMax - btnH * 3.2f - pad, top.y + pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, "Begin battle")) BeginCommand(); }
-            else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) EndTurn(); }
+            else if (_mode == Mode.Command) { if (Button(endRect, "End turn")) TryEndTurn(); }
 
             // ---- right band: camera buttons in a column; the turn summary sits left of it, never over the map
             float zx = right.xMax - zoomW + pad, zy = right.y + pad;
@@ -1404,43 +1606,133 @@ namespace BattleGame.UnityView
             if (replay) DrawReplayBar(bottom, pad, btnH); else DrawInfoBar(bottom, pad, btnH);
         }
 
+        bool ButtonIf(Rect r, string text, bool enabled, GUIStyle style)
+        {
+            var old = GUI.enabled;
+            GUI.enabled = enabled;
+            bool hit = Button(r, text, style);
+            GUI.enabled = old;
+            return hit && enabled;
+        }
+
         void DrawInfoBar(Rect bottom, float pad, float btnH)
         {
+            // A previewed order waits for Confirm.
+            if (_mode == Mode.Command && _preview != null)
+            {
+                float pw = Mathf.Min(btnH * 2.6f, bottom.width * 0.2f);
+                GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - pw * 2 - pad * 4, bottom.height - pad), _preview.Text, _info);
+                float px = bottom.xMax - pw * 2 - pad * 2;
+                if (Button(new Rect(px, bottom.y + pad, pw, btnH), "Confirm", _btnSmall)) ConfirmPreview();
+                if (Button(new Rect(px + pw + pad, bottom.y + pad, pw, btnH), "Cancel", _btnSmall)) { ClearPreview(); RefreshHighlights(); }
+                return;
+            }
+
             var shown = _selected ?? _inspected;
             bool hasButtons = _mode == Mode.Command && _selected != null;
             int count = hasButtons ? (_selected.Type == UnitType.Ranged ? 5 : 6) : 0;
             float bw = hasButtons ? Mathf.Min(btnH * 2.1f, (bottom.width * 0.66f - pad * (count + 1)) / count) : 0f;
             float buttonsW = hasButtons ? bw * count + pad * (count - 1) : 0f;
+            int unordered = _mode == Mode.Command ? UnorderedCount() : 0;
+            bool nextButton = _mode == Mode.Command && shown == null && unordered > 0;
+            if (nextButton) buttonsW = btnH * 2.6f;
+
+            // Why a button is unavailable, in words, instead of letting it fail.
+            string reason = null;
+            bool routing = false, inContact = false;
+            if (hasButtons)
+            {
+                routing = _selected.State == FormationState.Routing;
+                inContact = _session.State.AdjacentEnemies(_selected).Count > 0;
+                if (routing) reason = "Routing: it can only rally.";
+                else if (inContact) reason = "Rally is not possible while enemies are adjacent.";
+            }
 
             string info;
             if (shown != null)
                 info = "<b>" + shown.Name + "</b> (" + TypeName(shown.Type) + ")  " + shown.Strength.ToString("N0") + " men  morale " + shown.Morale + "  " + shown.State +
                        (_session.PendingOrder(shown.Id) != null ? "  order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
                        (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
+                       (reason != null ? "\n" + reason : "") +
                        (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
             else if (_chargeMode) info = "Charge: tap the enemy to charge.";
-            else info = _message.Length > 0 ? _message : _mode == Mode.Deploy ? "Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready."
+            else
+            {
+                info = _message.Length > 0 ? _message : _mode == Mode.Deploy ? "Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready."
                                                                              : "Tap a formation, then a hex to move or an enemy to attack.";
+                if (unordered > 0) info += "\n" + unordered + (unordered == 1 ? " formation has" : " formations have") + " no orders and will hold.";
+            }
             if (_chargeMode && shown != null) info = "Charge: tap the enemy to charge.";
             GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, bottom.height - pad), info, _info);
 
+            if (nextButton)
+            {
+                if (Button(new Rect(bottom.xMax - buttonsW - pad, bottom.y + pad, buttonsW, btnH), "Next unit", _btnSmall)) SelectNextUnordered();
+                return;
+            }
             if (!hasButtons) return;
             float x = bottom.xMax - buttonsW - pad;
             float y = bottom.y + pad;
-            if (Button(new Rect(x, y, bw, btnH), "Hold", _btnSmall)) Issue(Order.Hold(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), "Hold", !routing, _btnSmall)) Issue(Order.Hold(_selected.Id));
             x += bw + pad;
             if (_selected.Type != UnitType.Ranged)
             {
-                if (Button(new Rect(x, y, bw, btnH), _chargeMode ? "Charge..." : "Charge", _btnSmall)) _chargeMode = !_chargeMode;
+                if (ButtonIf(new Rect(x, y, bw, btnH), _chargeMode ? "Charge..." : "Charge", !routing, _btnSmall)) _chargeMode = !_chargeMode;
                 x += bw + pad;
             }
-            if (Button(new Rect(x, y, bw, btnH), "Withdraw", _btnSmall)) Issue(Order.Withdraw(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), "Withdraw", !routing, _btnSmall)) Issue(Order.Withdraw(_selected.Id));
             x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), "Rally", _btnSmall)) Issue(Order.Rally(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), "Rally", !inContact, _btnSmall)) Issue(Order.Rally(_selected.Id));
             x += bw + pad;
             if (Button(new Rect(x, y, bw, btnH), "Clear", _btnSmall)) ClearSelectedOrder();
             x += bw + pad;
             if (Button(new Rect(x, y, bw, btnH), "Cancel", _btnSmall)) Deselect();
+        }
+
+        void DrawEndConfirm(float w, float h, float pad, float btnH)
+        {
+            var dim = new Rect(0, 0, w, h);
+            _uiRectsNext.Add(new Rect(dim.x + _safe.x, dim.y + _safe.y, dim.width, dim.height));
+            var oldCol = GUI.color;
+            GUI.color = new Color(0, 0, 0, 0.55f);
+            GUI.DrawTexture(dim, Texture2D.whiteTexture);
+            GUI.color = oldCol;
+            int n = UnorderedCount();
+            float pw = Mathf.Min(w * 0.7f, 600 * _ui), ph = btnH * 4f + pad * 5;
+            var r = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
+            Panel(r);
+            GUI.Label(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, btnH * 1.6f),
+                      n + (n == 1 ? " formation has" : " formations have") + " no orders and will hold. End the turn?", _banner2);
+            _dontAskAgain = GUI.Toggle(new Rect(r.x + pad, r.y + pad * 2 + btnH * 1.6f, r.width - pad * 2, btnH), _dontAskAgain, _dontAskAgain ? "  [x] Don't ask again" : "  [  ] Don't ask again", _button);
+            _uiRectsNext.Add(new Rect(r.x + pad + _safe.x, r.y + pad * 2 + btnH * 1.6f + _safe.y, r.width - pad * 2, btnH));
+            float bw = (r.width - pad * 3) / 2f;
+            if (Button(new Rect(r.x + pad, r.yMax - btnH - pad, bw, btnH), "Go back")) _confirmEnd = false;
+            if (Button(new Rect(r.x + pad * 2 + bw, r.yMax - btnH - pad, bw, btnH), "End turn"))
+            {
+                _confirmEnd = false;
+                if (_dontAskAgain)
+                {
+                    _warnNoOrders = false;
+                    try { PlayerPrefs.SetInt("warnNoOrders", 0); } catch (Exception) { }
+                }
+                EndTurn();
+            }
+        }
+
+        /// <summary>Video recording: no buttons or panels, only a caption saying what is happening and the final result.</summary>
+        void DrawRecordingOverlay(float w, float h, float pad, float btnH)
+        {
+            if (_mode == Mode.Result && _result != null) { DrawResult(w, h, pad, btnH); return; }
+            if (_mode == Mode.Replay && !string.IsNullOrEmpty(_banner))
+            {
+                var r = new Rect(w * 0.1f, h - btnH * 1.6f - pad, w * 0.8f, btnH * 1.4f);
+                var oldCol = GUI.color;
+                GUI.color = new Color(0, 0, 0, 0.6f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = oldCol;
+                var st = new GUIStyle(_banner2) { normal = { textColor = Color.white } };
+                GUI.Label(r, _banner, st);
+            }
         }
 
         void DrawReplayBar(Rect bottom, float pad, float btnH)
@@ -1536,8 +1828,8 @@ namespace BattleGame.UnityView
             GUILayout.Label(_def.HistorySummary, _small);
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
-            if (GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            if (!RecordingOptions.Active && GUILayout.Button("Play again", _button, GUILayout.Height(btnH))) { _mode = Mode.SideSelect; _scroll = Vector2.zero; }
+            if (!RecordingOptions.Active && GUILayout.Button("Main menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
