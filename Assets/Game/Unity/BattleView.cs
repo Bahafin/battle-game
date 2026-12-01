@@ -186,6 +186,7 @@ namespace BattleGame.UnityView
             if (_loadError == null) SelectBattle(RecordingOptions.Battle ?? _catalog[0].Id);
             if (_loadError == null) LoadSaveInfo();
             LoadTutorialPref();
+            if (ShotOptions.Active && _loadError == null) StartCoroutine(ShotRoutine());
             LoadAccessibilityPrefs();
         }
 
@@ -300,7 +301,7 @@ namespace BattleGame.UnityView
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
             {
-                ulong seed = RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
+                ulong seed = ShotOptions.Active ? ShotOptions.Seed : RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
                 _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
             }
 
@@ -1219,6 +1220,7 @@ namespace BattleGame.UnityView
 
         void ApplyAttackImpact(BattleEvent ev, UnitToken att, UnitToken def, Vector3 defPos, Vector3 attPos)
         {
+            NoteImpactForShots(ev);
             var d = _run[ev.OtherId];
             d.Strength = Mathf.Max(0, d.Strength - ev.DefenderLosses);
             _run[ev.OtherId] = d;
@@ -1272,7 +1274,7 @@ namespace BattleGame.UnityView
             {
                 _result = _session.GetResult();
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
-                if (!_cadet && !RecordingOptions.Active && BattleGame.Online.OnlineHost.Service != null)
+                if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && BattleGame.Online.OnlineHost.Service != null)
                     _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
