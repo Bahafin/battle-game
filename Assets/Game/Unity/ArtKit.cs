@@ -220,6 +220,9 @@ namespace BattleGame.UnityView
                 }
             }
 
+            yield return null;
+            PaintTerrainProps(px, w, h, world, ppu, def);
+            yield return null;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Painted map" };
             tex.SetPixels32(px);
             tex.Apply(true, !KeepReadable);

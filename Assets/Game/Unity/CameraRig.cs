@@ -28,6 +28,7 @@ namespace BattleGame.UnityView
         {
             get
             {
+                if (ShotOptions.UiScale > 0f) return ShotOptions.UiScale;
                 float dpi = Screen.dpi;
                 return dpi > 0 ? Mathf.Clamp(dpi / 160f, 1f, 4f) : 1f;
             }
@@ -107,7 +108,7 @@ namespace BattleGame.UnityView
         }
 
         /// <summary>The current framing, so it can be restored after the replay zooms out to show everything.</summary>
-        public (Vector2 centre, float size) SaveView() => (_center, _size);
+        public (Vector2 centre, float size) SaveView() => (_targetCenter ?? _center, _targetSize ?? _size); // a pending move counts: the view the player is about to have
 
         public void RestoreView((Vector2 centre, float size) v)
         {

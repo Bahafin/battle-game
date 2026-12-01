@@ -38,7 +38,7 @@ namespace BattleGame.UnityView
 
         void SaveGame()
         {
-            if (RecordingOptions.Active || _session == null || _session.Phase != BattlePhase.Command) return;
+            if (RecordingOptions.Active || ShotOptions.Active || _session == null || _session.Phase != BattlePhase.Command) return;
             try
             {
                 var save = _session.ToSave();
