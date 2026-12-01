@@ -39,7 +39,7 @@ namespace BattleGame.UnityView
             public static Snap Of(Formation f) => new Snap { Pos = f.Position, Facing = f.Facing, Strength = f.Strength, StartStrength = f.StartStrength, State = f.State, Type = f.Type };
         }
 
-        const string BattleId = "cannae";
+        static string BattleId => RecordingOptions.Battle ?? "cannae";
         static readonly float[] Speeds = { 1f, 2f, 4f };
 
         Mode _mode = Mode.Title;
@@ -124,6 +124,11 @@ namespace BattleGame.UnityView
         void Awake()
         {
             Application.targetFrameRate = 60;
+            if (RecordingOptions.Active)
+            {
+                UnityEngine.Random.InitState((int)(RecordingOptions.Seed ?? 1UL));
+                StartCoroutine(RecordingOptions.Capture());
+            }
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
             _mat = new Material(shader);
@@ -205,7 +210,7 @@ namespace BattleGame.UnityView
             _banner = "";
             _result = null;
 
-            ulong seed = (ulong)DateTime.UtcNow.Ticks;
+            ulong seed = RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
             _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
 
             // The player's side is always at the bottom of the screen.
@@ -237,6 +242,7 @@ namespace BattleGame.UnityView
         void Update()
         {
             if (_def == null) return;
+            if (RecordingOptions.Active) AutoDrive();
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
@@ -251,6 +257,19 @@ namespace BattleGame.UnityView
             {
                 HandlePointer(allowTap: true);
                 HandleGamepad();
+            }
+        }
+
+        /// <summary>Video recording only (see RecordingOptions): the game plays itself from the title to the result.</summary>
+        void AutoDrive()
+        {
+            switch (_mode)
+            {
+                case Mode.Title:
+                case Mode.SideSelect: StartBattle(RecordingOptions.Side); break;
+                case Mode.Deploy: BeginCommand(); break;
+                case Mode.Command: _session.AutoOrderPlayer(); EndTurn(); break;
+                case Mode.Result: RecordingOptions.Finished = true; break;
             }
         }
 
@@ -992,7 +1011,7 @@ namespace BattleGame.UnityView
             {
                 _result = _session.GetResult();
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
-                if (!_cadet && BattleGame.Online.OnlineHost.Service != null)
+                if (!_cadet && !RecordingOptions.Active && BattleGame.Online.OnlineHost.Service != null)
                     BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
