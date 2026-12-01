@@ -531,7 +531,10 @@ namespace BattleGame.UnityView
             return tex;
         }
 
-        static Texture2D _panel, _btn, _btnHover, _btnActive;
+        static Texture2D _panel, _btn, _btnHover, _btnActive, _field;
+
+        /// <summary>Light parchment with an ink border, for text input fields.</summary>
+        public static Texture2D FieldTexture => _field != null ? _field : (_field = MakePanelTexture(new Color(0.98f, 0.95f, 0.86f), Ink, 1f, false));
         static Font _serif;
 
         public static Font Serif
