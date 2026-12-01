@@ -10,8 +10,12 @@ namespace BattleGame.UnityView
     public sealed partial class BattleView
     {
         float _textScale = 1f;
-        bool _colourBlind, _reduceMotion;
+        bool _colourBlind, _reduceMotion, _sound = true;
         Vector2 _settingsScroll;
+        string _settingsNote = "";
+
+        /// <summary>Where the privacy policy lives once it is published (the App Store needs one). While empty, Settings says it is not published yet.</summary>
+        const string PrivacyPolicyUrl = "";
 
         void LoadAccessibilityPrefs()
         {
@@ -20,6 +24,8 @@ namespace BattleGame.UnityView
                 _textScale = PlayerPrefs.GetInt("largeText", 0) == 1 ? 1.25f : 1f;
                 _colourBlind = PlayerPrefs.GetInt("colourBlind", 0) == 1;
                 _reduceMotion = PlayerPrefs.GetInt("reduceMotion", 0) == 1;
+                _cadet = PlayerPrefs.GetInt("cadetDefault", 0) == 1;
+                _sound = PlayerPrefs.GetInt("sound", 1) == 1;
             }
             catch (Exception) { }
             // Test switches for checking layouts without clicking through Settings: -text-scale=1.25 and -colour-blind.
@@ -47,7 +53,8 @@ namespace BattleGame.UnityView
             _settingsScroll = GUILayout.BeginScrollView(_settingsScroll, GUILayout.ExpandHeight(true));
 
             GUILayout.Label("<b>Playing</b>", _label);
-            _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet difficulty (easier enemy)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? "  Starting difficulty: Cadet (easier enemy)" : "  Starting difficulty: Normal", _button, GUILayout.Height(btnH));
+            if (cadetNow != _cadet) { _cadet = cadetNow; SavePref("cadetDefault", _cadet ? 1 : 0); }
             GUILayout.Space(pad / 2);
             if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, GUILayout.Height(btnH))) ReplaySpeed();
             GUILayout.Space(pad / 2);
@@ -73,9 +80,24 @@ namespace BattleGame.UnityView
             }
             GUILayout.Space(pad / 2);
             if (SettingToggle("Reduce motion (no shaking or lunging)", _reduceMotion, btnH)) { _reduceMotion = !_reduceMotion; SavePref("reduceMotion", _reduceMotion ? 1 : 0); }
+            GUILayout.Space(pad);
+            GUILayout.Label("<b>Sound</b>", _label);
+            if (SettingToggle("Sound effects and music", _sound, btnH)) { _sound = !_sound; SavePref("sound", _sound ? 1 : 0); }
+            GUILayout.Label("<i>There is no sound in this version yet; this setting will apply when it arrives.</i>", _small);
+
+            GUILayout.Space(pad);
+            GUILayout.Label("<b>Account and privacy</b>", _label);
+            if (GUILayout.Button("Account, name and delete account", _button, GUILayout.Height(btnH))) OpenAccount(Mode.Title);
+            GUILayout.Space(pad / 2);
+            if (GUILayout.Button("Privacy policy", _button, GUILayout.Height(btnH)))
+            {
+                if (string.IsNullOrEmpty(PrivacyPolicyUrl)) _settingsNote = "The privacy policy is not published yet. It will open here once it is.";
+                else Application.OpenURL(PrivacyPolicyUrl);
+            }
+            if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
             GUILayout.EndScrollView();
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+            if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
         }
     }
 }
