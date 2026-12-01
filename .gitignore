@@ -36,3 +36,4 @@ TestResults/
 /.utmp/
 *.slnx
 !tools/dotnet/*.slnx
+docs/video/
