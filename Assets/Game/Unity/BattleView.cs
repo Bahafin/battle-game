@@ -184,6 +184,7 @@ namespace BattleGame.UnityView
 
             LoadCatalog();
             if (_loadError == null) SelectBattle(RecordingOptions.Battle ?? _catalog[0].Id);
+            if (_loadError == null) LoadSaveInfo();
         }
 
         /// <summary>Reads Resources/Battles/index.json (the battle list) and every battle in it. -battle in recording mode still picks one by id.</summary>
@@ -274,7 +275,7 @@ namespace BattleGame.UnityView
             _paintRoutine = StartCoroutine(PaintMap(_def, min, max, ++_paintId));
         }
 
-        void StartBattle(int side)
+        void StartBattle(int side, BattleSession resumed = null)
         {
             StopReplay();
             foreach (var t in _tokens.Values) Destroy(t.Root);
@@ -293,8 +294,12 @@ namespace BattleGame.UnityView
             _banner = "";
             _result = null;
 
-            ulong seed = RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
-            _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
+            if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
+            else
+            {
+                ulong seed = RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
+                _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
+            }
 
             // The player's side is always at the bottom of the screen.
             bool playerAtTop = _def.Sides[side].HomeEdge == "north";
@@ -315,8 +320,17 @@ namespace BattleGame.UnityView
 
             _selected = null;
             _inspected = null;
-            _message = "Deployment: tap a formation, then a highlighted hex to move it. Tap Begin when ready.";
-            _mode = Mode.Deploy;
+            if (resumed != null && resumed.Phase == BattlePhase.Command)
+            {
+                _mode = Mode.Command;
+                _message = "Battle resumed at turn " + Mathf.Min(_session.State.Turn, _def.MaxTurns) + "." + (_session.TurnStartEvents.Count > 0 ? " " + string.Join(" ", _session.TurnStartEvents.ConvertAll(e => e.Text)) : "");
+                _lastReport = null;
+            }
+            else
+            {
+                _message = "Deployment: tap a formation, then a highlighted hex to move it. Tap Begin when ready.";
+                _mode = Mode.Deploy;
+            }
             RefreshHighlights();
         }
 
@@ -839,6 +853,7 @@ namespace BattleGame.UnityView
         void BeginCommand()
         {
             _session.BeginBattle();
+            SaveGame();
             foreach (var e in _session.TurnStartEvents) _log.Add(e.Text);
             _mode = Mode.Command;
             _undo.Clear();
@@ -864,6 +879,7 @@ namespace BattleGame.UnityView
             _brokenBefore[1] = state.BrokenPermille(1);
 
             var report = _session.EndTurn();
+            if (_session.Phase == BattlePhase.Ended) DeleteSave(); else SaveGame();
             // Events after the resolution belong to the next turn's start (scripted events, morale effects).
             int tail = _session.Phase == BattlePhase.Ended ? 0 : _session.TurnStartEvents.Count;
 
@@ -1509,10 +1525,13 @@ namespace BattleGame.UnityView
             GUI.color = new Color(0, 0, 0, 0.55f);
             GUI.DrawTexture(dim, Texture2D.whiteTexture);
             GUI.color = oldCol;
-            float pw = Mathf.Min(w * 0.6f, 520 * _ui), ph = btnH * 3.2f + pad * 4;
+            float pw = Mathf.Min(w * 0.7f, 560 * _ui), ph = btnH * 3.8f + pad * 4;
             var r = new Rect((w - pw) / 2f, (h - ph) / 2f, pw, ph);
             Panel(r);
-            GUI.Label(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, btnH * 1.8f), "Leave this battle? Your progress will be lost.", _banner2);
+            string leaveText = _session != null && _session.Phase == BattlePhase.Command
+                ? "Leave this battle? It is saved each time you end a turn, so you can resume from the title screen. Orders for the turn in progress are lost."
+                : _mode == Mode.Result ? "Leave the result screen?" : "Leave this battle? It is only saved once the battle begins, so deployment will be lost.";
+            GUI.Label(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, btnH * 2.1f), leaveText, _label);
             float bw = (r.width - pad * 3) / 2f;
             if (Button(new Rect(r.x + pad, r.yMax - btnH - pad, bw, btnH), "Stay")) _confirmLeave = false;
             if (Button(new Rect(r.x + pad * 2 + bw, r.yMax - btnH - pad, bw, btnH), "Leave"))
@@ -1528,7 +1547,7 @@ namespace BattleGame.UnityView
         void DrawTitle(float w, float h, float pad, float btnH)
         {
             float pw = Mathf.Min(w * 0.6f, 560 * _ui);
-            var panel = new Rect((w - pw) / 2f, h * 0.1f, pw, h * 0.8f);
+            var panel = new Rect((w - pw) / 2f, h * 0.04f, pw, h * 0.92f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             if (_page == MenuPage.Main)
@@ -1537,7 +1556,13 @@ namespace BattleGame.UnityView
                 GUILayout.Label("REFOUGHT", _title);
                 GUILayout.Label("Refight history. Beat the real commander.", _banner2);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Play", _button, GUILayout.Height(btnH * 1.4f))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
+                if (_save != null && !RecordingOptions.Active)
+                {
+                    if (GUILayout.Button(ResumeLabel(), _button, GUILayout.Height(btnH * 1.4f))) { _saveNotice = ""; ResumeGame(); }
+                    GUILayout.Space(pad);
+                }
+                if (!string.IsNullOrEmpty(_saveNotice)) GUILayout.Label("<i>" + _saveNotice + "</i>", _small);
+                if (GUILayout.Button(_save != null ? "New battle" : "Play", _button, GUILayout.Height(btnH * (_save != null ? 1.0f : 1.4f)))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
                 GUILayout.Space(pad);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Leaderboards", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
@@ -1607,7 +1632,7 @@ namespace BattleGame.UnityView
                 string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
                               FirstSentences(def.Briefing, 170) + "\n" +
                               "<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
-                if (GUILayout.Button(text, _card, GUILayout.MinHeight(btnH * 2.6f)))
+                if (GUILayout.Button(text, _card, GUILayout.MinHeight(btnH * 2.0f)))
                 {
                     SelectBattle(entry.Id);
                     _mode = Mode.SideSelect;
