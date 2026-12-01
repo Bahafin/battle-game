@@ -43,18 +43,18 @@ namespace BattleGame.Core.Online
         {
             if (_remote == null || _flushing || _local.Pending.Count == 0) return;
             _flushing = true;
-            DeliverNext();
+            DeliverFrom(0);
         }
 
-        void DeliverNext()
+        // A result that fails (e.g. its board does not exist yet) stays queued but must not block the ones behind it.
+        void DeliverFrom(int index)
         {
-            if (_remote == null || _local.Pending.Count == 0) { _flushing = false; return; }
-            var next = _local.Pending[0];
+            if (_remote == null || index >= _local.Pending.Count) { _flushing = false; return; }
+            var next = _local.Pending[index];
             _remote.Submit(next, ok =>
             {
-                if (!ok) { _flushing = false; return; } // stays queued; tried again at the next Flush
-                _local.Dequeue(next);
-                DeliverNext();
+                if (ok) { _local.Dequeue(next); DeliverFrom(index); }
+                else DeliverFrom(index + 1);
             });
         }
 

@@ -171,5 +171,25 @@ namespace BattleGame.Core.Tests
             svc.Report(Sub("c", 0, 20, 1));
             Assert.AreEqual(2, remote.Got.Count);
         }
+
+        sealed class PickyRemote : IScoreService
+        {
+            public readonly List<ScoreSubmission> Got = new List<ScoreSubmission>();
+            public bool IsOnline => true;
+            public void Submit(ScoreSubmission s, Action<bool> done) { bool ok = s.Board.Id != "missing_s0"; if (ok) Got.Add(s); done(ok); }
+            public void Fetch(BoardKey b, int l, Action<List<BoardRow>, string> d) { d(null, "x"); }
+        }
+
+        [Test]
+        public void Service_FailingBoardDoesNotBlockOtherBoards()
+        {
+            var remote = new PickyRemote();
+            var svc = new OnlineService(new LocalScoreBoard(), remote);
+            svc.Report(Sub("missing", 0, 50, 5));
+            svc.Report(Sub("c", 0, 60, 5));
+            Assert.AreEqual(1, remote.Got.Count);
+            Assert.AreEqual(1, svc.Local.Pending.Count);
+            Assert.AreEqual("missing_s0", svc.Local.Pending[0].Board.Id);
+        }
     }
 }
