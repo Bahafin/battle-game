@@ -1666,7 +1666,8 @@ namespace BattleGame.UnityView
                 GUILayout.Space(pad);
             }
             GUILayout.BeginHorizontal();
-            _cadet = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
             if (GUILayout.Button("< Back", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH)))
             {
                 if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
