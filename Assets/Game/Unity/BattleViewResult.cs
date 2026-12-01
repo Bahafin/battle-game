@@ -20,7 +20,7 @@ namespace BattleGame.UnityView
         {
             _shareNote = "";
             _reviewAt = -1f;
-            if (_result == null || RecordingOptions.Active || ShotOptions.Active || _cadet) return;
+            if (_result == null || RecordingOptions.Active || ShotOptions.Active || PerfActive || _cadet) return;
             bool won = _result.Winner == _result.PlayerSide;
             int wins = 0;
             string asked = "";
