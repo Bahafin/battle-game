@@ -347,6 +347,7 @@ namespace BattleGame.UnityView
             if (_def == null) return;
             if (RecordingOptions.Active) AutoDrive();
             UpdateTutorial();
+            UpdateReviewPrompt();
             // The menus are still pictures, so they run at 30 frames a second: half the interface garbage and half the battery. Battle screens stay at 60.
             if (!PerfActive && !RecordingOptions.Active && !ShotOptions.Active)
             {
@@ -1294,6 +1295,7 @@ namespace BattleGame.UnityView
             if (_session.Phase == BattlePhase.Ended)
             {
                 _result = _session.GetResult();
+                NoteResultForReview();
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
                 if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
