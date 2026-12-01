@@ -1,0 +1,96 @@
+{
+  "id": "marathon",
+  "name": "Battle of Marathon",
+  "year": "490 BC",
+  "briefing": "The plain of Marathon, Greece, 490 BC. A Persian army has landed from its beached ships to punish Athens. The Athenians, with a thousand Plataeans, hold the hills; the Persians have twice their numbers and the best archers in the world. The Athenian generals have waited five days. Miltiades persuades them to attack, thinning the centre of the line to match the Persian front and stacking the wings. If the wings win and turn inward, the Persians can be caught. If the centre breaks first, the army is lost.",
+  "historySummary": "The Athenians ran the last mile across the plain, losing few men to the arrows. The Persian centre, the best troops, broke the thin Athenian centre and chased it inland. On the wings the Athenians won, then turned together on the Persians in the middle and routed them. The Persians fled to the ships through the marsh; the Athenians took seven ships. Herodotus counts 192 Athenian and 6,400 Persian dead. The Persian fleet then sailed round for undefended Athens, but the army marched back in a day and found it guarded.",
+  "sources": [
+    "Herodotus, Histories, Book 6, chapters 102-120 (the landing, the generals' vote, the battle, the dead, the ships)",
+    "Cornelius Nepos, Miltiades (a later account of the tactics and the felled trees)",
+    "Pausanias, Description of Greece 1.32 (the marsh and the dead)",
+    "Peter Krentz, The Battle of Marathon (2010); Nicholas Sekunda, Marathon 490 BC (2002); N. G. L. Hammond, The Campaign and the Battle of Marathon, Journal of Hellenic Studies 88 (1968)",
+    "Draft scaling, pending sign-off: Athenians about 9,000 plus 1,000 Plataeans (all heavy); Persians scaled to the troops that could be on the plain (modern estimates run from 15,000 to 100,000). Cavalry is omitted (the theory that the horse had re-embarked, Hammond). The run, the thin centre and the double envelopment are modelled as scripted events and morale changes. Strengths, casualty permilles and the map layout are scenario choices; research notes in docs/battles/marathon-research.md"
+  ],
+  "maxTurns": 9,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      "~~~~~~~~~~~~~",
+      "..........MMM",
+      "MMMM......MMM",
+      "MMMM......MMM",
+      "MMMM.........",
+      ".............",
+      "HH...........",
+      "HH...........",
+      "HH...........",
+      "HH...........",
+      "HHH.........."
+    ]
+  },
+  "sides": [
+    {
+      "name": "Athens and Plataea",
+      "commander": "Miltiades",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "south",
+      "aiDamagePercent": 95,
+      "weights": { "objective": 35, "casualties": 25, "tempo": 20, "survival": 10, "flair": 10 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "breakEnemy", "target": 450, "description": "Break the Persian army" },
+        { "type": "capture", "hexes": [[5, 1], [7, 1]], "description": "Seize the beached ships" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 6, "maxRow": 10 },
+      "historical": { "lossPermille": 60, "objectivePermille": 1000, "completedTurn": 8, "savedPermille": 940, "turnsSurvived": 9, "flairPoints": 8,
+        "note": "Scenario estimate, pending sign-off. Herodotus: 192 Athenian dead of about 10,000 (about 20 per mille); raised so players are not scored against an almost casualty-free day." }
+    },
+    {
+      "name": "Persia",
+      "commander": "Datis and Artaphernes",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "north",
+      "aiDamagePercent": 125,
+      "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "hold", "hexes": [[5, 1], [7, 1]], "description": "Hold the ships" },
+        { "type": "breakEnemy", "target": 500, "description": "Break the Athenian army" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 1, "maxRow": 5 },
+      "historical": { "lossPermille": 250, "objectivePermille": 300, "completedTurn": 0, "savedPermille": 750, "turnsSurvived": 9, "flairPoints": 4,
+        "note": "Scenario estimate, pending sign-off. Herodotus: 6,400 Persian dead (about 250 per mille of about 25,000); modern estimates are far lower (1,000-2,000). Seven ships were taken." }
+    }
+  ],
+  "units": [
+    { "id": "a_plataea", "name": "Plataeans", "side": 0, "type": "heavy", "at": [2, 7], "facing": "N", "strength": 1000, "morale": 80 },
+    { "id": "a_left", "name": "Athenian left wing", "side": 0, "type": "heavy", "at": [3, 7], "facing": "N", "strength": 1600, "morale": 88 },
+    { "id": "a_c1", "name": "Leontis and Antiochis (centre)", "side": 0, "type": "heavy", "at": [4, 7], "facing": "N", "strength": 800, "morale": 70 },
+    { "id": "a_c2", "name": "Athenian centre", "side": 0, "type": "heavy", "at": [5, 7], "facing": "N", "strength": 800, "morale": 70 },
+    { "id": "a_c3", "name": "Athenian centre (Themistocles and Aristides)", "side": 0, "type": "heavy", "at": [6, 7], "facing": "N", "strength": 800, "morale": 70 },
+    { "id": "a_r1", "name": "Athenian right wing", "side": 0, "type": "heavy", "at": [7, 7], "facing": "N", "strength": 1500, "morale": 88 },
+    { "id": "a_r2", "name": "Callimachus and the right wing", "side": 0, "type": "heavy", "at": [8, 7], "facing": "N", "strength": 1500, "morale": 90 },
+    { "id": "p_sacae", "name": "Sacae", "side": 1, "type": "infantry", "at": [5, 4], "facing": "S", "strength": 1750, "morale": 74 },
+    { "id": "p_persians", "name": "Persian infantry", "side": 1, "type": "infantry", "at": [6, 4], "facing": "S", "strength": 2000, "morale": 78 },
+    { "id": "p_persians2", "name": "Persian infantry (second line)", "side": 1, "type": "infantry", "at": [7, 4], "facing": "S", "strength": 1750, "morale": 75 },
+    { "id": "p_flankl", "name": "Left flank levies", "side": 1, "type": "infantry", "at": [4, 4], "facing": "S", "strength": 1500, "morale": 62 },
+    { "id": "p_flankr", "name": "Right flank levies", "side": 1, "type": "infantry", "at": [8, 4], "facing": "S", "strength": 1500, "morale": 62 },
+    { "id": "p_archers", "name": "Persian archers", "side": 1, "type": "ranged", "at": [6, 3], "facing": "S", "strength": 1500, "morale": 70 },
+    { "id": "p_light", "name": "Persian skirmishers", "side": 1, "type": "ranged", "at": [5, 3], "facing": "S", "strength": 750, "morale": 60 },
+    { "id": "p_light2", "name": "Persian skirmishers (right)", "side": 1, "type": "ranged", "at": [7, 3], "facing": "S", "strength": 750, "morale": 60 }
+  ],
+  "aiScript": [
+    { "turn": 1, "unit": "p_archers", "order": "hold" },
+    { "turn": 1, "unit": "p_persians", "order": "hold" },
+    { "turn": 1, "unit": "p_sacae", "order": "hold" }
+  ],
+  "events": [
+    { "turn": 1, "text": "Nine thousand Athenians and a thousand Plataeans face a Persian army twice their size. Miltiades has thinned the centre to give the wings their strength." },
+    { "turn": 2, "text": "The Athenians break into a run for the last mile, to cross the arrow-fire quickly. No Greek had ever charged Persians at a run.", "side": 0, "morale": 4 },
+    { "turn": 5, "text": "The Persians break the thin Athenian centre. On both wings the Athenians turn inward, as Miltiades planned.", "side": 0, "morale": 4 },
+    { "turn": 6, "text": "Caught between the two wings, the Persians give way and run for the ships and the marsh.", "side": 1, "morale": -6 }
+  ]
+}
