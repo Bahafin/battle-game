@@ -14,7 +14,7 @@ namespace BattleGame.UnityView
         void DrawHowToPlay(float pad, float btnH)
         {
             GUILayout.Label("How to play", _title);
-            _helpScroll = GUILayout.BeginScrollView(_helpScroll, GUILayout.ExpandHeight(true));
+            _helpScroll = GUILayout.BeginScrollView(_helpScroll, Opt.ExpandH);
 
             Section("The goal",
                 "Refight a real battle and be graded against the real commander. You are scored out of 100 on five things: " +
@@ -47,7 +47,7 @@ namespace BattleGame.UnityView
             GUILayout.Space(pad);
             GUILayout.EndScrollView();
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+            if (GUILayout.Button("Back", _button, Opt.H(btnH))) _page = MenuPage.Main;
         }
 
         void Section(string heading, string body)

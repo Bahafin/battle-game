@@ -87,7 +87,7 @@ namespace BattleGame.UnityView
         bool _logExpanded;
 
         // Turn summary and last-turn memory
-        sealed class SummaryLine { public string Text; public Hex At; public bool HasAt; public int Score; }
+        sealed class SummaryLine { public string Text; public Hex At; public bool HasAt; public int Score; public string Display; }
         sealed class TurnSummary
         {
             public int Turn;
@@ -95,6 +95,7 @@ namespace BattleGame.UnityView
             public int[] BrokenBefore = new int[2], BrokenAfter = new int[2];
             public readonly List<SummaryLine> Lines = new List<SummaryLine>();
             public string EnemyLine;
+            public string Title, SideText0, SideText1, EnemyText, LedgerTextAll;
         }
         TurnSummary _summary;
         bool _summaryOpen;
@@ -187,6 +188,7 @@ namespace BattleGame.UnityView
             if (_loadError == null) LoadSaveInfo();
             LoadTutorialPref();
             if (ShotOptions.Active && _loadError == null) StartCoroutine(ShotRoutine());
+            if (PerfActive && _loadError == null) StartCoroutine(PerfRoutine());
             LoadAccessibilityPrefs();
         }
 
@@ -346,6 +348,12 @@ namespace BattleGame.UnityView
             if (RecordingOptions.Active) AutoDrive();
             UpdateTutorial();
             UpdateReviewPrompt();
+            // The menus are still pictures, so they run at 30 frames a second: half the interface garbage and half the battery. Battle screens stay at 60.
+            if (!PerfActive && !RecordingOptions.Active && !ShotOptions.Active)
+            {
+                int wantFps = _mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay ? 60 : 30;
+                if (Application.targetFrameRate != wantFps) Application.targetFrameRate = wantFps;
+            }
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
@@ -1290,7 +1298,7 @@ namespace BattleGame.UnityView
                 NoteResultForReview();
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
-                if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && BattleGame.Online.OnlineHost.Service != null)
+                if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
                     _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
@@ -1569,6 +1577,14 @@ namespace BattleGame.UnityView
             }
         }
 
+        string _versionLabel;
+        float _versionUi;
+        string _resumeLabel;
+        SaveData _resumeFor;
+        Formation _contactFor; int _contactTurn; Hex _contactPos; bool _inContactCache;
+        int _infoKey; string _infoText;
+        int _statusKey;
+        string _statusText;
         Texture2D _titleLogo;
         bool _titleLogoTried;
 
@@ -1588,11 +1604,11 @@ namespace BattleGame.UnityView
             if (_page == MenuPage.Main)
             {
                 var logo = TitleLogo();
-                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
+                GUILayout.BeginHorizontal(Opt.ExpandH);
                 // Left: the emblem (the same picture as the app icon), the name and the promise.
                 if (wide && logo != null)
                 {
-                    GUILayout.BeginVertical(GUILayout.Width(pw * 0.40f));
+                    GUILayout.BeginVertical(Opt.W(pw * 0.40f));
                     GUILayout.FlexibleSpace();
                     float side = Mathf.Min(pw * 0.34f, panel.height * 0.52f);
                     var lr = GUILayoutUtility.GetRect(side, side, GUILayout.ExpandWidth(false));
@@ -1615,24 +1631,25 @@ namespace BattleGame.UnityView
                 }
                 if (_save != null && !RecordingOptions.Active)
                 {
-                    if (GUILayout.Button(ResumeLabel(), _button, GUILayout.Height(btnH * 1.4f))) { _saveNotice = ""; ResumeGame(); }
+                    if (GUILayout.Button(ResumeLabel(), _button, Opt.H(btnH * 1.4f))) { _saveNotice = ""; ResumeGame(); }
                     GUILayout.Space(pad);
                 }
                 if (!string.IsNullOrEmpty(_saveNotice)) GUILayout.Label("<i>" + _saveNotice + "</i>", _small);
-                if (GUILayout.Button(_save != null ? "New battle" : "Play", _button, GUILayout.Height(btnH * (_save != null ? 1.0f : 1.4f)))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
+                if (GUILayout.Button(_save != null ? "New battle" : "Play", _button, Opt.H(btnH * (_save != null ? 1.0f : 1.4f)))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
                 GUILayout.Space(pad);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("Leaderboards", _button, GUILayout.Height(btnH))) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
-                if (GUILayout.Button("Account", _button, GUILayout.Height(btnH))) OpenAccount(Mode.Title);
+                if (GUILayout.Button("Leaderboards", _button, Opt.H(btnH))) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
+                if (GUILayout.Button("Account", _button, Opt.H(btnH))) OpenAccount(Mode.Title);
                 GUILayout.EndHorizontal();
                 GUILayout.Space(pad);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("How to play", _button, GUILayout.Height(btnH))) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
-                if (GUILayout.Button("Settings", _button, GUILayout.Height(btnH))) _page = MenuPage.Settings;
-                if (GUILayout.Button("Credits", _button, GUILayout.Height(btnH))) _page = MenuPage.Credits;
+                if (GUILayout.Button("How to play", _button, Opt.H(btnH))) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
+                if (GUILayout.Button("Settings", _button, Opt.H(btnH))) _page = MenuPage.Settings;
+                if (GUILayout.Button("Credits", _button, Opt.H(btnH))) _page = MenuPage.Credits;
                 GUILayout.EndHorizontal();
                 GUILayout.FlexibleSpace();
-                GUILayout.Label("<size=" + Mathf.RoundToInt(11 * _ui) + ">" + Application.productName + " " + Application.version + "</size>", _small);
+                if (_versionLabel == null || _versionUi != _ui) { _versionUi = _ui; _versionLabel = "<size=" + Mathf.RoundToInt(11 * _ui) + ">" + Application.productName + " " + Application.version + "</size>"; }
+                GUILayout.Label(_versionLabel, _small);
                 GUILayout.EndVertical();
                 GUILayout.EndHorizontal();
             }
@@ -1650,7 +1667,7 @@ namespace BattleGame.UnityView
                 GUILayout.Space(pad);
                 GUILayout.Label("Refought is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.", _label);
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) _page = MenuPage.Main;
+                if (GUILayout.Button("Back", _button, Opt.H(btnH))) _page = MenuPage.Main;
             }
             GUILayout.EndArea();
         }
@@ -1672,15 +1689,20 @@ namespace BattleGame.UnityView
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             GUILayout.Label("Choose a battle", _title);
             GUILayout.Space(pad);
-            _battleScroll = GUILayout.BeginScrollView(_battleScroll, GUILayout.ExpandHeight(true));
+            _battleScroll = GUILayout.BeginScrollView(_battleScroll, Opt.ExpandH);
             foreach (var entry in _catalog)
             {
                 var def = _defs[entry.Id];
-                string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
+                float cardWidth = panel.width - pad * 4 - 24f * _ui;
+                if (!_battleCards.TryGetValue(entry.Id, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
+                {
+                    string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
                               FirstSentences(def.Briefing, 170) + "\n" +
                               "<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
-                float cardWidth = panel.width - pad * 4 - 24f * _ui;
-                if (GUILayout.Button(text, _card, GUILayout.Height(Mathf.Max(btnH * 2.0f, _card.CalcHeight(new GUIContent(text), cardWidth)))))
+                    card = new BattleCard { text = text, width = Mathf.RoundToInt(cardWidth), scale = _textScale, height = Mathf.Max(btnH * 2.0f, _card.CalcHeight(new GUIContent(text), cardWidth)) };
+                    _battleCards[entry.Id] = card;
+                }
+                if (GUILayout.Button(card.text, _card, Opt.H(card.height)))
                 {
                     SelectBattle(entry.Id);
                     _mode = Mode.SideSelect;
@@ -1689,11 +1711,28 @@ namespace BattleGame.UnityView
                 GUILayout.Space(pad);
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("< Menu", _button, GUILayout.Height(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
+            if (GUILayout.Button("< Menu", _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndArea();
         }
 
+        sealed class BattleCard { public string text; public int width; public float scale, height; }
+        readonly Dictionary<string, BattleCard> _battleCards = new Dictionary<string, BattleCard>();
+        readonly Dictionary<string, string[]> _sideCardCache = new Dictionary<string, string[]>();
+        readonly Dictionary<string, string> _defTitleCache = new Dictionary<string, string>();
+
         string SideCardText(int s)
+        {
+            if (!_sideCardCache.TryGetValue(_def.Id, out var cards)) _sideCardCache[_def.Id] = cards = new string[2];
+            return cards[s] ?? (cards[s] = BuildSideCardText(s));
+        }
+
+        string DefTitle()
+        {
+            if (!_defTitleCache.TryGetValue(_def.Id, out var t)) _defTitleCache[_def.Id] = t = _def.Name + " (" + _def.Year + ")";
+            return t;
+        }
+
+        string BuildSideCardText(int s)
         {
             var side = _def.Sides[s];
             var sb = new System.Text.StringBuilder();
@@ -1710,10 +1749,10 @@ namespace BattleGame.UnityView
             Panel(panel);
             var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
             GUILayout.BeginArea(inner);
-            GUILayout.Label(_def.Name + " (" + _def.Year + ")", _title);
-            GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(inner.width * 0.46f));
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.Label(DefTitle(), _title);
+            GUILayout.BeginHorizontal(Opt.ExpandH);
+            GUILayout.BeginVertical(Opt.W(inner.width * 0.46f));
+            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -1721,13 +1760,13 @@ namespace BattleGame.UnityView
             GUILayout.BeginVertical();
             for (int s = 0; s < 2; s++)
             {
-                if (GUILayout.Button(SideCardText(s), _card, GUILayout.ExpandHeight(true))) StartBattle(s);
+                if (GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
                 GUILayout.Space(pad);
             }
             GUILayout.BeginHorizontal();
-            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, GUILayout.Height(btnH));
+            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? "  Cadet (easier)" : "  Normal difficulty", _button, Opt.H(btnH));
             if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
-            if (GUILayout.Button("< Back", _button, GUILayout.Width(btnH * 2.2f), GUILayout.Height(btnH)))
+            if (GUILayout.Button("< Back", _button, Opt.WH(btnH * 2.2f, btnH)))
             {
                 if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
             }
@@ -1769,11 +1808,17 @@ namespace BattleGame.UnityView
 
             // ---- top band: turn, phase, army status, menu and the main action
             Panel(top);
-            string phase = _mode == Mode.Deploy ? "Deployment" : replay ? "Turn " + Mathf.Min(state.Turn - 1, _def.MaxTurns) + ": resolving"
-                         : "Turn " + Mathf.Min(state.Turn, _def.MaxTurns) + " of " + _def.MaxTurns + ": your orders";
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
-            string status = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
-                            _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
+            int statusKey = ((((int)_mode * 64 + state.Turn) * 1024 + b0 / 10) * 1024 + b1 / 10) * 31 + _def.GetHashCode();
+            if (statusKey != _statusKey || _statusText == null)
+            {
+                _statusKey = statusKey;
+                string phase = _mode == Mode.Deploy ? "Deployment" : replay ? "Turn " + Mathf.Min(state.Turn - 1, _def.MaxTurns) + ": resolving"
+                             : "Turn " + Mathf.Min(state.Turn, _def.MaxTurns) + " of " + _def.MaxTurns + ": your orders";
+                _statusText = phase + "    " + _def.Sides[0].Name + " broken " + b0 / 10 + "%    " +
+                              _def.Sides[1].Name + " broken " + b1 / 10 + "%    (breaks at " + _def.BreakThreshold / 10 + "%)";
+            }
+            string status = _statusText;
             GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - btnH * (_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f), top.height - pad), status, _info);
             var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
             if (!replay && Button(menuRect, "Menu", _btnSmall)) _confirmLeave = true;
@@ -1841,32 +1886,54 @@ namespace BattleGame.UnityView
             bool nextButton = _mode == Mode.Command && shown == null && unordered > 0;
             if (nextButton) buttonsW = btnH * 2.6f;
 
-            // Why a button is unavailable, in words, instead of letting it fail.
-            string reason = null;
+            // Why a button is unavailable, in words, instead of letting it fail. Whether a formation is in contact only changes
+            // when a turn resolves or it moves, so it is worked out once per selection and turn (AdjacentEnemies allocates a list).
             bool routing = false, inContact = false;
             if (hasButtons)
             {
                 routing = _selected.State == FormationState.Routing;
-                inContact = _session.State.AdjacentEnemies(_selected).Count > 0;
-                if (routing) reason = "Routing: it can only rally.";
-                else if (inContact) reason = "Rally is not possible while enemies are adjacent.";
+                if (_contactFor != _selected || _contactTurn != _session.State.Turn || _contactPos != _selected.Position)
+                {
+                    _contactFor = _selected; _contactTurn = _session.State.Turn; _contactPos = _selected.Position;
+                    _inContactCache = _session.State.AdjacentEnemies(_selected).Count > 0;
+                }
+                inContact = _inContactCache;
             }
 
-            string info;
+            // The info sentence is rebuilt only when something it shows has changed.
+            var pending = shown != null ? _session.PendingOrder(shown.Id) : null;
+            int key = ((int)_mode + 1) * 7 + unordered * 131 + (_chargeMode ? 1 : 0) + (hasButtons ? 3 : 0) + (routing ? 5 : 0) + (inContact ? 11 : 0);
             if (shown != null)
-                info = "<b>" + shown.Name + "</b> (" + TypeName(shown.Type) + ")  " + shown.Strength.ToString("N0") + " men  morale " + shown.Morale + "  " + shown.State +
-                       (_session.PendingOrder(shown.Id) != null ? "  order: " + Describe(_session.PendingOrder(shown.Id)) : "") +
-                       (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
-                       (reason != null ? "\n" + reason : "") +
-                       (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
-            else if (_chargeMode) info = "Charge: tap the enemy to charge.";
+            {
+                key = key * 31 + shown.Id.GetHashCode();
+                key = key * 31 + shown.Strength; key = key * 31 + shown.Morale; key = key * 31 + (int)shown.State;
+                if (pending != null) key = key * 31 + (int)pending.Type * 977 + (pending.TargetId != null ? pending.TargetId.GetHashCode() : pending.Destination.GetHashCode());
+                key = key * 31 + (shown == _selected ? 1 : 2);
+                key = key * 31 + (_lastTurnText.TryGetValue(shown.Id, out var ltKey) ? ltKey.GetHashCode() : 0);
+            }
+            key = key * 31 + (_message != null ? _message.GetHashCode() : 0);
+            string info;
+            if (key == _infoKey && _infoText != null) info = _infoText;
             else
             {
-                info = _message.Length > 0 ? _message : _mode == Mode.Deploy ? "Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready."
-                                                                             : "Tap a formation, then a hex to move or an enemy to attack.";
-                if (unordered > 0) info += "\n" + unordered + (unordered == 1 ? " formation has" : " formations have") + " no orders and will hold.";
+                string reason = routing ? "Routing: it can only rally." : inContact && hasButtons ? "Rally is not possible while enemies are adjacent." : null;
+                if (shown != null)
+                    info = "<b>" + shown.Name + "</b> (" + TypeName(shown.Type) + ")  " + shown.Strength.ToString("N0") + " men  morale " + shown.Morale + "  " + shown.State +
+                           (pending != null ? "  order: " + Describe(pending) : "") +
+                           (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
+                           (reason != null ? "\n" + reason : "") +
+                           (_lastTurnText.TryGetValue(shown.Id, out var lt) ? "\nLast turn: " + lt : "");
+                else if (_chargeMode) info = "Charge: tap the enemy to charge.";
+                else
+                {
+                    info = _message.Length > 0 ? _message : _mode == Mode.Deploy ? "Tap a formation, then a highlighted hex to move it. Tap Begin battle when ready."
+                                                                                 : "Tap a formation, then a hex to move or an enemy to attack.";
+                    if (unordered > 0) info += "\n" + unordered + (unordered == 1 ? " formation has" : " formations have") + " no orders and will hold.";
+                }
+                if (_chargeMode && shown != null) info = "Charge: tap the enemy to charge.";
+                _infoKey = key;
+                _infoText = info;
             }
-            if (_chargeMode && shown != null) info = "Charge: tap the enemy to charge.";
             GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, bottom.height - pad), info, _info);
 
             if (nextButton)
@@ -1956,32 +2023,43 @@ namespace BattleGame.UnityView
             if (Button(new Rect(x, y, bw, btnH), "Skip >>", _btnSmall)) ReplaySkip();
         }
 
-        void DrawSummary(Rect r, float pad, float btnH)
+        /// <summary>Builds the summary card's sentences once, so drawing the card allocates no strings.</summary>
+        void PrepareSummaryText(TurnSummary sum)
         {
-            var sum = _summary;
-            Panel(r);
-            GUILayout.BeginArea(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2));
-            GUILayout.Label("TURN " + sum.Turn + ": WHAT HAPPENED", _banner2);
-            _sumScroll = GUILayout.BeginScrollView(_sumScroll, GUILayout.ExpandHeight(true));
+            sum.Title = "TURN " + sum.Turn + ": WHAT HAPPENED";
             for (int s = 0; s < 2; s++)
             {
-                string side = _def.Sides[s].Name;
-                string lost = "<b>" + side + "</b>: " + sum.Lost[s].ToString("N0") + " men lost";
+                string lost = "<b>" + _def.Sides[s].Name + "</b>: " + sum.Lost[s].ToString("N0") + " men lost";
                 var bits = new List<string>();
                 if (sum.Destroyed[s] > 0) bits.Add(sum.Destroyed[s] + " destroyed");
                 if (sum.Routed[s] > 0) bits.Add(sum.Routed[s] + " routed");
                 if (sum.Fled[s] > 0) bits.Add(sum.Fled[s] + " escaped");
                 if (bits.Count > 0) lost += ", " + string.Join(", ", bits);
                 lost += ". Broken " + sum.BrokenBefore[s] / 10 + "% to " + sum.BrokenAfter[s] / 10 + "% (breaks at " + _def.BreakThreshold / 10 + "%).";
-                GUILayout.Label(lost, _label);
+                if (s == 0) sum.SideText0 = lost; else sum.SideText1 = lost;
             }
+            foreach (var line in sum.Lines) line.Display = "* " + line.Text;
+            sum.EnemyText = "<b>Enemy's move.</b> " + sum.EnemyLine;
+            sum.LedgerTextAll = "<i>So far.</i> " + LedgerText(0) + " " + LedgerText(1);
+        }
+
+        void DrawSummary(Rect r, float pad, float btnH)
+        {
+            var sum = _summary;
+            Panel(r);
+            GUILayout.BeginArea(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2));
+            if (sum.Title == null) PrepareSummaryText(sum);
+            GUILayout.Label(sum.Title, _banner2);
+            _sumScroll = GUILayout.BeginScrollView(_sumScroll, Opt.ExpandH);
+            GUILayout.Label(sum.SideText0, _label);
+            GUILayout.Label(sum.SideText1, _label);
             GUILayout.Space(pad);
             if (sum.Lines.Count == 0) GUILayout.Label("Nothing decisive happened: the lines closed but did not fight.", _label);
             foreach (var line in sum.Lines)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("* " + line.Text, _small);
-                if (line.HasAt && GUILayout.Button("Show", _btnSmall, GUILayout.Width(btnH * 1.3f), GUILayout.Height(btnH)))
+                GUILayout.Label(line.Display, _small);
+                if (line.HasAt && GUILayout.Button("Show", _btnSmall, Opt.WH(btnH * 1.3f, btnH)))
                 {
                     _rig.CenterOn(HexLayout.ToWorld(line.At));
                     _rig.ZoomTo(Mathf.Min(_rig.Size, 9f));
@@ -1989,13 +2067,13 @@ namespace BattleGame.UnityView
                 GUILayout.EndHorizontal();
             }
             GUILayout.Space(pad);
-            GUILayout.Label("<b>Enemy's move.</b> " + sum.EnemyLine, _small);
+            GUILayout.Label(sum.EnemyText, _small);
             GUILayout.Space(pad);
-            GUILayout.Label("<i>So far.</i> " + LedgerText(0) + " " + LedgerText(1), _small);
+            GUILayout.Label(sum.LedgerTextAll, _small);
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Replay turn", _btnSmall, GUILayout.Height(btnH))) ReplayLastTurn();
-            if (GUILayout.Button("Hide", _btnSmall, GUILayout.Height(btnH))) _summaryOpen = false;
+            if (GUILayout.Button("Replay turn", _btnSmall, Opt.H(btnH))) ReplayLastTurn();
+            if (GUILayout.Button("Hide", _btnSmall, Opt.H(btnH))) _summaryOpen = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }

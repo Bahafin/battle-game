@@ -45,19 +45,19 @@ namespace BattleGame.UnityView
 
         bool SettingToggle(string label, bool value, float btnH)
         {
-            return GUILayout.Button(label + ": " + (value ? "on" : "off"), _button, GUILayout.Height(btnH));
+            return GUILayout.Button(label + ": " + (value ? "on" : "off"), _button, Opt.H(btnH));
         }
 
         void DrawSettingsPage(float pad, float btnH)
         {
             GUILayout.Label("Settings", _title);
-            _settingsScroll = GUILayout.BeginScrollView(_settingsScroll, GUILayout.ExpandHeight(true));
+            _settingsScroll = GUILayout.BeginScrollView(_settingsScroll, Opt.ExpandH);
 
             GUILayout.Label("<b>Playing</b>", _label);
-            bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? "  Starting difficulty: Cadet (easier enemy)" : "  Starting difficulty: Normal", _button, GUILayout.Height(btnH));
+            bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? "  Starting difficulty: Cadet (easier enemy)" : "  Starting difficulty: Normal", _button, Opt.H(btnH));
             if (cadetNow != _cadet) { _cadet = cadetNow; SavePref("cadetDefault", _cadet ? 1 : 0); }
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, GUILayout.Height(btnH))) ReplaySpeed();
+            if (GUILayout.Button("Replay speed: " + Speeds[_speedIdx] + "x (tap to change)", _button, Opt.H(btnH))) ReplaySpeed();
             GUILayout.Space(pad / 2);
             if (SettingToggle("Confirm each order", _confirmOrders, btnH)) { _confirmOrders = !_confirmOrders; SavePref("confirmOrders", _confirmOrders ? 1 : 0); }
             GUILayout.Space(pad / 2);
@@ -88,9 +88,9 @@ namespace BattleGame.UnityView
 
             GUILayout.Space(pad);
             GUILayout.Label("<b>Account and privacy</b>", _label);
-            if (GUILayout.Button("Account, name and delete account", _button, GUILayout.Height(btnH))) OpenAccount(Mode.Title);
+            if (GUILayout.Button("Account, name and delete account", _button, Opt.H(btnH))) OpenAccount(Mode.Title);
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Privacy policy", _button, GUILayout.Height(btnH)))
+            if (GUILayout.Button("Privacy policy", _button, Opt.H(btnH)))
             {
                 if (string.IsNullOrEmpty(PrivacyPolicyUrl)) _settingsNote = "The privacy policy is not published yet. It will open here once it is.";
                 else Application.OpenURL(PrivacyPolicyUrl);
@@ -98,7 +98,7 @@ namespace BattleGame.UnityView
             if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
             GUILayout.EndScrollView();
             GUILayout.Space(pad / 2);
-            if (GUILayout.Button("Back", _button, GUILayout.Height(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
+            if (GUILayout.Button("Back", _button, Opt.H(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
         }
     }
 }

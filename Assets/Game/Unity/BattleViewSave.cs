@@ -38,7 +38,7 @@ namespace BattleGame.UnityView
 
         void SaveGame()
         {
-            if (RecordingOptions.Active || ShotOptions.Active || _session == null || _session.Phase != BattlePhase.Command) return;
+            if (RecordingOptions.Active || ShotOptions.Active || PerfActive || _session == null || _session.Phase != BattlePhase.Command) return;
             try
             {
                 var save = _session.ToSave();
@@ -62,8 +62,10 @@ namespace BattleGame.UnityView
 
         string ResumeLabel()
         {
+            if (_resumeFor == _save && _resumeLabel != null) return _resumeLabel;
             var def = _defs[_save.BattleId];
-            return "Resume: " + def.Name + " as " + def.Sides[_save.PlayerSide].Name + ", turn " + Mathf.Min(_save.Turns.Count + 1, def.MaxTurns);
+            _resumeFor = _save;
+            return _resumeLabel = "Resume: " + def.Name + " as " + def.Sides[_save.PlayerSide].Name + ", turn " + Mathf.Min(_save.Turns.Count + 1, def.MaxTurns);
         }
 
         void ResumeGame()
