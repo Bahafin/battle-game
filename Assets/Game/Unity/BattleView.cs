@@ -126,6 +126,7 @@ namespace BattleGame.UnityView
             Application.targetFrameRate = 60;
             if (RecordingOptions.Active)
             {
+                Application.runInBackground = true; // keep rendering when the window is not focused
                 UnityEngine.Random.InitState((int)(RecordingOptions.Seed ?? 1UL));
                 StartCoroutine(RecordingOptions.Capture());
             }

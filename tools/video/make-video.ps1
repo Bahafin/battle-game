@@ -10,7 +10,7 @@ param(
     [Parameter(Mandatory)] [string] $Exe,
     [string] $Battle = "cannae",
     [int] $Side = 0,
-    [ulong] $Seed = 12345,
+    [uint64] $Seed = 12345,
     [int] $Fps = 30,
     [int] $Width = 1920,
     [int] $Height = 1080,
