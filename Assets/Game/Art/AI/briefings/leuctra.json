@@ -1,0 +1,10 @@
+{
+  "id": "leuctra",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 592507084,
+  "steps": 6,
+  "prompt": "Art style for the strategy game \"Refought\": a hand-painted historical board game. Gouache and ink illustration on aged\nparchment paper, warm muted palette (ochre, olive green, burnt sienna, Roman red, slate blue water, cream paper),\nvisible brush strokes and fine paper grain, soft even light from the top left, no harsh shadows. Calm, serious,\nmuseum-atlas and vintage war-game box-art feeling, not cartoonish, not photorealistic, not glossy 3D, not fantasy.\nHistorically grounded, set in southern Italy in 216 BC (the Battle of Cannae). No gore, no blood, no corpses, no\nvisible wounds. No text, no letters, no numbers, no logos, no watermarks, no borders or frames unless asked.\nNo real-person likeness.\n\nA painted scene of the battle of Leuctra, 371 BC, in Boeotia: a very deep, heavy column of Theban hoplites, fifty ranks deep, advancing on the left toward a long thinner Spartan line in crimson cloaks with round bronze shields, cavalry clashing in front, an open green plain with low hills, dust in the air. Small stylised figures in blocks seen from above and behind, painted battle atlas style, no foreground heroes.",
+  "date": "2026-12-01"
+}

@@ -19,7 +19,18 @@ Add one row per asset (or per batch of near-identical assets).
 
 | Date | Asset (file) | Used for | Tool / service | Model and version | Licence terms checked (link, date) | Prompt and seed | Hand edits |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| 2026-12-01 | `Assets/Game/Resources/Art/title.jpg` | Title screen backdrop | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/title.json` | cropped to 1024x480 to remove stray lettering at the edge |
+| 2026-12-01 | `Assets/Game/Resources/Art/cannae.jpg` | Briefing illustration: Cannae | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/cannae.json` | cropped to 1024x480 to remove stray lettering at the edge |
+| 2026-12-01 | `Assets/Game/Resources/Art/thermopylae.jpg` | Briefing illustration: Thermopylae | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/thermopylae.json` | cropped to 1024x480 to remove stray lettering at the edge |
+| 2026-12-01 | `Assets/Game/Resources/Art/marathon.jpg` | Briefing illustration: Marathon | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/marathon.json` | cropped to 1024x480 to remove stray lettering at the edge |
+| 2026-12-01 | `Assets/Game/Resources/Art/leuctra.jpg` | Briefing illustration: Leuctra | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/leuctra.json` | cropped to 1024x480 to remove stray lettering at the edge |
+
+## Cloudflare Workers AI (FLUX) notes, 2026-12-02
+- Route chosen by the owner after the Gemini route was cancelled (see `art-direction.md`). Tool: `tools/art/generate_cf.py`; credentials in `~/.refought/` (outside the repo); the API token was pasted in chat and should be rotated by the owner.
+- Models offered: `@cf/black-forest-labs/flux-1-schnell`, `flux-2-klein-4b`, `flux-2-klein-9b`, `flux-2-dev`. Only **flux-1-schnell** is used: its weights are Apache 2.0 (commercial use allowed). **Do not use `flux-2-dev`**: FLUX dev licences are non-commercial. The FLUX.2 klein terms were not checked.
+- Cost: about 58 neurons per 1024x1024 image at the listed rates (about $0.0006); the first 10,000 neurons each day are free. The whole first batch (about 27 images including rejects) was inside the free allowance.
+- Quality notes: good at painted scenes and crowds; ignores "seamless tileable texture" requests (so map textures stay code-made); sometimes writes stray lettering in a corner, including the word "Refought" taken from the style block (reject or crop); armour is plausible but not archaeologically exact (Roman scuta look round in several images; reviewers should check before store use). Every image was looked at before use.
+- Still to do before release: read Cloudflare's current Workers AI terms for commercial use of outputs, and fill in the licence column properly.
 
 ## Steam disclosure draft
 

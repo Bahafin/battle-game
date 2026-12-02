@@ -1613,9 +1613,12 @@ namespace BattleGame.UnityView
 
         void DrawTitle(float w, float h, float pad, float btnH)
         {
+            DrawBackdrop(w, h);
             bool wide = w > h * 1.25f && _page == MenuPage.Main;
-            float pw = wide ? Mathf.Min(w * 0.86f, 820 * _ui) : Mathf.Min(w * 0.6f, 560 * _ui);
-            var panel = new Rect((w - pw) / 2f, h * 0.04f, pw, h * 0.92f);
+            // Wide screens: the menu sits at the right and the painting shows on the left.
+            float pw = wide ? Mathf.Min(w * 0.44f, 400 * _ui) : Mathf.Min(w * 0.6f, 560 * _ui);
+            var panel = new Rect(wide ? w - pw - pad * 2 : (w - pw) / 2f, h * 0.04f, pw, h * 0.92f);
+            bool logoColumn = false;
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             if (_page == MenuPage.Main)
@@ -1623,7 +1626,7 @@ namespace BattleGame.UnityView
                 var logo = TitleLogo();
                 GUILayout.BeginHorizontal(Opt.ExpandH);
                 // Left: the emblem (the same picture as the app icon), the name and the promise.
-                if (wide && logo != null)
+                if (logoColumn && logo != null)
                 {
                     GUILayout.BeginVertical(Opt.W(pw * 0.40f));
                     GUILayout.FlexibleSpace();
@@ -1640,8 +1643,15 @@ namespace BattleGame.UnityView
                 }
                 GUILayout.BeginVertical();
                 GUILayout.FlexibleSpace();
-                if (!wide || logo == null)
+                if (!logoColumn || logo == null)
                 {
+                    if (logo != null)
+                    {
+                        float ls = Mathf.Min(panel.height * 0.2f, 70f * _ui);
+                        var lr2 = GUILayoutUtility.GetRect(ls, ls, GUILayout.ExpandWidth(false));
+                        lr2.x += (panel.width - pad * 4 - ls) / 2f;
+                        GUI.DrawTexture(lr2, logo, ScaleMode.ScaleToFit, true);
+                    }
                     GUILayout.Label(S.T("view.refought"), _title);
                     GUILayout.Label(S.T("view.refight_history_beat_the_real"), _banner2);
                     GUILayout.FlexibleSpace();
@@ -1768,6 +1778,13 @@ namespace BattleGame.UnityView
             GUILayout.Label(DefTitle(), _title);
             GUILayout.BeginHorizontal(Opt.ExpandH);
             GUILayout.BeginVertical(Opt.W(inner.width * 0.46f));
+            var art = BattleArt(_def.Id);
+            if (art != null)
+            {
+                var ar = GUILayoutUtility.GetRect(inner.width * 0.46f, inner.width * 0.46f * art.height / art.width, GUILayout.ExpandWidth(false));
+                GUI.DrawTexture(ar, art, ScaleMode.ScaleToFit, false);
+                GUILayout.Space(pad / 2);
+            }
             _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
             EndTouchScroll("briefing");

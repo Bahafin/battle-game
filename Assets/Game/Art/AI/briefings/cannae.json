@@ -1,0 +1,10 @@
+{
+  "id": "cannae",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 1608696216,
+  "steps": 6,
+  "prompt": "Art style for the strategy game \"Refought\": a hand-painted historical board game. Gouache and ink illustration on aged\nparchment paper, warm muted palette (ochre, olive green, burnt sienna, Roman red, slate blue water, cream paper),\nvisible brush strokes and fine paper grain, soft even light from the top left, no harsh shadows. Calm, serious,\nmuseum-atlas and vintage war-game box-art feeling, not cartoonish, not photorealistic, not glossy 3D, not fantasy.\nHistorically grounded, set in southern Italy in 216 BC (the Battle of Cannae). No gore, no blood, no corpses, no\nvisible wounds. No text, no letters, no numbers, no logos, no watermarks, no borders or frames unless asked.\nNo real-person likeness.\n\nA painted view from above and behind of the Battle of Cannae, 216 BC: on a dry Apulian plain beside a winding river, a dense Roman army of legionaries with oval shields advances toward a thin curved line of Gauls and Spaniards bulging toward them, while heavy African infantry wait unseen on both wings and cavalry gather on the flanks. Golden dust blowing across the field, small stylised figures in rows like a painted battle atlas, evening light, no foreground heroes.",
+  "date": "2026-12-01"
+}
