@@ -14,6 +14,8 @@ namespace BattleGame.Online
         public AccountInfo Current { get; private set; } = new AccountInfo { Kind = AccountKind.None };
         public bool AppleAvailable => AppleSignIn.Available;
         public bool Ready { get; private set; }
+        /// <summary>Short technical reason for the last failed sign-in or link, for the player to report. Never contains the Apple token.</summary>
+        public string LastError { get; private set; }
         public event Action Changed;
 
         public async void SignInAsGuest(Action<AccountInfo> done)
@@ -64,7 +66,14 @@ namespace BattleGame.Online
             if (!Ready || !AppleSignIn.Available) { done?.Invoke(LinkOutcome.Unavailable); return; }
             AppleSignIn.Request(async (token, error) =>
             {
-                if (token == null) { done?.Invoke(error == "cancelled" ? LinkOutcome.Cancelled : LinkOutcome.Failed); return; }
+                LastError = null;
+                if (token == null)
+                {
+                    LastError = "apple:" + error;
+                    UnityEngine.Debug.Log("Sign in with Apple did not return a token: " + error);
+                    done?.Invoke(error == "cancelled" ? LinkOutcome.Cancelled : LinkOutcome.Failed);
+                    return;
+                }
                 try
                 {
                     if (signInInstead) await AuthenticationService.Instance.SignInWithAppleAsync(token);
@@ -76,7 +85,18 @@ namespace BattleGame.Online
                 {
                     done?.Invoke(LinkOutcome.AlreadyLinkedElsewhere);
                 }
-                catch (Exception) { done?.Invoke(LinkOutcome.Failed); }
+                catch (AuthenticationException e)
+                {
+                    LastError = "unity:" + e.ErrorCode;
+                    UnityEngine.Debug.Log("Unity Authentication refused the Apple sign-in, error code " + e.ErrorCode);
+                    done?.Invoke(LinkOutcome.Failed);
+                }
+                catch (Exception e)
+                {
+                    LastError = "error:" + e.GetType().Name;
+                    UnityEngine.Debug.Log("Apple sign-in failed: " + e.GetType().Name);
+                    done?.Invoke(LinkOutcome.Failed);
+                }
             });
         }
 
