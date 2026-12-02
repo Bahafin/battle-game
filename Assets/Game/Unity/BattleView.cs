@@ -719,7 +719,7 @@ namespace BattleGame.UnityView
         {
             if (_selected != null && _selected.State == FormationState.Routing && o.Type != OrderType.Rally)
             {
-                _message = _selected.Name + " is routing and can only rally.";
+                _message = _selected.Name + ": " + S.T(OrderAdvice.ReasonKey(true, _session.State.AdjacentEnemies(_selected).Count > 0));
                 return;
             }
             if (!_confirmOrders) { Issue(o); return; }
@@ -1706,7 +1706,7 @@ namespace BattleGame.UnityView
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             GUILayout.Label(S.T("view.choose_a_battle"), _title);
             GUILayout.Space(pad);
-            _battleScroll = GUILayout.BeginScrollView(_battleScroll, Opt.ExpandH);
+            _battleScroll = TouchScroll(_battleScroll, "battles", Opt.ExpandH);
             foreach (var entry in _catalog)
             {
                 var def = _defs[entry.Id];
@@ -1726,7 +1726,7 @@ namespace BattleGame.UnityView
                 }
                 GUILayout.Space(pad);
             }
-            GUILayout.EndScrollView();
+            EndTouchScroll("battles");
             if (GUILayout.Button(S.T("view.menu"), _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndArea();
         }
@@ -1768,9 +1768,9 @@ namespace BattleGame.UnityView
             GUILayout.Label(DefTitle(), _title);
             GUILayout.BeginHorizontal(Opt.ExpandH);
             GUILayout.BeginVertical(Opt.W(inner.width * 0.46f));
-            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
+            _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
-            GUILayout.EndScrollView();
+            EndTouchScroll("briefing");
             GUILayout.EndVertical();
             GUILayout.Space(pad);
             GUILayout.BeginVertical();
@@ -1931,7 +1931,8 @@ namespace BattleGame.UnityView
             if (key == _infoKey && _infoText != null) info = _infoText;
             else
             {
-                string reason = routing ? "Routing: it can only rally." : inContact && hasButtons ? "Rally is not possible while enemies are adjacent." : null;
+                string reasonKey = hasButtons ? OrderAdvice.ReasonKey(routing, inContact) : null;
+                string reason = reasonKey != null ? S.T(reasonKey) : null;
                 if (shown != null)
                     info = S.F("info.unit", shown.Name, TypeName(shown.Type), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
                            (pending != null ? S.F("info.order", Describe(pending)) : "") +
@@ -1959,16 +1960,16 @@ namespace BattleGame.UnityView
             if (!hasButtons) return;
             float x = bottom.xMax - buttonsW - pad;
             float y = bottom.y + pad;
-            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.hold"), !routing, _btnSmall)) Issue(Order.Hold(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.hold"), OrderAdvice.CanGiveOtherOrders(routing), _btnSmall)) Issue(Order.Hold(_selected.Id));
             x += bw + pad;
             if (_selected.Type != UnitType.Ranged)
             {
-                if (ButtonIf(new Rect(x, y, bw, btnH), _chargeMode ? S.T("view.charge") : S.T("view.charge_2"), !routing, _btnSmall)) _chargeMode = !_chargeMode;
+                if (ButtonIf(new Rect(x, y, bw, btnH), _chargeMode ? S.T("view.charge") : S.T("view.charge_2"), OrderAdvice.CanGiveOtherOrders(routing), _btnSmall)) _chargeMode = !_chargeMode;
                 x += bw + pad;
             }
-            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.withdraw"), !routing, _btnSmall)) Issue(Order.Withdraw(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.withdraw"), OrderAdvice.CanGiveOtherOrders(routing), _btnSmall)) Issue(Order.Withdraw(_selected.Id));
             x += bw + pad;
-            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.rally"), !inContact, _btnSmall)) Issue(Order.Rally(_selected.Id));
+            if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.rally"), OrderAdvice.CanRally(inContact), _btnSmall)) Issue(Order.Rally(_selected.Id));
             x += bw + pad;
             if (Button(new Rect(x, y, bw, btnH), S.T("view.clear"), _btnSmall)) ClearSelectedOrder();
             x += bw + pad;
@@ -2065,7 +2066,7 @@ namespace BattleGame.UnityView
             GUILayout.BeginArea(new Rect(r.x + pad, r.y + pad, r.width - pad * 2, r.height - pad * 2));
             if (sum.Title == null) PrepareSummaryText(sum);
             GUILayout.Label(sum.Title, _banner2);
-            _sumScroll = GUILayout.BeginScrollView(_sumScroll, Opt.ExpandH);
+            _sumScroll = TouchScroll(_sumScroll, "summary", Opt.ExpandH);
             GUILayout.Label(sum.SideText0, _label);
             GUILayout.Label(sum.SideText1, _label);
             GUILayout.Space(pad);
@@ -2085,7 +2086,7 @@ namespace BattleGame.UnityView
             GUILayout.Label(sum.EnemyText, _small);
             GUILayout.Space(pad);
             GUILayout.Label(sum.LedgerTextAll, _small);
-            GUILayout.EndScrollView();
+            EndTouchScroll("summary");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(S.T("view.replay_turn"), _btnSmall, Opt.H(btnH))) ReplayLastTurn();
             if (GUILayout.Button(S.T("view.hide"), _btnSmall, Opt.H(btnH))) _summaryOpen = false;

@@ -50,8 +50,12 @@ namespace BattleGame.UnityView.Tests
         {
             var used = new HashSet<string>();
             foreach (var (key, _, _) in KeysInCode()) used.Add(key);
+            // a key can also be passed around as a plain string literal (for example OrderAdvice.ReasonKey)
+            var all = new System.Text.StringBuilder();
+            foreach (var path in Directory.GetFiles(Path.Combine(ProjectRoot, "Assets/Game/Unity"), "*.cs", SearchOption.AllDirectories)) all.Append(File.ReadAllText(path));
+            string allText = all.ToString();
             var unused = new List<string>();
-            foreach (var key in Table().Keys) if (!used.Contains(key)) unused.Add(key);
+            foreach (var key in Table().Keys) if (!used.Contains(key) && !allText.Contains("\"" + key + "\"")) unused.Add(key);
             Assert.IsEmpty(unused, "keys in en.txt that no code uses (delete them or use them):\n" + string.Join("\n", unused));
         }
 

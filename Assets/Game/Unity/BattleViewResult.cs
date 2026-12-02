@@ -105,13 +105,13 @@ namespace BattleGame.UnityView
 
             // ---- right: what happened
             GUILayout.BeginVertical();
-            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
+            _scroll = TouchScroll(_scroll, "result", Opt.ExpandH);
             GUILayout.Label(S.T("result.casualties"), _label);
             GUILayout.Label(LedgerText(0) + "\n" + LedgerText(1), _small);
             GUILayout.Space(pad);
             GUILayout.Label(S.T("result.what_actually_happened"), _label);
             GUILayout.Label(_def.HistorySummary, _small);
-            GUILayout.EndScrollView();
+            EndTouchScroll("result");
             GUILayout.EndVertical();
 
             GUILayout.EndHorizontal();

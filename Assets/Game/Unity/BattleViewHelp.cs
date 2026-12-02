@@ -14,7 +14,7 @@ namespace BattleGame.UnityView
         void DrawHowToPlay(float pad, float btnH)
         {
             GUILayout.Label(S.T("help.how_to_play"), _title);
-            _helpScroll = GUILayout.BeginScrollView(_helpScroll, Opt.ExpandH);
+            _helpScroll = TouchScroll(_helpScroll, "help", Opt.ExpandH);
 
             Section(S.T("help.the_goal"),
                 "Refight a real battle and be graded against the real commander. You are scored out of 100 on five things: Objective, Casualties, Tempo, Survival and Tactical flair. The briefing for each side says what its objectives are and what score the real commander earned.");
@@ -35,7 +35,7 @@ namespace BattleGame.UnityView
                 "Drag the map to move it. Pinch, scroll the mouse wheel or use + and - to zoom; Fit shows the whole field. During the replay use Pause, Next, Speed and Skip. Foe shows where the enemy moved last turn. Tap an enemy to see what it did.");
 
             GUILayout.Space(pad);
-            GUILayout.EndScrollView();
+            EndTouchScroll("help");
             GUILayout.Space(pad / 2);
             if (GUILayout.Button(S.T("help.back"), _button, Opt.H(btnH))) _page = MenuPage.Main;
         }
