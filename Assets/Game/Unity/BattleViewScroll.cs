@@ -15,6 +15,8 @@ namespace BattleGame.UnityView
     public sealed partial class BattleView
     {
         readonly Dictionary<string, Rect> _scrollRects = new Dictionary<string, Rect>();
+        readonly Dictionary<string, Vector2> _scrollPos = new Dictionary<string, Vector2>();
+        Texture2D _fadeTex;
         string _dragId;
         Vector2 _dragLast, _dragStart;
         bool _dragMoved;
@@ -62,14 +64,36 @@ namespace BattleGame.UnityView
                         break;
                 }
             }
+            _scrollPos[id] = position;
             return GUILayout.BeginScrollView(position, options);
         }
 
         /// <summary>Ends the scroll view and remembers where it was drawn, for the next frame's events.</summary>
         void EndTouchScroll(string id)
         {
+            // The last element inside the view tells how tall the content is, so we know whether more lies below.
+            float contentBottom = Event.current.type == EventType.Repaint ? GUILayoutUtility.GetLastRect().yMax : 0f;
             GUILayout.EndScrollView();
-            if (Event.current.type == EventType.Repaint) _scrollRects[id] = GUILayoutUtility.GetLastRect();
+            if (Event.current.type != EventType.Repaint) return;
+            var view = GUILayoutUtility.GetLastRect();
+            _scrollRects[id] = view;
+            _scrollPos.TryGetValue(id, out var pos);
+            if (contentBottom - pos.y > view.height + 6f) DrawMoreBelow(view);
+        }
+
+        /// <summary>A soft fade at the bottom edge of a scroll view that has more below, so a cut-off line reads as "scroll for more".</summary>
+        void DrawMoreBelow(Rect view)
+        {
+            if (_fadeTex == null)
+            {
+                _fadeTex = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var c = ArtKit.Parchment;
+                for (int y = 0; y < 32; y++) _fadeTex.SetPixel(0, y, new Color(c.r, c.g, c.b, Mathf.SmoothStep(0f, 1f, 1f - y / 31f)));
+                _fadeTex.Apply();
+            }
+            float h = Mathf.Min(view.height * 0.4f, 30f * _ui);
+            var r = new Rect(view.x, view.yMax - h, view.width - 18f * _ui, h);
+            GUI.DrawTexture(r, _fadeTex);
         }
 
         /// <summary>The scroll bar is on the right edge; dragging it keeps Unity's own behaviour.</summary>
