@@ -1,0 +1,40 @@
+{
+  "style_file": "docs/design/art-prompts.md",
+  "assets": [
+    {
+      "id": "title",
+      "use": "Title screen backdrop",
+      "out": "Assets/Game/Art/AI/briefings/title.png",
+      "aspect": "16:9",
+      "prompt": "A wide hand-painted scene of two ancient armies facing each other across a dusty plain at dawn, seen from a low hill, soldiers small and stylised in dense blocks. On the left Roman republican legionaries in mail shirts and bronze Montefortino helmets with large oval shields; on the right the Carthaginian army of Libyan spearmen with round shields, Gauls and Spaniards in white tunics with purple trim. A winding river along the left edge, golden dust in the air, a calm tense atmosphere. The upper third of the picture is quiet pale sky so that a title can be placed there. Wide landscape composition, no single large foreground figure."
+    },
+    {
+      "id": "cannae",
+      "use": "Briefing illustration: Cannae",
+      "out": "Assets/Game/Art/AI/briefings/cannae.png",
+      "aspect": "16:9",
+      "prompt": "A painted view from above and behind of the Battle of Cannae, 216 BC: on a dry Apulian plain beside a winding river, a dense Roman army of legionaries with oval shields advances toward a thin curved line of Gauls and Spaniards bulging toward them, while heavy African infantry wait unseen on both wings and cavalry gather on the flanks. Golden dust blowing across the field, small stylised figures in rows like a painted battle atlas, evening light, no foreground heroes."
+    },
+    {
+      "id": "thermopylae",
+      "use": "Briefing illustration: Thermopylae",
+      "out": "Assets/Game/Art/AI/briefings/thermopylae.png",
+      "aspect": "16:9",
+      "prompt": "A painted scene of the pass of Thermopylae, 480 BC: a narrow coastal road between a steep rocky mountain on one side and the sea on the other, a low rebuilt stone wall across the road defended by a tight shield wall of Greek hoplites with round bronze shields, long spears and Corinthian helmets, a vast Persian army with wicker shields and tall tunics massing beyond the wall. Pale morning light on the sea, small stylised figures, painted atlas style, no foreground heroes. Absolutely no writing, lettering, captions or signature anywhere in the image; the whole picture is just the painted scene, composed so the wall and the soldiers are in the middle of the frame."
+    },
+    {
+      "id": "marathon",
+      "use": "Briefing illustration: Marathon",
+      "out": "Assets/Game/Art/AI/briefings/marathon.png",
+      "aspect": "16:9",
+      "prompt": "A painted view from a low hill of the plain of Marathon, 490 BC: a long line of Athenian hoplites with round bronze shields, spears and crested helmets advancing across a flat dry plain toward a Persian army of archers in patterned trousers and soft caps behind wicker shields, marsh and a row of beached wooden ships by the sea in the distance, hills behind the Athenians, golden light. Many small stylised figures in blocks like a painted battle atlas, no foreground heroes, no modern objects, no smoke."
+    },
+    {
+      "id": "leuctra",
+      "use": "Briefing illustration: Leuctra",
+      "out": "Assets/Game/Art/AI/briefings/leuctra.png",
+      "aspect": "16:9",
+      "prompt": "A painted scene of the battle of Leuctra, 371 BC, in Boeotia: a very deep, heavy column of Theban hoplites, fifty ranks deep, advancing on the left toward a long thinner Spartan line in crimson cloaks with round bronze shields, cavalry clashing in front, an open green plain with low hills, dust in the air. Small stylised figures in blocks seen from above and behind, painted battle atlas style, no foreground heroes."
+    }
+  ]
+}

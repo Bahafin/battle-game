@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BattleGame.Core.Scoring;
 using UnityEngine;
 
@@ -10,6 +11,26 @@ namespace BattleGame.UnityView
     public sealed partial class BattleView
     {
         bool _newBest;
+        readonly Dictionary<string, Texture2D> _art = new Dictionary<string, Texture2D>();
+
+        /// <summary>A painted illustration from Resources/Art (title and one per battle), or null if there is none.</summary>
+        Texture2D BattleArt(string id)
+        {
+            if (!_art.TryGetValue(id, out var t)) _art[id] = t = Resources.Load<Texture2D>("Art/" + id);
+            return t;
+        }
+
+        /// <summary>The title picture fills the screen behind the menu, under a dark veil so the parchment panel stands out.</summary>
+        void DrawBackdrop(float w, float h)
+        {
+            var t = BattleArt("title");
+            if (t == null) return;
+            GUI.DrawTexture(new Rect(0, 0, w, h), t, ScaleMode.ScaleAndCrop, false);
+            var old = GUI.color;
+            GUI.color = new Color(0.07f, 0.04f, 0.02f, 0.38f);
+            GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture);
+            GUI.color = old;
+        }
         string _shareNote = "";
         float _reviewAt = -1f;
 
