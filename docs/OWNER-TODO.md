@@ -5,8 +5,11 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-02. T
 ## 1. Do these soon (they block or test finished work)
 - [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
 - [ ] **Play the latest TestFlight build** on the iPhone 14 Pro Max and report: landscape edges and notch, panels over hexes, ordering troops with the summary open, the new order flow, battle select, the account screen, save and resume, tutorial. Send what you see to the App dev session; it relays to the design lead.
-- [ ] **Try Sign in with Apple on the device** (account screen). The Apple provider (Unity) and the capability (Apple portal) are already set. Confirm it links, and what happens if the Apple account is already used elsewhere.
+- [x] ~~**Try Sign in with Apple on the device**~~ (works since the entitlement fix, 2026-12-02) (account screen). The Apple provider (Unity) and the capability (Apple portal) are already set. Confirm it links, and what happens if the Apple account is already used elsewhere.
 - [ ] **Fact sign-off** on scenario numbers (every battle file lists them in its sources): Cannae (Roman army scaled to ~84% for balance, now about 1.3:1 instead of ~1.6:1), Thermopylae, Marathon, Leuctra. Research notes are in `docs/battles/`.
+
+- [ ] **Rotate the Cloudflare API token** that was pasted in chat for the AI art route (Cloudflare dashboard > My Profile > API Tokens). It is stored only in `~/.refought` on this PC, not in the repo. After rotating, tell the design lead if more art is needed.
+- [ ] **Read Cloudflare Workers AI terms for commercial use of generated images** (FLUX schnell weights are Apache 2.0; Cloudflare terms not confirmed) and disclose AI-generated art on Steam. The five images and prompts are logged in `docs/design/ai-art-log.md`.
 
 ## 2. App Store and legal (owner-side)
 - [ ] **Publish a privacy policy** at a public URL. Draft with checklist: `docs/legal/privacy-policy-draft.md` (fill the brackets, get a review).
