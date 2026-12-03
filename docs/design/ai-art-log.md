@@ -32,6 +32,9 @@ Add one row per asset (or per batch of near-identical assets).
 - Quality notes: good at painted scenes and crowds; ignores "seamless tileable texture" requests (so map textures stay code-made); sometimes writes stray lettering in a corner, including the word "Refought" taken from the style block (reject or crop); armour is plausible but not archaeologically exact (Roman scuta look round in several images; reviewers should check before store use). Every image was looked at before use.
 - Still to do before release: read Cloudflare's current Workers AI terms for commercial use of outputs, and fill in the licence column properly.
 
+## Owner action: rotate credentials
+- The Cloudflare Workers AI API token was pasted in chat and stored in `~/.refought/cloudflare_token`. **The owner must rotate it** (Cloudflare dashboard, API tokens, roll or delete), then replace the file. The earlier Gemini key must also be revoked if not already.
+
 ## Steam disclosure draft
 
 To be written from this log before the store page goes live. Steam asks for a description of what AI-generated content is in the game, and whether it is generated live during play. Refought uses pre-generated art only; the game does not call any AI service at runtime.
