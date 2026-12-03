@@ -403,7 +403,9 @@ namespace BattleGame.UnityView
                 float rightW = btnH + pad * 2;
                 if (_summaryOpen && _mode == Mode.Command) rightW += Mathf.Min(safe.W * 0.38f, 440 * ui);
                 float bandH = (btnH + pad * 2) * (1f + (_textScale - 1f) * 0.9f); // taller bands keep larger text from clipping
-                _bands = ScreenLayout.Split(safe, bandH, bandH + (CoachTip() != null ? CoachHeight : 0f), rightW);
+                // A selected formation gets a second row: its information on top, its order buttons below, each the full width.
+                bool unitBar = _mode == Mode.Command && _selected != null && _preview == null;
+                _bands = ScreenLayout.Split(safe, bandH, bandH + (unitBar ? btnH + pad : 0f) + (CoachTip() != null ? CoachHeight : 0f), rightW);
                 _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
             }
             else
@@ -1602,6 +1604,19 @@ namespace BattleGame.UnityView
         int _infoKey; string _infoText;
         int _statusKey;
         string _statusText;
+        /// <summary>A row of buttons of exactly equal width (GUILayout sizes buttons by their text, so rows do not line up). Returns the index pressed, or -1.</summary>
+        int ButtonRow(float height, params string[] labels)
+        {
+            var row = GUILayoutUtility.GetRect(1f, height, GUILayout.ExpandWidth(true));
+            float gap = 4f * _ui;
+            row.x += gap; row.width -= gap * 2f; // line up with the full-width button above (its margin)
+            float bw = (row.width - gap * (labels.Length - 1)) / labels.Length;
+            int pressed = -1;
+            for (int i = 0; i < labels.Length; i++)
+                if (GUI.Button(new Rect(row.x + i * (bw + gap), row.y, bw, row.height), labels[i], labels.Length > 2 ? _btnSmall : _button)) pressed = i;
+            return pressed;
+        }
+
         Texture2D _titleLogo;
         bool _titleLogoTried;
 
@@ -1664,16 +1679,14 @@ namespace BattleGame.UnityView
                 if (!string.IsNullOrEmpty(_saveNotice)) GUILayout.Label("<i>" + _saveNotice + "</i>", _small);
                 if (GUILayout.Button(_save != null ? S.T("view.new_battle") : S.T("view.play"), _button, Opt.H(btnH * (_save != null ? 1.0f : 1.4f)))) { _mode = _catalog.Count > 1 ? Mode.BattleSelect : Mode.SideSelect; _scroll = Vector2.zero; _battleScroll = Vector2.zero; }
                 GUILayout.Space(pad);
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button(S.T("view.leaderboards"), _button, Opt.H(btnH))) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
-                if (GUILayout.Button(S.T("view.account"), _button, Opt.H(btnH))) OpenAccount(Mode.Title);
-                GUILayout.EndHorizontal();
+                int pick = ButtonRow(btnH, S.T("view.leaderboards"), S.T("view.account"));
+                if (pick == 0) OpenLeaderboard(_def != null ? _def.Id : null, 0, Mode.Title);
+                else if (pick == 1) OpenAccount(Mode.Title);
                 GUILayout.Space(pad);
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button(S.T("view.how_to_play"), _button, Opt.H(btnH))) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
-                if (GUILayout.Button(S.T("view.settings"), _button, Opt.H(btnH))) _page = MenuPage.Settings;
-                if (GUILayout.Button(S.T("view.credits"), _button, Opt.H(btnH))) _page = MenuPage.Credits;
-                GUILayout.EndHorizontal();
+                int pick2 = ButtonRow(btnH, S.T("view.how_to_play"), S.T("view.settings"), S.T("view.credits"));
+                if (pick2 == 0) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
+                else if (pick2 == 1) _page = MenuPage.Settings;
+                else if (pick2 == 2) _page = MenuPage.Credits;
                 GUILayout.FlexibleSpace();
                 if (_versionLabel == null || _versionUi != _ui) { _versionUi = _ui; _versionLabel = "<size=" + Mathf.RoundToInt(11 * _ui) + ">" + Application.productName + " " + Application.version + "</size>"; }
                 GUILayout.Label(_versionLabel, _small);
@@ -1912,8 +1925,8 @@ namespace BattleGame.UnityView
             var shown = _selected ?? _inspected;
             bool hasButtons = _mode == Mode.Command && _selected != null;
             int count = hasButtons ? (_selected.Type == UnitType.Ranged ? 5 : 6) : 0;
-            float bw = hasButtons ? Mathf.Min(btnH * 2.1f, (bottom.width * 0.66f - pad * (count + 1)) / count) : 0f;
-            float buttonsW = hasButtons ? bw * count + pad * (count - 1) : 0f;
+            float bw = hasButtons ? (bottom.width - pad * (count + 1)) / count : 0f;
+            float buttonsW = 0f; // the buttons have their own row, so the information keeps the whole width
             int unordered = _mode == Mode.Command ? UnorderedCount() : 0;
             bool nextButton = _mode == Mode.Command && shown == null && unordered > 0;
             if (nextButton) buttonsW = btnH * 2.6f;
@@ -1951,11 +1964,12 @@ namespace BattleGame.UnityView
                 string reasonKey = hasButtons ? OrderAdvice.ReasonKey(routing, inContact) : null;
                 string reason = reasonKey != null ? S.T(reasonKey) : null;
                 if (shown != null)
+                    // Two lines at most: who it is, then the one most useful extra (why buttons are off, the last message, or what it did last turn).
                     info = S.F("info.unit", shown.Name, TypeName(shown.Type), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
                            (pending != null ? S.F("info.order", Describe(pending)) : "") +
-                           (_message.Length > 0 && shown == _selected ? "\n" + _message : "") +
-                           (reason != null ? "\n" + reason : "") +
-                           (_lastTurnText.TryGetValue(shown.Id, out var lt) ? S.F("info.last_turn", lt) : "");
+                           (reason != null ? "\n" + reason
+                            : _message.Length > 0 && shown == _selected ? "\n" + _message
+                            : _lastTurnText.TryGetValue(shown.Id, out var lt) ? S.F("info.last_turn", lt) : "");
                 else if (_chargeMode) info = S.T("view.charge_tap_the_enemy_to");
                 else
                 {
@@ -1967,7 +1981,8 @@ namespace BattleGame.UnityView
                 _infoKey = key;
                 _infoText = info;
             }
-            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, bottom.height - pad), info, _info);
+            float infoH = hasButtons ? btnH : bottom.height - pad;
+            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, infoH), info, _info);
 
             if (nextButton)
             {
@@ -1975,8 +1990,8 @@ namespace BattleGame.UnityView
                 return;
             }
             if (!hasButtons) return;
-            float x = bottom.xMax - buttonsW - pad;
-            float y = bottom.y + pad;
+            float x = bottom.x + pad;
+            float y = bottom.y + btnH + pad * 1.5f;
             if (ButtonIf(new Rect(x, y, bw, btnH), S.T("view.hold"), OrderAdvice.CanGiveOtherOrders(routing), _btnSmall)) Issue(Order.Hold(_selected.Id));
             x += bw + pad;
             if (_selected.Type != UnitType.Ranged)
