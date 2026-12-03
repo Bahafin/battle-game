@@ -91,7 +91,7 @@ namespace BattleGame.UnityView
             GUILayout.EndHorizontal();
 
             if (!string.IsNullOrEmpty(_lbMessage)) GUILayout.Label("<i>" + _lbMessage + "</i>", _small);
-            _lbScroll = GUILayout.BeginScrollView(_lbScroll, Opt.ExpandH);
+            _lbScroll = TouchScroll(_lbScroll, "leaderboard", Opt.ExpandH);
             if (_lbLoading) GUILayout.Label(S.T("online.loading"), _label);
             else if (_lbRows != null && _lbRows.Count == 0) GUILayout.Label(S.T("online.no_results_on_this_board"), _label);
             else if (_lbRows != null)
@@ -113,7 +113,7 @@ namespace BattleGame.UnityView
                     GUILayout.EndHorizontal();
                 }
             }
-            GUILayout.EndScrollView();
+            EndTouchScroll("leaderboard");
             if (GUILayout.Button(S.T("online.back"), _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
         }
@@ -137,7 +137,7 @@ namespace BattleGame.UnityView
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             GUILayout.Label(S.T("online.account"), _title);
-            _scroll = GUILayout.BeginScrollView(_scroll, Opt.ExpandH);
+            _scroll = TouchScroll(_scroll, "account", Opt.ExpandH);
 
             if (acc == null || !acc.Current.SignedIn)
             {
@@ -193,7 +193,7 @@ namespace BattleGame.UnityView
                                 case LinkOutcome.AlreadyLinkedElsewhere: _acctMessage = ""; _confirmSwitch = true; break;
                                 case LinkOutcome.Cancelled: _acctMessage = ""; break;
                                 case LinkOutcome.Unavailable: _acctMessage = S.T("online.sign_in_with_apple_is"); break;
-                                default: _acctMessage = S.T("online.could_not_sign_in_with"); break;
+                                default: _acctMessage = string.IsNullOrEmpty(acc.LastError) ? S.T("online.could_not_sign_in_with") : S.F("online.could_not_sign_in_with_code", acc.LastError); break;
                             }
                         });
                     }
@@ -208,7 +208,7 @@ namespace BattleGame.UnityView
             }
 
             if (!string.IsNullOrEmpty(_acctMessage)) { GUILayout.Space(pad); GUILayout.Label(_acctMessage, _label); }
-            GUILayout.EndScrollView();
+            EndTouchScroll("account");
             if (GUILayout.Button(S.T("online.back"), _button, Opt.H(btnH))) _mode = _onlineReturn;
             GUILayout.EndArea();
 
@@ -222,7 +222,8 @@ namespace BattleGame.UnityView
                         OnlineHost.Account.SwitchToApple(o =>
                         {
                             _acctBusy = false;
-                            _acctMessage = o == LinkOutcome.Linked ? S.T("online.switched_to_your_apple_account") : S.T("online.could_not_switch_accounts_try");
+                            _acctMessage = o == LinkOutcome.Linked ? S.T("online.switched_to_your_apple_account")
+                                : string.IsNullOrEmpty(OnlineHost.Account.LastError) ? S.T("online.could_not_switch_accounts_try") : S.F("online.could_not_switch_accounts_code", OnlineHost.Account.LastError);
                             var a = OnlineHost.Account;
                             if (a != null && a.Current.SignedIn) _nameField = a.Current.DisplayName ?? "";
                         });

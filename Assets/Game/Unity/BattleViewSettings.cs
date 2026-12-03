@@ -51,7 +51,7 @@ namespace BattleGame.UnityView
         void DrawSettingsPage(float pad, float btnH)
         {
             GUILayout.Label(S.T("settings.settings"), _title);
-            _settingsScroll = GUILayout.BeginScrollView(_settingsScroll, Opt.ExpandH);
+            _settingsScroll = TouchScroll(_settingsScroll, "settings", Opt.ExpandH);
 
             GUILayout.Label(S.T("settings.playing"), _label);
             bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? S.T("settings.starting_difficulty_cadet_easier_enemy") : S.T("settings.starting_difficulty_normal"), _button, Opt.H(btnH));
@@ -96,7 +96,7 @@ namespace BattleGame.UnityView
                 else Application.OpenURL(PrivacyPolicyUrl);
             }
             if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
-            GUILayout.EndScrollView();
+            EndTouchScroll("settings");
             GUILayout.Space(pad / 2);
             if (GUILayout.Button(S.T("settings.back"), _button, Opt.H(btnH))) { _page = MenuPage.Main; _settingsNote = ""; }
         }

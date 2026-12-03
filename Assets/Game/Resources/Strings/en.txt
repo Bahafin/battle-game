@@ -216,3 +216,10 @@ pop.volley = VOLLEY
 type.cavalry = cavalry
 type.ranged = ranged
 type.infantry = infantry
+
+# order buttons and account errors
+info.routing_only_rally = Routing: it can only rally.
+info.routing_in_contact = Routing and in contact: it cannot rally; it will break away on its own.
+info.rally_in_contact = Rally is not possible while enemies are adjacent.
+online.could_not_sign_in_with_code = Could not sign in with Apple ({0}). Try again later.
+online.could_not_switch_accounts_code = Could not switch accounts ({0}). Try again later.
