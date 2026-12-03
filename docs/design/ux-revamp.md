@@ -390,3 +390,16 @@ Draft facts used above, to be verified against the listed sources (the plan's op
 - Casualty ranges are already handled in the data file notes.
 
 Tools for this: the `deep-research` skill (already enabled) to check each claim against multiple sources with links.
+
+---
+
+## 7. Native-feel scrolling (PR design/native-scroll, 2026-12-02)
+
+Device feedback: scrolling was "very hard". `BattleViewScroll.cs` was rewritten; every scroll view (battle select, briefing, summary, help, settings, leaderboard, account, result) uses it.
+- Content follows the finger 1:1. The drag may start anywhere in the view, on a button or card too. Under 8 points of movement it is a tap and presses the button; past that it is a scroll, the button is released without firing, and the release is swallowed.
+- Flick: velocity is sampled over the drag; a release at speed glides and slows (about 0.2 s half-life); touching stops it. A pause before release means no glide.
+- Mouse wheel scrolls 54 points per notch. The position is clamped to the content height.
+- Unity's thin scroll bar is gone (so there is nothing to aim at). A 7-point rounded indicator shows while the view moves and fades out after about a second. The bottom parchment fade stays.
+- Each scroll view registers its rectangle as UI, so a drag that starts on a panel never pans the map under it.
+- No overscroll rubber band (clamped hard).
+- Checked on Windows with real mouse press-drag-release and wheel events (battle select, tap-through to the briefing). Not checked on a phone: real multi-finger input, how the glide feels under a thumb (decay constants in the file are the knobs), touch starting at the screen edge.
