@@ -115,7 +115,7 @@ namespace BattleGame.Core.AI
             foreach (var e in s.AdjacentEnemies(u, activeOnly: false))
             {
                 if (Combat.PositionOf(u, e.Position) != AttackPosition.Front) continue;
-                int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), Combat.IsFire(u, 1, false), false, Combat.HoldAttackPercent, 100);
+                int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), Combat.IsFire(u, 1, false), false, Combat.HoldPercent(u), 100);
                 score = System.Math.Max(score, inflicted * 1000 / System.Math.Max(1, e.StartStrength) + 20);
             }
             return score;

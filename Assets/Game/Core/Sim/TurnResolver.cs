@@ -194,7 +194,7 @@ namespace BattleGame.Core.Sim
                     if (best == null || e.Morale < best.Morale) best = e;
                 }
             }
-            if (best != null) Combat.Resolve(s, u, best, false, Combat.HoldAttackPercent, log);
+            if (best != null) Combat.Resolve(s, u, best, false, Combat.HoldPercent(u), log);
         }
 
         static void MoralePhase(BattleState s, List<BattleEvent> log)

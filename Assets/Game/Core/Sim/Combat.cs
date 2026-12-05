@@ -30,6 +30,11 @@ namespace BattleGame.Core.Sim
         public const int ClosingVolleyPercent = 50;
         /// <summary>Extra morale lost by a unit hit by guns.</summary>
         public const int GunMoraleHit = 3;
+        /// <summary>Strength of fire at will by a holding firearm or gun unit (melee holders use HoldAttackPercent).</summary>
+        public const int HoldFirePercent = 60;
+
+        /// <summary>The extra percent a holding unit strikes with.</summary>
+        public static int HoldPercent(Formation u) => u.Profile.Firearm || u.Profile.Guns ? HoldFirePercent : HoldAttackPercent;
 
         /// <summary>Gun damage by distance: canister at 1, round shot at 2, long range at 3.</summary>
         public static int GunRangePercent(int distance) => distance <= 1 ? 150 : distance == 2 ? 100 : 60;

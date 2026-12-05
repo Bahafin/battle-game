@@ -1,0 +1,104 @@
+{
+  "id": "mohacs",
+  "name": "Battle of Mohács",
+  "year": "1526",
+  "briefing": "Mohács, on the Danube in southern Hungary, 29 August 1526. Sultan Suleiman I has marched north with an army that modern estimates put at about 45,000 to 70,000 men, with Janissaries armed with firearms and a large artillery train. King Louis II of Hungary, aged twenty, has about 25,000 to 30,000, by most estimates, and contingents from Transylvania and Croatia have not arrived. The Hungarian council chooses to fight on the open plain. Their hope is the armoured cavalry: a charge that breaks the Ottoman line before its guns and handguns can tell.",
+  "historySummary": "According to most accounts, the battle began in the afternoon with only part of the Ottoman army on the plain. The Hungarian heavy cavalry under Archbishop Pál Tomori charged and drove back the first Ottoman line. Accounts differ on what came next: one version says the Ottoman centre fell back on purpose and drew the knights onto the guns and Janissaries; another says the Hungarians halted to plunder and were then caught by Janissary volleys. Either way, the Hungarian army collapsed within about two hours. King Louis II drowned in the Csele stream as he fled, and Tomori was killed. Estimates of Hungarian dead run from about 14,000 to over 20,000, including much of the nobility; Ottoman losses are reported at about 1,500 to 2,000, a figure that may be low. Prisoners were reportedly executed after the battle and Buda was sacked, though Suleiman withdrew in the autumn after unrest at home. The kingdom split between rival kings, and within fifteen years central Hungary was under Ottoman rule.",
+  "sources": [
+    "István Brodarics, De conflictu Hungarorum cum Solymano Turcarum imperatore ad Mohacz verissima descriptio (1527), the Hungarian chancellor's eyewitness account; not consulted directly, known only through modern summaries",
+    "Ottoman chronicles (Kemalpaşazade; Celalzade Mustafa) and Suleiman's campaign diary; not consulted directly",
+    "Wikipedia, 'Battle of Mohács' (read as a summary, with its references to Nicolle, Pálosfalvi, Rady and others); warhistory.org, 'Battle of Mohács'; Géza Perjés, The Fall of the Medieval Kingdom of Hungary (1989), not opened",
+    "Low confidence, pending a fact-check ledger: numbers and positions are debated by a wide margin; see docs/battles/mohacs-1526-research.md",
+    "Scenario choices, not historical claims: the map is turned so the Ottomans hold the north edge (the plateau, historically to the west and south) and the Danube runs down the east edge as impassable water with marsh beside it; the Csele marsh lies in the Hungarian rear. About 46,000 Ottomans against about 23,000 Hungarians on the field. Janissaries are musketeers of quality 115; Ottoman guns are two batteries, not the 160-300 pieces sometimes claimed, and the chained-guns story is not modelled; sipahis are horse archers. Hungarian knights are cavalry of quality 115; the mercenary foot is pike and shot. Of the two accounts of the middle of the battle, the halt to plunder is used, as a morale event; the feigned retreat is not scripted. Strengths and the computer's damage bonus are set for balance."
+  ],
+  "maxTurns": 9,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      "HHHH.......MW",
+      "HH.........MW",
+      "...........MW",
+      "...........MW",
+      "...........MW",
+      "...........MW",
+      "...........MW",
+      "...........MW",
+      "...........MW",
+      "........MMMMW",
+      ".......MMMMMW"
+    ]
+  },
+  "sides": [
+    {
+      "name": "Ottoman army",
+      "commander": "Suleiman I",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "north",
+      "aiDamagePercent": 92,
+      "weights": { "objective": 35, "casualties": 25, "tempo": 15, "survival": 10, "flair": 15 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "breakEnemy", "target": 600, "description": "Break the Hungarian army" },
+        { "type": "hold", "hexes": [[6, 2], [8, 2]], "description": "Hold the gun line" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 11, "minRow": 0, "maxRow": 3 },
+      "historical": { "lossPermille": 60, "objectivePermille": 1000, "completedTurn": 6, "savedPermille": 940, "turnsSurvived": 9, "flairPoints": 10,
+        "note": "Scenario estimate, pending fact-check. Reported Ottoman dead of about 1,500-2,000 out of about 45,000-50,000 (about 30-45 per mille) is probably low; raised to 60 so players are not scored against an almost casualty-free day. Completed on turn 6 for a collapse 'within about two hours'." }
+    },
+    {
+      "name": "Hungarian army",
+      "commander": "Louis II",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "south",
+      "aiDamagePercent": 122,
+      "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "breakEnemy", "target": 500, "description": "Break the Ottoman army" },
+        { "type": "capture", "hexes": [[6, 2], [8, 2]], "description": "Overrun the Ottoman guns" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 11, "minRow": 7, "maxRow": 10 },
+      "historical": { "lossPermille": 600, "objectivePermille": 100, "completedTurn": 0, "savedPermille": 400, "turnsSurvived": 5, "flairPoints": 3,
+        "note": "Scenario estimate, pending fact-check. About 14,000-20,000 dead of about 26,000-28,000 (about 540-710 per mille); 600 used. The army broke within about two hours, taken as turn 5 of 9." }
+    }
+  ],
+  "units": [
+    { "id": "o_jan1", "name": "Janissaries (left)", "side": 0, "type": "musketeers", "at": [5, 3], "facing": "S", "strength": 4000, "morale": 90, "quality": 115 },
+    { "id": "o_jan2", "name": "Janissaries (right)", "side": 0, "type": "musketeers", "at": [7, 3], "facing": "S", "strength": 4000, "morale": 90, "quality": 115 },
+    { "id": "o_guns1", "name": "Ottoman guns", "side": 0, "type": "artillery", "at": [6, 2], "facing": "S", "strength": 1000, "morale": 80 },
+    { "id": "o_guns2", "name": "Ottoman guns", "side": 0, "type": "artillery", "at": [8, 2], "facing": "S", "strength": 1000, "morale": 80 },
+    { "id": "o_azab", "name": "Azab infantry", "side": 0, "type": "infantry", "at": [3, 3], "facing": "S", "strength": 5000, "morale": 65, "quality": 90 },
+    { "id": "o_rum1", "name": "Rumelian sipahis", "side": 0, "type": "horse_archers", "at": [9, 3], "facing": "S", "strength": 2500, "morale": 75 },
+    { "id": "o_rum2", "name": "Rumelian sipahis", "side": 0, "type": "horse_archers", "at": [10, 2], "facing": "S", "strength": 2500, "morale": 75 },
+    { "id": "o_ana1", "name": "Anatolian sipahis", "side": 0, "type": "horse_archers", "at": [2, 2], "facing": "S", "strength": 2500, "morale": 75 },
+    { "id": "o_ana2", "name": "Anatolian sipahis", "side": 0, "type": "horse_archers", "at": [1, 3], "facing": "S", "strength": 2500, "morale": 75 },
+    { "id": "o_akinji", "name": "Akinji raiders (Bali Bey)", "side": 0, "type": "cavalry", "at": [0, 1], "facing": "S", "strength": 2500, "morale": 70, "quality": 90 },
+    { "id": "o_guard", "name": "Household cavalry (Suleiman)", "side": 0, "type": "cavalry", "at": [6, 1], "facing": "S", "strength": 2500, "morale": 90, "quality": 110 },
+    { "id": "h_knights1", "name": "Knights and banderia (Tomori)", "side": 1, "type": "cavalry", "at": [9, 7], "facing": "N", "strength": 3000, "morale": 88, "quality": 115 },
+    { "id": "h_knights2", "name": "Heavy cavalry, left wing", "side": 1, "type": "cavalry", "at": [3, 7], "facing": "N", "strength": 2500, "morale": 85, "quality": 115 },
+    { "id": "h_hussars", "name": "Hussars", "side": 1, "type": "cavalry", "at": [1, 7], "facing": "N", "strength": 3000, "morale": 75, "quality": 90 },
+    { "id": "h_foot1", "name": "Mercenary pike and shot", "side": 1, "type": "pike_shot", "at": [5, 7], "facing": "N", "strength": 4000, "morale": 78 },
+    { "id": "h_hand", "name": "Hungarian handgunners", "side": 1, "type": "musketeers", "at": [6, 7], "facing": "N", "strength": 2500, "morale": 72 },
+    { "id": "h_foot2", "name": "Mercenary pike and shot", "side": 1, "type": "pike_shot", "at": [7, 7], "facing": "N", "strength": 4000, "morale": 78 },
+    { "id": "h_guns", "name": "Hungarian guns", "side": 1, "type": "artillery", "at": [6, 9], "facing": "N", "strength": 1500, "morale": 75 },
+    { "id": "h_levy", "name": "County and levy infantry", "side": 1, "type": "infantry", "at": [5, 9], "facing": "N", "strength": 5000, "morale": 62, "quality": 90 },
+    { "id": "h_king", "name": "Royal guard (King Louis II)", "side": 1, "type": "cavalry", "at": [7, 9], "facing": "N", "strength": 2000, "morale": 85, "quality": 110 }
+  ],
+  "aiScript": [
+    { "turn": 1, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
+    { "turn": 2, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
+    { "turn": 1, "unit": "o_jan1", "order": "hold" },
+    { "turn": 1, "unit": "o_jan2", "order": "hold" },
+    { "turn": 2, "unit": "o_jan1", "order": "hold" },
+    { "turn": 2, "unit": "o_jan2", "order": "hold" }
+  ],
+  "events": [
+    { "turn": 1, "text": "Afternoon on the plain of Mohács. Only part of the Ottoman army has come down from the higher ground; according to one account the Hungarian guns open on the Rumelian horsemen as they make camp." },
+    { "turn": 2, "text": "Tomori's armoured cavalry charges. The first Ottoman line gives way.", "side": 1, "morale": 5 },
+    { "turn": 4, "text": "According to one account, many of the victorious horsemen halt to plunder the Ottoman camp instead of pressing on. (Another account says the Ottoman centre fell back on purpose to draw them onto the guns.)", "side": 1, "morale": -6 },
+    { "turn": 6, "text": "The Janissaries keep up their fire. The Hungarian line is wavering, and the marshes of the Csele lie behind it.", "side": 1, "morale": -4 }
+  ]
+}
