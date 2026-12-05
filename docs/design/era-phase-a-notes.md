@@ -132,7 +132,7 @@ The targets were turtle ≤ 15 %, counter ≤ 35 % and greedy 35-65 %, for both 
 
 - **Count:** 114 tests in `dotnet test` (82 before this work).
 - **E1 golden:** 1 test covering 576 runs.
-- **E2-E5, E7, E8, E11, E13:** `EraRulesTests`, 24 tests. They cover:
+- **E2-E5, E7, E8, E11, E13:** `EraRulesTests`, 25 tests. They cover:
   - profiles;
   - volley and return fire;
   - the closing volley and its exact RNG draw count;
