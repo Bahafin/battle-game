@@ -24,13 +24,25 @@ namespace BattleGame.UnityView
         public static string EraOf(string pack) => string.IsNullOrEmpty(pack) || pack == "free" || pack == "ancient" ? "ancient" : pack;
 
         /// <summary>The section header above a run of battle cards.</summary>
-        public static string Header(string era) => era == "ancient" ? S.T("era.header.ancient") : S.F("era.pack_header", char.ToUpperInvariant(era[0]) + era.Substring(1));
+        public static string Header(string era)
+        {
+            if (era == "ancient") return S.T("era.header.ancient");
+            foreach (var c in ComingSoon) if (c.Id == era) return S.T(c.NameKey);
+            return S.F("era.pack_header", char.ToUpperInvariant(era[0]) + era.Substring(1));
+        }
+
+        /// <summary>Battles that have no online leaderboard yet; the leaderboard screen says so instead of asking the service.</summary>
+        public static bool HasOnlineBoards(string battleId) => battleId != "mohacs";
+
+        /// <summary>Shows the "army sizes are scaled for play" line on a briefing. Pending the owner's confirmation; set false to hide it.</summary>
+        public const bool ShowScenarioNote = true;
 
         /// <summary>The label on a battle card: the ancient era is free, anything else is a named pack.</summary>
         public static string PackLabel(string pack)
         {
             string era = EraOf(pack);
             if (era == "ancient") return S.T("era.label_free");
+            foreach (var c in ComingSoon) if (c.Id == era) return S.F("era.pack_label", S.T(c.NameKey));
             return char.ToUpperInvariant(era[0]) + era.Substring(1) + " pack";
         }
 

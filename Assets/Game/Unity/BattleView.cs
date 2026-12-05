@@ -996,7 +996,6 @@ namespace BattleGame.UnityView
             t.SetBodyScale(1f);
             t.Position = HexLayout.ToWorld(s.Pos);
             t.SetFacing(s.Facing);
-            t.SetLetter(s.Type);
             t.ShowState(s.State);
             t.ShowStrength(s.Strength, s.StartStrength);
             t.SetUiRotation(_viewRotation);
@@ -1137,6 +1136,11 @@ namespace BattleGame.UnityView
                     _rig.Focus((a + d) / 2f);
                     bool hit = false;
                     float reach = _reduceMotion ? 0f : ev.Charge ? 1.15f : ev.Ranged ? 0.25f : 0.8f;
+                    if (ev.Ranged && !_reduceMotion)
+                    {
+                        var shooter = _session.State.Find(ev.UnitId);
+                        if (shooter != null && (shooter.Profile.Firearm || shooter.Profile.Guns)) _fx.Smoke(a, dir, shooter.Profile.Guns);
+                    }
                     yield return Tween(ev.Charge ? 0.3f : 0.4f, p =>
                     {
                         tok.SetBodyOffset(dir * reach * Mathf.Sin(Mathf.PI * p));
@@ -1770,6 +1774,9 @@ namespace BattleGame.UnityView
         {
             foreach (var c in EraCatalog.ComingSoon)
             {
+                bool playable = false;
+                foreach (var e in _catalog) if (EraCatalog.EraOf(e.Pack) == c.Id) playable = true;
+                if (playable) continue; // this era already has a battle in the list above
                 GUILayout.Label(S.F("era.coming_soon_header", S.T(c.NameKey)), _label);
                 string key = "coming:" + c.Id;
                 string promo = EraCatalog.PromoBadge(c.Id);
@@ -1834,6 +1841,7 @@ namespace BattleGame.UnityView
             }
             _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
+            if (EraCatalog.ShowScenarioNote) GUILayout.Label("<i>" + S.T("briefing.scenario_note") + "</i>", _small);
             EndTouchScroll("briefing");
             GUILayout.EndVertical();
             GUILayout.Space(pad);

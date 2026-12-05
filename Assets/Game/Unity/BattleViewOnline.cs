@@ -43,6 +43,12 @@ namespace BattleGame.UnityView
         {
             int request = ++_lbRequest;
             _lbRows = null;
+            if (!EraCatalog.HasOnlineBoards(_lbBattle))
+            {
+                _lbLoading = false;
+                _lbMessage = S.T("online.no_board_for_this_battle");
+                return;
+            }
             var service = OnlineHost.Service;
             if (service == null)
             {

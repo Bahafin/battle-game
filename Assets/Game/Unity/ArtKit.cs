@@ -173,8 +173,17 @@ namespace BattleGame.UnityView
                             k *= 0.88f + 0.30f * lump + 0.07f * hatch;
                             break;
                         }
-                        case (byte)Terrain.River:
                         case (byte)Terrain.Water:
+                        {
+                            // Deep water: darker, long slow swells, a second finer ripple and the odd glint. Not a ford.
+                            float swell = Mathf.Sin(y * 0.22f + Fbm(x * 0.02f, y * 0.02f, 17, 3) * 14f) * 0.5f + 0.5f;
+                            float ripple = Mathf.Sin((x * 0.5f + y * 0.9f) + Fbm(x * 0.06f, y * 0.06f, 19, 2) * 8f) * 0.5f + 0.5f;
+                            float glint = Hash(x / 2, y / 2, 23) > 0.985f ? 1f : 0f;
+                            k *= 0.80f + 0.14f * swell;
+                            tr += 0.05f * Smooth(0.85f, 1f, ripple) + 0.30f * glint; tg += 0.07f * Smooth(0.85f, 1f, ripple) + 0.30f * glint; tb += 0.08f * Smooth(0.85f, 1f, ripple) + 0.30f * glint;
+                            break;
+                        }
+                        case (byte)Terrain.River:
                         {
                             float flow = Mathf.Sin(y * 0.55f + Fbm(x * 0.05f, y * 0.04f, 13, 2) * 9f) * 0.5f + 0.5f;
                             float hi = Smooth(0.82f, 1f, flow);
@@ -340,7 +349,7 @@ namespace BattleGame.UnityView
         // ------------------------------------------------------------------ counters and icons
 
         static Material _counterMat;
-        static readonly Material[] _iconMats = new Material[4];
+        static readonly Material[] _iconMats = new Material[8];
 
         /// <summary>Round wooden counter: soft radial shading, grain and an engraved inner ring. Tinted by the side colour.</summary>
         public static Material CounterMaterial()
@@ -375,9 +384,27 @@ namespace BattleGame.UnityView
         }
 
         /// <summary>Vector icon for a unit type, white with a dark outline: shield, sword, horseshoe, arrow.</summary>
+        /// <summary>The icon for a profile: the four gunpowder-era profiles have their own, every other profile uses its class icon.</summary>
+        public static Material IconMaterial(UnitProfile p)
+        {
+            switch (p.Id)
+            {
+                case "musketeers": return IconByIndex(4, p.Id);
+                case "pike_shot": return IconByIndex(5, p.Id);
+                case "artillery": return IconByIndex(6, p.Id);
+                case "horse_archers": return IconByIndex(7, p.Id);
+                default: return IconMaterial(p.Class);
+            }
+        }
+
         public static Material IconMaterial(UnitType type)
         {
             int idx = type == UnitType.HeavyInfantry ? 0 : type == UnitType.Cavalry ? 1 : type == UnitType.Ranged ? 2 : 3;
+            return IconByIndex(idx, type.ToString());
+        }
+
+        static Material IconByIndex(int idx, string name)
+        {
             if (_iconMats[idx] != null) return _iconMats[idx];
             int s = KeepReadable ? 512 : 96;
             var px = new Color32[s * s];
@@ -406,6 +433,30 @@ namespace BattleGame.UnityView
                                  Mathf.Min(SegDist(p, tip, new Vector2(0.05f, 0.5f)) - 0.09f, SegDist(p, tip, new Vector2(0.5f, 0.05f)) - 0.09f));
                             break;
                         }
+                        case 4: // musket: long barrel, stock and a muzzle
+                            d = Mathf.Min(SegDist(p, new Vector2(-0.5f, -0.45f), new Vector2(0.62f, 0.62f)) - 0.075f,
+                                 Mathf.Min(SegDist(p, new Vector2(-0.62f, -0.3f), new Vector2(-0.22f, -0.62f)) - 0.14f, (p - new Vector2(0.66f, 0.66f)).magnitude - 0.1f));
+                            break;
+                        case 5: // pike and shot: a pike with a leaf head, and a ball of shot
+                            d = Mathf.Min(SegDist(p, new Vector2(-0.12f, -0.72f), new Vector2(-0.12f, 0.4f)) - 0.065f,
+                                 Mathf.Min(SegDist(p, new Vector2(-0.12f, 0.42f), new Vector2(-0.12f, 0.78f)) - 0.14f, (p - new Vector2(0.38f, -0.32f)).magnitude - 0.2f));
+                            break;
+                        case 6: // artillery: a barrel on a wheel
+                            d = Mathf.Min(SegDist(p, new Vector2(-0.5f, 0.12f), new Vector2(0.58f, 0.36f)) - 0.17f,
+                                 Mathf.Abs((p - new Vector2(-0.02f, -0.28f)).magnitude - 0.34f) - 0.085f);
+                            if ((p - new Vector2(-0.02f, -0.28f)).magnitude < 0.1f) d = Mathf.Min(d, 0f);
+                            break;
+                        case 7: // horse archer: a bow, its string and an arrow
+                        {
+                            var c = new Vector2(-0.2f, 0f);
+                            d = Mathf.Abs((p - c).magnitude - 0.58f) - 0.075f;
+                            if (p.x < c.x) d = Mathf.Max(d, c.x - p.x);
+                            var arrowTip = new Vector2(0.66f, 0f);
+                            d = Mathf.Min(d, Mathf.Min(SegDist(p, new Vector2(c.x, -0.58f), new Vector2(c.x, 0.58f)) - 0.035f,
+                                 Mathf.Min(SegDist(p, new Vector2(-0.5f, 0f), arrowTip) - 0.055f, SegDist(p, arrowTip, new Vector2(0.4f, 0.2f)) - 0.07f)));
+                            d = Mathf.Min(d, SegDist(p, arrowTip, new Vector2(0.4f, -0.2f)) - 0.07f);
+                            break;
+                        }
                         default: // sword
                             d = Mathf.Min(SegDist(p, new Vector2(0, -0.45f), new Vector2(0, 0.7f)) - 0.11f,
                                  Mathf.Min(SegDist(p, new Vector2(-0.38f, -0.2f), new Vector2(0.38f, -0.2f)) - 0.09f, (p - new Vector2(0, -0.62f)).magnitude - 0.13f));
@@ -419,7 +470,7 @@ namespace BattleGame.UnityView
                     float lum = Mathf.Lerp(0.12f, detail, fill);
                     px[y * s + x] = new Color32((byte)(lum * 255), (byte)(lum * 255), (byte)(lum * 255), (byte)(a * 255));
                 }
-            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Icon " + type };
+            var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Icon " + name };
             tex.SetPixels32(px);
             tex.Apply(true, !KeepReadable);
             return _iconMats[idx] = TextureMaterial(tex);

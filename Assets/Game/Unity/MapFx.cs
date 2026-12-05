@@ -29,6 +29,50 @@ namespace BattleGame.UnityView
         readonly Font _font;
         readonly List<Floater> _floaters = new List<Floater>();
         readonly List<Marker> _markers = new List<Marker>();
+
+        // Gunpowder smoke: a few pooled discs that swell and shrink away. No particles, no allocation per shot (budget: era-packs-ui.md section 4).
+        sealed class Puff { public Transform Tf; public Vector3 From, To; public float Age, Life, Size; public bool Live; }
+        const int MaxPuffs = 12;
+        readonly List<Puff> _puffs = new List<Puff>();
+        Mesh _puffMesh;
+
+        /// <summary>A small smoke puff at the muzzle drifting along dir; guns make a bigger one, plus a flash of fire in front. Does nothing under Reduce motion (callers check).</summary>
+        public void Smoke(Vector3 at, Vector3 dir, bool gun)
+        {
+            if (_puffMesh == null) _puffMesh = MeshFactory.Circle(0.5f, new Color(0.93f, 0.91f, 0.86f));
+            int n = gun ? 3 : 2;
+            for (int i = 0; i < n; i++)
+            {
+                Puff p = null;
+                foreach (var q in _puffs) if (!q.Live) { p = q; break; }
+                if (p == null)
+                {
+                    if (_puffs.Count >= MaxPuffs) return;
+                    var go = MeshFactory.Create("Smoke", _root, _puffMesh, _mat, Vector3.zero);
+                    p = new Puff { Tf = go.transform };
+                    _puffs.Add(p);
+                }
+                var side = new Vector3(-dir.y, dir.x, 0f) * (i - (n - 1) / 2f) * 0.18f;
+                p.From = new Vector3(at.x, at.y, -1.2f) + dir * 0.35f * i * 0.5f + side;
+                p.To = p.From + dir * (gun ? 0.9f : 0.6f) + side * 1.5f;
+                p.Age = 0f; p.Life = gun ? 0.9f : 0.65f; p.Size = gun ? 0.75f : 0.45f; p.Live = true;
+                p.Tf.gameObject.SetActive(true);
+            }
+        }
+
+        void TickPuffs(float dt)
+        {
+            foreach (var p in _puffs)
+            {
+                if (!p.Live) continue;
+                p.Age += dt;
+                float t = p.Age / p.Life;
+                if (t >= 1f) { p.Live = false; p.Tf.gameObject.SetActive(false); continue; }
+                p.Tf.position = Vector3.Lerp(p.From, p.To, 1f - (1f - t) * (1f - t));
+                float s = p.Size * (t < 0.35f ? Mathf.Lerp(0.3f, 1f, t / 0.35f) : Mathf.Lerp(1f, 0f, (t - 0.35f) / 0.65f));
+                p.Tf.localScale = new Vector3(s, s, 1f);
+            }
+        }
         readonly Dictionary<Vector2Int, int> _edgeSlots = new Dictionary<Vector2Int, int>();
         Quaternion _textRotation = Quaternion.identity;
 
@@ -76,6 +120,7 @@ namespace BattleGame.UnityView
 
         public void Tick(float dt)
         {
+            TickPuffs(dt);
             for (int i = _floaters.Count - 1; i >= 0; i--)
             {
                 var f = _floaters[i];
