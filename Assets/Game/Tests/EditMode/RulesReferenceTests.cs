@@ -63,7 +63,10 @@ namespace BattleGame.Core.Tests
                 foreach (UnitType u in Enum.GetValues(typeof(UnitType)))
                 {
                     Assert.AreEqual(TerrainRules.MoveCost(t.Terrain, u), t.MoveCost[RulesReference.IdOf(u)], t.Id + " " + u);
-                    Assert.GreaterOrEqual(t.HexesPerTurn[RulesReference.IdOf(u)], 1, "every formation can always move one hex");
+                    if (TerrainRules.MoveCost(t.Terrain, u) >= TerrainRules.Impassable)
+                        Assert.AreEqual(0, t.HexesPerTurn[RulesReference.IdOf(u)], t.Id + " is impassable");
+                    else
+                        Assert.GreaterOrEqual(t.HexesPerTurn[RulesReference.IdOf(u)], 1, "every formation can always move one hex");
                 }
                 // A unit 25% harder to hurt takes 80% damage: the measured figure must be the inverse of the table, give or take rounding.
                 Assert.AreEqual(10000.0 / t.DefensePercent, t.DamageTakenPercent, 1.0, t.Id);

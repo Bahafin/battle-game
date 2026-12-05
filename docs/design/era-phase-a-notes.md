@@ -57,7 +57,8 @@ Status: built on branch `feature/era-phase-a`, 2026-12-04. Implements Phase A of
 8. **`HoldFirePercent` (60).** This constant was added and is gated on Firearm and Guns. It is the doc's first-named lever for turtle and counter strength (section 1.6), and the Mohács counter proxy needed it.
 9. **No `--golden` flag in BalanceRunner.** The edit-mode golden test does the same job in CI.
 10. **Pack string is `medieval`, as the brief asked.** The design doc's table says `gunpowder`. The pack ids need one decision before the catalog and store work.
-11. **Mohács sides.** Side 0 is the Ottoman army (historical winner, north edge). Side 1 is the Hungarian army ("Hard", south edge).
+11. **Player manual (`RulesReference`, merged from PR 30).** Water is now listed among the terrains, with 0 hexes per turn; the terrain test now allows 0 for impassable terrain, and `manual-tables.json` was regenerated. `RulesReference.Units()` stays keyed by the 4 counter classes, so the gunpowder profiles are not in the manual yet. Switching it to profiles touches every `Strike` helper and the manual's tokens, so it is left to the manual or era-UI task.
+12. **Mohács sides.** Side 0 is the Ottoman army (historical winner, north edge). Side 1 is the Hungarian army ("Hard", south edge).
 
 ## 4. Mohács (`Assets/Game/Resources/Battles/mohacs.json`)
 
