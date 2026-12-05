@@ -2,15 +2,15 @@
   "id": "thermopylae",
   "name": "Battle of Thermopylae",
   "year": "480 BC",
-  "briefing": "The Hot Gates, central Greece, 480 BC. Between the mountain and the sea the road runs through a pass barely wide enough for a few hundred men abreast. King Leonidas of Sparta holds it with a few thousand Greeks behind a rebuilt wall. King Xerxes of Persia has the largest army the world has seen, and has waited four days for the Greeks to go away. They have not. Every hour they hold the pass is an hour for Greece to arm its ships. But there is a path over the mountain, and a man in Xerxes' camp knows it.",
-  "historySummary": "For two days the Medes, Cissians and the Immortals threw themselves at the Greek line and could not use their numbers in the narrow ground; the Greeks fought by contingents, each taking its turn at the wall. On the second night a local man, Ephialtes, showed Xerxes the path over the mountain, and Hydarnes led the Immortals along it by night. The Phocians guarding it were driven aside. At dawn on the third day Leonidas learned he was being surrounded, dismissed most of the allies and stayed with the Spartans and the Thespians; the Thebans were kept too, though whether willingly is disputed. They fought outside the wall until their spears broke, then fell back to a hill and were overwhelmed. The Persians had broken the position, but the delay let the Greek fleet withdraw intact, and it won at Salamis a few weeks later.",
+  "briefing": "The Hot Gates, central Greece, 480 BC. Between the mountain and the sea the road runs through a pass that Herodotus says narrowed to the width of a single cart track. King Leonidas of Sparta holds it with a few thousand Greeks behind a rebuilt wall. King Xerxes of Persia leads an army the Greeks called the greatest ever gathered, and, says Herodotus, has waited four days for the Greeks to go away. They have not. At sea, off Artemisium, the Greek fleet is fighting on the same days. But there is a path over the mountain, and a man in Xerxes' camp knows it.",
+  "historySummary": "For two days the Persians, first the Medes and Cissians, then the Immortals, threw themselves at the Greek line and could not use their numbers in the narrow ground; the Greeks fought by contingents, each taking its turn at the wall. On the second night a local man, Ephialtes, showed Xerxes the path over the mountain, and Hydarnes led the Immortals along it by night. The Phocians guarding it were driven aside. At dawn on the third day Leonidas learned he was being surrounded, dismissed most of the allies and stayed with the Spartans and the Thespians; the Thebans were kept too, though whether willingly is disputed. They fought outside the wall until their spears broke, then fell back to a hill and were overwhelmed. The Persians had forced the pass. The Greek fleet at Artemisium, which had fought on the same days and taken heavy damage, withdrew when the news arrived; later that year the Greeks won at sea off Salamis.",
   "sources": [
     "Herodotus, Histories, Book 7, chapters 175-177, 198-233 (the pass, the forces, the three days, Ephialtes and the path, the last stand); Book 8, chapters 24-25 (the dead)",
     "Diodorus Siculus, Library of History, Book 11, chapters 4-11 (a different account of numbers and of the night raid)",
     "Plutarch, On the Malice of Herodotus, chapters 31-33 (the Thebans)",
     "Pausanias, Description of Greece, 10.20.2 (Locrian and total numbers)",
     "Paul Cartledge, Thermopylae: The Battle That Changed the World (2006); J. F. Lazenby, The Defence of Greece 490-479 BC (1993); Nic Fields, Thermopylae 480 BC (2007); Paul W. Wallace, The Anopaia Path at Thermopylai, American Journal of Archaeology 84 (1980)",
-    "Draft scaling, pending sign-off: Greek formations follow Herodotus 7.202-203 (about 5,200, plus the Locrians and Malians in other accounts) scaled up so the Spartans can hurt a Persian formation; Persian formations are only the troops that could fight in the pass, since the sources' totals (1.7 million, or 120,000-300,000 in modern estimates) are irrelevant to a front a few hexes wide. Hydarnes' column is a detachment of the Immortals (Herodotus implies the whole corps; some modern writers think about 2,000). There is no Persian cavalry because no source has it fighting in the pass. Strengths, the Locrians' troop type, the path's route and the date (August or September) are scenario choices or debated; the research notes are in docs/battles/thermopylae-research.md"
+    "Draft scaling, pending sign-off: Greek formations follow Herodotus 7.202-203 (about 5,200, plus the Locrians and Malians in other accounts) scaled up so the Spartans can hurt a Persian formation; Persian formations are only the troops that could fight in the pass, since the sources' totals (1.7 million, or 120,000-300,000 in modern estimates) are irrelevant to a front a few hexes wide. Hydarnes' column is a detachment of the Immortals (Herodotus gives no number but names Hydarnes, who commanded the Immortals; Diodorus gives 20,000). There is no Persian cavalry because no source has it fighting in the pass. Strengths, the Locrians' troop type, the path's route and the date (August or September) are scenario choices or debated; the research notes are in docs/battles/thermopylae-research.md"
   ],
   "maxTurns": 10,
   "breakThreshold": 700,
@@ -52,7 +52,7 @@
         "savedPermille": 600,
         "turnsSurvived": 7,
         "flairPoints": 4,
-        "note": "Scenario estimate, pending sign-off. All the Spartans and Thespians died; the Thebans surrendered; the allies dismissed on the last morning mostly survived. Ancient and modern casualty figures disagree widely (see the research notes)."
+        "note": "Scenario estimate, pending sign-off. Almost all the Spartans and Thespians died; the Thebans, according to Herodotus, surrendered (Plutarch disputes his account); the allies dismissed on the last morning mostly survived. Ancient and modern casualty figures disagree widely (see the research notes)."
       }
     },
     {
@@ -127,6 +127,6 @@
     { "turn": 1, "text": "Xerxes has waited four days for the Greeks to withdraw. Now he orders the Medes and Cissians forward, to take them alive." },
     { "turn": 3, "text": "Watching his best troops fail in the narrow ground, Xerxes is said to have leapt from his throne three times.", "side": 1, "morale": -4 },
     { "turn": 5, "text": "A Malian called Ephialtes tells Xerxes of the path over the mountain. At lamp-lighting Hydarnes sets out with the Immortals.", "side": 1, "morale": 4 },
-    { "turn": 7, "text": "Dawn. The seer Megistias reads death in the sacrifices and deserters report the Persians on the heights. Leonidas dismisses most of the allies and keeps the Spartans, Thespians and Thebans.", "side": 0, "morale": -4 }
+    { "turn": 7, "text": "Dawn. The seer Megistias has read death in the sacrifices, deserters came in during the night, and now the lookouts run down from the heights. Leonidas dismisses most of the allies and keeps the Spartans, Thespians and Thebans.", "side": 0, "morale": -4 }
   ]
 }

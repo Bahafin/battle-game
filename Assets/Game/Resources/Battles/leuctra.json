@@ -2,14 +2,14 @@
   "id": "leuctra",
   "name": "Battle of Leuctra",
   "year": "371 BC",
-  "briefing": "Leuctra, Boeotia, 371 BC. For a generation no one has beaten Sparta in open battle. Now King Cleombrotus has marched into Boeotia with the Spartan army and its allies, and Thebes has one chance to stop him. The Theban general Epaminondas does something no Greek commander has done: he abandons the usual line, packs his best troops fifty ranks deep on the left, directly against the Spartans and their king, and holds the rest of his army back out of the fight.",
-  "historySummary": "The cavalry fought first and the Spartan horse were beaten, riding back into their own infantry. Epaminondas then advanced with the left wing leading and the right held back. The Sacred Band and the deep Theban column drove into the Spartan right, where the king stood. Cleombrotus was wounded and died, and after a hard fight around his body the Spartans gave way. Xenophon counts about a thousand Spartan dead, four hundred of them full Spartiates out of seven hundred present. The defeat broke Sparta's reputation for invincibility and ended its dominance of Greece.",
+  "briefing": "Leuctra, Boeotia, 371 BC. Sparta's army is still thought unbeatable in a full pitched battle, though a few years earlier a small Theban force under Pelopidas defeated a larger Spartan detachment at Tegyra. Now King Cleombrotus has marched into Boeotia with the Spartan army and its allies, and Thebes has one chance to stop him. The Theban general Epaminondas tries something unusual: he abandons the usual line, packs his best troops on the left, at least fifty shields deep according to Xenophon, directly against the Spartans and their king, and holds the rest of his army back out of the fight.",
+  "historySummary": "The cavalry fought first and the Spartan horse were beaten, riding back into their own infantry. Epaminondas then advanced with the left wing leading and the right held back. The deep Theban column, and, Plutarch adds, the Sacred Band, drove into the Spartan right, where the king stood. Cleombrotus was mortally wounded; Diodorus describes a hard fight around his body before the Spartans gave way. Xenophon counts nearly a thousand Lacedaemonian dead, about four hundred of them full Spartiates out of seven hundred present; Diodorus gives over four thousand. The defeat broke Sparta's reputation for invincibility and ended its dominance of Greece.",
   "sources": [
     "Xenophon, Hellenica, Book 6, chapter 4, sections 1-15 (the armies, the Theban depth, the cavalry, the Spartan losses)",
     "Diodorus Siculus, Library of History, Book 15, chapters 52-56 (the oblique advance, the death of the king, a larger Spartan loss)",
     "Plutarch, Pelopidas 20-23 (the Sacred Band, the charge); Pausanias, Description of Greece 9.13 (the numbers and the dead)",
     "Victor Davis Hanson, The Western Way of War (1989); J. Buckler, The Theban Hegemony 371-362 BC (1980); J. F. Lazenby, The Spartan Army (1985)",
-    "Draft scaling, pending sign-off: the Boeotians about 7,000 (the elite column of about 3,000 is an inference from 'fifty deep', and the fifty-deep depth itself comes from Xenophon); the Spartan side about 11,000 including the Peloponnesian allies and cavalry. The column is one unit because the engine's frontage cap forbids stacking a deep line. Jason of Pherae's Thessalians are left out (Xenophon places them after the battle). The low rise, the army positions and all strengths are scenario choices; research notes in docs/battles/leuctra-research.md"
+    "Draft scaling, pending sign-off: the Boeotians about 7,000 (the elite column of about 3,000 is an inference from 'fifty deep', and the fifty-deep depth itself comes from Xenophon); the Spartan side about 11,000 in modern estimates (the game's units total 7,050, pending an owner decision). The column is one unit because the engine's frontage cap forbids stacking a deep line. Jason of Pherae's Thessalians are left out (Xenophon places them after the battle). The low rise's position, the army positions and all strengths are scenario choices (Xenophon puts the Theban camp on rising ground and the Spartan camp on a slope); research notes in docs/battles/leuctra-research.md"
   ],
   "maxTurns": 9,
   "breakThreshold": 700,
@@ -98,6 +98,6 @@
     { "turn": 1, "text": "Epaminondas has drawn up the Thebans fifty deep on the left, against the Spartans and their king, and holds the rest of his line back. Cavalry meet first, in front of the armies." },
     { "turn": 2, "text": "The Spartan horse are beaten and ride back through their own infantry, throwing the ranks into disorder.", "side": 1, "morale": -6 },
     { "turn": 3, "text": "The Theban column and the Sacred Band charge the Spartan right.", "side": 0, "morale": 6 },
-    { "turn": 5, "text": "King Cleombrotus is carried wounded from the line and dies. The Spartans fight on around his body, but the right wing is breaking.", "side": 1, "morale": -8 }
+    { "turn": 5, "text": "King Cleombrotus falls, mortally wounded. The Spartans fight hard to recover him, but the right wing is breaking.", "side": 1, "morale": -8 }
   ]
 }
