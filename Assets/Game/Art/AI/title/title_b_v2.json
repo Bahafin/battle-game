@@ -1,0 +1,10 @@
+{
+  "id": "title_b",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 617235110,
+  "steps": 6,
+  "prompt": "Hand-painted gouache and ink illustration, warm muted palette, visible brush strokes and paper grain. A wide aerial view of an old parchment campaign map covered with a faint hexagonal grid, hills drawn in hatching, a winding blue river, little forests, and many tiny wooden battle standards on poles standing on the hexes, some with square flags, some with swallow-tail pennants, in red, blue, gold and green, with thin red arrows of movement across the map. A leather map case and a brass compass lie at the corner. Soft even light, vintage war-game box-art feeling, calm and serious. The top of the picture is quiet empty parchment. No people, no text, no letters, no numbers.\n\nAvoid: text, letters, words, watermark, people, gore",
+  "date": "2026-12-04"
+}
