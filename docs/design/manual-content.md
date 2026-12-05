@@ -146,13 +146,11 @@ History runs through the same formula. Within {{scoring.matchBand}} points of it
 - **Use the clock.** Breaking the enemy early ends the battle and lifts your tempo score.
 - **Cadet** difficulty: you deal +{{combat.cadetDealtBonusPercent}}% damage and take {{combat.cadetTakenCutPercent}}% less.
 
-<!-- PAGES-END -->
-
-## Gunpowder units (page 10, not yet in the PAGES block)
-
-Page 4 is full, so this needs its own page. Move it inside the PAGES markers when the Manual shows ten pages (`manual.p10.title`, `manual.p10.body`).
+## 10. Gunpowder units
 
 Musketeers and pike and shot fire volleys instead of fighting hand to hand: {{units.musketeers.fire.1.ratioPercent}}% of a line infantry blow, answered only by other firearms. Artillery fires {{units.artillery.range}} hexes, hardest at one hex ({{units.artillery.fire.1.ratioPercent}}%) and weakest at three ({{units.artillery.fire.3.ratioPercent}}%), and cannot fire after moving. Horse archers shoot {{units.horse_archers.range}} hexes and can still charge. Water blocks every unit.
+
+<!-- PAGES-END -->
 
 ## For the design lead
 
@@ -165,7 +163,7 @@ None of these exist today. Suggested keys:
 - `manual.rating.strong`, `manual.rating.even`, `manual.rating.weak`, the table headers `manual.head_on` and `manual.charge_flank`, and the terrain column headers.
 - `terrain.open`, `terrain.forest`, `terrain.hill`, `terrain.river`, `terrain.marsh`, `terrain.road`. No terrain names exist in the table yet.
 - `type.heavy_infantry`. Only `view.heavy_infantry` exists; `type.infantry`, `type.cavalry` and `type.ranged` already exist.
-- `type.musketeers`, `type.pike_shot`, `type.artillery` and `type.horse_archers`: names for the four gunpowder profiles (`units.<id>.name` gives the English text), plus `terrain.water`. The Gunpowder units section needs `manual.p10.title` and `manual.p10.body` once it becomes a page.
+- `type.musketeers`, `type.pike_shot`, `type.artillery` and `type.horse_archers`: names for the four gunpowder profiles (`units.<id>.name` gives the English text), plus `terrain.water`. The Gunpowder units section is now page 10 inside the PAGES block.
 - Order help for a long-press, or an expanded row: `order.hold.help` and so on. These can take their text from `orders.<id>.summary` / `conditions`.
 - Rank names are hard-coded in `CareerRecord.RankNames`, not in the strings table, so they cannot be translated yet.
 

@@ -107,7 +107,7 @@ view.go_back = Go back
 view.heavy_infantry = heavy infantry
 view.hide = Hide
 view.hold = Hold
-view.how_to_play = How to play
+view.how_to_play = Manual
 view.leaderboards = Leaderboards
 view.leave = Leave
 view.menu = < Menu
@@ -247,3 +247,4 @@ manual.rating.even = Even
 manual.rating.weak = Weak
 legal.support = Support
 legal.support_not_yet = The support page is not published yet. It will open here once it is.
+manual.rating.key = S = strong, E = even, W = weak

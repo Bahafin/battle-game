@@ -699,7 +699,7 @@ namespace BattleGame.Core.Tests
             var path = RepoFile("docs", "design", "manual-content.md");
             if (path == null || !File.Exists(path)) Assert.Ignore("docs/design/manual-content.md not found from here");
             var pages = ManualPages(File.ReadAllText(path));
-            Assert.AreEqual(9, pages.Count, "nine pages");
+            Assert.AreEqual(10, pages.Count, "ten pages");
             foreach (var kv in pages)
                 Assert.LessOrEqual(kv.Value, 120, "page '" + kv.Key + "' is too long for a phone screen (" + kv.Value + " words)");
         }
