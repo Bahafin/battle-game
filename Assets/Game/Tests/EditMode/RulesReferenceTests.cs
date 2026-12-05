@@ -21,7 +21,8 @@ namespace BattleGame.Core.Tests
     {
         const string Regenerate = "Regenerate with: dotnet run --project tools/dotnet/BalanceRunner -- --manual";
 
-        static UnitTypeInfo UnitInfo(UnitType t) => RulesReference.Units().Single(u => u.Type == t);
+        /// <summary>The entry of a counter class's ancient profile (the ids the manual always used).</summary>
+        static UnitTypeInfo UnitInfo(UnitType t) => RulesReference.Units().Single(u => u.Profile == UnitRules.ClassProfile(t));
         static TerrainInfo TerrainInfo(Terrain t) => RulesReference.Terrains().Single(x => x.Terrain == t);
         static OrderInfo OrderInfo(OrderType t) => RulesReference.Orders().Single(o => o.Type == t);
 
@@ -30,10 +31,24 @@ namespace BattleGame.Core.Tests
         [Test]
         public void EveryUnitTypeIsListedWithItsRealStats()
         {
-            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(UnitType)), RulesReference.Units().Select(u => u.Type));
+            CollectionAssert.AreEqual(UnitRules.AllProfiles, RulesReference.Units().Select(u => u.Profile).ToList(), "one entry per unit profile");
+            Assert.AreEqual(8, RulesReference.Units().Count);
+            CollectionAssert.AllItemsAreUnique(RulesReference.Units().Select(u => u.Id));
+            // The four ancient entries keep the ids every manual token was written with.
+            CollectionAssert.AreEqual(new[] { "infantry", "heavy_infantry", "cavalry", "ranged" }, RulesReference.Units().Take(4).Select(u => u.Id));
             foreach (var u in RulesReference.Units())
             {
-                var st = UnitRules.Stats(u.Type);
+                var st = u.Profile.Stats;
+                Assert.AreEqual(u.Profile.Class, u.Type, u.Id);
+                Assert.AreEqual(u.Profile.Id, u.ProfileId, u.Id);
+                Assert.AreEqual(RulesReference.IdOf(u.Profile.Class), u.ClassId, u.Id);
+                Assert.AreEqual(u.Profile.Mounted, u.Mounted, u.Id);
+                Assert.AreEqual(u.Profile.Spear, u.Spear, u.Id);
+                Assert.AreEqual(u.Profile.Firearm, u.Firearm, u.Id);
+                Assert.AreEqual(u.Profile.Guns, u.Guns, u.Id);
+                Assert.AreEqual(u.Profile.CanChargeFromRange, u.CanChargeFromRange, u.Id);
+                Assert.AreEqual(u.Profile.FirepowerPercent, u.FirepowerPercent, u.Id);
+                if (!u.Profile.IsAncient) Assert.AreEqual(u.Profile.Id, u.Id, "a new profile is listed under its own id");
                 Assert.AreEqual(st.MovePoints, u.MovePoints, u.Id);
                 Assert.AreEqual(st.Attack, u.Attack, u.Id);
                 Assert.AreEqual(st.Defense, u.Defense, u.Id);
@@ -60,13 +75,13 @@ namespace BattleGame.Core.Tests
             foreach (var t in RulesReference.Terrains())
             {
                 Assert.AreEqual(TerrainRules.DefensePercent(t.Terrain), t.DefensePercent, t.Id);
-                foreach (UnitType u in Enum.GetValues(typeof(UnitType)))
+                foreach (var u in RulesReference.Units())
                 {
-                    Assert.AreEqual(TerrainRules.MoveCost(t.Terrain, u), t.MoveCost[RulesReference.IdOf(u)], t.Id + " " + u);
-                    if (TerrainRules.MoveCost(t.Terrain, u) >= TerrainRules.Impassable)
-                        Assert.AreEqual(0, t.HexesPerTurn[RulesReference.IdOf(u)], t.Id + " is impassable");
+                    Assert.AreEqual(TerrainRules.MoveCost(t.Terrain, u.Profile), t.MoveCost[u.Id], t.Id + " " + u.Id);
+                    if (TerrainRules.MoveCost(t.Terrain, u.Profile) >= TerrainRules.Impassable)
+                        Assert.AreEqual(0, t.HexesPerTurn[u.Id], t.Id + " is impassable");
                     else
-                        Assert.GreaterOrEqual(t.HexesPerTurn[RulesReference.IdOf(u)], 1, "every formation can always move one hex");
+                        Assert.GreaterOrEqual(t.HexesPerTurn[u.Id], 1, "every formation can always move one hex");
                 }
                 // A unit 25% harder to hurt takes 80% damage: the measured figure must be the inverse of the table, give or take rounding.
                 Assert.AreEqual(10000.0 / t.DefensePercent, t.DamageTakenPercent, 1.0, t.Id);
@@ -82,6 +97,33 @@ namespace BattleGame.Core.Tests
             var s = TestBattles.State(def);
             Assert.AreEqual(UnitInfo(UnitType.Cavalry).OpenHexesPerTurn, Pathfinder.Reachable(s, s.Find("c")).Max(r => r.Steps));
             Assert.AreEqual(UnitInfo(UnitType.Infantry).OpenHexesPerTurn, Pathfinder.Reachable(s, s.Find("i")).Max(r => r.Steps));
+            foreach (var u in RulesReference.Units())
+            {
+                var d = TestBattles.Field(21, 21);
+                TestBattles.Unit(d, "u", 0, u.Profile, 10, 10, HexDir.N);
+                var st = TestBattles.State(d);
+                Assert.AreEqual(u.OpenHexesPerTurn, Pathfinder.Reachable(st, st.Find("u")).Max(r => r.Steps), u.Id);
+            }
+        }
+
+        [Test]
+        public void WaterIsAWallForEveryUnit()
+        {
+            var water = TerrainInfo(Terrain.Water);
+            foreach (var u in RulesReference.Units())
+            {
+                Assert.GreaterOrEqual(water.MoveCost[u.Id], TerrainRules.Impassable, u.Id);
+                Assert.AreEqual(0, water.HexesPerTurn[u.Id], u.Id);
+                var def = TestBattles.Field();
+                TestBattles.Unit(def, "u", 0, u.Profile, 4, 4, HexDir.N);
+                foreach (int dir in new[] { HexDir.N, HexDir.NE, HexDir.SE, HexDir.S, HexDir.SW, HexDir.NW })
+                {
+                    var h = Hex.FromOffset(4, 4).Neighbor(dir);
+                    TestBattles.SetTerrain(def, h.Col, h.Row, Terrain.Water);
+                }
+                var s = TestBattles.State(def);
+                Assert.IsFalse(Pathfinder.Reachable(s, s.Find("u")).Any(r => r.Steps > 0), u.Id + " is walled in by water");
+            }
         }
 
         [Test]
@@ -197,7 +239,10 @@ namespace BattleGame.Core.Tests
         /// The attacker comes from the south at the defender in (4,3). The defender's three northern neighbours are filled
         /// with its friends, so the attack lands on the south side: the front when the defender faces south, the rear when north.
         /// </summary>
-        static int ChargeLosses(UnitType attacker, UnitType defender, int startRow, bool charge, int defenderFacing = HexDir.S)
+        static int ChargeLosses(UnitType attacker, UnitType defender, int startRow, bool charge, int defenderFacing = HexDir.S) =>
+            ChargeLosses(UnitRules.ClassProfile(attacker), UnitRules.ClassProfile(defender), startRow, charge, defenderFacing);
+
+        static int ChargeLosses(UnitProfile attacker, UnitProfile defender, int startRow, bool charge, int defenderFacing = HexDir.S)
         {
             var def = TestBattles.Field();
             TestBattles.Unit(def, "a", 0, attacker, 4, startRow, HexDir.N);
@@ -235,8 +280,11 @@ namespace BattleGame.Core.Tests
         {
             foreach (var u in RulesReference.Units())
             {
-                int plain = ChargeLosses(UnitType.Cavalry, u.Type, 5, false);
-                int charged = ChargeLosses(UnitType.Cavalry, u.Type, 5, true);
+                int plain = ChargeLosses(UnitRules.CavalryProfile, u.Profile, 5, false);
+                int charged = ChargeLosses(UnitRules.CavalryProfile, u.Profile, 5, true);
+                Assert.AreEqual(u.Profile.Spear, u.StopsFrontalCharge, u.Id);
+                // Firearm defenders volley the charger first, which muddies a whole-turn comparison; their spear is checked by Combat alone.
+                if (u.Firearm || u.Guns) continue;
                 if (u.StopsFrontalCharge) Assert.AreEqual(plain, charged, u.Id);
                 else Assert.Greater(charged, plain, u.Id);
             }
@@ -250,14 +298,16 @@ namespace BattleGame.Core.Tests
         {
             foreach (var u in RulesReference.Units().Where(u => u.Shoots))
             {
-                Assert.IsFalse(u.CanCharge);
+                // Horse archers are the exception: they shoot and can still charge home.
+                Assert.AreEqual(u.Profile.CanChargeFromRange, u.CanCharge, u.Id);
                 var def = TestBattles.Field();
-                TestBattles.Unit(def, "a", 0, u.Type, 4, 6, HexDir.N);
+                TestBattles.Unit(def, "a", 0, u.Profile, 4, 6, HexDir.N);
                 TestBattles.Unit(def, "d", 1, UnitType.Infantry, 4, 3, HexDir.S);
                 var s = TestBattles.State(def);
                 var report = TurnResolver.Resolve(s, new[] { Order.Charge("a", "d"), Order.Move("d", s.Find("d").Position) });
-                Assert.IsFalse(report.Events.Any(e => e.Kind == BattleEventKind.Attacked && e.Charge), u.Id);
+                Assert.AreEqual(u.CanCharge, report.Events.Any(e => e.Kind == BattleEventKind.Attacked && e.UnitId == "a" && e.Charge), u.Id);
             }
+            foreach (var u in RulesReference.Units().Where(u => !u.Shoots && u.ChargeBonusPercent > 0)) Assert.IsTrue(u.CanCharge, u.Id);
         }
 
         [Test]
@@ -266,7 +316,7 @@ namespace BattleGame.Core.Tests
             foreach (var u in RulesReference.Units())
             {
                 var def = TestBattles.Field();
-                TestBattles.Unit(def, "u", 0, u.Type, 4, 4, HexDir.N);
+                TestBattles.Unit(def, "u", 0, u.Profile, 4, 4, HexDir.N);
                 TestBattles.Unit(def, "foe", 1, UnitType.Infantry, 4, 2, HexDir.S);
                 var s = TestBattles.State(def);
                 var start = s.Find("u").Position;
@@ -383,7 +433,7 @@ namespace BattleGame.Core.Tests
             {
                 var def = TestBattles.Field();
                 TestBattles.Unit(def, "r", 0, UnitType.Infantry, 4, 4, HexDir.N);
-                TestBattles.Unit(def, "foe", 1, u.Type, 4, 3, HexDir.S);
+                TestBattles.Unit(def, "foe", 1, u.Profile, 4, 3, HexDir.S);
                 var s = TestBattles.State(def);
                 s.Find("r").State = FormationState.Routing;
                 s.Find("r").Morale = 5;
@@ -471,6 +521,121 @@ namespace BattleGame.Core.Tests
             Assert.AreEqual(cannae.BreakThreshold / 10, RulesReference.MoraleRules().DefaultBreakPercent, "the battles use the default break line");
         }
 
+        // ---------------- profiles: traits and fire ----------------
+
+        /// <summary>A real field with the striker at <paramref name="dist"/> hexes straight south of an infantry defender facing south (a frontal strike).</summary>
+        static (BattleState s, Formation a, Formation d) FireField(UnitProfile attacker, int dist, ulong seed = 1)
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "a", 0, attacker, 4, 3 + dist, HexDir.N);
+            TestBattles.Unit(def, "d", 1, UnitRules.InfantryProfile, 4, 3, HexDir.S);
+            var s = TestBattles.State(def, seed: seed);
+            return (s, s.Find("a"), s.Find("d"));
+        }
+
+        [Test]
+        public void FireSummaryIsWhatCombatDealsAtEachDistance()
+        {
+            int yardstick = RulesReference.Matchup(UnitType.Infantry, UnitType.Infantry).Front.Dealt;
+            var c = RulesReference.CombatRules();
+            foreach (var u in RulesReference.Units())
+            {
+                Assert.AreEqual(u.Profile.Firearm || u.Profile.Guns, u.Fire.Count > 0, u.Id);
+                Assert.AreEqual(u.Fire.Count > 0 ? u.Range : 0, u.Fire.Count, u.Id + ": one entry per distance it can strike from");
+                for (int i = 0; i < u.Fire.Count; i++)
+                {
+                    var f = u.Fire[i];
+                    Assert.AreEqual(i + 1, f.Distance);
+                    var (s, a, d) = FireField(u.Profile, f.Distance);
+                    Assert.AreEqual(f.Distance, a.Position.DistanceTo(d.Position));
+                    Assert.AreEqual(AttackPosition.Front, Combat.PositionOf(d, a.Position));
+                    Assert.IsTrue(Combat.CanStrike(a, a.Position, d), u.Id);
+                    Assert.IsTrue(Combat.IsFire(a, f.Distance, false), u.Id + " fires");
+                    Assert.AreEqual(Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, true, false, 100, 100), f.Dealt, u.Id + " at " + f.Distance);
+                    Assert.AreEqual(f.Dealt * 1000L / yardstick, f.RatioPermille, u.Id);
+                    // A resolved shot lands inside the luck band around the table figure.
+                    for (ulong seed = 1; seed <= 5; seed++)
+                    {
+                        var (s2, a2, d2) = FireField(u.Profile, f.Distance, seed);
+                        var ev = Combat.Resolve(s2, a2, d2, false, 100, TestBattles.Log());
+                        Assert.GreaterOrEqual(ev.DefenderLosses, f.Dealt * c.RandomMinPercent / 100 - 1, u.Id);
+                        Assert.LessOrEqual(ev.DefenderLosses, f.Dealt * c.RandomMaxPercent / 100 + 1, u.Id);
+                    }
+                }
+            }
+            // Gun fire falls off with distance, canister at 1 being the hardest.
+            var guns = RulesReference.Units().Single(u => u.Guns);
+            Assert.Greater(guns.Fire[0].Dealt, guns.Fire[1].Dealt);
+            Assert.Greater(guns.Fire[1].Dealt, guns.Fire[2].Dealt);
+        }
+
+        [Test]
+        public void TraitsInPlainWordsMatchTheProfileAndRealBehaviour()
+        {
+            foreach (var u in RulesReference.Units())
+            {
+                bool Says(string text) => u.Traits.Any(t => t.Contains(text));
+                Assert.AreEqual(u.Guns, Says("Cannot fire after moving"), u.Id);
+                Assert.AreEqual(u.Spear, Says("Spear against cavalry charges"), u.Id);
+                Assert.AreEqual(u.CanChargeFromRange, Says("shoot while charging"), u.Id);
+                Assert.AreEqual(u.Firearm, Says("Firearm volleys"), u.Id);
+                Assert.AreEqual(u.Mounted, Says("Mounted"), u.Id);
+                Assert.AreEqual(u.Mounted, u.WithdrawHexes == 2 && u.CutsDownRoutersPermille > 0, u.Id + ": mounted units withdraw two hexes and cut down routers");
+                Assert.AreEqual(u.Firearm || u.Guns, Says("meets a volley first"), u.Id);
+                Assert.AreEqual(u.Firearm || u.Guns, u.Traits.Count > 0 && u.Fire.Count > 0, u.Id);
+            }
+        }
+
+        [Test]
+        public void GunsCannotFireAfterMoving()
+        {
+            foreach (var u in RulesReference.Units())
+            {
+                // The enemy is 4 hexes away; a move of one hex brings it into range 3 but a gun may not then fire.
+                var def = TestBattles.Field();
+                TestBattles.Unit(def, "a", 0, u.Profile, 4, 7, HexDir.N);
+                TestBattles.Unit(def, "d", 1, UnitRules.InfantryProfile, 4, 3, HexDir.S);
+                var s = TestBattles.State(def);
+                var report = TurnResolver.Resolve(s, new[] { Order.Attack("a", "d"), Order.Hold("d") });
+                bool fired = report.Events.Any(e => e.Kind == BattleEventKind.Attacked && e.UnitId == "a");
+                if (u.Guns) Assert.IsFalse(fired, u.Id + " moved and must not fire");
+                // A gun that stays put does fire, from range.
+                var def2 = TestBattles.Field();
+                TestBattles.Unit(def2, "a", 0, u.Profile, 4, 6, HexDir.N);
+                TestBattles.Unit(def2, "d", 1, UnitRules.InfantryProfile, 4, 3, HexDir.S);
+                var s2 = TestBattles.State(def2);
+                var report2 = TurnResolver.Resolve(s2, new[] { Order.Hold("a"), Order.Hold("d") });
+                if (u.Range >= 3) Assert.IsTrue(report2.Events.Any(e => e.Kind == BattleEventKind.Attacked && e.UnitId == "a"), u.Id);
+            }
+        }
+
+        [Test]
+        public void ProfileRowsOfTheMatrixAreTheirClassRows()
+        {
+            foreach (var a in RulesReference.Units())
+                foreach (var d in RulesReference.Units())
+                {
+                    var m = RulesReference.Matchup(a.Type, d.Type);
+                    Assert.AreEqual(m.Front.Dealt, RulesReference.Lookup("matchups." + a.Id + "." + d.Id + ".front.dealt"), a.Id + " vs " + d.Id);
+                    Assert.AreEqual(m.ChargeRear.Rating, RulesReference.Lookup("matchups." + a.Id + "." + d.Id + ".chargeRear.rating"), a.Id + " vs " + d.Id);
+                }
+        }
+
+        [Test]
+        public void EveryProfileHasItsTokens()
+        {
+            foreach (var u in RulesReference.Units())
+                foreach (var key in new[] { "name", "classId", "profileId", "movePoints", "openHexesPerTurn", "attack", "defense", "range", "chargeBonusPercent",
+                                            "withdrawHexes", "firepowerPercent", "firearm", "guns", "spear", "mounted", "canChargeFromRange", "traits.0".Replace(".0", "") })
+                    Assert.IsNotNull(RulesReference.Lookup("units." + u.Id + "." + key), u.Id + " " + key);
+            var gun = RulesReference.Units().Single(u => u.Guns);
+            Assert.AreEqual(gun.Fire[2].Dealt, RulesReference.Lookup("units.artillery.fire.3.dealt"));
+            Assert.AreEqual(UnitRules.Artillery.Stats.Range, RulesReference.Lookup("units.artillery.range"));
+            Assert.AreEqual(UnitRules.HorseArchers.Stats.Range, RulesReference.Lookup("units.horse_archers.range"));
+            Assert.AreEqual("heavy_infantry", RulesReference.Lookup("units.pike_shot.classId"));
+            Assert.AreEqual("heavy", RulesReference.Lookup("units.heavy_infantry.profileId"));
+        }
+
         // ---------------- docs/design stays in step ----------------
 
         static string RepoFile(params string[] parts)
@@ -506,6 +671,7 @@ namespace BattleGame.Core.Tests
             Assert.AreEqual(UnitRules.Stats(UnitType.Cavalry).MovePoints, RulesReference.Lookup("units.cavalry.movePoints"));
             Assert.AreEqual(BattleGame.Core.Scoring.CareerRecord.RankNames[1], RulesReference.Lookup("scoring.ranks.1.name"));
             Assert.IsNull(RulesReference.Lookup("units.dragoons.movePoints"));
+            Assert.AreEqual(UnitRules.Musketeers.Stats.MovePoints, RulesReference.Lookup("units.musketeers.movePoints"));
         }
 
         static readonly Regex Token = new Regex(@"\{\{([a-zA-Z0-9_.]+)\}\}");
