@@ -14,17 +14,21 @@ namespace BattleGame.Core.Sim
         /// then the cheapest hex. Ranged prefers hexes in range that are not next to an enemy.
         /// Returns false when the target cannot be reached this turn.
         /// </summary>
-        public static bool BestAttackHex(BattleState s, Formation unit, Formation target, List<ReachableHex> reach, out Hex hex)
+        public static bool BestAttackHex(BattleState s, Formation unit, Formation target, List<ReachableHex> reach, out Hex hex) =>
+            BestAttackHex(s, unit, target, reach, false, out hex);
+
+        /// <param name="meleeOnly">Only hexes next to the target (a horse-archer charge).</param>
+        public static bool BestAttackHex(BattleState s, Formation unit, Formation target, List<ReachableHex> reach, bool meleeOnly, out Hex hex)
         {
             hex = unit.Position;
-            if (Combat.CanStrike(unit, unit.Position, target)) return true;
+            if (meleeOnly ? unit.Position.DistanceTo(target.Position) == 1 : Combat.CanStrike(unit, unit.Position, target)) return true;
 
-            bool ranged = unit.Stats.Range > 1;
+            bool ranged = unit.Stats.Range > 1 && !meleeOnly;
             bool found = false;
             int bestKey = int.MinValue;
             foreach (var r in reach)
             {
-                if (!Combat.CanStrike(unit, r.Hex, target)) continue;
+                if (meleeOnly ? r.Hex.DistanceTo(target.Position) != 1 : !Combat.CanStrike(unit, r.Hex, target)) continue;
                 int key;
                 if (ranged)
                 {
@@ -107,6 +111,10 @@ namespace BattleGame.Core.Sim
             return path.Count;
         }
 
-        public static bool IsRanged(Formation u) => u.Stats.Range > 1 && u.Type == UnitType.Ranged;
+        /// <summary>Shoots at range: holds fire at whatever is in range, and does not charge (unless CanChargeFromRange).</summary>
+        public static bool IsRanged(Formation u) => u.Stats.Range > 1;
+
+        /// <summary>Whether a Charge order by this unit can be a charge at all (guns and foot archers cannot).</summary>
+        public static bool CanCharge(Formation u) => !IsRanged(u) || u.Profile.CanChargeFromRange;
     }
 }

@@ -216,6 +216,10 @@ pop.volley = VOLLEY
 type.cavalry = cavalry
 type.ranged = ranged
 type.infantry = infantry
+type.musketeers = musketeers
+type.pike_shot = pike and shot
+type.artillery = artillery
+type.horse_archers = horse archers
 
 # order buttons and account errors
 info.routing_only_rally = Routing: it can only rally.

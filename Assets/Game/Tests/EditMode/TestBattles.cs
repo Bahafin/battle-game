@@ -65,6 +65,14 @@ namespace BattleGame.Core.Tests
             return u;
         }
 
+        public static UnitDefinition Unit(BattleDefinition def, string id, int side, UnitProfile profile, int col, int row, int facing, int strength = 5000, int morale = 80, int quality = 100)
+        {
+            var u = Unit(def, id, side, profile.Class, col, row, facing, strength, morale);
+            u.Profile = profile;
+            u.Quality = quality;
+            return u;
+        }
+
         public static void SetTerrain(BattleDefinition def, int col, int row, Terrain t) => def.Terrain[row * def.Width + col] = t;
 
         public static BattleState State(BattleDefinition def, ulong seed = 1, int playerSide = 0, Difficulty difficulty = Difficulty.Normal) =>

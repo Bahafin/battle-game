@@ -235,9 +235,29 @@
       "damageTakenPercent": 100,
       "meleeFromHerePercent": 100,
       "specialRules": []
+    },
+    "water": {
+      "name": "Water",
+      "symbol": "W",
+      "moveCost": {
+        "infantry": 1000,
+        "heavy_infantry": 1000,
+        "cavalry": 1000,
+        "ranged": 1000
+      },
+      "hexesPerTurn": {
+        "infantry": 0,
+        "heavy_infantry": 0,
+        "cavalry": 0,
+        "ranged": 0
+      },
+      "defensePercent": 100,
+      "damageTakenPercent": 100,
+      "meleeFromHerePercent": 100,
+      "specialRules": []
     }
   },
-  "minHexesPerTurn": 1,
+  "minHexesPerTurn": 0,
   "orders": {
     "hold": {
       "name": "Hold",

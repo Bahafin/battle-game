@@ -9,6 +9,9 @@ namespace BattleGame.Core.Data
     {
         public const int MinTurns = 8, MaxTurns = 12;
         public const int MinUnitsPerSide = 6, MaxUnitsPerSide = 12;
+        public const int MinQuality = 80, MaxQuality = 125;
+        /// <summary>Guns are slow, dull to move and dominate the counter proxy: a fun cap.</summary>
+        public const int MaxGunsPerSide = 3;
 
         public static List<string> Validate(BattleDefinition def)
         {
@@ -52,6 +55,7 @@ namespace BattleGame.Core.Data
             var ids = new HashSet<string>();
             var occupied = new Dictionary<Hex, string>();
             var perSide = new int[2];
+            var guns = new int[2];
             foreach (var u in def.Units)
             {
                 string p = "Unit " + u.Id;
@@ -66,10 +70,17 @@ namespace BattleGame.Core.Data
                 else occupied[u.Position] = u.Id;
                 var side = def.Sides[u.Side];
                 if (side != null && !side.Deployment.Contains(u.Position)) Err(p + ": starts outside its side's deployment zone");
+                if (u.Quality < MinQuality || u.Quality > MaxQuality) Err(p + ": quality must be " + MinQuality + "-" + MaxQuality);
+                if (def.Terrain != null && !TerrainRules.IsPassable(def.TerrainAt(u.Position.Col, u.Position.Row), u.ProfileOrClass))
+                    Err(p + ": starts on terrain it cannot enter");
+                if (u.ProfileOrClass.Guns) guns[u.Side]++;
             }
             for (int i = 0; i < 2; i++)
+            {
                 if (perSide[i] < MinUnitsPerSide || perSide[i] > MaxUnitsPerSide)
                     Err("Side " + i + " has " + perSide[i] + " formations, must be " + MinUnitsPerSide + "-" + MaxUnitsPerSide);
+                if (guns[i] > MaxGunsPerSide) Err("Side " + i + " has " + guns[i] + " artillery units, at most " + MaxGunsPerSide + " allowed");
+            }
 
             foreach (var so in def.AiScript)
             {
@@ -79,6 +90,7 @@ namespace BattleGame.Core.Data
                 if (unit == null) { Err(p + ": unknown unit"); continue; }
                 if (so.Order == OrderType.Attack || so.Order == OrderType.Charge)
                 {
+                    if (unit.ProfileOrClass.Guns) Err(p + ": guns cannot be scripted to attack or charge (they cannot fire after moving)");
                     var target = def.Units.Find(u => u.Id == so.TargetId);
                     if (target == null) Err(p + ": unknown target '" + so.TargetId + "'");
                     else if (target.Side == unit.Side) Err(p + ": target is on the same side");

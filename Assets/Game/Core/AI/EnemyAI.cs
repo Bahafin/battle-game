@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleGame.Core.Data;
+using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
 using BattleGame.Core.Sim;
 
@@ -42,34 +43,34 @@ namespace BattleGame.Core.AI
             int bestScore = HoldScore(s, u);
 
             var reach = Pathfinder.Reachable(s, u);
+            // Horse archers weigh shooting against charging home; everyone else has one way to attack.
+            int options = u.Profile.CanChargeFromRange && Tactics.IsRanged(u) ? 2 : 1;
             foreach (var enemy in s.Units)
             {
                 if (enemy.Side == u.Side || !enemy.OnField) continue;
-                if (!Tactics.BestAttackHex(s, u, enemy, reach, out var hex)) continue;
-
-                bool moved = hex != u.Position;
-                bool ranged = hex.DistanceTo(enemy.Position) > 1;
-                bool charge = moved && !Tactics.IsRanged(u);
-                var pos = Combat.PositionOf(enemy, hex);
-                int inflicted = Combat.ComputeLosses(s, u, hex, enemy, pos, ranged, charge, 100, 100);
-                int score = inflicted * 1000 / System.Math.Max(1, enemy.StartStrength);
-                if (pos == AttackPosition.Flank) score += FlankValue;
-                if (pos == AttackPosition.Rear) score += RearValue;
-
-                if (!ranged && enemy.IsActive && pos != AttackPosition.Rear)
+                for (int opt = 0; opt < options; opt++)
                 {
-                    int retaliate = pos == AttackPosition.Front ? Combat.RetaliateFrontPercent : Combat.RetaliateFlankPercent;
-                    var backPos = Combat.PositionOf(hex, hex.RoughDirectionTo(enemy.Position), enemy.Position);
-                    int taken = Combat.ComputeLosses(s, enemy, enemy.Position, u, backPos, false, false, retaliate, 100);
-                    score -= taken * 800 / System.Math.Max(1, u.StartStrength);
-                }
-                // Leaving an objective hex costs what holding it was worth.
-                if (moved && OnOwnObjective(s, u)) score -= HoldObjectiveScore;
+                    bool meleeOnly = opt == 1;
+                    if (!Tactics.BestAttackHex(s, u, enemy, reach, meleeOnly, out var hex)) continue;
 
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = charge ? Order.Charge(u.Id, enemy.Id) : Order.Attack(u.Id, enemy.Id);
+                    bool moved = hex != u.Position;
+                    // Guns that move cannot fire this turn, so an attack that needs a move is worth nothing now.
+                    if (moved && u.Profile.Guns) continue;
+                    bool charge = moved && (meleeOnly || !Tactics.IsRanged(u));
+                    var pos = Combat.PositionOf(enemy, hex);
+                    int inflicted = Combat.EstimateExchange(s, u, hex, enemy, charge, out int taken);
+                    int score = inflicted * 1000 / System.Math.Max(1, enemy.StartStrength);
+                    if (pos == AttackPosition.Flank) score += FlankValue;
+                    if (pos == AttackPosition.Rear) score += RearValue;
+                    if (taken > 0) score -= taken * 800 / System.Math.Max(1, u.StartStrength);
+                    // Leaving an objective hex costs what holding it was worth.
+                    if (moved && OnOwnObjective(s, u)) score -= HoldObjectiveScore;
+
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = charge ? Order.Charge(u.Id, enemy.Id) : Order.Attack(u.Id, enemy.Id);
+                    }
                 }
             }
 
@@ -77,9 +78,25 @@ namespace BattleGame.Core.AI
             {
                 // Nothing to hit this turn: close in on the nearest active enemy.
                 var target = s.NearestEnemy(u);
+                if (target != null && u.Profile.Guns) return GunsAdvance(s, u, reach, target);
                 if (target != null) return Order.Move(u.Id, target.Position);
             }
             return best;
+        }
+
+        /// <summary>Guns close to about 3 hexes of the nearest enemy, never into an enemy's zone of control.</summary>
+        static Order GunsAdvance(BattleState s, Formation u, List<ReachableHex> reach, Formation target)
+        {
+            Hex bestHex = u.Position;
+            int bestKey = int.MinValue;
+            foreach (var r in reach)
+            {
+                if (r.Hex != u.Position && s.InEnemyZoc(r.Hex, u.Side)) continue;
+                int d = r.Hex.DistanceTo(target.Position);
+                int key = (d < 2 ? -1000 : 0) - System.Math.Abs(d - u.Stats.Range) * 10 - r.Cost;
+                if (key > bestKey) { bestKey = key; bestHex = r.Hex; }
+            }
+            return bestHex == u.Position ? Order.Hold(u.Id) : Order.Move(u.Id, bestHex);
         }
 
         static Order Scripted(BattleState s, Formation u)
@@ -98,7 +115,7 @@ namespace BattleGame.Core.AI
             foreach (var e in s.AdjacentEnemies(u, activeOnly: false))
             {
                 if (Combat.PositionOf(u, e.Position) != AttackPosition.Front) continue;
-                int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), false, false, Combat.HoldAttackPercent, 100);
+                int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), Combat.IsFire(u, 1, false), false, Combat.HoldPercent(u), 100);
                 score = System.Math.Max(score, inflicted * 1000 / System.Math.Max(1, e.StartStrength) + 20);
             }
             return score;

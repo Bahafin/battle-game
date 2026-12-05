@@ -98,10 +98,16 @@ namespace BattleGame.Core.Data
         public string Name;
         public int Side;
         public UnitType Type;
+        /// <summary>The unit profile ("musketeers"); null means the ancient profile of Type.</summary>
+        public UnitProfile Profile;
         public Hex Position;
         public int Facing;
         public int Strength;
         public int Morale = 80;
+        /// <summary>Damage dealt in percent, 80-125 (default 100).</summary>
+        public int Quality = 100;
+
+        public UnitProfile ProfileOrClass => Profile ?? UnitRules.ClassProfile(Type);
     }
 
     /// <summary>A historical behavior: when a side is AI-controlled, this unit follows this order on this turn.</summary>

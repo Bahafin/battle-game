@@ -22,6 +22,7 @@ namespace BattleGame.UnityView
         static readonly Color Forest = new Color(0.32f, 0.44f, 0.28f);
         static readonly Color Hill = new Color(0.70f, 0.60f, 0.40f);
         static readonly Color River = new Color(0.45f, 0.62f, 0.70f);
+        static readonly Color Water = new Color(0.32f, 0.49f, 0.62f); // deep water (impassable): darker than a fordable river
         static readonly Color Marsh = new Color(0.50f, 0.60f, 0.46f);
         static readonly Color Road = new Color(0.82f, 0.72f, 0.53f);
 
@@ -79,6 +80,7 @@ namespace BattleGame.UnityView
                 case Terrain.Forest: return Forest;
                 case Terrain.Hill: return Hill;
                 case Terrain.River: return River;
+                case Terrain.Water: return Water;
                 case Terrain.Marsh: return Marsh;
                 case Terrain.Road: return Road;
                 default: return Plain;
@@ -172,6 +174,7 @@ namespace BattleGame.UnityView
                             break;
                         }
                         case (byte)Terrain.River:
+                        case (byte)Terrain.Water:
                         {
                             float flow = Mathf.Sin(y * 0.55f + Fbm(x * 0.05f, y * 0.04f, 13, 2) * 9f) * 0.5f + 0.5f;
                             float hi = Smooth(0.82f, 1f, flow);

@@ -166,7 +166,7 @@ static class Program
         }
     }
 
-    // Text map: one character per hex. Side 0 uppercase, side 1 lowercase: I infantry, H heavy, C cavalry, R ranged.
+    // Text map: one character per hex (W water). Side 0 uppercase, side 1 lowercase: see ProfileLetter.
     // Routing formations show as '!' (side 0) or '?' (side 1).
     static void Draw(BattleState s)
     {
@@ -184,7 +184,7 @@ static class Program
                     if (u.State == FormationState.Routing) c = u.Side == 0 ? '!' : '?';
                     else
                     {
-                        c = "IHCR"[(int)u.Type];
+                        c = ProfileLetter(u.Profile);
                         if (u.Side == 1) c = char.ToLowerInvariant(c);
                     }
                 }
@@ -195,6 +195,19 @@ static class Program
         sb.Append("    ").Append(s.Def.Sides[0].Name).Append(" broken ").Append(s.BrokenPermille(0) / 10).Append("%, ")
           .Append(s.Def.Sides[1].Name).Append(" broken ").Append(s.BrokenPermille(1) / 10).Append('%');
         Console.WriteLine(sb.ToString());
+    }
+
+    // I infantry, H heavy, C cavalry, R ranged; M musketeers, P pike and shot, A artillery, K horse archers.
+    static char ProfileLetter(BattleGame.Core.Rules.UnitProfile p)
+    {
+        switch (p.Id)
+        {
+            case "musketeers": return 'M';
+            case "pike_shot": return 'P';
+            case "artillery": return 'A';
+            case "horse_archers": return 'K';
+            default: return "IHCR"[(int)p.Class];
+        }
     }
 
     static string Arg(string[] args, string name)

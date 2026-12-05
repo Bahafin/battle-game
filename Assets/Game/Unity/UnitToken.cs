@@ -80,6 +80,9 @@ namespace BattleGame.UnityView
 
             // Vector unit icon (shield, sword, horseshoe, arrow); the "!" label shows instead while routing.
             _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Type), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
+            // Gunpowder profiles reuse their class icon until the design lead draws their own; a small letter tells them apart.
+            string glyph = ProfileGlyph(f.Profile);
+            if (glyph != null) MapFx.MakeText(_labelGroup, font, glyph, 0.07f, Color.white, new Vector3(-0.42f, 0.42f, -0.06f));
             _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
             _label.gameObject.SetActive(false);
             // Pending-order badge, top right of the counter (upright with the labels).
@@ -106,6 +109,19 @@ namespace BattleGame.UnityView
                 case UnitType.Cavalry: return "C";
                 case UnitType.Ranged: return "R";
                 default: return "I";
+            }
+        }
+
+        /// <summary>Fallback letter for a profile without its own icon (null for the ancient profiles, which have icons).</summary>
+        public static string ProfileGlyph(UnitProfile p)
+        {
+            switch (p.Id)
+            {
+                case "musketeers": return "M";
+                case "pike_shot": return "P";
+                case "artillery": return "A";
+                case "horse_archers": return "K";
+                default: return null;
             }
         }
 

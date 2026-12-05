@@ -11,7 +11,12 @@ namespace BattleGame.Core.Sim
         public string Id;
         public string Name;
         public int Side;
+        /// <summary>The counter class. Profile falls back to the class's ancient profile when none is set.</summary>
         public UnitType Type;
+        UnitProfile _profile;
+        public UnitProfile Profile { get => _profile ?? UnitRules.ClassProfile(Type); set => _profile = value; }
+        /// <summary>Damage dealt in percent (veterans, elites, green levies); 100 = as the profile says.</summary>
+        public int Quality = 100;
         public Hex Position;
         public int Facing;
         public int StartStrength;
@@ -22,7 +27,7 @@ namespace BattleGame.Core.Sim
         /// <summary>Set for the current turn when the unit holds its ground.</summary>
         public bool Holding;
 
-        public UnitStats Stats => UnitRules.Stats(Type);
+        public UnitStats Stats => Profile.Stats;
 
         /// <summary>Can take orders and fight.</summary>
         public bool IsActive => State == FormationState.Ready || State == FormationState.Shaken;
