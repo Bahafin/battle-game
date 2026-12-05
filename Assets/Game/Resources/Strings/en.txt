@@ -10,14 +10,6 @@ coach.watch_the_broken_percentages_at = Watch the broken percentages at the top.
 coach.your_formations_start_at_the = Your formations start at the bottom. Tap one, then a highlighted hex, to place it. Tap Begin battle when you are ready.
 
 # help
-help.back = Back
-help.each_turn = Each turn
-help.flanks_and_rear = Flanks and rear
-help.giving_orders = Giving orders
-help.how_to_play = How to play
-help.morale_and_breaking = Morale and breaking
-help.seeing_the_battle = Seeing the battle
-help.the_goal = The goal
 
 # online
 online.account = Account
@@ -227,6 +219,14 @@ info.routing_in_contact = Routing and in contact: it cannot rally; it will break
 info.rally_in_contact = Rally is not possible while enemies are adjacent.
 online.could_not_sign_in_with_code = Could not sign in with Apple ({0}). Try again later.
 online.could_not_switch_accounts_code = Could not switch accounts ({0}). Try again later.
+
+manual.header = {0} of {1}: {2}
+manual.previous = < Prev
+manual.next = Next >
+manual.contents = Contents
+manual.page = Page
+manual.close = Close
+settings.manual = Manual
 era.label_free = Free
 era.locked = Locked
 era.coming_soon = Coming soon
@@ -242,3 +242,6 @@ era.pack_header = {0}
 era.pack_label = {0} pack
 briefing.scenario_note = Army sizes are scaled for play; see the historical summary for real numbers.
 online.no_board_for_this_battle = There is no online leaderboard for this battle yet. Your best score is kept on this device.
+manual.rating.strong = Strong
+manual.rating.even = Even
+manual.rating.weak = Weak

@@ -27,7 +27,7 @@ namespace BattleGame.UnityView
         }
 
         enum Mode { Title, BattleSelect, SideSelect, Deploy, Command, Replay, Result, Leaderboard, Account }
-        enum MenuPage { Main, Settings, Credits, Help }
+        enum MenuPage { Main, Settings, Credits }
 
         /// <summary>A formation's state as the replay has reached it. The session's real state is already the end of the turn.</summary>
         struct Snap
@@ -357,6 +357,7 @@ namespace BattleGame.UnityView
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
+            if (_manualOpen) return;
             HandleCameraKeys();
             HandleOrderKeys();
             if (_mode == Mode.Replay)
@@ -1561,6 +1562,8 @@ namespace BattleGame.UnityView
             }
             else
             {
+                bool underManual = _manualOpen;
+                if (underManual) GUI.enabled = false; // the manual is modal: nothing underneath reacts
                 switch (_mode)
                 {
                     case Mode.Title: DrawTitle(w, h, pad, btnH); break;
@@ -1571,6 +1574,8 @@ namespace BattleGame.UnityView
                     case Mode.Result: DrawResult(w, h, pad, btnH); break;
                     default: DrawBattleHud(w, h, pad, btnH); break;
                 }
+                if (underManual) GUI.enabled = true;
+                if (_manualOpen) DrawManual(w, h, pad, btnH);
                 if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
                 if (_confirmLeave && (_mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay || _mode == Mode.Result)) DrawLeaveConfirm(w, h, pad, btnH);
             }
@@ -1696,7 +1701,7 @@ namespace BattleGame.UnityView
                 else if (pick == 1) OpenAccount(Mode.Title);
                 GUILayout.Space(pad);
                 int pick2 = ButtonRow(btnH, S.T("view.how_to_play"), S.T("view.settings"), S.T("view.credits"));
-                if (pick2 == 0) { _page = MenuPage.Help; _helpScroll = Vector2.zero; }
+                if (pick2 == 0) OpenManual();
                 else if (pick2 == 1) _page = MenuPage.Settings;
                 else if (pick2 == 2) _page = MenuPage.Credits;
                 GUILayout.FlexibleSpace();
@@ -1708,10 +1713,6 @@ namespace BattleGame.UnityView
             else if (_page == MenuPage.Settings)
             {
                 DrawSettingsPage(pad, btnH);
-            }
-            else if (_page == MenuPage.Help)
-            {
-                DrawHowToPlay(pad, btnH);
             }
             else
             {
@@ -1919,11 +1920,12 @@ namespace BattleGame.UnityView
             if (Button(new Rect(zx, zy, btnH, btnH), "+")) _rig.ZoomStep(0.8f);
             if (Button(new Rect(zx, zy + (btnH + pad), btnH, btnH), "-")) _rig.ZoomStep(1.25f);
             if (Button(new Rect(zx, zy + (btnH + pad) * 2, btnH, btnH), S.T("view.fit"))) _rig.FitAll();
+            if (Button(new Rect(zx, zy + (btnH + pad) * 3, btnH, btnH), "?")) OpenManual();
             if (_mode == Mode.Command && _lastReport != null)
             {
                 var oldC = GUI.color;
                 if (!_showGhosts) GUI.color = new Color(1, 1, 1, 0.55f);
-                if (Button(new Rect(zx, zy + (btnH + pad) * 3, btnH, btnH), S.T("view.foe"), _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
+                if (Button(new Rect(zx, zy + (btnH + pad) * 4, btnH, btnH), S.T("view.foe"), _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
                 GUI.color = oldC;
             }
             if (_summaryOpen && _summary != null && _mode == Mode.Command)
