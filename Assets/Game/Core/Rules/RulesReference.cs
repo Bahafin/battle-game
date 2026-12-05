@@ -113,6 +113,8 @@ namespace BattleGame.Core.Rules
         public bool RallyWorksInContact;
         public int SurroundedLoss;
         public int DefaultBreakPercent;
+        /// <summary>Morale lost for every 1% of its starting men a formation loses.</summary>
+        public int MoralePerPercentLost;
     }
 
     public sealed class CombatInfo
@@ -415,6 +417,12 @@ namespace BattleGame.Core.Rules
                 a.State = FormationState.Ready;
                 d.State = FormationState.Routing;
                 m.HitRoutingPercent = Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, false, false, 100, 100) * 100 / baseHit;
+            }
+
+            {
+                var def = Field(3, 3);
+                Put(def, "u", 0, UnitType.Infantry, 1, 1, HexDir.N);
+                m.MoralePerPercentLost = Combat.MoraleLoss(State(def).Find("u"), SampleStrength / 100);
             }
 
             // Rally, through Morale.Rally.
@@ -752,6 +760,7 @@ namespace BattleGame.Core.Rules
 
             var units = new Dictionary<string, object>();
             var turnOrder = new List<object>();
+            var turnOrderNames = new List<object>();
             var byGroup = new SortedDictionary<int, List<object>>();
             foreach (var u in Units())
             {
@@ -768,8 +777,10 @@ namespace BattleGame.Core.Rules
                 byGroup[u.ActsInGroup].Add(u.Id);
             }
             foreach (var g in byGroup) turnOrder.AddRange(g.Value);
+            foreach (string id in turnOrder) turnOrderNames.Add(((string)((Dictionary<string, object>)units[id])["name"]).ToLowerInvariant());
             root["units"] = units;
             root["turnOrder"] = turnOrder;
+            root["turnOrderNames"] = turnOrderNames;
 
             var terrains = new Dictionary<string, object>();
             foreach (var t in Terrains())
@@ -786,6 +797,9 @@ namespace BattleGame.Core.Rules
                 };
             }
             root["terrain"] = terrains;
+            int minHexes = int.MaxValue;
+            foreach (var t in Terrains()) foreach (var kv in t.HexesPerTurn) minHexes = Math.Min(minHexes, kv.Value);
+            root["minHexesPerTurn"] = minHexes;
 
             var orders = new Dictionary<string, object>();
             foreach (var o in Orders())
@@ -827,6 +841,7 @@ namespace BattleGame.Core.Rules
                 { "frontHexes", c.FrontHexes }, { "flankHexes", c.FlankHexes }, { "rearHexes", c.RearHexes },
                 { "flairFlank", c.FlairFlank }, { "flairRear", c.FlairRear }, { "flairSurround", c.FlairSurround },
                 { "chargeNeedsMove", c.ChargeNeedsMove },
+                { "cadetDealtBonusPercent", Combat.CadetPlayerDealtPercent - 100 }, { "cadetTakenCutPercent", 100 - Combat.CadetPlayerTakenPercent },
             };
 
             var mo = MoraleRules();
@@ -839,7 +854,7 @@ namespace BattleGame.Core.Rules
                 { "destroyedBelowPercent", mo.DestroyedBelowPercent }, { "recoveryPerTurn", mo.RecoveryPerTurn },
                 { "rallyGain", mo.RallyGain }, { "rallyFromRoutGain", mo.RallyFromRoutGain }, { "rallyFromRoutMinimum", mo.RallyFromRoutMinimum },
                 { "rallyWorksInContact", mo.RallyWorksInContact }, { "surroundedLoss", mo.SurroundedLoss },
-                { "defaultBreakPercent", mo.DefaultBreakPercent },
+                { "defaultBreakPercent", mo.DefaultBreakPercent }, { "moralePerPercentLost", mo.MoralePerPercentLost },
             };
 
             var sc = ScoringRules();

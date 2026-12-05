@@ -95,6 +95,12 @@
     "infantry",
     "heavy_infantry"
   ],
+  "turnOrderNames": [
+    "cavalry",
+    "ranged",
+    "infantry",
+    "heavy infantry"
+  ],
   "terrain": {
     "open": {
       "name": "Open",
@@ -231,6 +237,7 @@
       "specialRules": []
     }
   },
+  "minHexesPerTurn": 1,
   "orders": {
     "hold": {
       "name": "Hold",
@@ -807,7 +814,9 @@
     "flairFlank": 1,
     "flairRear": 2,
     "flairSurround": 3,
-    "chargeNeedsMove": true
+    "chargeNeedsMove": true,
+    "cadetDealtBonusPercent": 15,
+    "cadetTakenCutPercent": 15
   },
   "morale": {
     "shakenAt": 45,
@@ -826,7 +835,8 @@
     "rallyFromRoutMinimum": 25,
     "rallyWorksInContact": false,
     "surroundedLoss": 10,
-    "defaultBreakPercent": 70
+    "defaultBreakPercent": 70,
+    "moralePerPercentLost": 1
   },
   "scoring": {
     "categories": [
