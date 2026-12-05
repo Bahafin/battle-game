@@ -150,11 +150,14 @@ namespace BattleGame.Core.Sim
                     if (target == null || !target.OnField || target.Side == u.Side) { HoldAndFight(s, u, log); break; }
                     var reach = Pathfinder.Reachable(s, u);
                     int moved;
-                    if (Tactics.BestAttackHex(s, u, target, reach, out var hex)) moved = Tactics.MoveTo(s, u, reach, hex, log);
+                    // Horse archers ordered to charge close to melee; everyone else picks their normal attack hex.
+                    bool meleeOnly = order.Type == OrderType.Charge && Tactics.IsRanged(u) && u.Profile.CanChargeFromRange;
+                    if (Tactics.BestAttackHex(s, u, target, reach, meleeOnly, out var hex)) moved = Tactics.MoveTo(s, u, reach, hex, log);
                     else moved = Tactics.MoveTo(s, u, reach, Tactics.ClosestTo(reach, target.Position), log);
-                    if (u.IsActive && Combat.CanStrike(u, u.Position, target))
+                    // Guns that moved this turn cannot fire (limbered).
+                    if (u.IsActive && Combat.CanStrike(u, u.Position, target) && !(u.Profile.Guns && moved > 0))
                     {
-                        bool charge = order.Type == OrderType.Charge && moved > 0 && !Tactics.IsRanged(u);
+                        bool charge = order.Type == OrderType.Charge && moved > 0 && Tactics.CanCharge(u);
                         Combat.Resolve(s, u, target, charge, 100, log);
                     }
                     break;
@@ -163,7 +166,7 @@ namespace BattleGame.Core.Sim
                 case OrderType.Withdraw:
                 {
                     var reach = Pathfinder.Reachable(s, u);
-                    int maxSteps = u.Type == UnitType.Cavalry ? 2 : 1;
+                    int maxSteps = u.Profile.Mounted ? 2 : 1;
                     Tactics.MoveTo(s, u, reach, Tactics.RetreatHex(s, u, reach, maxSteps), log, keepFacing: true);
                     break;
                 }
@@ -233,7 +236,7 @@ namespace BattleGame.Core.Sim
                     continue;
                 }
                 bool cavalryAdjacent = false;
-                foreach (var e in s.AdjacentEnemies(u)) if (e.Type == UnitType.Cavalry) cavalryAdjacent = true;
+                foreach (var e in s.AdjacentEnemies(u)) if (e.Profile.Mounted) cavalryAdjacent = true;
                 if (cavalryAdjacent) CutDown(s, u, 100, log);
                 if (!u.OnField) continue;
 
