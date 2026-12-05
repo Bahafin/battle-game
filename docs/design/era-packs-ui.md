@@ -77,3 +77,7 @@ Constraints: pooled objects, no per-frame allocation (the garbage budget cut ear
 - The unit list and rules (the engine plan, `era-engine-extensions.md`, when it lands). A new role there adds to the icon list.
 - Briefing art for the new battles: one FLUX picture each, logged in `ai-art-log.md`, same checks (no lettering, equipment sanity, no gore). Ottoman and Napoleonic dress are easy to get wrong, so check before store use.
 - Nothing here was seen on a phone, and no code was written.
+
+## 6. Built so far (2026-12-05, PR design/era-sections)
+Owner decision: the Ancient era is free; later eras are paid. Battle select now shows an "Ancient era: free" section (all four battles labelled Free), then locked, non-pressable "coming soon" cards for Medieval and Ottoman and for Napoleonic, each under a header. `EraCatalog` maps the data's `pack` id to an era, and holds a `PromoBadge(packId)` slot (returns nothing yet) where a taster or promotion label will draw under the card. No purchase code, no unlock logic. Strings are in the table (`era.*`). Era chips (section 1) are not built: with one playable era there is nothing to switch between yet.
+Not seen on a phone.
