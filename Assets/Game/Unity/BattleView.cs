@@ -1638,9 +1638,10 @@ namespace BattleGame.UnityView
         {
             bool wide = w > h * 1.25f && _page == MenuPage.Main;
             // Wide screens: the menu sits at the right and the painting shows on the left.
-            float pw = wide ? Mathf.Min(w * 0.44f, 400 * _ui) : Mathf.Min(w * 0.6f, 560 * _ui);
+            float pw = wide ? Mathf.Min(w * 0.44f, 400 * _ui) : Mathf.Min(w * (w < h ? 0.92f : 0.6f), 560 * _ui);
             var panel = new Rect(wide ? w - pw - pad * 2 : (w - pw) / 2f, h * 0.04f, pw, h * 0.92f);
             bool logoColumn = false;
+            bool compact = panel.height < 430f * _ui;   // a short landscape phone: drop the emblem and the tagline so every button fits
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             if (_page == MenuPage.Main)
@@ -1667,7 +1668,7 @@ namespace BattleGame.UnityView
                 GUILayout.FlexibleSpace();
                 if (!logoColumn || logo == null)
                 {
-                    if (logo != null)
+                    if (logo != null && !compact)
                     {
                         float ls = Mathf.Min(panel.height * 0.2f, 70f * _ui);
                         var lr2 = GUILayoutUtility.GetRect(ls, ls, GUILayout.ExpandWidth(false));
@@ -1675,7 +1676,7 @@ namespace BattleGame.UnityView
                         GUI.DrawTexture(lr2, logo, ScaleMode.ScaleToFit, true);
                     }
                     GUILayout.Label(S.T("view.refought"), _title);
-                    GUILayout.Label(S.T("view.refight_history_beat_the_real"), _banner2);
+                    if (!compact) GUILayout.Label(S.T("view.refight_history_beat_the_real"), _banner2);
                     GUILayout.FlexibleSpace();
                 }
                 if (_save != null && !RecordingOptions.Active)
