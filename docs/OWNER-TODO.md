@@ -20,6 +20,9 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-02. T
 - [ ] **Published contact address** for support and reports (needed by the privacy policy and moderation).
 
 ## 3. Decisions
+- [ ] **Era scope (decided in chat 2026-12-04: not ancient-only).** Battles planned: Constantinople 1453, Mohács 1526, Vienna 1683, Austerlitz 1805, Waterloo 1815. This needs new unit types and terrain (musketeers, artillery, walls, squares): plan in `docs/design/era-engine-extensions.md` (being written). Approve the plan and the era packs before engine work starts.
+- [ ] **Pick a NEW NAME (era-neutral).** Round 2 (`docs/marketing/naming-round2.md`) was ancient-leaning; round 3 is being written (`naming-round3.md`). Then pick an **app icon** from `docs/design/icon-concepts*` (era-neutral set coming). Run the USPTO/EUIPO searches for the finalists.
+- [ ] **Generals feature** (`docs/design/generals.md`): accept that only no-general games are ranked; free to download or paid up front (Steam too); approve the roster (12 generals, 3 free) and prices.
 - [ ] **New unit type for chariots/elephants?** Gaugamela and Zama need it. It is a non-MVP feature, so it needs your approval.
 - [ ] **Does Android ship?** It builds in CI but you cannot test it. If not, Google sign-in and Play Games stay out.
 - [ ] **Unity Leaderboards is "free for a limited time"** with no published end date. Accept the risk, or move to Cloudflare Workers + D1 (hard stops on the free plan, 3-5 extra days). No billing is attached today.
