@@ -214,7 +214,7 @@ namespace BattleGame.UnityView
 
             if (_confirmSwitch)
                 DrawChoiceDialog(w, h, pad, btnH,
-                    "This Apple ID already has a Refought account. Switch to it? Results from this guest account stay on this device.",
+                    "This Apple ID already has a Tactia account. Switch to it? Results from this guest account stay on this device.",
                     "Switch", "Stay as guest",
                     () =>
                     {
@@ -231,7 +231,7 @@ namespace BattleGame.UnityView
                     () => _confirmSwitch = false);
             else if (_confirmDelete)
                 DrawChoiceDialog(w, h, pad, btnH,
-                    "Delete your Refought account? Your name and sign-in are removed and cannot be recovered. Results already saved on this device stay here.",
+                    "Delete your Tactia account? Your name and sign-in are removed and cannot be recovered. Results already saved on this device stay here.",
                     "Delete account", "Keep my account",
                     () =>
                     {

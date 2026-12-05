@@ -1,4 +1,4 @@
-# Refought interface text. key = text (one per line, \n for a line break). Keep every key when translating.
+# Tactia interface text. key = text (one per line, \n for a line break). Keep every key when translating.
 
 # coach
 coach.good_orders_show_as_arrows = Good. Orders show as arrows and badges. Give more orders, or tap End turn. Formations without orders hold their ground.
@@ -132,8 +132,8 @@ view.pause = Pause
 view.play = Play
 view.rally = Rally
 view.refight_history_beat_the_real = Refight history. Beat the real commander.
-view.refought = REFOUGHT
-view.refought_is_a_work_in = Refought is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.
+view.refought = TACTIA
+view.refought_is_a_work_in = Tactia is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.
 view.replay_turn = Replay turn
 view.settings = Settings
 view.show = Show

@@ -1,11 +1,11 @@
-# Refought: daily battle ("Battle of the day") design note, not built
+# Tactia: daily battle ("Battle of the day") design note, not built
 
 Status: idea for the owner to accept, change or drop, 2026-12-02 (renamed from `battle-of-the-day.md`). Nothing here is built. Nothing here costs money by itself; the one cost question is at the end.
 
 ## The idea
 Once a day the game offers one featured battle, on one side, with one fixed seed, the same for every player. You refight it, get your 0-100 score against the real commander as always, and see how you rank against everyone who played the same day. Tomorrow it is a different battle.
 
-Why it suits Refought:
+Why it suits Tactia:
 - The core is deterministic, so a fixed seed means everyone faces exactly the same opposition. A daily score is comparable without any extra rules.
 - It gives a reason to open the game every day without adding content: four battles and two sides each already give eight rotations.
 - Short battles (10 to 15 minutes) are the right size for a daily habit.

@@ -1,12 +1,12 @@
-# Refought: privacy policy (DRAFT for the owner)
+# Tactia: privacy policy (DRAFT for the owner)
 
 Not legal advice. Have it reviewed before publishing, fill in the bracketed parts, and host it at a public URL (App Store Connect requires one). Reflects what the code does as of 2026-12-01; update it whenever data collection changes.
 
 ---
 
-**Refought privacy policy** (effective [date])
+**Tactia privacy policy** (effective [date])
 
-Refought is made by [owner or company name], [contact address]. Contact: [support email].
+Tactia is made by [owner or company name], [contact address]. Contact: [support email].
 
 ## What the game stores on your device
 - Your best results for each battle, results waiting to be sent to the online board, and (once save/resume ships) your game in progress. This never leaves your device unless listed below.

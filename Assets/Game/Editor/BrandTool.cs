@@ -28,14 +28,9 @@ namespace BattleGame.EditorTools
             ArtKit.KeepReadable = true;
             Directory.CreateDirectory(Dir);
 
-            var icon = ArtKit.BuildIconTexture(1024);
-            File.WriteAllBytes(IconPath, icon.EncodeToPNG());
-            var land = ArtKit.BuildSplashTexture(1600, 1200);
-            File.WriteAllBytes(SplashLandscape, land.EncodeToPNG());
-            var port = ArtKit.BuildSplashTexture(1200, 1600);
-            File.WriteAllBytes(SplashPortrait, port.EncodeToPNG());
-            Directory.CreateDirectory(Path.GetDirectoryName(TitleLogo));
-            File.WriteAllBytes(TitleLogo, ArtKit.BuildIconTexture(320).EncodeToPNG());
+            // The images come from tools/art/make_brand_tactia.ps1 (concept E); this tool only imports and wires them.
+            foreach (var f in new[] { IconPath, SplashLandscape, SplashPortrait, AdaptiveBackground, AdaptiveForeground, TitleLogo })
+                if (!File.Exists(f)) { Debug.LogError("Missing " + f + "; run tools/art/make_brand_tactia.ps1"); return; }
             AssetDatabase.Refresh();
             foreach (var p in new[] { IconPath, SplashLandscape, SplashPortrait }) SetImportSettings(p);
             SetImportSettings(TitleLogo, readable: false, max: 512);
@@ -79,10 +74,6 @@ namespace BattleGame.EditorTools
         static void WireAndroidIcons(Texture2D master)
         {
             var target = NamedBuildTarget.Android;
-            ArtKit.BuildAdaptiveLayers(432, out var bgTex, out var fgTex);
-            File.WriteAllBytes(AdaptiveBackground, bgTex.EncodeToPNG());
-            File.WriteAllBytes(AdaptiveForeground, fgTex.EncodeToPNG());
-            AssetDatabase.Refresh();
             SetImportSettings(AdaptiveBackground, readable: true, max: 512);
             SetImportSettings(AdaptiveForeground, readable: true, max: 512);
             var imp = (TextureImporter)AssetImporter.GetAtPath(AdaptiveForeground);

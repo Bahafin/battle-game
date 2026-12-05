@@ -28,7 +28,7 @@ namespace BattleGame.UnityView.Tests
             string beat = ReviewPolicy.ShareMessage(67, "Battle of Marathon", "Athens and Plataea", "Miltiades", 60);
             StringAssert.Contains("I scored 67 on Battle of Marathon as Athens and Plataea.", beat);
             StringAssert.Contains("beats Miltiades (60)", beat);
-            StringAssert.Contains("Refought", beat);
+            StringAssert.Contains("Tactia", beat);
             string worse = ReviewPolicy.ShareMessage(35, "Battle of Marathon", "Athens and Plataea", "Miltiades", 67);
             StringAssert.Contains("Miltiades scored 67", worse);
             StringAssert.DoesNotContain("beats", worse);

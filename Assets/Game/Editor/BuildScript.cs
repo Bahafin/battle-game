@@ -20,8 +20,8 @@ namespace BattleGame.EditorTools
         public static void SetUp()
         {
             EnsureScene();
-            PlayerSettings.companyName = "Refought";
-            PlayerSettings.productName = "Refought";
+            PlayerSettings.companyName = "Tactia";
+            PlayerSettings.productName = "Tactia";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.refought.game");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.refought.game");
             // Landscape first, both ways round.

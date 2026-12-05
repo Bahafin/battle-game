@@ -1,6 +1,11 @@
-# Refought: app icon and launch screen
+# Tactia: app icon and launch screen
 
 Status: v1, 2026-12-02. Made in code, in the game's own painted style, under the free-assets policy in `art-direction.md` (no AI image model, nothing downloaded).
+
+## Update 2026-12-05: the game is now called Tactia, with a new icon (concept E)
+The owner approved the name **Tactia** (trademark and domain checks are theirs). The product name and company name in PlayerSettings are "Tactia"; the bundle identifier `com.refought.game`, the repository, the Windows exe name `Refought.exe` (build and CI paths) and code identifiers stay as they were.
+The icon is **concept E, "before and after"** from `icon-concepts-neutral/`: a ghosted dashed hex (what really happened) behind a solid gold hex (your version) with a red path that departs from the ghost's. Chosen over D (board, standard, orders) and F (map pin) because it carries the game's pitch, has no period cue, uses no letters, and is the most legible at 60 px (one gold hex and a ghost). A T monogram was considered and not used: nothing clearly beat E, and a letter on a hex is hard to keep legible at 60 px.
+It is drawn by `tools/art/make_brand_tactia.ps1` (GDI+) into `Assets/Game/Art/Brand` (icon, Android adaptive layers, launch images, `Resources/Brand/TitleLogo.png`), and `BrandTool.Make` now only imports and wires those files (default icon, six Android adaptive slots, iOS launch images). The sections below describe the first (hex, wood and counters) version.
 
 ## What it is
 A painted hexagon (parchment rim, ink line, the game's plain-and-river ground) on the dark wooden table, with a gold counter carrying a sword and a red counter carrying a shield: the two armies, on the board. It is the game's own look at icon size, so the store icon matches what the player sees.

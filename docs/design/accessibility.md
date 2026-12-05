@@ -1,4 +1,4 @@
-# Refought: accessibility audit and options
+# Tactia: accessibility audit and options
 
 Status: first pass, 2026-12-02. Checked in a Windows build at 932x430 (an iPhone 14 Pro Max landscape size) with fake notch margins. Nothing was tested on a device or with a screen reader.
 
