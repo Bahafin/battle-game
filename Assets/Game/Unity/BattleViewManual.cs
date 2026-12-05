@@ -64,17 +64,22 @@ namespace BattleGame.UnityView
                     int cols = block.Rows[0].Length;
                     float first = cols > 3 ? inner * 0.22f : inner * 0.34f;
                     float other = (inner - first) / Mathf.Max(1, cols - 1);
+                    // A wide rating table on a narrow screen: 3-letter column heads and one letter per rating, with a key underneath.
+                    bool compact = block.CompactHeader != null && other < 60f * _ui;
+                    if (compact) { first = inner * 0.28f; other = (inner - first - 14f * _ui) / (cols - 1); }
                     for (int r = 0; r < block.Rows.Count; r++)
                     {
                         GUILayout.BeginHorizontal();
                         for (int c = 0; c < cols; c++)
                         {
                             string cell = c < block.Rows[r].Length ? block.Rows[r][c] : "";
+                            if (compact) cell = r == 0 ? block.CompactHeader[c] : c == 0 ? cell : (cell.Length > 0 ? cell.Substring(0, 1) : cell);
                             if (r == 0 || c == 0) cell = "<b>" + cell + "</b>";
                             GUILayout.Label(cell, _small, Opt.W(c == 0 ? first : other));
                         }
                         GUILayout.EndHorizontal();
                     }
+                    if (compact) GUILayout.Label("<i>" + S.T("manual.rating.key") + "</i>", _small);
                     GUILayout.Space(8f * _ui);
                 }
                 GUILayout.Space(pad);

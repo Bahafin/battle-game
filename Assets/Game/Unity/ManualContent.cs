@@ -12,6 +12,7 @@ namespace BattleGame.UnityView
     {
         public string Text;               // paragraph (null for a table)
         public List<string[]> Rows;       // table rows, first row is the header (null for a paragraph)
+        public string[] CompactHeader;    // for a rating table: 2-3 letter column heads used on a narrow screen (null otherwise)
     }
 
     /// <summary>
@@ -152,9 +153,38 @@ namespace BattleGame.UnityView
                 for (int j = 0; j < units.Count; j++) row[j + 1] = Resolve("matchups." + a.Id + "." + units[j].Id + "." + kind + ".rating");
                 rows.Add(row);
             }
-            return new ManualBlock { Rows = rows };
+            var compact = new string[units.Count + 1];
+            compact[0] = "";
+            for (int j = 0; j < units.Count; j++) compact[j + 1] = Abbrev(units[j].Id, units[j].Name);
+            return new ManualBlock { Rows = rows, CompactHeader = compact };
         }
 
-        static string Short(string name) => name.Replace("Heavy infantry", "Heavy inf.");
+        static string Abbrev(string id, string name)
+        {
+            switch (id)
+            {
+                case "infantry": return "In";
+                case "heavy_infantry": return "Hv";
+                case "cavalry": return "Ca";
+                case "ranged": return "Rg";
+                case "musketeers": return "Mu";
+                case "pike_shot": return "PS";
+                case "artillery": return "Ar";
+                case "horse_archers": return "HA";
+                default: return name.Length > 3 ? name.Substring(0, 3) : name;
+            }
+        }
+
+        static string Short(string name)
+        {
+            switch (name)
+            {
+                case "Heavy infantry": return "Heavy inf.";
+                case "Pike shot": case "Pike and shot": return "Pike+shot";
+                case "Horse archers": return "Horse arch.";
+                case "Musketeers": return "Muskets";
+                default: return name;
+            }
+        }
     }
 }

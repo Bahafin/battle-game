@@ -131,3 +131,7 @@ History runs through the same formula. Within {{scoring.matchBand}} points of it
 - **Losses are scored.** History's losses are the par.
 - **Use the clock.** Breaking the enemy early ends the battle and lifts your tempo score.
 - **Cadet** difficulty: you deal +{{combat.cadetDealtBonusPercent}}% damage and take {{combat.cadetTakenCutPercent}}% less.
+
+## 10. Gunpowder units
+
+Musketeers and pike and shot fire volleys instead of fighting hand to hand: {{units.musketeers.fire.1.ratioPercent}}% of a line infantry blow, answered only by other firearms. Artillery fires {{units.artillery.range}} hexes, hardest at one hex ({{units.artillery.fire.1.ratioPercent}}%) and weakest at three ({{units.artillery.fire.3.ratioPercent}}%), and cannot fire after moving. Horse archers shoot {{units.horse_archers.range}} hexes and can still charge. Water blocks every unit.
