@@ -79,10 +79,7 @@ namespace BattleGame.UnityView
             _labelGroup.SetParent(_body, false);
 
             // Vector unit icon (shield, sword, horseshoe, arrow); the "!" label shows instead while routing.
-            _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Type), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
-            // Gunpowder profiles reuse their class icon until the design lead draws their own; a small letter tells them apart.
-            string glyph = ProfileGlyph(f.Profile);
-            if (glyph != null) MapFx.MakeText(_labelGroup, font, glyph, 0.07f, Color.white, new Vector3(-0.42f, 0.42f, -0.06f));
+            _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Profile), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
             _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
             _label.gameObject.SetActive(false);
             // Pending-order badge, top right of the counter (upright with the labels).
@@ -144,7 +141,6 @@ namespace BattleGame.UnityView
             _labelGroup.rotation = uiRotation;
             ShowState(f.State);
             ShowStrength(f.Strength, f.StartStrength);
-            SetLetter(f.Type);
         }
 
         /// <summary>Shows the badge for a pending order, or hides it when the formation has none.</summary>
@@ -191,7 +187,6 @@ namespace BattleGame.UnityView
             _iconRenderer.enabled = !routing;
         }
 
-        public void SetLetter(UnitType t) => _iconRenderer.sharedMaterial = ArtKit.IconMaterial(t);
 
         /// <summary>Offsets the body from the token's hex without moving the token (lunges and shakes).</summary>
         public void SetBodyOffset(Vector3 offset) => _body.localPosition = new Vector3(offset.x, offset.y, 0);

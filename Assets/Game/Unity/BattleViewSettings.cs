@@ -16,6 +16,23 @@ namespace BattleGame.UnityView
 
         /// <summary>Where the privacy policy lives once it is published (the App Store needs one). While empty, Settings says it is not published yet.</summary>
         const string PrivacyPolicyUrl = "";
+        const string SupportUrl = "";   // placeholder until the owner has a support page or address
+        string _legalNote = "";
+
+        void OpenLegal(bool support)
+        {
+            string url = support ? SupportUrl : PrivacyPolicyUrl;
+            if (string.IsNullOrEmpty(url)) _legalNote = S.T(support ? "legal.support_not_yet" : "settings.the_privacy_policy_is_not");
+            else Application.OpenURL(url);
+        }
+
+        /// <summary>Privacy policy and Support, side by side, for screens that have room for one small row (battle select, Manual).</summary>
+        void DrawLegalLinks(float btnH)
+        {
+            int pick = ButtonRow(btnH * 0.8f, S.T("settings.privacy_policy"), S.T("legal.support"));
+            if (pick == 0) OpenLegal(false); else if (pick == 1) OpenLegal(true);
+            if (!string.IsNullOrEmpty(_legalNote)) GUILayout.Label("<i>" + _legalNote + "</i>", _small);
+        }
 
         void LoadAccessibilityPrefs()
         {
@@ -97,6 +114,8 @@ namespace BattleGame.UnityView
                 if (string.IsNullOrEmpty(PrivacyPolicyUrl)) _settingsNote = S.T("settings.the_privacy_policy_is_not");
                 else Application.OpenURL(PrivacyPolicyUrl);
             }
+            GUILayout.Space(pad / 2);
+            if (GUILayout.Button(S.T("legal.support"), _button, Opt.H(btnH))) { OpenLegal(true); _settingsNote = _legalNote; }
             if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
             EndTouchScroll("settings");
             GUILayout.Space(pad / 2);
