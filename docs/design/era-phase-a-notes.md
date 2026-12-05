@@ -131,7 +131,7 @@ The targets were turtle ≤ 15 %, counter ≤ 35 % and greedy 35-65 %, for both 
 
 ## 5. Tests
 
-- **Count:** 114 tests in `dotnet test` (82 before this work).
+- **Count:** 141 tests in `dotnet test` after rebasing on main (109 on main before this work; 32 new).
 - **E1 golden:** 1 test covering 576 runs.
 - **E2-E5, E7, E8, E11, E13:** `EraRulesTests`, 25 tests. They cover:
   - profiles;
