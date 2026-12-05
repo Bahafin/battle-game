@@ -22,7 +22,18 @@
       "cutsDownRoutersPercent": 0,
       "specialRules": [
         "Charge adds +20% after moving at least one hex."
-      ]
+      ],
+      "profileId": "infantry",
+      "classId": "infantry",
+      "className": "Infantry",
+      "mounted": false,
+      "spear": false,
+      "firearm": false,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [],
+      "fire": {}
     },
     "heavy_infantry": {
       "name": "Heavy infantry",
@@ -42,7 +53,20 @@
       "specialRules": [
         "Charge adds +10% after moving at least one hex.",
         "Charges into its front get no charge bonus."
-      ]
+      ],
+      "profileId": "heavy",
+      "classId": "heavy_infantry",
+      "className": "Heavy infantry",
+      "mounted": false,
+      "spear": true,
+      "firearm": false,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [
+        "Spear against cavalry charges: a charge into its front gets no charge bonus."
+      ],
+      "fire": {}
     },
     "cavalry": {
       "name": "Cavalry",
@@ -66,7 +90,20 @@
         "Slowed more in forest (6 points a hex, foot pay 4).",
         "Slowed more in marsh (8 points a hex, foot pay 5).",
         "Acts first in every turn."
-      ]
+      ],
+      "profileId": "cavalry",
+      "classId": "cavalry",
+      "className": "Cavalry",
+      "mounted": true,
+      "spear": false,
+      "firearm": false,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [
+        "Mounted: pays more in forest, marsh and rivers, withdraws 2 hexes and cuts down routers."
+      ],
+      "fire": {}
     },
     "ranged": {
       "name": "Ranged",
@@ -86,20 +123,210 @@
       "specialRules": [
         "Shoots up to 2 hexes away; a target it shoots cannot strike back.",
         "Cannot charge. Holding, it fires at the weakest enemy in range."
-      ]
+      ],
+      "profileId": "ranged",
+      "classId": "ranged",
+      "className": "Ranged",
+      "mounted": false,
+      "spear": false,
+      "firearm": false,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [],
+      "fire": {}
+    },
+    "musketeers": {
+      "name": "Musketeers",
+      "movePoints": 4,
+      "openHexesPerTurn": 2,
+      "attack": 10,
+      "defense": 9,
+      "range": 1,
+      "chargeBonusPercent": 15,
+      "initiative": 2,
+      "actsInGroup": 3,
+      "shoots": false,
+      "canCharge": true,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Charge adds +15% after moving at least one hex."
+      ],
+      "profileId": "musketeers",
+      "classId": "infantry",
+      "className": "Infantry",
+      "mounted": false,
+      "spear": false,
+      "firearm": true,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [
+        "Firearm volleys: attacking or holding next to the enemy it fires a volley instead of fighting hand to hand (88% of a line infantry blow; holding it fires at 60% strength). Only firearms and guns return fire.",
+        "A charge into its front from a ready unit meets a volley first, at 50% strength."
+      ],
+      "fire": {
+        "1": {
+          "dealt": 350,
+          "ratioPermille": 875,
+          "ratioPercent": 88
+        }
+      }
+    },
+    "pike_shot": {
+      "name": "Pike shot",
+      "movePoints": 3,
+      "openHexesPerTurn": 1,
+      "attack": 11,
+      "defense": 13,
+      "range": 1,
+      "chargeBonusPercent": 10,
+      "initiative": 3,
+      "actsInGroup": 4,
+      "shoots": false,
+      "canCharge": true,
+      "stopsFrontalCharge": true,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Charge adds +10% after moving at least one hex.",
+        "Charges into its front get no charge bonus."
+      ],
+      "profileId": "pike_shot",
+      "classId": "heavy_infantry",
+      "className": "Heavy infantry",
+      "mounted": false,
+      "spear": true,
+      "firearm": true,
+      "guns": false,
+      "canChargeFromRange": false,
+      "firepowerPercent": 100,
+      "traits": [
+        "Firearm volleys: attacking or holding next to the enemy it fires a volley instead of fighting hand to hand (116% of a line infantry blow; holding it fires at 60% strength). Only firearms and guns return fire.",
+        "A charge into its front from a ready unit meets a volley first, at 50% strength.",
+        "Spear against cavalry charges: a charge into its front gets no charge bonus."
+      ],
+      "fire": {
+        "1": {
+          "dealt": 462,
+          "ratioPermille": 1155,
+          "ratioPercent": 116
+        }
+      }
+    },
+    "artillery": {
+      "name": "Artillery",
+      "movePoints": 2,
+      "openHexesPerTurn": 1,
+      "attack": 10,
+      "defense": 4,
+      "range": 3,
+      "chargeBonusPercent": 0,
+      "initiative": 1,
+      "actsInGroup": 2,
+      "shoots": true,
+      "canCharge": false,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Shoots up to 3 hexes away; a target it shoots cannot strike back.",
+        "Cannot charge. Holding, it fires at the weakest enemy in range."
+      ],
+      "profileId": "artillery",
+      "classId": "ranged",
+      "className": "Ranged",
+      "mounted": false,
+      "spear": false,
+      "firearm": false,
+      "guns": true,
+      "canChargeFromRange": false,
+      "firepowerPercent": 300,
+      "traits": [
+        "A charge into its front from a ready unit meets a volley first, at 50% strength.",
+        "Cannot fire after moving.",
+        "Fires with 300% firepower up to 3 hexes: 150% at 1 hex (canister), 100% at 2, 60% at 3.",
+        "Every hit shakes the target's morale by 3 extra. Answers a frontal melee attack with canister."
+      ],
+      "fire": {
+        "1": {
+          "dealt": 1732,
+          "ratioPermille": 4330,
+          "ratioPercent": 433
+        },
+        "2": {
+          "dealt": 1155,
+          "ratioPermille": 2887,
+          "ratioPercent": 289
+        },
+        "3": {
+          "dealt": 693,
+          "ratioPermille": 1732,
+          "ratioPercent": 173
+        }
+      }
+    },
+    "horse_archers": {
+      "name": "Horse archers",
+      "movePoints": 8,
+      "openHexesPerTurn": 4,
+      "attack": 9,
+      "defense": 7,
+      "range": 2,
+      "chargeBonusPercent": 30,
+      "initiative": 0,
+      "actsInGroup": 1,
+      "shoots": true,
+      "canCharge": true,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 2,
+      "cutsDownRoutersPercent": 10,
+      "specialRules": [
+        "Shoots up to 2 hexes away; a target it shoots cannot strike back.",
+        "Charge adds +30% after moving at least one hex.",
+        "Withdraws 2 hexes instead of 1.",
+        "Cuts down 10% of a routing enemy it touches, every turn.",
+        "Slowed more in forest (6 points a hex, foot pay 4).",
+        "Slowed more in marsh (8 points a hex, foot pay 5).",
+        "Acts first in every turn."
+      ],
+      "profileId": "horse_archers",
+      "classId": "cavalry",
+      "className": "Cavalry",
+      "mounted": true,
+      "spear": false,
+      "firearm": false,
+      "guns": false,
+      "canChargeFromRange": true,
+      "firepowerPercent": 100,
+      "traits": [
+        "Can shoot while charging: it shoots up to 2 hexes away and can still charge home.",
+        "Mounted: pays more in forest, marsh and rivers, withdraws 2 hexes and cuts down routers."
+      ],
+      "fire": {}
     }
   },
   "turnOrder": [
     "cavalry",
+    "horse_archers",
     "ranged",
+    "artillery",
     "infantry",
-    "heavy_infantry"
+    "musketeers",
+    "heavy_infantry",
+    "pike_shot"
   ],
   "turnOrderNames": [
     "cavalry",
+    "horse archers",
     "ranged",
+    "artillery",
     "infantry",
-    "heavy infantry"
+    "musketeers",
+    "heavy infantry",
+    "pike shot"
   ],
   "terrain": {
     "open": {
@@ -109,13 +336,21 @@
         "infantry": 2,
         "heavy_infantry": 2,
         "cavalry": 2,
-        "ranged": 2
+        "ranged": 2,
+        "musketeers": 2,
+        "pike_shot": 2,
+        "artillery": 2,
+        "horse_archers": 2
       },
       "hexesPerTurn": {
         "infantry": 2,
         "heavy_infantry": 1,
         "cavalry": 4,
-        "ranged": 2
+        "ranged": 2,
+        "musketeers": 2,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 4
       },
       "defensePercent": 100,
       "damageTakenPercent": 100,
@@ -129,13 +364,21 @@
         "infantry": 4,
         "heavy_infantry": 4,
         "cavalry": 6,
-        "ranged": 4
+        "ranged": 4,
+        "musketeers": 4,
+        "pike_shot": 4,
+        "artillery": 4,
+        "horse_archers": 6
       },
       "hexesPerTurn": {
         "infantry": 1,
         "heavy_infantry": 1,
         "cavalry": 1,
-        "ranged": 1
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 1
       },
       "defensePercent": 125,
       "damageTakenPercent": 80,
@@ -151,13 +394,21 @@
         "infantry": 3,
         "heavy_infantry": 3,
         "cavalry": 3,
-        "ranged": 3
+        "ranged": 3,
+        "musketeers": 3,
+        "pike_shot": 3,
+        "artillery": 3,
+        "horse_archers": 3
       },
       "hexesPerTurn": {
         "infantry": 1,
         "heavy_infantry": 1,
         "cavalry": 2,
-        "ranged": 1
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 2
       },
       "defensePercent": 130,
       "damageTakenPercent": 76,
@@ -175,13 +426,21 @@
         "infantry": 6,
         "heavy_infantry": 6,
         "cavalry": 6,
-        "ranged": 6
+        "ranged": 6,
+        "musketeers": 6,
+        "pike_shot": 6,
+        "artillery": 6,
+        "horse_archers": 6
       },
       "hexesPerTurn": {
         "infantry": 1,
         "heavy_infantry": 1,
         "cavalry": 1,
-        "ranged": 1
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 1
       },
       "defensePercent": 80,
       "damageTakenPercent": 125,
@@ -199,13 +458,21 @@
         "infantry": 5,
         "heavy_infantry": 5,
         "cavalry": 8,
-        "ranged": 5
+        "ranged": 5,
+        "musketeers": 5,
+        "pike_shot": 5,
+        "artillery": 5,
+        "horse_archers": 8
       },
       "hexesPerTurn": {
         "infantry": 1,
         "heavy_infantry": 1,
         "cavalry": 1,
-        "ranged": 1
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 1
       },
       "defensePercent": 90,
       "damageTakenPercent": 111,
@@ -223,13 +490,21 @@
         "infantry": 1,
         "heavy_infantry": 1,
         "cavalry": 1,
-        "ranged": 1
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 1
       },
       "hexesPerTurn": {
         "infantry": 4,
         "heavy_infantry": 3,
         "cavalry": 8,
-        "ranged": 4
+        "ranged": 4,
+        "musketeers": 4,
+        "pike_shot": 3,
+        "artillery": 2,
+        "horse_archers": 8
       },
       "defensePercent": 100,
       "damageTakenPercent": 100,
@@ -243,13 +518,21 @@
         "infantry": 1000,
         "heavy_infantry": 1000,
         "cavalry": 1000,
-        "ranged": 1000
+        "ranged": 1000,
+        "musketeers": 1000,
+        "pike_shot": 1000,
+        "artillery": 1000,
+        "horse_archers": 1000
       },
       "hexesPerTurn": {
         "infantry": 0,
         "heavy_infantry": 0,
         "cavalry": 0,
-        "ranged": 0
+        "ranged": 0,
+        "musketeers": 0,
+        "pike_shot": 0,
+        "artillery": 0,
+        "horse_archers": 0
       },
       "defensePercent": 100,
       "damageTakenPercent": 100,
@@ -314,8 +597,9 @@
       "worksInContact": true,
       "conditions": [
         "Must move at least one hex first; from a standstill it is a plain attack.",
-        "Shooters cannot charge.",
+        "Shooters cannot charge, except horse archers.",
         "No bonus against the front of heavy infantry.",
+        "No bonus against the front of pike shot.",
         "No hold bonus this turn."
       ]
     },
@@ -333,6 +617,10 @@
         "Heavy infantry: 1 hex.",
         "Cavalry: 2 hexes.",
         "Ranged: 1 hex.",
+        "Musketeers: 1 hex.",
+        "Pike shot: 1 hex.",
+        "Artillery: 1 hex.",
+        "Horse archers: 2 hexes.",
         "No hold bonus this turn."
       ]
     },
@@ -513,6 +801,166 @@
           "ratioPermille": 9000,
           "rating": "strong"
         }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 400,
+        "front": {
+          "dealt": 400,
+          "takenBack": 184,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 600,
+          "takenBack": 88,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 800,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 480,
+          "takenBack": 180,
+          "ratioPermille": 1200,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 720,
+          "takenBack": 85,
+          "ratioPermille": 1800,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 960,
+          "takenBack": 0,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 576,
+        "front": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 364,
+          "takenBack": 133,
+          "ratioPermille": 631,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 485,
+          "takenBack": 0,
+          "ratioPermille": 842,
+          "rating": "even"
+        },
+        "chargeFront": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 437,
+          "takenBack": 131,
+          "ratioPermille": 758,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 582,
+          "takenBack": 0,
+          "ratioPermille": 1010,
+          "rating": "even"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 231,
+        "front": {
+          "dealt": 866,
+          "takenBack": 127,
+          "ratioPermille": 3748,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1299,
+          "takenBack": 56,
+          "ratioPermille": 5623,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1733,
+          "takenBack": 0,
+          "ratioPermille": 7502,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1039,
+          "takenBack": 121,
+          "ratioPermille": 4497,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1559,
+          "takenBack": 52,
+          "ratioPermille": 6748,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 2079,
+          "takenBack": 0,
+          "ratioPermille": 9000,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 528,
+        "front": {
+          "dealt": 500,
+          "takenBack": 237,
+          "ratioPermille": 946,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 750,
+          "takenBack": 112,
+          "ratioPermille": 1420,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1000,
+          "takenBack": 0,
+          "ratioPermille": 1893,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 600,
+          "takenBack": 232,
+          "ratioPermille": 1136,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 900,
+          "takenBack": 108,
+          "ratioPermille": 1704,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2272,
+          "rating": "strong"
+        }
       }
     },
     "heavy_infantry": {
@@ -673,6 +1121,166 @@
           "dealt": 1936,
           "takenBack": 0,
           "ratioPermille": 9928,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 242,
+        "front": {
+          "dealt": 576,
+          "takenBack": 107,
+          "ratioPermille": 2380,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 864,
+          "takenBack": 50,
+          "ratioPermille": 3570,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1152,
+          "takenBack": 0,
+          "ratioPermille": 4760,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 633,
+          "takenBack": 106,
+          "ratioPermille": 2615,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 950,
+          "takenBack": 49,
+          "ratioPermille": 3925,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1267,
+          "takenBack": 0,
+          "ratioPermille": 5235,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 342,
+        "front": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 514,
+          "takenBack": 76,
+          "ratioPermille": 1502,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 685,
+          "takenBack": 0,
+          "ratioPermille": 2002,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 565,
+          "takenBack": 76,
+          "ratioPermille": 1652,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 754,
+          "takenBack": 0,
+          "ratioPermille": 2204,
+          "rating": "strong"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 195,
+        "front": {
+          "dealt": 880,
+          "takenBack": 107,
+          "ratioPermille": 4512,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1320,
+          "takenBack": 47,
+          "ratioPermille": 6769,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1760,
+          "takenBack": 0,
+          "ratioPermille": 9025,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 968,
+          "takenBack": 104,
+          "ratioPermille": 4964,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1452,
+          "takenBack": 46,
+          "ratioPermille": 7446,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1936,
+          "takenBack": 0,
+          "ratioPermille": 9928,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 239,
+        "front": {
+          "dealt": 840,
+          "takenBack": 99,
+          "ratioPermille": 3514,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1260,
+          "takenBack": 44,
+          "ratioPermille": 5271,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1680,
+          "takenBack": 0,
+          "ratioPermille": 7029,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 924,
+          "takenBack": 97,
+          "ratioPermille": 3866,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1386,
+          "takenBack": 43,
+          "ratioPermille": 5799,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1848,
+          "takenBack": 0,
+          "ratioPermille": 7732,
           "rating": "strong"
         }
       }
@@ -837,6 +1445,166 @@
           "ratioPermille": 16271,
           "rating": "strong"
         }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 500,
+        "front": {
+          "dealt": 528,
+          "takenBack": 223,
+          "ratioPermille": 1056,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 792,
+          "takenBack": 105,
+          "ratioPermille": 1584,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1056,
+          "takenBack": 0,
+          "ratioPermille": 2112,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 844,
+          "takenBack": 207,
+          "ratioPermille": 1688,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1267,
+          "takenBack": 93,
+          "ratioPermille": 2534,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1689,
+          "takenBack": 0,
+          "ratioPermille": 3378,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 840,
+        "front": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 359,
+          "takenBack": 194,
+          "ratioPermille": 427,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 479,
+          "takenBack": 0,
+          "ratioPermille": 570,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 575,
+          "takenBack": 185,
+          "ratioPermille": 684,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 767,
+          "takenBack": 0,
+          "ratioPermille": 913,
+          "rating": "even"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 236,
+        "front": {
+          "dealt": 1200,
+          "takenBack": 119,
+          "ratioPermille": 5084,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1800,
+          "takenBack": 50,
+          "ratioPermille": 7627,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 2400,
+          "takenBack": 0,
+          "ratioPermille": 10169,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1920,
+          "takenBack": 97,
+          "ratioPermille": 8135,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 2880,
+          "takenBack": 33,
+          "ratioPermille": 12203,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 3840,
+          "takenBack": 0,
+          "ratioPermille": 16271,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 600,
+        "front": {
+          "dealt": 600,
+          "takenBack": 264,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 900,
+          "takenBack": 123,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 960,
+          "takenBack": 242,
+          "ratioPermille": 1600,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1440,
+          "takenBack": 106,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1920,
+          "takenBack": 0,
+          "ratioPermille": 3200,
+          "rating": "strong"
+        }
       }
     },
     "ranged": {
@@ -997,6 +1765,1454 @@
           "dealt": 700,
           "takenBack": 0,
           "ratioPermille": 2000,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": true,
+        "mirror": 866,
+        "front": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        }
+      },
+      "pike_shot": {
+        "ranged": true,
+        "mirror": 880,
+        "front": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        }
+      },
+      "artillery": {
+        "ranged": true,
+        "mirror": 350,
+        "front": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": true,
+        "mirror": 1200,
+        "front": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        }
+      }
+    },
+    "musketeers": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 400,
+        "front": {
+          "dealt": 400,
+          "takenBack": 184,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 600,
+          "takenBack": 88,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 800,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 480,
+          "takenBack": 180,
+          "ratioPermille": 1200,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 720,
+          "takenBack": 85,
+          "ratioPermille": 1800,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 960,
+          "takenBack": 0,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 576,
+        "front": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 364,
+          "takenBack": 133,
+          "ratioPermille": 631,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 485,
+          "takenBack": 0,
+          "ratioPermille": 842,
+          "rating": "even"
+        },
+        "chargeFront": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 437,
+          "takenBack": 131,
+          "ratioPermille": 758,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 582,
+          "takenBack": 0,
+          "ratioPermille": 1010,
+          "rating": "even"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 528,
+        "front": {
+          "dealt": 500,
+          "takenBack": 237,
+          "ratioPermille": 946,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 750,
+          "takenBack": 112,
+          "ratioPermille": 1420,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1000,
+          "takenBack": 0,
+          "ratioPermille": 1893,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 600,
+          "takenBack": 232,
+          "ratioPermille": 1136,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 900,
+          "takenBack": 108,
+          "ratioPermille": 1704,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2272,
+          "rating": "strong"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 231,
+        "front": {
+          "dealt": 866,
+          "takenBack": 127,
+          "ratioPermille": 3748,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1299,
+          "takenBack": 56,
+          "ratioPermille": 5623,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1733,
+          "takenBack": 0,
+          "ratioPermille": 7502,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1039,
+          "takenBack": 121,
+          "ratioPermille": 4497,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1559,
+          "takenBack": 52,
+          "ratioPermille": 6748,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 2079,
+          "takenBack": 0,
+          "ratioPermille": 9000,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 400,
+        "front": {
+          "dealt": 400,
+          "takenBack": 184,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 600,
+          "takenBack": 88,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 800,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 480,
+          "takenBack": 180,
+          "ratioPermille": 1200,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 720,
+          "takenBack": 85,
+          "ratioPermille": 1800,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 960,
+          "takenBack": 0,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 576,
+        "front": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 364,
+          "takenBack": 133,
+          "ratioPermille": 631,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 485,
+          "takenBack": 0,
+          "ratioPermille": 842,
+          "rating": "even"
+        },
+        "chargeFront": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 437,
+          "takenBack": 131,
+          "ratioPermille": 758,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 582,
+          "takenBack": 0,
+          "ratioPermille": 1010,
+          "rating": "even"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 231,
+        "front": {
+          "dealt": 866,
+          "takenBack": 127,
+          "ratioPermille": 3748,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1299,
+          "takenBack": 56,
+          "ratioPermille": 5623,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1733,
+          "takenBack": 0,
+          "ratioPermille": 7502,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1039,
+          "takenBack": 121,
+          "ratioPermille": 4497,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1559,
+          "takenBack": 52,
+          "ratioPermille": 6748,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 2079,
+          "takenBack": 0,
+          "ratioPermille": 9000,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 528,
+        "front": {
+          "dealt": 500,
+          "takenBack": 237,
+          "ratioPermille": 946,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 750,
+          "takenBack": 112,
+          "ratioPermille": 1420,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1000,
+          "takenBack": 0,
+          "ratioPermille": 1893,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 600,
+          "takenBack": 232,
+          "ratioPermille": 1136,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 900,
+          "takenBack": 108,
+          "ratioPermille": 1704,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2272,
+          "rating": "strong"
+        }
+      }
+    },
+    "pike_shot": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 242,
+        "front": {
+          "dealt": 576,
+          "takenBack": 107,
+          "ratioPermille": 2380,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 864,
+          "takenBack": 50,
+          "ratioPermille": 3570,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1152,
+          "takenBack": 0,
+          "ratioPermille": 4760,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 633,
+          "takenBack": 106,
+          "ratioPermille": 2615,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 950,
+          "takenBack": 49,
+          "ratioPermille": 3925,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1267,
+          "takenBack": 0,
+          "ratioPermille": 5235,
+          "rating": "strong"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 342,
+        "front": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 514,
+          "takenBack": 76,
+          "ratioPermille": 1502,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 685,
+          "takenBack": 0,
+          "ratioPermille": 2002,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 565,
+          "takenBack": 76,
+          "ratioPermille": 1652,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 754,
+          "takenBack": 0,
+          "ratioPermille": 2204,
+          "rating": "strong"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 239,
+        "front": {
+          "dealt": 840,
+          "takenBack": 99,
+          "ratioPermille": 3514,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1260,
+          "takenBack": 44,
+          "ratioPermille": 5271,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1680,
+          "takenBack": 0,
+          "ratioPermille": 7029,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 924,
+          "takenBack": 97,
+          "ratioPermille": 3866,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1386,
+          "takenBack": 43,
+          "ratioPermille": 5799,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1848,
+          "takenBack": 0,
+          "ratioPermille": 7732,
+          "rating": "strong"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 195,
+        "front": {
+          "dealt": 880,
+          "takenBack": 107,
+          "ratioPermille": 4512,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1320,
+          "takenBack": 47,
+          "ratioPermille": 6769,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1760,
+          "takenBack": 0,
+          "ratioPermille": 9025,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 968,
+          "takenBack": 104,
+          "ratioPermille": 4964,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1452,
+          "takenBack": 46,
+          "ratioPermille": 7446,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1936,
+          "takenBack": 0,
+          "ratioPermille": 9928,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 242,
+        "front": {
+          "dealt": 576,
+          "takenBack": 107,
+          "ratioPermille": 2380,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 864,
+          "takenBack": 50,
+          "ratioPermille": 3570,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1152,
+          "takenBack": 0,
+          "ratioPermille": 4760,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 633,
+          "takenBack": 106,
+          "ratioPermille": 2615,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 950,
+          "takenBack": 49,
+          "ratioPermille": 3925,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1267,
+          "takenBack": 0,
+          "ratioPermille": 5235,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 342,
+        "front": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 514,
+          "takenBack": 76,
+          "ratioPermille": 1502,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 685,
+          "takenBack": 0,
+          "ratioPermille": 2002,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 565,
+          "takenBack": 76,
+          "ratioPermille": 1652,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 754,
+          "takenBack": 0,
+          "ratioPermille": 2204,
+          "rating": "strong"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 195,
+        "front": {
+          "dealt": 880,
+          "takenBack": 107,
+          "ratioPermille": 4512,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1320,
+          "takenBack": 47,
+          "ratioPermille": 6769,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1760,
+          "takenBack": 0,
+          "ratioPermille": 9025,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 968,
+          "takenBack": 104,
+          "ratioPermille": 4964,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1452,
+          "takenBack": 46,
+          "ratioPermille": 7446,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1936,
+          "takenBack": 0,
+          "ratioPermille": 9928,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 239,
+        "front": {
+          "dealt": 840,
+          "takenBack": 99,
+          "ratioPermille": 3514,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1260,
+          "takenBack": 44,
+          "ratioPermille": 5271,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1680,
+          "takenBack": 0,
+          "ratioPermille": 7029,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 924,
+          "takenBack": 97,
+          "ratioPermille": 3866,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1386,
+          "takenBack": 43,
+          "ratioPermille": 5799,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1848,
+          "takenBack": 0,
+          "ratioPermille": 7732,
+          "rating": "strong"
+        }
+      }
+    },
+    "artillery": {
+      "infantry": {
+        "ranged": true,
+        "mirror": 866,
+        "front": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": true,
+        "mirror": 880,
+        "front": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        }
+      },
+      "cavalry": {
+        "ranged": true,
+        "mirror": 1200,
+        "front": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        }
+      },
+      "ranged": {
+        "ranged": true,
+        "mirror": 350,
+        "front": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": true,
+        "mirror": 866,
+        "front": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        }
+      },
+      "pike_shot": {
+        "ranged": true,
+        "mirror": 880,
+        "front": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        }
+      },
+      "artillery": {
+        "ranged": true,
+        "mirror": 350,
+        "front": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": true,
+        "mirror": 1200,
+        "front": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        }
+      }
+    },
+    "horse_archers": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 500,
+        "front": {
+          "dealt": 528,
+          "takenBack": 223,
+          "ratioPermille": 1056,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 792,
+          "takenBack": 105,
+          "ratioPermille": 1584,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1056,
+          "takenBack": 0,
+          "ratioPermille": 2112,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 844,
+          "takenBack": 207,
+          "ratioPermille": 1688,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1267,
+          "takenBack": 93,
+          "ratioPermille": 2534,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1689,
+          "takenBack": 0,
+          "ratioPermille": 3378,
+          "rating": "strong"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 840,
+        "front": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 359,
+          "takenBack": 194,
+          "ratioPermille": 427,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 479,
+          "takenBack": 0,
+          "ratioPermille": 570,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 575,
+          "takenBack": 185,
+          "ratioPermille": 684,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 767,
+          "takenBack": 0,
+          "ratioPermille": 913,
+          "rating": "even"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 600,
+        "front": {
+          "dealt": 600,
+          "takenBack": 264,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 900,
+          "takenBack": 123,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 960,
+          "takenBack": 242,
+          "ratioPermille": 1600,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1440,
+          "takenBack": 106,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1920,
+          "takenBack": 0,
+          "ratioPermille": 3200,
+          "rating": "strong"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 236,
+        "front": {
+          "dealt": 1200,
+          "takenBack": 119,
+          "ratioPermille": 5084,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1800,
+          "takenBack": 50,
+          "ratioPermille": 7627,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 2400,
+          "takenBack": 0,
+          "ratioPermille": 10169,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1920,
+          "takenBack": 97,
+          "ratioPermille": 8135,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 2880,
+          "takenBack": 33,
+          "ratioPermille": 12203,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 3840,
+          "takenBack": 0,
+          "ratioPermille": 16271,
+          "rating": "strong"
+        }
+      },
+      "musketeers": {
+        "ranged": false,
+        "mirror": 500,
+        "front": {
+          "dealt": 528,
+          "takenBack": 223,
+          "ratioPermille": 1056,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 792,
+          "takenBack": 105,
+          "ratioPermille": 1584,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1056,
+          "takenBack": 0,
+          "ratioPermille": 2112,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 844,
+          "takenBack": 207,
+          "ratioPermille": 1688,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1267,
+          "takenBack": 93,
+          "ratioPermille": 2534,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1689,
+          "takenBack": 0,
+          "ratioPermille": 3378,
+          "rating": "strong"
+        }
+      },
+      "pike_shot": {
+        "ranged": false,
+        "mirror": 840,
+        "front": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 359,
+          "takenBack": 194,
+          "ratioPermille": 427,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 479,
+          "takenBack": 0,
+          "ratioPermille": 570,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 575,
+          "takenBack": 185,
+          "ratioPermille": 684,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 767,
+          "takenBack": 0,
+          "ratioPermille": 913,
+          "rating": "even"
+        }
+      },
+      "artillery": {
+        "ranged": false,
+        "mirror": 236,
+        "front": {
+          "dealt": 1200,
+          "takenBack": 119,
+          "ratioPermille": 5084,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1800,
+          "takenBack": 50,
+          "ratioPermille": 7627,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 2400,
+          "takenBack": 0,
+          "ratioPermille": 10169,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1920,
+          "takenBack": 97,
+          "ratioPermille": 8135,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 2880,
+          "takenBack": 33,
+          "ratioPermille": 12203,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 3840,
+          "takenBack": 0,
+          "ratioPermille": 16271,
+          "rating": "strong"
+        }
+      },
+      "horse_archers": {
+        "ranged": false,
+        "mirror": 600,
+        "front": {
+          "dealt": 600,
+          "takenBack": 264,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 900,
+          "takenBack": 123,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 960,
+          "takenBack": 242,
+          "ratioPermille": 1600,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1440,
+          "takenBack": 106,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1920,
+          "takenBack": 0,
+          "ratioPermille": 3200,
           "rating": "strong"
         }
       }

@@ -10,10 +10,37 @@ using BattleGame.Core.Sim;
 
 namespace BattleGame.Core.Rules
 {
-    /// <summary>One unit type, as the manual shows it.</summary>
+    /// <summary>One fire strike of a gunpowder profile at one distance, against line infantry on open ground.</summary>
+    public sealed class FireRangeInfo
+    {
+        public int Distance;
+        /// <summary>Men removed from a full-strength line infantry formation in one strike (no luck).</summary>
+        public int Dealt;
+        /// <summary>Dealt divided by what line infantry deals hand to hand head-on, per mille.</summary>
+        public int RatioPermille;
+        public int RatioPercent => (RatioPermille + 5) / 10;
+    }
+
+    /// <summary>
+    /// One unit profile, as the manual shows it. The four ancient profiles keep the ids the manual always used
+    /// (infantry, heavy_infantry, cavalry, ranged); the others use their profile id (musketeers, pike_shot, ...).
+    /// </summary>
     public sealed class UnitTypeInfo
     {
+        /// <summary>The counter class (the matchup matrix is indexed by it).</summary>
         public UnitType Type;
+        public UnitProfile Profile;
+        /// <summary>The profile's own id as battle files name it (heavy, musketeers).</summary>
+        public string ProfileId;
+        /// <summary>The counter class's id (heavy_infantry): the key into <c>matchups</c>.</summary>
+        public string ClassId;
+        public string ClassName;
+        public bool Mounted, Spear, Firearm, Guns, CanChargeFromRange;
+        public int FirepowerPercent;
+        /// <summary>The traits in plain words.</summary>
+        public readonly List<string> Traits = new List<string>();
+        /// <summary>For firearms and guns: one entry per distance the unit can strike from (empty for everyone else).</summary>
+        public readonly List<FireRangeInfo> Fire = new List<FireRangeInfo>();
         public string Id;
         public string Name;
         public int MovePoints;
@@ -215,11 +242,14 @@ namespace BattleGame.Core.Rules
             return def;
         }
 
-        static void Put(BattleDefinition def, string id, int side, UnitType type, int col, int row, int facing)
+        static void Put(BattleDefinition def, string id, int side, UnitType type, int col, int row, int facing) =>
+            Put(def, id, side, UnitRules.ClassProfile(type), col, row, facing);
+
+        static void Put(BattleDefinition def, string id, int side, UnitProfile profile, int col, int row, int facing)
         {
             def.Units.Add(new UnitDefinition
             {
-                Id = id, Name = id, Side = side, Type = type, Position = Hex.FromOffset(col, row), Facing = facing,
+                Id = id, Name = id, Side = side, Type = profile.Class, Profile = profile, Position = Hex.FromOffset(col, row), Facing = facing,
                 Strength = SampleStrength, Morale = SampleMorale,
             });
         }
@@ -233,6 +263,11 @@ namespace BattleGame.Core.Rules
         /// from 2 hexes, everyone else fights hand to hand), from the given position.
         /// </summary>
         public static int Strike(UnitType attacker, UnitType defender, AttackPosition pos, bool charge,
+            Terrain attackerOn = Terrain.Open, Terrain defenderOn = Terrain.Open, int extraPercent = 100) =>
+            Strike(UnitRules.ClassProfile(attacker), UnitRules.ClassProfile(defender), pos, charge, attackerOn, defenderOn, extraPercent);
+
+        /// <summary>The same for profiles: a firearm unit volleys (it is fire) unless it charges.</summary>
+        public static int Strike(UnitProfile attacker, UnitProfile defender, AttackPosition pos, bool charge,
             Terrain attackerOn = Terrain.Open, Terrain defenderOn = Terrain.Open, int extraPercent = 100)
         {
             var def = Field(3, 3);
@@ -244,7 +279,19 @@ namespace BattleGame.Core.Rules
             var a = s.Find("a");
             var d = s.Find("d");
             bool ranged = Tactics.IsRanged(a);
-            return Combat.ComputeLosses(s, a, a.Position, d, pos, ranged, charge && !ranged, extraPercent, 100);
+            bool fire = ranged || Combat.IsFire(a, 1, charge);
+            return Combat.ComputeLosses(s, a, a.Position, d, pos, fire, charge && !ranged, extraPercent, 100);
+        }
+
+        /// <summary>Losses of one fire strike at <paramref name="distance"/> against line infantry on open ground (no luck).</summary>
+        public static int FireStrike(UnitProfile attacker, int distance)
+        {
+            var def = Field(3, 3);
+            Put(def, "a", 0, attacker, 1, 2, HexDir.N);
+            Put(def, "d", 1, UnitRules.InfantryProfile, 1, 1, HexDir.S);
+            var s = State(def);
+            var a = s.Find("a");
+            return Combat.ComputeLosses(s, a, a.Position, s.Find("d"), distance, AttackPosition.Front, true, false, 100, 100);
         }
 
         /// <summary>What the defender strikes back after losing <paramref name="defenderLosses"/> men (0 from the rear or at range).</summary>
@@ -264,7 +311,7 @@ namespace BattleGame.Core.Rules
             return Combat.ComputeLosses(s, d, d.Position, a, AttackPosition.Front, false, false, pct, 100);
         }
 
-        static int HexesPerTurn(UnitType type, Terrain t)
+        static int HexesPerTurn(UnitProfile type, Terrain t)
         {
             var def = Field(21, 21, t);
             Put(def, "u", 0, type, 10, 10, HexDir.N);
@@ -276,7 +323,7 @@ namespace BattleGame.Core.Rules
 
         static TurnReport RunTurn(BattleState s, params Order[] orders) => TurnResolver.Resolve(s, orders);
 
-        static int WithdrawHexes(UnitType type)
+        static int WithdrawHexes(UnitProfile type)
         {
             var def = Field(9, 9);
             Put(def, "u", 0, type, 4, 4, HexDir.N);
@@ -288,7 +335,7 @@ namespace BattleGame.Core.Rules
             return start.DistanceTo(u.Position);
         }
 
-        static int CutDownPermille(UnitType type)
+        static int CutDownPermille(UnitProfile type)
         {
             var def = Field(9, 9);
             Put(def, "r", 0, UnitType.Infantry, 4, 4, HexDir.N);
@@ -305,40 +352,52 @@ namespace BattleGame.Core.Rules
 
         // ---------------- tables ----------------
 
+        /// <summary>One entry per unit profile: the four ancient ones first (in class order), then the gunpowder ones.</summary>
         public static List<UnitTypeInfo> Units()
         {
             if (_units != null) return _units;
             var list = new List<UnitTypeInfo>();
             var initiatives = new SortedSet<int>();
-            foreach (var t in UnitTypes) initiatives.Add(UnitRules.Stats(t).Initiative);
+            foreach (var p in UnitRules.AllProfiles) initiatives.Add(p.Stats.Initiative);
             var order = new List<int>(initiatives);
-            var mounted = new List<string>();
-            foreach (var t in UnitTypes)
+            int infantryMelee = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false);
+            foreach (var p in UnitRules.AllProfiles)
             {
-                var st = UnitRules.Stats(t);
+                var st = p.Stats;
                 var def = Field(3, 3);
-                Put(def, "u", 0, t, 1, 1, HexDir.N);
+                Put(def, "u", 0, p, 1, 1, HexDir.N);
                 var f = State(def).Find("u");
                 var info = new UnitTypeInfo
                 {
-                    Type = t, Id = IdOf(t), Name = NameOf(t.ToString()),
-                    MovePoints = st.MovePoints, OpenHexesPerTurn = HexesPerTurn(t, Terrain.Open),
+                    Type = p.Class, Profile = p, ProfileId = p.Id, ClassId = IdOf(p.Class), ClassName = NameOf(p.Class.ToString()),
+                    // The ancient profiles keep the ids the manual always used; the others use the profile id.
+                    Id = p.IsAncient ? IdOf(p.Class) : p.Id,
+                    Name = p.IsAncient ? NameOf(p.Class.ToString()) : NameOf(p.Id),
+                    Mounted = p.Mounted, Spear = p.Spear, Firearm = p.Firearm, Guns = p.Guns, CanChargeFromRange = p.CanChargeFromRange,
+                    FirepowerPercent = p.FirepowerPercent,
+                    MovePoints = st.MovePoints, OpenHexesPerTurn = HexesPerTurn(p, Terrain.Open),
                     Attack = st.Attack, Defense = st.Defense, Range = st.Range, ChargeBonusPercent = st.ChargeBonus,
                     Initiative = st.Initiative, ActsInGroup = order.IndexOf(st.Initiative) + 1,
                     Shoots = Tactics.IsRanged(f),
-                    WithdrawHexes = WithdrawHexes(t),
-                    CutsDownRoutersPermille = CutDownPermille(t),
+                    WithdrawHexes = WithdrawHexes(p),
+                    CutsDownRoutersPermille = CutDownPermille(p),
                 };
-                info.CanCharge = !info.Shoots && st.ChargeBonus > 0;
+                info.CanCharge = Tactics.CanCharge(f) && st.ChargeBonus > 0;
                 // A charging line infantry unit gains nothing against this type's front: the spear rule.
-                info.StopsFrontalCharge = Strike(UnitType.Infantry, t, AttackPosition.Front, true) == Strike(UnitType.Infantry, t, AttackPosition.Front, false)
+                info.StopsFrontalCharge = Strike(UnitRules.InfantryProfile, p, AttackPosition.Front, true) == Strike(UnitRules.InfantryProfile, p, AttackPosition.Front, false)
                                           && UnitRules.Stats(UnitType.Infantry).ChargeBonus > 0;
+                if (p.Firearm || p.Guns)
+                    for (int dist = 1; dist <= st.Range; dist++)
+                    {
+                        int dealt = FireStrike(p, dist);
+                        info.Fire.Add(new FireRangeInfo { Distance = dist, Dealt = dealt, RatioPermille = (int)((long)dealt * 1000 / Math.Max(1, infantryMelee)) });
+                    }
                 list.Add(info);
             }
             foreach (var u in list)
             {
                 if (u.Shoots) u.SpecialRules.Add("Shoots up to " + u.Range + " hexes away; a target it shoots cannot strike back.");
-                if (u.Shoots) u.SpecialRules.Add("Cannot charge. Holding, it fires at the weakest enemy in range.");
+                if (u.Shoots && !u.CanCharge) u.SpecialRules.Add("Cannot charge. Holding, it fires at the weakest enemy in range.");
                 if (u.CanCharge) u.SpecialRules.Add("Charge adds +" + u.ChargeBonusPercent + "% after moving at least one hex.");
                 if (u.StopsFrontalCharge) u.SpecialRules.Add("Charges into its front get no charge bonus.");
                 if (u.WithdrawHexes > 1) u.SpecialRules.Add("Withdraws " + u.WithdrawHexes + " hexes instead of 1.");
@@ -346,13 +405,42 @@ namespace BattleGame.Core.Rules
                     u.SpecialRules.Add("Cuts down " + u.CutsDownRoutersPermille / 10 + "% of a routing enemy it touches, every turn.");
                 foreach (var t in TerrainTypes)
                 {
-                    int foot = TerrainRules.MoveCost(t, UnitType.Infantry), mine = TerrainRules.MoveCost(t, u.Type);
+                    int foot = TerrainRules.MoveCost(t, UnitType.Infantry), mine = TerrainRules.MoveCost(t, u.Profile);
                     if (mine > foot) u.SpecialRules.Add("Slowed more in " + IdOf(t) + " (" + mine + " points a hex, foot pay " + foot + ").");
                 }
                 if (u.ActsInGroup == 1) u.SpecialRules.Add("Acts first in every turn.");
+
+                // Traits in plain words, every figure from the Combat constants and the profile.
+                if (u.Firearm)
+                    u.Traits.Add("Firearm volleys: attacking or holding next to the enemy it fires a volley instead of fighting hand to hand ("
+                                 + u.Fire[0].RatioPercent + "% of a line infantry blow; holding it fires at " + Combat.HoldFirePercent
+                                 + "% strength). Only firearms and guns return fire.");
+                if (u.Firearm || u.Guns)
+                    u.Traits.Add("A charge into its front from a ready unit meets a volley first, at " + Combat.ClosingVolleyPercent + "% strength.");
+                if (u.Guns)
+                {
+                    u.Traits.Add("Cannot fire after moving.");
+                    u.Traits.Add("Fires with " + u.FirepowerPercent + "% firepower up to " + u.Range + " hexes: "
+                                 + Combat.GunRangePercent(1) + "% at 1 hex (canister), " + Combat.GunRangePercent(2) + "% at 2, "
+                                 + Combat.GunRangePercent(3) + "% at 3.");
+                    u.Traits.Add("Every hit shakes the target's morale by " + Combat.GunMoraleHit + " extra. Answers a frontal melee attack with canister.");
+                }
+                if (u.Spear) u.Traits.Add("Spear against cavalry charges: a charge into its front gets no charge bonus.");
+                if (u.CanChargeFromRange) u.Traits.Add("Can shoot while charging: it shoots up to " + u.Range + " hexes away and can still charge home.");
+                if (u.Mounted) u.Traits.Add("Mounted: pays more in forest, marsh and rivers, withdraws " + u.WithdrawHexes + " hexes and cuts down routers.");
             }
             return _units = list;
         }
+
+        /// <summary>The unit entry of a profile.</summary>
+        public static UnitTypeInfo UnitOf(UnitProfile p)
+        {
+            foreach (var u in Units()) if (u.Profile == p) return u;
+            return null;
+        }
+
+        /// <summary>The ancient entry of a counter class.</summary>
+        static UnitTypeInfo ClassUnit(UnitType t) => UnitOf(UnitRules.ClassProfile(t));
 
         public static List<TerrainInfo> Terrains()
         {
@@ -369,10 +457,10 @@ namespace BattleGame.Core.Rules
                     DamageTakenPercent = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, Terrain.Open, t) * 100 / openTaken,
                     MeleeFromHerePercent = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, t, Terrain.Open) * 100 / openTaken,
                 };
-                foreach (var u in UnitTypes)
+                foreach (var u in Units())
                 {
-                    info.MoveCost[IdOf(u)] = TerrainRules.MoveCost(t, u);
-                    info.HexesPerTurn[IdOf(u)] = HexesPerTurn(u, t);
+                    info.MoveCost[u.Id] = TerrainRules.MoveCost(t, u.Profile);
+                    info.HexesPerTurn[u.Id] = HexesPerTurn(u.Profile, t);
                 }
                 int shotTaken = Strike(UnitType.Ranged, UnitType.Infantry, AttackPosition.Front, false, Terrain.Open, t) * 100 / openShot;
                 int shotFrom = Strike(UnitType.Ranged, UnitType.Infantry, AttackPosition.Front, false, t, Terrain.Open) * 100 / openShot;
@@ -597,7 +685,7 @@ namespace BattleGame.Core.Rules
                     var m = new MatchupInfo
                     {
                         Attacker = a, Defender = d, Mirror = mirror,
-                        Ranged = Units()[Array.IndexOf(UnitTypes, a)].Shoots,
+                        Ranged = ClassUnit(a).Shoots,
                         Front = Cell(a, d, AttackPosition.Front, false, mirror),
                         Flank = Cell(a, d, AttackPosition.Flank, false, mirror),
                         Rear = Cell(a, d, AttackPosition.Rear, false, mirror),
@@ -672,7 +760,12 @@ namespace BattleGame.Core.Rules
                         o.Summary = "Attack with a bonus for the run-up (" + charger + ": +" + bestCharge + "%).";
                         o.WhenToUse = "Smashing into an enemy one or more hexes away, best into a flank or the rear.";
                         if (c.ChargeNeedsMove) o.Conditions.Add("Must move at least one hex first; from a standstill it is a plain attack.");
-                        o.Conditions.Add("Shooters cannot charge.");
+                        {
+                            string exceptions = "";
+                            foreach (var u in units)
+                                if (u.Shoots && u.CanCharge) exceptions += (exceptions.Length > 0 ? ", " : "") + u.Name.ToLowerInvariant();
+                            o.Conditions.Add(exceptions.Length > 0 ? "Shooters cannot charge, except " + exceptions + "." : "Shooters cannot charge.");
+                        }
                         foreach (var u in units)
                             if (u.StopsFrontalCharge) o.Conditions.Add("No bonus against the front of " + u.Name.ToLowerInvariant() + ".");
                         o.Conditions.Add("No hold bonus this turn.");
@@ -776,6 +869,11 @@ namespace BattleGame.Core.Rules
                     { "shoots", u.Shoots }, { "canCharge", u.CanCharge }, { "stopsFrontalCharge", u.StopsFrontalCharge },
                     { "withdrawHexes", u.WithdrawHexes }, { "cutsDownRoutersPercent", u.CutsDownRoutersPermille / 10 },
                     { "specialRules", new List<object>(u.SpecialRules) },
+                    { "profileId", u.ProfileId }, { "classId", u.ClassId }, { "className", u.ClassName },
+                    { "mounted", u.Mounted }, { "spear", u.Spear }, { "firearm", u.Firearm }, { "guns", u.Guns },
+                    { "canChargeFromRange", u.CanChargeFromRange }, { "firepowerPercent", u.FirepowerPercent },
+                    { "traits", new List<object>(u.Traits) },
+                    { "fire", FireTable(u) },
                 };
                 if (!byGroup.ContainsKey(u.ActsInGroup)) byGroup[u.ActsInGroup] = new List<object>();
                 byGroup[u.ActsInGroup].Add(u.Id);
@@ -818,17 +916,21 @@ namespace BattleGame.Core.Rules
             }
             root["orders"] = orders;
 
+            // Combat is indexed by counter class, so a profile's row and column are its class's (a musketeers row equals the
+            // infantry row). Every unit id is a key so a table built from Units() resolves; the fire summaries live on the units.
             var matchups = new Dictionary<string, object>();
-            foreach (var m in Matchups())
-            {
-                if (!matchups.TryGetValue(IdOf(m.Attacker), out var row)) matchups[IdOf(m.Attacker)] = row = new Dictionary<string, object>();
-                ((Dictionary<string, object>)row)[IdOf(m.Defender)] = new Dictionary<string, object>
+            foreach (var ua in Units())
+                foreach (var ud in Units())
                 {
-                    { "ranged", m.Ranged }, { "mirror", m.Mirror },
-                    { "front", CellTable(m.Front) }, { "flank", CellTable(m.Flank) }, { "rear", CellTable(m.Rear) }, { "chargeFront", CellTable(m.ChargeFront) },
-                    { "chargeFlank", CellTable(m.ChargeFlank) }, { "chargeRear", CellTable(m.ChargeRear) },
-                };
-            }
+                    var m = Matchup(ua.Type, ud.Type);
+                    if (!matchups.TryGetValue(ua.Id, out var row)) matchups[ua.Id] = row = new Dictionary<string, object>();
+                    ((Dictionary<string, object>)row)[ud.Id] = new Dictionary<string, object>
+                    {
+                        { "ranged", m.Ranged }, { "mirror", m.Mirror },
+                        { "front", CellTable(m.Front) }, { "flank", CellTable(m.Flank) }, { "rear", CellTable(m.Rear) }, { "chargeFront", CellTable(m.ChargeFront) },
+                        { "chargeFlank", CellTable(m.ChargeFlank) }, { "chargeRear", CellTable(m.ChargeRear) },
+                    };
+                }
             root["matchups"] = matchups;
 
             var c = CombatRules();
@@ -876,6 +978,18 @@ namespace BattleGame.Core.Rules
                 { "verdicts", new List<object>(sc.Verdicts) },
             };
             return _table = root;
+        }
+
+        /// <summary>units.musketeers.fire.1.dealt: the fire summary by distance (empty for units that do not fire).</summary>
+        static Dictionary<string, object> FireTable(UnitTypeInfo u)
+        {
+            var t = new Dictionary<string, object>();
+            foreach (var f in u.Fire)
+                t[f.Distance.ToString()] = new Dictionary<string, object>
+                {
+                    { "dealt", f.Dealt }, { "ratioPermille", f.RatioPermille }, { "ratioPercent", f.RatioPercent },
+                };
+            return t;
         }
 
         static Dictionary<string, object> CellTable(MatchupCell c) => new Dictionary<string, object>
