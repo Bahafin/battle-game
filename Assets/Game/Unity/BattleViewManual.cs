@@ -53,6 +53,7 @@ namespace BattleGame.UnityView
                     if (GUILayout.Button((i + 1) + ".  " + ManualContent.Title(i), _button, Opt.H(btnH))) ManualGoto(i);
                     GUILayout.Space(pad / 2);
                 }
+                DrawLegalLinks(btnH);
             }
             else
             {

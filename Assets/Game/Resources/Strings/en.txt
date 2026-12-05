@@ -245,3 +245,5 @@ online.no_board_for_this_battle = There is no online leaderboard for this battle
 manual.rating.strong = Strong
 manual.rating.even = Even
 manual.rating.weak = Weak
+legal.support = Support
+legal.support_not_yet = The support page is not published yet. It will open here once it is.

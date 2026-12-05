@@ -1766,6 +1766,7 @@ namespace BattleGame.UnityView
             }
             DrawComingSoon(panel.width - pad * 4 - 24f * _ui, pad, btnH);
             EndTouchScroll("battles");
+            DrawLegalLinks(btnH);
             if (GUILayout.Button(S.T("view.menu"), _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndArea();
         }
