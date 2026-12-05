@@ -414,6 +414,47 @@ namespace BattleGame.Core.Tests
             Assert.AreEqual(RulesReference.CombatRules().FlairSurround, s.Stats[1].FlairPoints);
         }
 
+        /// <summary>Morale lost in one turn by a formation facing north with enemies (doing nothing) in the given directions.</summary>
+        static int SurroundLoss(params int[] dirs)
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "u", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            var centre = Hex.FromOffset(4, 4);
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                var h = centre.Neighbor(dirs[i]);
+                TestBattles.Unit(def, "e" + i, 1, UnitType.Infantry, h.Col, h.Row, HexDir.Opposite(dirs[i]));
+            }
+            var s = TestBattles.State(def);
+            var orders = new List<Order> { Order.Rally("u") };
+            for (int i = 0; i < dirs.Length; i++) orders.Add(Order.Move("e" + i, s.Find("e" + i).Position));
+            TurnResolver.Resolve(s, orders);
+            return 80 - s.Find("u").Morale;
+        }
+
+        [Test]
+        public void SurroundMeansThreeEnemiesOrOneBehindPlusAnother()
+        {
+            // As the manual says: any three sides, or the rear plus any other side.
+            int loss = RulesReference.MoraleRules().SurroundedLoss;
+            Assert.AreEqual(loss, SurroundLoss(HexDir.N, HexDir.NE, HexDir.NW), "three in front");
+            Assert.AreEqual(loss, SurroundLoss(HexDir.S, HexDir.SE), "rear and flank");
+            Assert.AreEqual(0, SurroundLoss(HexDir.NE, HexDir.SE), "two flank hexes only");
+        }
+
+        [Test]
+        public void RoutingFormationsDoNotRecoverOnTheirOwn()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "r", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            TestBattles.Unit(def, "foe", 1, UnitType.Infantry, 4, 0, HexDir.S);
+            var s = TestBattles.State(def);
+            s.Find("r").State = FormationState.Routing;
+            s.Find("r").Morale = 10;
+            TurnResolver.Resolve(s, new[] { Order.Hold("foe") });
+            Assert.AreEqual(10, s.Find("r").Morale);
+        }
+
         [Test]
         public void ScoringAndRanksMatchTheScorer()
         {

@@ -112,13 +112,13 @@ Shooting is affected by the ground the target stands on, not by the ground the s
 
 ## 7. Morale
 
-**Losing it.** A formation loses {{morale.moralePerPercentLost}} morale for every 1% of its men it loses. If a friend next to it routs or is destroyed, it loses {{morale.panicSpread}}. Enemies on three sides, or in front and behind at once, surround it: −{{morale.surroundedLoss}} each turn.
+**Losing it.** A formation loses {{morale.moralePerPercentLost}} morale for every 1% of its men it loses. If a friend next to it routs or is destroyed, it loses {{morale.panicSpread}}. Three enemies next to it, or one behind it plus any other, surround it: −{{morale.surroundedLoss}} each turn.
 
 **Shaken** formations hit {{morale.shakenDamageCutPercent}}% softer.
 
 **Routing** formations run for their own edge and take +{{morale.hitRoutingBonusPercent}}% damage. Cavalry next to them cut down {{units.cavalry.cutsDownRoutersPercent}}% of their men each turn. Men who get off the map have escaped.
 
-**Getting it back.** A formation with no enemy next to it gains {{morale.recoveryPerTurn}} morale each turn. Rally adds {{morale.rallyGain}}, or turns a rout into shaken with at least {{morale.rallyFromRoutMinimum}} morale. Morale never rises above where it started.
+**Getting it back.** Unless routing, a formation with no enemy next to it gains {{morale.recoveryPerTurn}} morale a turn. Rally adds {{morale.rallyGain}}, or turns a rout into shaken with at least {{morale.rallyFromRoutMinimum}} morale. Morale never rises above where it started.
 
 ## 8. Score and rank
 
@@ -181,4 +181,6 @@ None of these exist today. Suggested keys:
 4. **Charge only counts after a move.** A Charge order given to a formation already in contact is a plain attack. The current help text says only "Charge hits harder".
 5. **Rally in contact.** `BattleSession.TryIssueOrder` accepts Rally with an enemy adjacent, but the order then does nothing. The UI disables the button instead. Only *active* adjacent enemies block a rally; a routing enemy next to the formation does not.
 6. **Token colours.** Token colours follow the side index, not the player: side 0 is gold, side 1 is red, and in colour-blind mode orange and blue. The How to play text says "your formations (gold, or blue if you chose the colour-blind colours)". That is wrong when the player commands side 1, and in colour-blind mode side 0 is orange, not blue.
-7. **River move cost.** `TerrainRules.MoveCost` for river reads `mounted ? 6 : 6`. This is harmless but looks unfinished.
+7. **Surrounded is broader than the How to play text says.** Its wording is "Enemies on three sides, or in front and behind". In the code (`MoralePhase`), any three adjacent enemies count, even three across the front. So does one enemy behind plus one on a flank.
+8. **Routing formations never recover on their own.** The +{{morale.recoveryPerTurn}} out-of-contact recovery only applies to Ready and Shaken formations. A routing formation only recovers through a Rally order.
+9. **River move cost.** `TerrainRules.MoveCost` for river reads `mounted ? 6 : 6`. This is harmless but looks unfinished.

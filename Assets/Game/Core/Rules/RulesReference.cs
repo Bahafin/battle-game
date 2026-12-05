@@ -164,6 +164,7 @@ namespace BattleGame.Core.Rules
         static MoraleInfo _morale;
         static CombatInfo _combat;
         static ScoringInfo _scoring;
+        static Dictionary<string, object> _table;
 
         public static UnitType[] UnitTypes => (UnitType[])Enum.GetValues(typeof(UnitType));
         public static Terrain[] TerrainTypes => (Terrain[])Enum.GetValues(typeof(Terrain));
@@ -747,10 +748,11 @@ namespace BattleGame.Core.Rules
 
         /// <summary>
         /// Everything above as plain dictionaries and lists, keyed by id, so a path such as units.cavalry.movePoints
-        /// names one number (the manual text uses these paths as {{tokens}}).
+        /// names one number (the manual text uses these paths as {{tokens}}). Built once and shared: treat it as read-only.
         /// </summary>
         public static Dictionary<string, object> ToTable()
         {
+            if (_table != null) return _table;
             var root = new Dictionary<string, object>
             {
                 { "about", "Generated from the rules code by RulesReference (BalanceRunner --manual). Do not edit by hand." },
@@ -873,7 +875,7 @@ namespace BattleGame.Core.Rules
                 { "topRankPoints", sc.RankThresholds[sc.RankThresholds.Count - 1] },
                 { "verdicts", new List<object>(sc.Verdicts) },
             };
-            return root;
+            return _table = root;
         }
 
         static Dictionary<string, object> CellTable(MatchupCell c) => new Dictionary<string, object>
