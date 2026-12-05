@@ -415,6 +415,8 @@ namespace BattleGame.UnityView
                 if (_layoutMode != _mode) _rig.FitAll();
             }
             _layoutMode = _mode;
+            // Menu screens show only the painted backdrop: switch the map camera off so no hex, unit or table peeks out beneath it.
+            _cam.enabled = RecordingOptions.Active || !IsMenuMode(_mode);
         }
 
         static bool _insetsParsed, _hasDebugInsets;
@@ -1540,6 +1542,10 @@ namespace BattleGame.UnityView
             float w = _safe.width, h = _safe.height;
             float pad = 8 * _ui, btnH = 44f * _ui;
 
+            // Menu screens: the painting fills the whole window edge to edge (under the notch and home bar too); the map is not drawn.
+            if (!RecordingOptions.Active && _loadError == null && IsMenuMode(_mode) && Event.current.type == EventType.Repaint)
+                DrawBackdrop(UnityEngine.Screen.width, UnityEngine.Screen.height);
+
             GUI.BeginGroup(_safe);
             if (_loadError != null)
             {
@@ -1568,6 +1574,8 @@ namespace BattleGame.UnityView
                 GUI.Label(new Rect(pad, pad, w * 0.5f, btnH), S.T("view.painting_the_battlefield"), _info);
             GUI.EndGroup();
         }
+
+        static bool IsMenuMode(Mode m) => m == Mode.Title || m == Mode.BattleSelect || m == Mode.SideSelect || m == Mode.Leaderboard || m == Mode.Account;
 
         void DrawLeaveConfirm(float w, float h, float pad, float btnH)
         {
@@ -1628,7 +1636,6 @@ namespace BattleGame.UnityView
 
         void DrawTitle(float w, float h, float pad, float btnH)
         {
-            DrawBackdrop(w, h);
             bool wide = w > h * 1.25f && _page == MenuPage.Main;
             // Wide screens: the menu sits at the right and the painting shows on the left.
             float pw = wide ? Mathf.Min(w * 0.44f, 400 * _ui) : Mathf.Min(w * 0.6f, 560 * _ui);

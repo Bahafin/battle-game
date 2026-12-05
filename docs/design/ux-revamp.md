@@ -403,3 +403,7 @@ Device feedback: scrolling was "very hard". `BattleViewScroll.cs` was rewritten;
 - Each scroll view registers its rectangle as UI, so a drag that starts on a panel never pans the map under it.
 - No overscroll rubber band (clamped hard).
 - Checked on Windows with real mouse press-drag-release and wheel events (battle select, tap-through to the briefing). Not checked on a phone: real multi-finger input, how the glide feels under a thumb (decay constants in the file are the knobs), touch starting at the screen edge.
+
+## 8. Menu screens: no map, full-bleed backdrop (PR design/title-clean, 2026-12-04)
+
+TestFlight build 15 showed hex outlines under the title art and the art boxed inside the safe area. Now, on Title (with Settings, Credits, How to play), Battle select, Side select, Leaderboard and Account, the map camera is switched off (nothing of the board, table or units is drawn) and the painted backdrop is drawn across the whole window, under the notch and home bar; panels stay inside the safe area. Checked on a 932x430 Windows window with `-safe-insets=47,0,47,21`. The result screen still shows the board behind its panel, on purpose. Not checked on a real notched phone.
