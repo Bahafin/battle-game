@@ -1630,7 +1630,7 @@ namespace BattleGame.UnityView
             float bw = (row.width - gap * (labels.Length - 1)) / labels.Length;
             int pressed = -1;
             for (int i = 0; i < labels.Length; i++)
-                if (GUI.Button(new Rect(row.x + i * (bw + gap), row.y, bw, row.height), labels[i], labels.Length > 2 ? _btnSmall : _button)) pressed = i;
+                if (GUI.Button(new Rect(row.x + i * (bw + gap), row.y, bw, row.height), labels[i], labels.Length > 2 || _textScale > 1f ? _btnSmall : _button)) pressed = i;
             return pressed;
         }
 
@@ -1706,7 +1706,7 @@ namespace BattleGame.UnityView
                 else if (pick2 == 2) _page = MenuPage.Credits;
                 GUILayout.FlexibleSpace();
                 if (_versionLabel == null || _versionUi != _ui) { _versionUi = _ui; _versionLabel = "<size=" + Mathf.RoundToInt(11 * _ui) + ">" + Application.productName + " " + Application.version + "</size>"; }
-                GUILayout.Label(_versionLabel, _small);
+                if (!(compact && _textScale > 1f)) GUILayout.Label(_versionLabel, _small);
                 GUILayout.EndVertical();
                 GUILayout.EndHorizontal();
             }
@@ -1765,8 +1765,8 @@ namespace BattleGame.UnityView
                 GUILayout.Space(pad);
             }
             DrawComingSoon(panel.width - pad * 4 - 24f * _ui, pad, btnH);
-            EndTouchScroll("battles");
             DrawLegalLinks(btnH);
+            EndTouchScroll("battles");
             if (GUILayout.Button(S.T("view.menu"), _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndArea();
         }
