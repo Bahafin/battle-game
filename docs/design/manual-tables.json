@@ -360,6 +360,18 @@
           "takenBack": 180,
           "ratioPermille": 1200,
           "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 720,
+          "takenBack": 85,
+          "ratioPermille": 1800,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 960,
+          "takenBack": 0,
+          "ratioPermille": 2400,
+          "rating": "strong"
         }
       },
       "heavy_infantry": {
@@ -388,6 +400,18 @@
           "takenBack": 274,
           "ratioPermille": 420,
           "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 437,
+          "takenBack": 131,
+          "ratioPermille": 758,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 582,
+          "takenBack": 0,
+          "ratioPermille": 1010,
+          "rating": "even"
         }
       },
       "cavalry": {
@@ -416,6 +440,18 @@
           "takenBack": 232,
           "ratioPermille": 1136,
           "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 900,
+          "takenBack": 108,
+          "ratioPermille": 1704,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2272,
+          "rating": "strong"
         }
       },
       "ranged": {
@@ -443,6 +479,18 @@
           "dealt": 1039,
           "takenBack": 121,
           "ratioPermille": 4497,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1559,
+          "takenBack": 52,
+          "ratioPermille": 6748,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 2079,
+          "takenBack": 0,
+          "ratioPermille": 9000,
           "rating": "strong"
         }
       }
@@ -474,6 +522,18 @@
           "takenBack": 106,
           "ratioPermille": 2615,
           "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 950,
+          "takenBack": 49,
+          "ratioPermille": 3925,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1267,
+          "takenBack": 0,
+          "ratioPermille": 5235,
+          "rating": "strong"
         }
       },
       "heavy_infantry": {
@@ -502,6 +562,18 @@
           "takenBack": 159,
           "ratioPermille": 1000,
           "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 565,
+          "takenBack": 76,
+          "ratioPermille": 1652,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 754,
+          "takenBack": 0,
+          "ratioPermille": 2204,
+          "rating": "strong"
         }
       },
       "cavalry": {
@@ -530,6 +602,18 @@
           "takenBack": 97,
           "ratioPermille": 3866,
           "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1386,
+          "takenBack": 43,
+          "ratioPermille": 5799,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1848,
+          "takenBack": 0,
+          "ratioPermille": 7732,
+          "rating": "strong"
         }
       },
       "ranged": {
@@ -557,6 +641,18 @@
           "dealt": 968,
           "takenBack": 104,
           "ratioPermille": 4964,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1452,
+          "takenBack": 46,
+          "ratioPermille": 7446,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1936,
+          "takenBack": 0,
+          "ratioPermille": 9928,
           "rating": "strong"
         }
       }
@@ -588,6 +684,18 @@
           "takenBack": 207,
           "ratioPermille": 1688,
           "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1267,
+          "takenBack": 93,
+          "ratioPermille": 2534,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1689,
+          "takenBack": 0,
+          "ratioPermille": 3378,
+          "rating": "strong"
         }
       },
       "heavy_infantry": {
@@ -616,6 +724,18 @@
           "takenBack": 399,
           "ratioPermille": 284,
           "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 575,
+          "takenBack": 185,
+          "ratioPermille": 684,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 767,
+          "takenBack": 0,
+          "ratioPermille": 913,
+          "rating": "even"
         }
       },
       "cavalry": {
@@ -644,6 +764,18 @@
           "takenBack": 242,
           "ratioPermille": 1600,
           "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 1440,
+          "takenBack": 106,
+          "ratioPermille": 2400,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 1920,
+          "takenBack": 0,
+          "ratioPermille": 3200,
+          "rating": "strong"
         }
       },
       "ranged": {
@@ -671,6 +803,18 @@
           "dealt": 1920,
           "takenBack": 97,
           "ratioPermille": 8135,
+          "rating": "strong"
+        },
+        "chargeFlank": {
+          "dealt": 2880,
+          "takenBack": 33,
+          "ratioPermille": 12203,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 3840,
+          "takenBack": 0,
+          "ratioPermille": 16271,
           "rating": "strong"
         }
       }
@@ -702,6 +846,18 @@
           "takenBack": 0,
           "ratioPermille": 266,
           "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
         }
       },
       "heavy_infantry": {
@@ -729,6 +885,18 @@
           "dealt": 195,
           "takenBack": 0,
           "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
           "rating": "weak"
         }
       },
@@ -758,6 +926,18 @@
           "takenBack": 0,
           "ratioPermille": 196,
           "rating": "weak"
+        },
+        "chargeFlank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "chargeRear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
         }
       },
       "ranged": {
@@ -786,6 +966,18 @@
           "takenBack": 0,
           "ratioPermille": 1000,
           "rating": "even"
+        },
+        "chargeFlank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "chargeRear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
         }
       }
     }

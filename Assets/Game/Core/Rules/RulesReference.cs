@@ -95,7 +95,7 @@ namespace BattleGame.Core.Rules
         public bool Ranged;
         /// <summary>What the defender deals attacking the attacker head-on (the ratio's yardstick).</summary>
         public int Mirror;
-        public MatchupCell Front, Flank, Rear, ChargeFront;
+        public MatchupCell Front, Flank, Rear, ChargeFront, ChargeFlank, ChargeRear;
     }
 
     public sealed class MoraleInfo
@@ -601,6 +601,8 @@ namespace BattleGame.Core.Rules
                         Flank = Cell(a, d, AttackPosition.Flank, false, mirror),
                         Rear = Cell(a, d, AttackPosition.Rear, false, mirror),
                         ChargeFront = Cell(a, d, AttackPosition.Front, true, mirror),
+                        ChargeFlank = Cell(a, d, AttackPosition.Flank, true, mirror),
+                        ChargeRear = Cell(a, d, AttackPosition.Rear, true, mirror),
                     };
                     list.Add(m);
                 }
@@ -822,6 +824,7 @@ namespace BattleGame.Core.Rules
                 {
                     { "ranged", m.Ranged }, { "mirror", m.Mirror },
                     { "front", CellTable(m.Front) }, { "flank", CellTable(m.Flank) }, { "rear", CellTable(m.Rear) }, { "chargeFront", CellTable(m.ChargeFront) },
+                    { "chargeFlank", CellTable(m.ChargeFlank) }, { "chargeRear", CellTable(m.ChargeRear) },
                 };
             }
             root["matchups"] = matchups;

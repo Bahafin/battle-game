@@ -158,7 +158,7 @@ namespace BattleGame.Core.Tests
             {
                 var back = RulesReference.Matchup(m.Defender, m.Attacker);
                 Assert.AreEqual(back.Front.Dealt, m.Mirror);
-                foreach (var cell in new[] { m.Front, m.Flank, m.Rear, m.ChargeFront })
+                foreach (var cell in new[] { m.Front, m.Flank, m.Rear, m.ChargeFront, m.ChargeFlank, m.ChargeRear })
                 {
                     Assert.AreEqual(cell.Dealt * 1000L / Math.Max(1, m.Mirror), cell.RatioPermille);
                     Assert.AreEqual(RulesReference.RatingOf(cell.RatioPermille), cell.Rating);
@@ -166,6 +166,10 @@ namespace BattleGame.Core.Tests
                 // Symmetric thresholds: strong one way is weak the other way, head-on.
                 if (m.Front.Rating == RulesReference.Strong) Assert.AreEqual(RulesReference.Weak, back.Front.Rating, m.Attacker + " vs " + m.Defender);
                 if (m.Attacker == m.Defender) Assert.AreEqual(RulesReference.Even, m.Front.Rating);
+                // A charge never does less than a plain attack, and only a frontal one can lose its bonus.
+                Assert.GreaterOrEqual(m.ChargeFront.Dealt, m.Front.Dealt);
+                Assert.GreaterOrEqual(m.ChargeFlank.Dealt, m.Flank.Dealt);
+                Assert.GreaterOrEqual(m.ChargeRear.Dealt, m.Rear.Dealt);
             }
         }
 
@@ -487,7 +491,7 @@ namespace BattleGame.Core.Tests
             var pages = ManualPages(File.ReadAllText(path));
             Assert.AreEqual(9, pages.Count, "nine pages");
             foreach (var kv in pages)
-                Assert.LessOrEqual(kv.Value, 130, "page '" + kv.Key + "' is too long for a phone screen (" + kv.Value + " words)");
+                Assert.LessOrEqual(kv.Value, 120, "page '" + kv.Key + "' is too long for a phone screen (" + kv.Value + " words)");
         }
 
         /// <summary>
