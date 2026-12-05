@@ -11,10 +11,12 @@ using BattleGame.Core.Sim;
 //   dotnet run --project tools/dotnet/BalanceRunner -- --runs 200
 //   dotnet run --project tools/dotnet/BalanceRunner -- --watch 42
 //   dotnet run --project tools/dotnet/BalanceRunner -- --battle path/to/battle.json --runs 100
+//   dotnet run --project tools/dotnet/BalanceRunner -- --manual   (writes docs/design/manual-tables.json)
 static class Program
 {
     static int Main(string[] args)
     {
+        if (Array.IndexOf(args, "--manual") >= 0) return ManualTables.Write(Arg(args, "--manual"));
         string battlePath = Arg(args, "--battle") ?? FindBattle("cannae");
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
         string watch = Arg(args, "--watch");
@@ -164,7 +166,7 @@ static class Program
         }
     }
 
-    // Text map: one character per hex. Side 0 uppercase, side 1 lowercase: I infantry, H heavy, C cavalry, R ranged.
+    // Text map: one character per hex (W water). Side 0 uppercase, side 1 lowercase: see ProfileLetter.
     // Routing formations show as '!' (side 0) or '?' (side 1).
     static void Draw(BattleState s)
     {
@@ -182,7 +184,7 @@ static class Program
                     if (u.State == FormationState.Routing) c = u.Side == 0 ? '!' : '?';
                     else
                     {
-                        c = "IHCR"[(int)u.Type];
+                        c = ProfileLetter(u.Profile);
                         if (u.Side == 1) c = char.ToLowerInvariant(c);
                     }
                 }
@@ -193,6 +195,19 @@ static class Program
         sb.Append("    ").Append(s.Def.Sides[0].Name).Append(" broken ").Append(s.BrokenPermille(0) / 10).Append("%, ")
           .Append(s.Def.Sides[1].Name).Append(" broken ").Append(s.BrokenPermille(1) / 10).Append('%');
         Console.WriteLine(sb.ToString());
+    }
+
+    // I infantry, H heavy, C cavalry, R ranged; M musketeers, P pike and shot, A artillery, K horse archers.
+    static char ProfileLetter(BattleGame.Core.Rules.UnitProfile p)
+    {
+        switch (p.Id)
+        {
+            case "musketeers": return 'M';
+            case "pike_shot": return 'P';
+            case "artillery": return 'A';
+            case "horse_archers": return 'K';
+            default: return "IHCR"[(int)p.Class];
+        }
     }
 
     static string Arg(string[] args, string name)

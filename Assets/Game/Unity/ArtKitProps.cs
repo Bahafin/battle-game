@@ -163,6 +163,7 @@ namespace BattleGame.UnityView
                             break;
                         }
                         case Terrain.River:
+                        case Terrain.Water:
                         {
                             for (int i = 0; i < 3; i++)
                             {

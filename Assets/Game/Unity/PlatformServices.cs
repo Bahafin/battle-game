@@ -59,13 +59,13 @@ namespace BattleGame.UnityView
             return lastAskedVersion != currentVersion;
         }
 
-        /// <summary>"I scored 67 on Battle of Marathon as Athens and Plataea. That beats Miltiades (60). Refought: ..."</summary>
+        /// <summary>"I scored 67 on Battle of Marathon as Athens and Plataea. That beats Miltiades (60). Tactia: ..."</summary>
         public static string ShareMessage(int score, string battleName, string sideName, string commander, int benchmark)
         {
             string text = "I scored " + score + " on " + battleName + " as " + sideName + ".";
             if (score > benchmark) text += " That beats " + commander + " (" + benchmark + ").";
             else text += " " + commander + " scored " + benchmark + ".";
-            return text + " Refought: refight history, beat the real commander.";
+            return text + " Tactia: refight history, beat the real commander.";
         }
     }
 }

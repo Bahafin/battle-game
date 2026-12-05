@@ -1,4 +1,4 @@
-# Refought: engine extensions for gunpowder and Napoleonic battles (design proposal)
+# Tactia: engine extensions for gunpowder and Napoleonic battles (design proposal)
 
 Status: proposal, 2026-12-04. Nothing is built and **no number here has been run through the BalanceRunner**. Every value is a starting value for a sweep. Claims about code come from reading `Assets/Game/Core` today; claims about history come from the research sheets in `docs/battles/` (which are themselves mostly [UNVERIFIED]).
 

@@ -2,14 +2,14 @@
   "id": "marathon",
   "name": "Battle of Marathon",
   "year": "490 BC",
-  "briefing": "The plain of Marathon, Greece, 490 BC. A Persian army has landed from its beached ships to punish Athens. The Athenians, with a thousand Plataeans, hold the hills; the Persians have twice their numbers and the best archers in the world. The Athenian generals have waited five days. Miltiades persuades them to attack, thinning the centre of the line to match the Persian front and stacking the wings. If the wings win and turn inward, the Persians can be caught. If the centre breaks first, the army is lost.",
-  "historySummary": "The Athenians ran the last mile across the plain, losing few men to the arrows. The Persian centre, the best troops, broke the thin Athenian centre and chased it inland. On the wings the Athenians won, then turned together on the Persians in the middle and routed them. The Persians fled to the ships through the marsh; the Athenians took seven ships. Herodotus counts 192 Athenian and 6,400 Persian dead. The Persian fleet then sailed round for undefended Athens, but the army marched back in a day and found it guarded.",
+  "briefing": "The plain of Marathon, Greece, 490 BC. A Persian army has landed from its beached ships to punish Athens. The Athenians, with a thousand Plataeans, hold the hills; the Persians outnumber them, by how much the sources disagree, and are known for their archers. The Athenian generals have waited several days. Miltiades persuades them to attack, thinning the centre of the line to match the Persian front and stacking the wings. If the wings win and turn inward, they can catch whatever breaks through the thin centre.",
+  "historySummary": "The Athenians charged at a run across a gap Herodotus puts at no less than eight stades. The Persians and Sacae in the centre broke the thin Athenian centre and chased it inland. On the wings the Athenians won, then turned together on the Persians in the middle and routed them. The Persians fled to the ships through the marsh; the Athenians took seven ships. Herodotus counts 192 Athenian and 6,400 Persian dead. The Persian fleet then sailed round for undefended Athens, but the army marched back the same day, says Plutarch, and reached the city first.",
   "sources": [
     "Herodotus, Histories, Book 6, chapters 102-120 (the landing, the generals' vote, the battle, the dead, the ships)",
-    "Cornelius Nepos, Miltiades (a later account of the tactics and the felled trees)",
-    "Pausanias, Description of Greece 1.32 (the marsh and the dead)",
+    "Cornelius Nepos, Miltiades 4-5 (a later account of the tactics and of trees used to hinder the Persian cavalry)",
+    "Pausanias, Description of Greece 1.32 (the marsh and the dead) and 10.20.2 (nine thousand Athenians)",
     "Peter Krentz, The Battle of Marathon (2010); Nicholas Sekunda, Marathon 490 BC (2002); N. G. L. Hammond, The Campaign and the Battle of Marathon, Journal of Hellenic Studies 88 (1968)",
-    "Draft scaling, pending sign-off: Athenians about 9,000 plus 1,000 Plataeans (all heavy); Persians scaled to the troops that could be on the plain (modern estimates run from 15,000 to 100,000). Cavalry is omitted (the theory that the horse had re-embarked, Hammond). The run, the thin centre and the double envelopment are modelled as scripted events and morale changes. Strengths, casualty permilles and the map layout are scenario choices; research notes in docs/battles/marathon-research.md"
+    "Draft scaling, pending sign-off: Athenians about 9,000 plus 1,000 Plataeans (all heavy); Persians scaled to the troops that could be on the plain (modern estimates run from about 20,000 to 100,000). Cavalry is omitted as a scenario choice. Nepos and Pausanias place Persian horse at Marathon; a modern theory, based on a late lexicon entry, holds that it had re-embarked. The run, the thin centre and the double envelopment are modelled as scripted events and morale changes. Strengths, casualty permilles and the map layout are scenario choices; research notes in docs/battles/marathon-research.md"
   ],
   "maxTurns": 9,
   "breakThreshold": 700,
@@ -88,9 +88,9 @@
     { "turn": 1, "unit": "p_sacae", "order": "hold" }
   ],
   "events": [
-    { "turn": 1, "text": "Nine thousand Athenians and a thousand Plataeans face a Persian army twice their size. Miltiades has thinned the centre to give the wings their strength." },
-    { "turn": 2, "text": "The Athenians break into a run for the last mile, to cross the arrow-fire quickly. No Greek had ever charged Persians at a run.", "side": 0, "morale": 4 },
-    { "turn": 5, "text": "The Persians break the thin Athenian centre. On both wings the Athenians turn inward, as Miltiades planned.", "side": 0, "morale": 4 },
+    { "turn": 1, "text": "About nine thousand Athenians and a thousand Plataeans face a larger Persian army. Miltiades has thinned the centre to give the wings their strength." },
+    { "turn": 2, "text": "The Athenians break into a run. Herodotus calls them the first Greeks he knew of to charge at a run.", "side": 0, "morale": 4 },
+    { "turn": 5, "text": "The Persians break the thin Athenian centre. Victorious on both wings, the Athenians turn inward against them.", "side": 0, "morale": 4 },
     { "turn": 6, "text": "Caught between the two wings, the Persians give way and run for the ships and the marsh.", "side": 1, "morale": -6 }
   ]
 }

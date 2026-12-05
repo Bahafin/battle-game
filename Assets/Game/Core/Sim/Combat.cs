@@ -23,6 +23,54 @@ namespace BattleGame.Core.Sim
         public const int OverFrontagePercent = 25;
         public const int CadetPlayerDealtPercent = 115, CadetPlayerTakenPercent = 85;
 
+        // Gunpowder rules (era-engine-extensions.md 1.4). Only units with the Firearm or Guns trait trigger them.
+        /// <summary>Base losses per mille for a musket volley or a gun.</summary>
+        public const int FireBase = 70;
+        /// <summary>A charge into a ready firearm or gun unit from the front meets a volley first, at this percent.</summary>
+        public const int ClosingVolleyPercent = 50;
+        /// <summary>Extra morale lost by a unit hit by guns.</summary>
+        public const int GunMoraleHit = 3;
+        /// <summary>Strength of fire at will by a holding firearm or gun unit (melee holders use HoldAttackPercent).</summary>
+        public const int HoldFirePercent = 60;
+
+        /// <summary>The extra percent a holding unit strikes with.</summary>
+        public static int HoldPercent(Formation u) => u.Profile.Firearm || u.Profile.Guns ? HoldFirePercent : HoldAttackPercent;
+
+        /// <summary>Gun damage by distance: canister at 1, round shot at 2, long range at 3.</summary>
+        public static int GunRangePercent(int distance) => distance <= 1 ? 150 : distance == 2 ? 100 : 60;
+
+        /// <summary>
+        /// Whether a strike is fire (no terrain attack step, fire defence, no melee retaliation) rather than melee.
+        /// With no Firearm or Guns unit this is exactly "distance > 1", the old ranged rule.
+        /// </summary>
+        public static bool IsFire(Formation striker, int distance, bool charge) =>
+            distance > 1 || striker.Profile.Guns || (!charge && striker.Profile.Firearm);
+
+        static int GunShock(Formation striker) => striker.Profile.Guns ? GunMoraleHit : 0;
+
+        /// <summary>A charge from the front into a ready firearm or gun unit meets a closing volley.</summary>
+        public static bool ClosingVolley(Formation charger, Hex fromHex, Formation target, AttackPosition pos) =>
+            fromHex.DistanceTo(target.Position) == 1 && pos == AttackPosition.Front && target.State == FormationState.Ready &&
+            (target.Profile.Firearm || target.Profile.Guns) && target.Strength > 0;
+
+        /// <summary>
+        /// Whether the target strikes back after this strike, and whether that answer is fire. Fire at distance 1 is answered
+        /// only by firearms and guns (return fire); melee is answered in melee, except guns answer a frontal attack with canister.
+        /// Beyond distance 1 nobody answers. With no Firearm or Guns unit this is the old "melee only" rule.
+        /// </summary>
+        public static bool Retaliates(Formation target, int distance, bool fire, AttackPosition pos, out bool replyFire)
+        {
+            replyFire = false;
+            if (distance > 1) return false;
+            if (fire)
+            {
+                replyFire = true;
+                return target.Profile.Firearm || target.Profile.Guns;
+            }
+            replyFire = target.Profile.Guns && pos == AttackPosition.Front;
+            return true;
+        }
+
         /// <summary>Where an attack coming from attackerHex lands, relative to the defender's facing.</summary>
         public static AttackPosition PositionOf(Formation defender, Hex attackerHex) => PositionOf(defender.Position, defender.Facing, attackerHex);
 
@@ -46,22 +94,35 @@ namespace BattleGame.Core.Sim
         /// extraPercent covers hold attacks and retaliation; randomPercent is 85-115 in play and 100 for AI estimates.
         /// </summary>
         public static int ComputeLosses(BattleState s, Formation striker, Hex strikerHex, Formation target,
-            AttackPosition pos, bool ranged, bool charge, int extraPercent, int randomPercent)
+            AttackPosition pos, bool fire, bool charge, int extraPercent, int randomPercent) =>
+            ComputeLosses(s, striker, strikerHex, target, strikerHex.DistanceTo(target.Position), pos, fire, charge, extraPercent, randomPercent);
+
+        /// <param name="dist">Distance of the strike (only gun range steps and the volley base use it); the AI passes the
+        /// distance it plans for, which can differ from the target's current position.</param>
+        public static int ComputeLosses(BattleState s, Formation striker, Hex strikerHex, Formation target, int dist,
+            AttackPosition pos, bool fire, bool charge, int extraPercent, int randomPercent)
         {
             var a = striker.Stats;
             var d = target.Stats;
-            long v = (long)FightingStrength(striker.Strength) * (ranged ? RangedBase : MeleeBase);
+            var ap = striker.Profile;
+            // Fire by guns, or a volley by firearms at distance 1, uses FireBase; arrows and javelins RangedBase.
+            int basePermille = !fire ? MeleeBase : (ap.Guns || (ap.Firearm && dist <= 1)) ? FireBase : RangedBase;
+            long v = (long)FightingStrength(striker.Strength) * basePermille;
+            if (ap.FirepowerPercent != 100) v = Pct(v, ap.FirepowerPercent);
+            if (ap.Guns && fire) v = Pct(v, GunRangePercent(dist));
             v = v * a.Attack / d.Defense;
             v = Pct(v, UnitRules.CounterPercent(striker.Type, target.Type));
+            if (striker.Quality != 100) v = Pct(v, striker.Quality);
             v = Pct(v, PositionPercent(pos));
-            if (!ranged) v = Pct(v, TerrainRules.AttackPercent(s.Map.TerrainAt(strikerHex), s.Map.TerrainAt(target.Position)));
-            v = v * 100 / TerrainRules.DefensePercent(s.Map.TerrainAt(target.Position));
+            if (!fire) v = Pct(v, TerrainRules.AttackPercent(s.Map.TerrainAt(strikerHex), s.Map.TerrainAt(target.Position)));
+            var targetTerrain = s.Map.TerrainAt(target.Position);
+            v = v * 100 / (fire ? TerrainRules.FireDefensePercent(targetTerrain) : TerrainRules.DefensePercent(targetTerrain));
             if (target.Holding && pos == AttackPosition.Front) v = v * 100 / HoldDefensePercent;
             if (charge)
             {
                 int bonus = a.ChargeBonus;
                 // Spears stop a frontal charge.
-                if (target.Type == UnitType.HeavyInfantry && pos == AttackPosition.Front && target.IsActive) bonus = 0;
+                if (target.Profile.Spear && pos == AttackPosition.Front && target.IsActive) bonus = 0;
                 v = Pct(v, 100 + bonus);
             }
             if (striker.State == FormationState.Shaken) v = Pct(v, 75);
@@ -89,11 +150,54 @@ namespace BattleGame.Core.Sim
             return dist >= 1 && dist <= striker.Stats.Range;
         }
 
+        /// <summary>
+        /// The AI's estimate of an attack from <paramref name="hex"/>: losses dealt, and losses taken back (retaliation, return
+        /// fire, canister, a closing volley). No randomness. Pure. For ancient units this is exactly the estimate the AI
+        /// always made, including its use of the attacker's current hex for terrain defence.
+        /// </summary>
+        public static int EstimateExchange(BattleState s, Formation u, Hex hex, Formation enemy, bool charge, out int taken)
+        {
+            taken = 0;
+            int dist = hex.DistanceTo(enemy.Position);
+            bool fire = IsFire(u, dist, charge);
+            var pos = PositionOf(enemy, hex);
+            int inflicted = ComputeLosses(s, u, hex, enemy, pos, fire, charge, 100, 100);
+            var backPos = PositionOf(hex, hex.RoughDirectionTo(enemy.Position), enemy.Position);
+            if (Retaliates(enemy, dist, fire, pos, out bool replyFire) && enemy.IsActive && pos != AttackPosition.Rear)
+            {
+                int retaliate = pos == AttackPosition.Front ? RetaliateFrontPercent : RetaliateFlankPercent;
+                taken = ComputeLosses(s, enemy, enemy.Position, u, dist, backPos, replyFire, false, retaliate, 100);
+            }
+            if (charge && ClosingVolley(u, hex, enemy, pos))
+                taken += ComputeLosses(s, enemy, enemy.Position, u, 1, backPos, true, false, ClosingVolleyPercent, 100);
+            return inflicted;
+        }
+
         /// <summary>Runs one attack, with the defender striking back if it can, and logs it.</summary>
         public static BattleEvent Resolve(BattleState s, Formation att, Formation def, bool charge, int extraPercent, List<BattleEvent> log)
         {
-            bool ranged = att.Position.DistanceTo(def.Position) > 1;
+            int dist = att.Position.DistanceTo(def.Position);
+            bool ranged = IsFire(att, dist, charge);
             var pos = PositionOf(def, att.Position);
+
+            if (charge && ClosingVolley(att, att.Position, def, pos))
+            {
+                // The defender fires first; the charge goes in only if the charger is still fighting.
+                int roll0 = s.Rng.Range(85, 116);
+                int volley = ComputeLosses(s, def, def.Position, att, PositionOf(att, def.Position), true, false, ClosingVolleyPercent, roll0);
+                att.Strength -= volley;
+                att.Morale -= MoraleLoss(att, volley) + GunShock(def);
+                var vev = new BattleEvent
+                {
+                    Kind = BattleEventKind.Attacked, UnitId = def.Id, OtherId = att.Id, From = def.Position, To = att.Position,
+                    Position = AttackPosition.Front, Ranged = true, DefenderLosses = volley,
+                    Text = def.Name + " meets the charge of " + att.Name + " with a volley: " + volley + " lost",
+                };
+                log.Add(vev);
+                Morale.Update(s, att, log);
+                if (!att.IsActive) return vev;
+            }
+
             int roll = s.Rng.Range(85, 116);
             int losses = ComputeLosses(s, att, att.Position, def, pos, ranged, charge, extraPercent, roll);
 
@@ -102,17 +206,17 @@ namespace BattleGame.Core.Sim
 
             def.Strength -= losses;
             int hit = pos == AttackPosition.Rear ? RearMoraleHit : pos == AttackPosition.Flank ? FlankMoraleHit : 0;
-            def.Morale -= MoraleLoss(def, losses) + hit;
+            def.Morale -= MoraleLoss(def, losses) + hit + GunShock(att);
 
             int attLosses = 0;
-            if (!ranged && def.IsActive && pos != AttackPosition.Rear && def.Strength > 0)
+            if (Retaliates(def, dist, ranged, pos, out bool replyFire) && def.IsActive && pos != AttackPosition.Rear && def.Strength > 0)
             {
                 int retaliate = pos == AttackPosition.Front ? RetaliateFrontPercent : RetaliateFlankPercent;
                 var backPos = PositionOf(att, def.Position);
                 int roll2 = s.Rng.Range(85, 116);
-                attLosses = ComputeLosses(s, def, def.Position, att, backPos, false, false, retaliate, roll2);
+                attLosses = ComputeLosses(s, def, def.Position, att, backPos, replyFire, false, retaliate, roll2);
                 att.Strength -= attLosses;
-                att.Morale -= MoraleLoss(att, attLosses);
+                att.Morale -= MoraleLoss(att, attLosses) + GunShock(def);
             }
 
             var stats = s.Stats[att.Side];

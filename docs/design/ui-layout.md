@@ -1,4 +1,4 @@
-# Refought: screen layout contract (safe area and bands)
+# Tactia: screen layout contract (safe area and bands)
 
 Rule: **a hex is never under a panel.** The map camera renders only into the part of the screen that no UI band uses, so every hex that is on screen can be tapped, and UI can never swallow a map tap.
 

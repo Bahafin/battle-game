@@ -1728,8 +1728,7 @@ namespace BattleGame.UnityView
             return cut > max / 3 ? text.Substring(0, cut + 1) : text.Substring(0, max).TrimEnd() + "...";
         }
 
-        static string PackLabel(string pack) =>
-            string.IsNullOrEmpty(pack) || pack == "free" ? "Free" : char.ToUpperInvariant(pack[0]) + pack.Substring(1) + " pack";
+        static string PackLabel(string pack) => EraCatalog.PackLabel(pack);
 
         void DrawBattleSelect(float w, float h, float pad, float btnH)
         {
@@ -1739,9 +1738,12 @@ namespace BattleGame.UnityView
             GUILayout.Label(S.T("view.choose_a_battle"), _title);
             GUILayout.Space(pad);
             _battleScroll = TouchScroll(_battleScroll, "battles", Opt.ExpandH);
+            string lastEra = null;
             foreach (var entry in _catalog)
             {
                 var def = _defs[entry.Id];
+                string era = EraCatalog.EraOf(entry.Pack);
+                if (era != lastEra) { lastEra = era; GUILayout.Label(EraCatalog.Header(era), _label); }
                 float cardWidth = panel.width - pad * 4 - 24f * _ui;
                 if (!_battleCards.TryGetValue(entry.Id, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
                 {
@@ -1758,9 +1760,33 @@ namespace BattleGame.UnityView
                 }
                 GUILayout.Space(pad);
             }
+            DrawComingSoon(panel.width - pad * 4 - 24f * _ui, pad, btnH);
             EndTouchScroll("battles");
             if (GUILayout.Button(S.T("view.menu"), _button, Opt.H(btnH))) { _mode = Mode.Title; _page = MenuPage.Main; }
             GUILayout.EndArea();
+        }
+
+        /// <summary>Locked "coming soon" cards for the paid eras. Not pressable; a promo or taster badge goes in the slot under the title when one is set.</summary>
+        void DrawComingSoon(float cardWidth, float pad, float btnH)
+        {
+            foreach (var c in EraCatalog.ComingSoon)
+            {
+                GUILayout.Label(S.F("era.coming_soon_header", S.T(c.NameKey)), _label);
+                string key = "coming:" + c.Id;
+                string promo = EraCatalog.PromoBadge(c.Id);
+                if (!_battleCards.TryGetValue(key, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
+                {
+                    string text = "<b>" + S.T(c.NameKey) + "</b>  " + S.T(c.YearsKey) + "    [" + S.T("era.locked") + "]\n" + S.T(c.BlurbKey) + "\n<i>" + S.T("era.coming_soon") + "</i>";
+                    card = new BattleCard { text = text, width = Mathf.RoundToInt(cardWidth), scale = _textScale, height = Mathf.Max(btnH * 1.6f, _card.CalcHeight(new GUIContent(text), cardWidth)) };
+                    _battleCards[key] = card;
+                }
+                bool old = GUI.enabled;
+                GUI.enabled = false;
+                GUILayout.Button(card.text, _card, Opt.H(card.height));
+                GUI.enabled = old;
+                if (promo != null) GUILayout.Label("<b>" + promo + "</b>", _small);
+                GUILayout.Space(pad);
+            }
         }
 
         sealed class BattleCard { public string text; public int width; public float scale, height; }
@@ -1975,7 +2001,7 @@ namespace BattleGame.UnityView
                 string reason = reasonKey != null ? S.T(reasonKey) : null;
                 if (shown != null)
                     // Two lines at most: who it is, then the one most useful extra (why buttons are off, the last message, or what it did last turn).
-                    info = S.F("info.unit", shown.Name, TypeName(shown.Type), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
+                    info = S.F("info.unit", shown.Name, TypeName(shown.Profile), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
                            (pending != null ? S.F("info.order", Describe(pending)) : "") +
                            (reason != null ? "\n" + reason
                             : _message.Length > 0 && shown == _selected ? "\n" + _message
@@ -2134,6 +2160,19 @@ namespace BattleGame.UnityView
             if (GUILayout.Button(S.T("view.hide"), _btnSmall, Opt.H(btnH))) _summaryOpen = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+        }
+
+        /// <summary>Gunpowder profiles have their own names; the ancient ones use their class name.</summary>
+        static string TypeName(UnitProfile p)
+        {
+            switch (p.Id)
+            {
+                case "musketeers": return S.T("type.musketeers");
+                case "pike_shot": return S.T("type.pike_shot");
+                case "artillery": return S.T("type.artillery");
+                case "horse_archers": return S.T("type.horse_archers");
+                default: return TypeName(p.Class);
+            }
         }
 
         static string TypeName(UnitType t)

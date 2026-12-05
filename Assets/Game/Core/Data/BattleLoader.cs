@@ -70,19 +70,21 @@ namespace BattleGame.Core.Data
                 string facingName = Str(u, "facing", path);
                 int facing = HexDir.Parse(facingName);
                 if (facing < 0) throw new BattleDataException(path + ".facing: unknown direction '" + facingName + "' (use N, NE, SE, S, SW, NW)");
-                UnitType type;
-                try { type = UnitRules.Parse(Str(u, "type", path)); }
+                UnitProfile profile;
+                try { profile = UnitRules.ParseProfile(Str(u, "type", path)); }
                 catch (FormatException e) { throw new BattleDataException(path + ".type: " + e.Message); }
                 def.Units.Add(new UnitDefinition
                 {
                     Id = Str(u, "id", path),
                     Name = Str(u, "name", path),
                     Side = Int(u, "side", path),
-                    Type = type,
+                    Type = profile.Class,
+                    Profile = profile,
                     Position = HexAt(Get(u, "at", path), path + ".at"),
                     Facing = facing,
                     Strength = Int(u, "strength", path),
                     Morale = OptInt(u, "morale", 80),
+                    Quality = OptInt(u, "quality", 100),
                 });
             }
 

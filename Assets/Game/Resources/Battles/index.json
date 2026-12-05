@@ -3,6 +3,7 @@
     { "id": "cannae", "pack": "free" },
     { "id": "thermopylae", "pack": "ancient" },
     { "id": "marathon", "pack": "ancient" },
-    { "id": "leuctra", "pack": "ancient" }
+    { "id": "leuctra", "pack": "ancient" },
+    { "id": "mohacs", "pack": "medieval" }
   ]
 }

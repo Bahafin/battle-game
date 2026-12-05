@@ -67,11 +67,13 @@ namespace BattleGame.Core.Session
             if (unit == null || unit.Side != PlayerSide) { error = "Not your formation"; return false; }
             if (!State.Map.Contains(hex)) { error = "Off the map"; return false; }
             if (!Definition.Sides[PlayerSide].Deployment.Contains(hex)) { error = "Outside your deployment zone"; return false; }
+            if (!TerrainRules.IsPassable(State.Map.TerrainAt(hex), unit.Profile)) { error = "Impassable ground"; return false; }
             var other = State.UnitAt(hex);
             if (other != null && other != unit)
             {
                 // Swapping two of your own formations is allowed.
                 if (other.Side != PlayerSide) { error = "Occupied"; return false; }
+                if (!TerrainRules.IsPassable(State.Map.TerrainAt(unit.Position), other.Profile)) { error = "Impassable ground"; return false; }
                 other.Position = unit.Position;
             }
             unit.Position = hex;

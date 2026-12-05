@@ -53,6 +53,8 @@ namespace BattleGame.Core.Sim
                     Name = u.Name,
                     Side = u.Side,
                     Type = u.Type,
+                    Profile = u.Profile,
+                    Quality = u.Quality,
                     Position = u.Position,
                     Facing = u.Facing,
                     StartStrength = u.Strength,

@@ -1,6 +1,6 @@
 namespace BattleGame.Core.Rules
 {
-    public enum Terrain { Open, Forest, Hill, River, Marsh, Road }
+    public enum Terrain { Open, Forest, Hill, River, Marsh, Road, Water }
 
     /// <summary>
     /// Movement costs are in movement points (open ground costs 2, so a unit with 4 MP walks 2 open hexes).
@@ -8,9 +8,15 @@ namespace BattleGame.Core.Rules
     /// </summary>
     public static class TerrainRules
     {
-        public static int MoveCost(Terrain t, UnitType type)
+        /// <summary>A move cost no unit can pay: the hex cannot be entered at all, not even as a first step.</summary>
+        public const int Impassable = 1000;
+
+        public static int MoveCost(Terrain t, UnitType type) => MoveCost(t, UnitRules.ClassProfile(type));
+
+        /// <summary>Guns use foot costs on every terrain so far (Phase A); Water is impassable to everyone.</summary>
+        public static int MoveCost(Terrain t, UnitProfile profile)
         {
-            bool mounted = type == UnitType.Cavalry;
+            bool mounted = profile.Mounted;
             switch (t)
             {
                 case Terrain.Road: return 1;
@@ -19,9 +25,12 @@ namespace BattleGame.Core.Rules
                 case Terrain.Forest: return mounted ? 6 : 4;
                 case Terrain.Marsh: return mounted ? 8 : 5;
                 case Terrain.River: return mounted ? 6 : 6;
+                case Terrain.Water: return Impassable;
                 default: return 2;
             }
         }
+
+        public static bool IsPassable(Terrain t, UnitProfile profile) => MoveCost(t, profile) < Impassable;
 
         public static int DefensePercent(Terrain t)
         {
@@ -34,6 +43,9 @@ namespace BattleGame.Core.Rules
                 default: return 100;
             }
         }
+
+        /// <summary>Defence against fire (volleys, arrows, guns). Equal to DefensePercent on every terrain so far.</summary>
+        public static int FireDefensePercent(Terrain t) => DefensePercent(t);
 
         /// <summary>Attacking downhill from a hill gives a bonus.</summary>
         public static int AttackPercent(Terrain attackerOn, Terrain defenderOn)
@@ -52,6 +64,7 @@ namespace BattleGame.Core.Rules
                 case Terrain.River: return '~';
                 case Terrain.Marsh: return 'M';
                 case Terrain.Road: return '=';
+                case Terrain.Water: return 'W';
                 default: return '.';
             }
         }
@@ -66,6 +79,7 @@ namespace BattleGame.Core.Rules
                 case '~': t = Terrain.River; return true;
                 case 'M': t = Terrain.Marsh; return true;
                 case '=': t = Terrain.Road; return true;
+                case 'W': t = Terrain.Water; return true;
                 default: t = Terrain.Open; return false;
             }
         }

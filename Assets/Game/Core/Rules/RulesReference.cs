@@ -1,0 +1,905 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using BattleGame.Core.Data;
+using BattleGame.Core.Hexes;
+using BattleGame.Core.Json;
+using BattleGame.Core.Scoring;
+using BattleGame.Core.Session;
+using BattleGame.Core.Sim;
+
+namespace BattleGame.Core.Rules
+{
+    /// <summary>One unit type, as the manual shows it.</summary>
+    public sealed class UnitTypeInfo
+    {
+        public UnitType Type;
+        public string Id;
+        public string Name;
+        public int MovePoints;
+        /// <summary>Hexes the type walks in one turn over open ground (measured with the real pathfinder).</summary>
+        public int OpenHexesPerTurn;
+        public int Attack;
+        public int Defense;
+        public int Range;
+        public int ChargeBonusPercent;
+        public int Initiative;
+        /// <summary>1 = acts first in a turn.</summary>
+        public int ActsInGroup;
+        public bool Shoots;
+        public bool CanCharge;
+        /// <summary>A charge into this type's front gets no charge bonus.</summary>
+        public bool StopsFrontalCharge;
+        public int WithdrawHexes;
+        /// <summary>Per mille of a routing enemy's men this type cuts down each turn it stays next to it (0 = none).</summary>
+        public int CutsDownRoutersPermille;
+        public readonly List<string> SpecialRules = new List<string>();
+    }
+
+    /// <summary>One terrain type, as the manual shows it.</summary>
+    public sealed class TerrainInfo
+    {
+        public Terrain Terrain;
+        public string Id;
+        public string Name;
+        public char Symbol;
+        /// <summary>Movement points to enter one hex, by unit type id.</summary>
+        public readonly Dictionary<string, int> MoveCost = new Dictionary<string, int>();
+        /// <summary>Hexes per turn across this terrain, by unit type id (measured with the real pathfinder).</summary>
+        public readonly Dictionary<string, int> HexesPerTurn = new Dictionary<string, int>();
+        /// <summary>Defence percent of a unit standing here (100 = normal).</summary>
+        public int DefensePercent;
+        /// <summary>Damage a unit standing here takes, percent of what it takes on open ground (measured through Combat).</summary>
+        public int DamageTakenPercent;
+        /// <summary>Melee damage a unit standing here deals into open ground, percent of normal (measured through Combat).</summary>
+        public int MeleeFromHerePercent;
+        public readonly List<string> SpecialRules = new List<string>();
+    }
+
+    /// <summary>One order, its plain meaning and when it can be given.</summary>
+    public sealed class OrderInfo
+    {
+        public OrderType Type;
+        public string Id;
+        public string Name;
+        public string Summary;
+        public string WhenToUse;
+        public bool NeedsTarget;
+        public bool NeedsDestination;
+        /// <summary>The formation keeps the hold bonus against frontal attacks this turn.</summary>
+        public bool KeepsHoldBonus;
+        /// <summary>A routing formation may be given this order.</summary>
+        public bool AllowedWhileRouting;
+        /// <summary>The order still has an effect while an enemy is adjacent.</summary>
+        public bool WorksInContact;
+        public readonly List<string> Conditions = new List<string>();
+    }
+
+    /// <summary>Damage numbers for one attack position in a matchup.</summary>
+    public sealed class MatchupCell
+    {
+        /// <summary>Men the attacker removes from the defender in one exchange.</summary>
+        public int Dealt;
+        /// <summary>Men the attacker loses to the defender striking back in the same exchange.</summary>
+        public int TakenBack;
+        /// <summary>Dealt divided by what the defender would deal attacking head-on, per mille (1000 = even).</summary>
+        public int RatioPermille;
+        public string Rating;
+    }
+
+    /// <summary>Attacker type vs defender type on open ground, equal strength and morale.</summary>
+    public sealed class MatchupInfo
+    {
+        public UnitType Attacker;
+        public UnitType Defender;
+        public bool Ranged;
+        /// <summary>What the defender deals attacking the attacker head-on (the ratio's yardstick).</summary>
+        public int Mirror;
+        public MatchupCell Front, Flank, Rear, ChargeFront, ChargeFlank, ChargeRear;
+    }
+
+    public sealed class MoraleInfo
+    {
+        public int ShakenAt, RoutAt;
+        public int ShakenDamagePercent;
+        public int HitRoutingPercent;
+        public int FlankShock, RearShock;
+        public int PanicSpread;
+        public int DestroyedBelowPercent;
+        public int RecoveryPerTurn;
+        public int RallyGain;
+        public int RallyFromRoutGain;
+        public int RallyFromRoutMinimum;
+        public bool RallyWorksInContact;
+        public int SurroundedLoss;
+        public int DefaultBreakPercent;
+        /// <summary>Morale lost for every 1% of its starting men a formation loses.</summary>
+        public int MoralePerPercentLost;
+    }
+
+    public sealed class CombatInfo
+    {
+        public int MeleeBase, ShootBase;
+        public int FlankPercent, RearPercent;
+        public int HoldDefensePercent, HoldAttackPercent;
+        public int StrikeBackFrontPercent, StrikeBackFlankPercent;
+        public bool StrikeBackFromRear;
+        public bool StrikeBackAtRange;
+        public int FullFrontage;
+        public int ExtraMenPercent;
+        public int RandomMinPercent, RandomMaxPercent;
+        public int FrontHexes, FlankHexes, RearHexes;
+        public int FlairFlank, FlairRear, FlairSurround;
+        public bool ChargeNeedsMove;
+    }
+
+    public sealed class ScoringInfo
+    {
+        public readonly List<string> Categories = new List<string>();
+        public int MatchBand;
+        public int CasualtiesNone, CasualtiesAsHistory, CasualtiesDoubleHistory;
+        public readonly List<string> RankNames = new List<string>();
+        public readonly List<int> RankThresholds = new List<int>();
+        public readonly List<string> Verdicts = new List<string>();
+    }
+
+    /// <summary>
+    /// The manual's numbers, worked out from the real rule tables and by running the real Combat, Morale, Pathfinder and
+    /// TurnResolver code on tiny scratch battles. Nothing here is typed in by hand except the prose, so the manual cannot
+    /// drift from the rules: change a rule and these values change with it. Read-only; never used by the simulation.
+    /// docs/design/manual-tables.json is <see cref="ToJson"/> written out (BalanceRunner --manual).
+    /// </summary>
+    public static class RulesReference
+    {
+        /// <summary>Both sides of a matchup start with this many men (one full frontage) and this morale.</summary>
+        public const int SampleStrength = 5000, SampleMorale = 80;
+        /// <summary>Ratio (per mille) at or above which a matchup is strong; the weak line is its inverse.</summary>
+        public const int StrongPermille = 1250, WeakPermille = 800;
+        public const string Strong = "strong", Even = "even", Weak = "weak";
+
+        static List<UnitTypeInfo> _units;
+        static List<TerrainInfo> _terrains;
+        static List<OrderInfo> _orders;
+        static List<MatchupInfo> _matchups;
+        static MoraleInfo _morale;
+        static CombatInfo _combat;
+        static ScoringInfo _scoring;
+        static Dictionary<string, object> _table;
+
+        public static UnitType[] UnitTypes => (UnitType[])Enum.GetValues(typeof(UnitType));
+        public static Terrain[] TerrainTypes => (Terrain[])Enum.GetValues(typeof(Terrain));
+        public static OrderType[] OrderTypes => (OrderType[])Enum.GetValues(typeof(OrderType));
+
+        // ---------------- ids and names ----------------
+
+        /// <summary>HeavyInfantry -> heavy_infantry.</summary>
+        public static string IdOf(string enumName)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < enumName.Length; i++)
+            {
+                char c = enumName[i];
+                if (char.IsUpper(c) && i > 0) sb.Append('_');
+                sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>HeavyInfantry -> Heavy infantry.</summary>
+        public static string NameOf(string enumName)
+        {
+            string id = IdOf(enumName).Replace('_', ' ');
+            return char.ToUpperInvariant(id[0]) + id.Substring(1);
+        }
+
+        public static string IdOf(UnitType t) => IdOf(t.ToString());
+        public static string IdOf(Terrain t) => IdOf(t.ToString());
+        public static string IdOf(OrderType t) => IdOf(t.ToString());
+
+        public static string RatingOf(int ratioPermille) =>
+            ratioPermille >= StrongPermille ? Strong : ratioPermille <= WeakPermille ? Weak : Even;
+
+        // ---------------- scratch battles ----------------
+
+        /// <summary>An empty battle: side 0 (south) is the player, side 1 (north); no objectives, no AI damage bonus.</summary>
+        static BattleDefinition Field(int width, int height, Terrain fill = Terrain.Open)
+        {
+            var def = new BattleDefinition
+            {
+                Id = "rules-reference", Name = "Rules reference", MaxTurns = 99, Width = width, Height = height,
+                Terrain = new Terrain[width * height],
+            };
+            for (int i = 0; i < def.Terrain.Length; i++) def.Terrain[i] = fill;
+            for (int i = 0; i < 2; i++)
+                def.Sides[i] = new SideDefinition { Index = i, Name = i == 0 ? "South" : "North", HomeEdge = i == 0 ? "south" : "north", AiDamagePercent = 100 };
+            return def;
+        }
+
+        static void Put(BattleDefinition def, string id, int side, UnitType type, int col, int row, int facing)
+        {
+            def.Units.Add(new UnitDefinition
+            {
+                Id = id, Name = id, Side = side, Type = type, Position = Hex.FromOffset(col, row), Facing = facing,
+                Strength = SampleStrength, Morale = SampleMorale,
+            });
+        }
+
+        static BattleState State(BattleDefinition def) => new BattleState(def, 0, Difficulty.Normal, 1);
+
+        static void SetTerrain(BattleDefinition def, int col, int row, Terrain t) => def.Terrain[row * def.Width + col] = t;
+
+        /// <summary>
+        /// One strike with no luck (roll 100), as Combat.Resolve would make it: the striker's natural mode (a shooter shoots
+        /// from 2 hexes, everyone else fights hand to hand), from the given position.
+        /// </summary>
+        public static int Strike(UnitType attacker, UnitType defender, AttackPosition pos, bool charge,
+            Terrain attackerOn = Terrain.Open, Terrain defenderOn = Terrain.Open, int extraPercent = 100)
+        {
+            var def = Field(3, 3);
+            Put(def, "a", 0, attacker, 1, 2, HexDir.N);
+            Put(def, "d", 1, defender, 1, 1, HexDir.S);
+            SetTerrain(def, 1, 2, attackerOn);
+            SetTerrain(def, 1, 1, defenderOn);
+            var s = State(def);
+            var a = s.Find("a");
+            var d = s.Find("d");
+            bool ranged = Tactics.IsRanged(a);
+            return Combat.ComputeLosses(s, a, a.Position, d, pos, ranged, charge && !ranged, extraPercent, 100);
+        }
+
+        /// <summary>What the defender strikes back after losing <paramref name="defenderLosses"/> men (0 from the rear or at range).</summary>
+        static int StrikeBack(UnitType attacker, UnitType defender, AttackPosition pos, int defenderLosses)
+        {
+            var def = Field(3, 3);
+            Put(def, "a", 0, attacker, 1, 2, HexDir.N);
+            Put(def, "d", 1, defender, 1, 1, HexDir.S);
+            var s = State(def);
+            var a = s.Find("a");
+            var d = s.Find("d");
+            if (Tactics.IsRanged(a) || pos == AttackPosition.Rear) return 0;
+            d.Strength -= defenderLosses;
+            if (d.Strength <= 0) return 0;
+            int pct = pos == AttackPosition.Front ? Combat.RetaliateFrontPercent : Combat.RetaliateFlankPercent;
+            // The attacker has turned to face its target, so the answer always lands on its front.
+            return Combat.ComputeLosses(s, d, d.Position, a, AttackPosition.Front, false, false, pct, 100);
+        }
+
+        static int HexesPerTurn(UnitType type, Terrain t)
+        {
+            var def = Field(21, 21, t);
+            Put(def, "u", 0, type, 10, 10, HexDir.N);
+            var s = State(def);
+            int max = 0;
+            foreach (var r in Pathfinder.Reachable(s, s.Find("u"))) max = Math.Max(max, r.Steps);
+            return max;
+        }
+
+        static TurnReport RunTurn(BattleState s, params Order[] orders) => TurnResolver.Resolve(s, orders);
+
+        static int WithdrawHexes(UnitType type)
+        {
+            var def = Field(9, 9);
+            Put(def, "u", 0, type, 4, 4, HexDir.N);
+            Put(def, "foe", 1, UnitType.Infantry, 4, 1, HexDir.S);
+            var s = State(def);
+            var u = s.Find("u");
+            var start = u.Position;
+            RunTurn(s, Order.Withdraw("u"), Order.Move("foe", s.Find("foe").Position));
+            return start.DistanceTo(u.Position);
+        }
+
+        static int CutDownPermille(UnitType type)
+        {
+            var def = Field(9, 9);
+            Put(def, "r", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            Put(def, "foe", 1, type, 4, 3, HexDir.S);
+            var s = State(def);
+            var r = s.Find("r");
+            r.State = FormationState.Routing;
+            r.Morale = 10;
+            var report = RunTurn(s, Order.Move("foe", s.Find("foe").Position));
+            foreach (var e in report.Events)
+                if (e.Kind == BattleEventKind.CutDown && e.UnitId == "r") return (int)((long)e.DefenderLosses * 1000 / SampleStrength);
+            return 0;
+        }
+
+        // ---------------- tables ----------------
+
+        public static List<UnitTypeInfo> Units()
+        {
+            if (_units != null) return _units;
+            var list = new List<UnitTypeInfo>();
+            var initiatives = new SortedSet<int>();
+            foreach (var t in UnitTypes) initiatives.Add(UnitRules.Stats(t).Initiative);
+            var order = new List<int>(initiatives);
+            var mounted = new List<string>();
+            foreach (var t in UnitTypes)
+            {
+                var st = UnitRules.Stats(t);
+                var def = Field(3, 3);
+                Put(def, "u", 0, t, 1, 1, HexDir.N);
+                var f = State(def).Find("u");
+                var info = new UnitTypeInfo
+                {
+                    Type = t, Id = IdOf(t), Name = NameOf(t.ToString()),
+                    MovePoints = st.MovePoints, OpenHexesPerTurn = HexesPerTurn(t, Terrain.Open),
+                    Attack = st.Attack, Defense = st.Defense, Range = st.Range, ChargeBonusPercent = st.ChargeBonus,
+                    Initiative = st.Initiative, ActsInGroup = order.IndexOf(st.Initiative) + 1,
+                    Shoots = Tactics.IsRanged(f),
+                    WithdrawHexes = WithdrawHexes(t),
+                    CutsDownRoutersPermille = CutDownPermille(t),
+                };
+                info.CanCharge = !info.Shoots && st.ChargeBonus > 0;
+                // A charging line infantry unit gains nothing against this type's front: the spear rule.
+                info.StopsFrontalCharge = Strike(UnitType.Infantry, t, AttackPosition.Front, true) == Strike(UnitType.Infantry, t, AttackPosition.Front, false)
+                                          && UnitRules.Stats(UnitType.Infantry).ChargeBonus > 0;
+                list.Add(info);
+            }
+            foreach (var u in list)
+            {
+                if (u.Shoots) u.SpecialRules.Add("Shoots up to " + u.Range + " hexes away; a target it shoots cannot strike back.");
+                if (u.Shoots) u.SpecialRules.Add("Cannot charge. Holding, it fires at the weakest enemy in range.");
+                if (u.CanCharge) u.SpecialRules.Add("Charge adds +" + u.ChargeBonusPercent + "% after moving at least one hex.");
+                if (u.StopsFrontalCharge) u.SpecialRules.Add("Charges into its front get no charge bonus.");
+                if (u.WithdrawHexes > 1) u.SpecialRules.Add("Withdraws " + u.WithdrawHexes + " hexes instead of 1.");
+                if (u.CutsDownRoutersPermille > 0)
+                    u.SpecialRules.Add("Cuts down " + u.CutsDownRoutersPermille / 10 + "% of a routing enemy it touches, every turn.");
+                foreach (var t in TerrainTypes)
+                {
+                    int foot = TerrainRules.MoveCost(t, UnitType.Infantry), mine = TerrainRules.MoveCost(t, u.Type);
+                    if (mine > foot) u.SpecialRules.Add("Slowed more in " + IdOf(t) + " (" + mine + " points a hex, foot pay " + foot + ").");
+                }
+                if (u.ActsInGroup == 1) u.SpecialRules.Add("Acts first in every turn.");
+            }
+            return _units = list;
+        }
+
+        public static List<TerrainInfo> Terrains()
+        {
+            if (_terrains != null) return _terrains;
+            var list = new List<TerrainInfo>();
+            int openTaken = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false);
+            int openShot = Strike(UnitType.Ranged, UnitType.Infantry, AttackPosition.Front, false);
+            foreach (var t in TerrainTypes)
+            {
+                var info = new TerrainInfo
+                {
+                    Terrain = t, Id = IdOf(t), Name = NameOf(t.ToString()), Symbol = TerrainRules.ToChar(t),
+                    DefensePercent = TerrainRules.DefensePercent(t),
+                    DamageTakenPercent = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, Terrain.Open, t) * 100 / openTaken,
+                    MeleeFromHerePercent = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, t, Terrain.Open) * 100 / openTaken,
+                };
+                foreach (var u in UnitTypes)
+                {
+                    info.MoveCost[IdOf(u)] = TerrainRules.MoveCost(t, u);
+                    info.HexesPerTurn[IdOf(u)] = HexesPerTurn(u, t);
+                }
+                int shotTaken = Strike(UnitType.Ranged, UnitType.Infantry, AttackPosition.Front, false, Terrain.Open, t) * 100 / openShot;
+                int shotFrom = Strike(UnitType.Ranged, UnitType.Infantry, AttackPosition.Front, false, t, Terrain.Open) * 100 / openShot;
+                if (info.DamageTakenPercent < 100) info.SpecialRules.Add("Defenders here take " + (100 - info.DamageTakenPercent) + "% less damage.");
+                if (info.DamageTakenPercent > 100) info.SpecialRules.Add("Defenders here take " + (info.DamageTakenPercent - 100) + "% more damage.");
+                // Shots round differently (smaller numbers), so only a real difference counts.
+                if (Math.Abs(shotTaken - info.DamageTakenPercent) > 2) info.SpecialRules.Add("Against arrows the change is " + shotTaken + "% instead.");
+                if (info.MeleeFromHerePercent > 100)
+                {
+                    int sameAgain = Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, t, t) * 100
+                                    / Math.Max(1, Strike(UnitType.Infantry, UnitType.Infantry, AttackPosition.Front, false, Terrain.Open, t));
+                    info.SpecialRules.Add("Fighting down from here hits " + (info.MeleeFromHerePercent - 100) + "% harder"
+                                          + (sameAgain == 100 ? " (not against a unit on the same terrain)." : "."));
+                }
+                if (info.MeleeFromHerePercent < 100) info.SpecialRules.Add("Units fighting out of here hit " + (100 - info.MeleeFromHerePercent) + "% softer.");
+                if (shotFrom == 100 && info.MeleeFromHerePercent != 100) info.SpecialRules.Add("Shooting from here is not affected.");
+                list.Add(info);
+            }
+            return _terrains = list;
+        }
+
+        public static MoraleInfo MoraleRules()
+        {
+            if (_morale != null) return _morale;
+            var m = new MoraleInfo
+            {
+                ShakenAt = Morale.ShakenThreshold, RoutAt = Morale.RoutThreshold,
+                FlankShock = Combat.FlankMoraleHit, RearShock = Combat.RearMoraleHit,
+                PanicSpread = Morale.RoutSpread, DestroyedBelowPercent = Morale.DestroyedPermille / 10,
+                DefaultBreakPercent = new BattleDefinition().BreakThreshold / 10,
+            };
+
+            // Shaken and routing modifiers, through Combat.
+            {
+                var def = Field(3, 3);
+                Put(def, "a", 0, UnitType.Infantry, 1, 2, HexDir.N);
+                Put(def, "d", 1, UnitType.Infantry, 1, 1, HexDir.S);
+                var s = State(def);
+                var a = s.Find("a"); var d = s.Find("d");
+                int baseHit = Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, false, false, 100, 100);
+                a.State = FormationState.Shaken;
+                m.ShakenDamagePercent = Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, false, false, 100, 100) * 100 / baseHit;
+                a.State = FormationState.Ready;
+                d.State = FormationState.Routing;
+                m.HitRoutingPercent = Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, false, false, 100, 100) * 100 / baseHit;
+            }
+
+            {
+                var def = Field(3, 3);
+                Put(def, "u", 0, UnitType.Infantry, 1, 1, HexDir.N);
+                m.MoralePerPercentLost = Combat.MoraleLoss(State(def).Find("u"), SampleStrength / 100);
+            }
+
+            // Rally, through Morale.Rally.
+            {
+                var def = Field(9, 9);
+                Put(def, "u", 0, UnitType.Infantry, 4, 4, HexDir.N);
+                Put(def, "foe", 1, UnitType.Infantry, 4, 0, HexDir.S);
+                var s = State(def);
+                var u = s.Find("u");
+                var log = new List<BattleEvent>();
+                u.Morale = 40; u.State = FormationState.Shaken;
+                Morale.Rally(s, u, log);
+                m.RallyGain = u.Morale - 40;
+                u.Morale = 10; u.State = FormationState.Routing;
+                Morale.Rally(s, u, log);
+                m.RallyFromRoutGain = u.Morale - 10;
+                u.Morale = 0; u.State = FormationState.Routing;
+                Morale.Rally(s, u, log);
+                m.RallyFromRoutMinimum = u.Morale;
+
+                var foe = s.Find("foe");
+                foe.Position = u.Position.Neighbor(HexDir.N);
+                u.Morale = 40; u.State = FormationState.Shaken;
+                Morale.Rally(s, u, log);
+                m.RallyWorksInContact = u.Morale != 40;
+            }
+
+            // Recovery out of contact, through a whole turn.
+            {
+                var def = Field(9, 9);
+                Put(def, "u", 0, UnitType.Infantry, 4, 6, HexDir.N);
+                Put(def, "foe", 1, UnitType.Infantry, 4, 0, HexDir.S);
+                var s = State(def);
+                var u = s.Find("u");
+                u.Morale = 50; u.State = FormationState.Ready;
+                RunTurn(s, Order.Hold("u"), Order.Hold("foe"));
+                m.RecoveryPerTurn = u.Morale - 50;
+            }
+
+            // Surrounded: enemies on three sides, none of them attacking.
+            m.SurroundedLoss = -SurroundProbe(out _);
+            return _morale = m;
+        }
+
+        /// <summary>Morale change and enemy flair points when a formation ends a turn with enemies on three sides.</summary>
+        static int SurroundProbe(out int flair)
+        {
+            var def = Field(9, 9);
+            Put(def, "u", 0, UnitType.Infantry, 4, 4, HexDir.N);
+            var centre = Hex.FromOffset(4, 4);
+            int[] dirs = { HexDir.N, HexDir.SE, HexDir.SW };
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                var h = centre.Neighbor(dirs[i]);
+                Put(def, "e" + i, 1, UnitType.Infantry, h.Col, h.Row, HexDir.Opposite(dirs[i]));
+            }
+            var s = State(def);
+            var orders = new List<Order> { Order.Rally("u") };
+            for (int i = 0; i < dirs.Length; i++) orders.Add(Order.Move("e" + i, s.Find("e" + i).Position));
+            int before = s.Find("u").Morale, flairBefore = s.Stats[1].FlairPoints;
+            TurnResolver.Resolve(s, orders);
+            flair = s.Stats[1].FlairPoints - flairBefore;
+            return s.Find("u").Morale - before;
+        }
+
+        public static CombatInfo CombatRules()
+        {
+            if (_combat != null) return _combat;
+            var c = new CombatInfo
+            {
+                MeleeBase = Combat.MeleeBase, ShootBase = Combat.RangedBase,
+                FlankPercent = Combat.FlankPercent, RearPercent = Combat.RearPercent,
+                HoldDefensePercent = Combat.HoldDefensePercent, HoldAttackPercent = Combat.HoldAttackPercent,
+                StrikeBackFrontPercent = Combat.RetaliateFrontPercent, StrikeBackFlankPercent = Combat.RetaliateFlankPercent,
+                FullFrontage = Combat.Frontage, ExtraMenPercent = Combat.OverFrontagePercent,
+            };
+            c.StrikeBackFromRear = StrikeBackSeen(AttackPosition.Rear, false);
+            c.StrikeBackAtRange = StrikeBackSeen(AttackPosition.Front, true);
+
+            // The luck roll, measured: the spread of real Combat.Resolve results over many seeds.
+            {
+                var def = Field(3, 3);
+                Put(def, "a", 0, UnitType.Infantry, 1, 2, HexDir.N);
+                Put(def, "d", 1, UnitType.Infantry, 1, 1, HexDir.S);
+                var s = State(def);
+                var a = s.Find("a"); var d = s.Find("d");
+                int plain = Combat.ComputeLosses(s, a, a.Position, d, AttackPosition.Front, false, false, 100, 100);
+                int min = int.MaxValue, max = 0;
+                for (ulong seed = 1; seed <= 300; seed++)
+                {
+                    var s2 = new BattleState(def, 0, Difficulty.Normal, seed);
+                    var a2 = s2.Find("a"); var d2 = s2.Find("d");
+                    var ev = Combat.Resolve(s2, a2, d2, false, 100, new List<BattleEvent>());
+                    min = Math.Min(min, ev.DefenderLosses); max = Math.Max(max, ev.DefenderLosses);
+                }
+                c.RandomMinPercent = (int)Math.Round(min * 100.0 / plain);
+                c.RandomMaxPercent = (int)Math.Round(max * 100.0 / plain);
+            }
+
+            for (int d = 0; d < 6; d++)
+            {
+                var p = Combat.PositionOf(new Hex(0, 0), HexDir.N, new Hex(0, 0).Neighbor(d));
+                if (p == AttackPosition.Front) c.FrontHexes++;
+                else if (p == AttackPosition.Flank) c.FlankHexes++;
+                else c.RearHexes++;
+            }
+
+            c.FlairFlank = FlairFor(AttackPosition.Flank);
+            c.FlairRear = FlairFor(AttackPosition.Rear);
+            SurroundProbe(out c.FlairSurround);
+            c.ChargeNeedsMove = ChargeFromStandstillIsPlain();
+            return _combat = c;
+        }
+
+        static Hex HexAt(Hex defender, AttackPosition p)
+        {
+            for (int d = 0; d < 6; d++)
+                if (Combat.PositionOf(defender, HexDir.N, defender.Neighbor(d)) == p) return defender.Neighbor(d);
+            return defender.Neighbor(HexDir.N);
+        }
+
+        static bool StrikeBackSeen(AttackPosition p, bool ranged)
+        {
+            var def = Field(9, 9);
+            var target = Hex.FromOffset(4, 4);
+            var from = HexAt(target, p);
+            if (ranged) from = from.Neighbor(target.DirectionToNeighbor(from));
+            Put(def, "a", 0, ranged ? UnitType.Ranged : UnitType.Infantry, from.Col, from.Row, HexDir.N);
+            Put(def, "d", 1, UnitType.Infantry, 4, 4, HexDir.N);
+            var s = State(def);
+            var ev = Combat.Resolve(s, s.Find("a"), s.Find("d"), false, 100, new List<BattleEvent>());
+            return ev.AttackerLosses > 0;
+        }
+
+        static int FlairFor(AttackPosition p)
+        {
+            var def = Field(9, 9);
+            var from = HexAt(Hex.FromOffset(4, 4), p);
+            Put(def, "a", 0, UnitType.Infantry, from.Col, from.Row, HexDir.N);
+            Put(def, "d", 1, UnitType.Infantry, 4, 4, HexDir.N);
+            var s = State(def);
+            Combat.Resolve(s, s.Find("a"), s.Find("d"), false, 100, new List<BattleEvent>());
+            return s.Stats[0].FlairPoints;
+        }
+
+        /// <summary>True when a Charge order given to a unit already in contact lands as a plain attack.</summary>
+        static bool ChargeFromStandstillIsPlain()
+        {
+            int Losses(OrderType type)
+            {
+                var def = Field(9, 9);
+                Put(def, "a", 0, UnitType.Cavalry, 4, 5, HexDir.N);
+                Put(def, "d", 1, UnitType.Infantry, 4, 4, HexDir.S);
+                var s = State(def);
+                var o = type == OrderType.Charge ? Order.Charge("a", "d") : Order.Attack("a", "d");
+                var report = TurnResolver.Resolve(s, new[] { o, Order.Move("d", s.Find("d").Position) });
+                foreach (var e in report.Events) if (e.Kind == BattleEventKind.Attacked && e.UnitId == "a") return e.DefenderLosses;
+                return -1;
+            }
+            return Losses(OrderType.Charge) == Losses(OrderType.Attack);
+        }
+
+        public static List<MatchupInfo> Matchups()
+        {
+            if (_matchups != null) return _matchups;
+            var list = new List<MatchupInfo>();
+            foreach (var a in UnitTypes)
+                foreach (var d in UnitTypes)
+                {
+                    int mirror = Strike(d, a, AttackPosition.Front, false);
+                    var m = new MatchupInfo
+                    {
+                        Attacker = a, Defender = d, Mirror = mirror,
+                        Ranged = Units()[Array.IndexOf(UnitTypes, a)].Shoots,
+                        Front = Cell(a, d, AttackPosition.Front, false, mirror),
+                        Flank = Cell(a, d, AttackPosition.Flank, false, mirror),
+                        Rear = Cell(a, d, AttackPosition.Rear, false, mirror),
+                        ChargeFront = Cell(a, d, AttackPosition.Front, true, mirror),
+                        ChargeFlank = Cell(a, d, AttackPosition.Flank, true, mirror),
+                        ChargeRear = Cell(a, d, AttackPosition.Rear, true, mirror),
+                    };
+                    list.Add(m);
+                }
+            return _matchups = list;
+        }
+
+        static MatchupCell Cell(UnitType a, UnitType d, AttackPosition p, bool charge, int mirror)
+        {
+            int dealt = Strike(a, d, p, charge);
+            int ratio = (int)((long)dealt * 1000 / Math.Max(1, mirror));
+            return new MatchupCell { Dealt = dealt, TakenBack = StrikeBack(a, d, p, dealt), RatioPermille = ratio, Rating = RatingOf(ratio) };
+        }
+
+        public static MatchupInfo Matchup(UnitType attacker, UnitType defender)
+        {
+            foreach (var m in Matchups()) if (m.Attacker == attacker && m.Defender == defender) return m;
+            return null;
+        }
+
+        public static List<OrderInfo> Orders()
+        {
+            if (_orders != null) return _orders;
+            var units = Units();
+            var c = CombatRules();
+            var m = MoraleRules();
+            var list = new List<OrderInfo>();
+            foreach (var t in OrderTypes)
+            {
+                var o = new OrderInfo
+                {
+                    Type = t, Id = IdOf(t), Name = NameOf(t.ToString()),
+                    NeedsTarget = t == OrderType.Attack || t == OrderType.Charge,
+                    NeedsDestination = t == OrderType.Move,
+                    KeepsHoldBonus = KeepsHoldBonus(t),
+                    AllowedWhileRouting = AllowedWhileRouting(t),
+                    WorksInContact = t != OrderType.Rally || m.RallyWorksInContact,
+                };
+                string charger = "";
+                int bestCharge = 0;
+                foreach (var u in units)
+                    if (u.CanCharge && u.ChargeBonusPercent > bestCharge) { bestCharge = u.ChargeBonusPercent; charger = u.Name.ToLowerInvariant(); }
+                switch (t)
+                {
+                    case OrderType.Hold:
+                        o.Summary = "Stay put and fight. Enemies attacking your front do " + (100 - 10000 / c.HoldDefensePercent) + "% less damage. "
+                                    + "It strikes the weakest enemy in its front arc at " + c.HoldAttackPercent + "% strength; shooters fire at the weakest enemy in range.";
+                        o.WhenToUse = "Defending a good position, waiting for the enemy to come to you, or keeping a line steady.";
+                        o.Conditions.Add("A formation with no order holds.");
+                        o.Conditions.Add("The bonus protects the front only, not the flanks or rear.");
+                        break;
+                    case OrderType.Move:
+                        o.Summary = "March to a hex. No attack this turn.";
+                        o.WhenToUse = "Getting into position: round a flank, onto a hill, into a gap.";
+                        o.Conditions.Add("Stops as soon as it steps next to an enemy.");
+                        o.Conditions.Add("Other formations, friend or foe, block the way.");
+                        o.Conditions.Add("Too far away: it goes as far as it can.");
+                        break;
+                    case OrderType.Attack:
+                        o.Summary = "Move up to an enemy and strike it. Melee units pick the rear, then a flank, then the front.";
+                        o.WhenToUse = "Hitting an enemy you can reach, best from the side or behind.";
+                        o.Conditions.Add("Pick an enemy formation.");
+                        o.Conditions.Add("Out of reach this turn: it advances toward the target instead.");
+                        o.Conditions.Add("No hold bonus this turn.");
+                        break;
+                    case OrderType.Charge:
+                        o.Summary = "Attack with a bonus for the run-up (" + charger + ": +" + bestCharge + "%).";
+                        o.WhenToUse = "Smashing into an enemy one or more hexes away, best into a flank or the rear.";
+                        if (c.ChargeNeedsMove) o.Conditions.Add("Must move at least one hex first; from a standstill it is a plain attack.");
+                        o.Conditions.Add("Shooters cannot charge.");
+                        foreach (var u in units)
+                            if (u.StopsFrontalCharge) o.Conditions.Add("No bonus against the front of " + u.Name.ToLowerInvariant() + ".");
+                        o.Conditions.Add("No hold bonus this turn.");
+                        break;
+                    case OrderType.Withdraw:
+                        o.Summary = "Step back away from the nearest enemy, still facing it.";
+                        o.WhenToUse = "Pulling a tired formation out of a losing fight before it breaks, or luring the enemy forward.";
+                        foreach (var u in units)
+                            o.Conditions.Add(u.Name + ": " + u.WithdrawHexes + (u.WithdrawHexes == 1 ? " hex." : " hexes."));
+                        o.Conditions.Add("No hold bonus this turn.");
+                        break;
+                    case OrderType.Rally:
+                        o.Summary = "Steady the men: +" + m.RallyGain + " morale, or turn a rout back into shaken.";
+                        o.WhenToUse = "A shaken or routing formation that has got clear of the enemy.";
+                        if (!m.RallyWorksInContact) o.Conditions.Add("Does nothing while an enemy is next to it.");
+                        o.Conditions.Add("The only order a routing formation will take.");
+                        o.Conditions.Add("Cannot raise morale above where it started the battle.");
+                        break;
+                }
+                list.Add(o);
+            }
+            return _orders = list;
+        }
+
+        static bool KeepsHoldBonus(OrderType t)
+        {
+            var def = Field(9, 9);
+            Put(def, "u", 0, UnitType.Infantry, 4, 6, HexDir.N);
+            Put(def, "foe", 1, UnitType.Infantry, 4, 0, HexDir.S);
+            var s = State(def);
+            Order o;
+            switch (t)
+            {
+                case OrderType.Move: o = Order.Move("u", Hex.FromOffset(4, 5)); break;
+                case OrderType.Attack: o = Order.Attack("u", "foe"); break;
+                case OrderType.Charge: o = Order.Charge("u", "foe"); break;
+                case OrderType.Withdraw: o = Order.Withdraw("u"); break;
+                case OrderType.Rally: o = Order.Rally("u"); break;
+                default: o = Order.Hold("u"); break;
+            }
+            TurnResolver.Resolve(s, new[] { o, Order.Hold("foe") });
+            return s.Find("u").Holding;
+        }
+
+        static bool AllowedWhileRouting(OrderType t)
+        {
+            var def = Field(9, 9);
+            Put(def, "u", 0, UnitType.Infantry, 4, 6, HexDir.N);
+            Put(def, "foe", 1, UnitType.Infantry, 4, 0, HexDir.S);
+            var session = BattleSession.Start(def, 0, Difficulty.Normal, 1);
+            session.BeginBattle();
+            session.State.Find("u").State = FormationState.Routing;
+            var o = new Order { UnitId = "u", Type = t, TargetId = "foe", Destination = Hex.FromOffset(4, 7) };
+            return session.TryIssueOrder(o, out _);
+        }
+
+        public static ScoringInfo ScoringRules()
+        {
+            if (_scoring != null) return _scoring;
+            var sc = new ScoringInfo { MatchBand = Scorer.MatchBand };
+            var side = new SideDefinition { Weights = new ScoreWeights { Objective = 20, Casualties = 20, Tempo = 20, Survival = 20, Flair = 20 } };
+            foreach (var cat in Scorer.Score(side, new OutcomeStats(), 10).Categories) sc.Categories.Add(cat.Category);
+            sc.CasualtiesNone = Scorer.CasualtyRating(0, 300) / 10;
+            sc.CasualtiesAsHistory = Scorer.CasualtyRating(300, 300) / 10;
+            sc.CasualtiesDoubleHistory = Scorer.CasualtyRating(600, 300) / 10;
+            sc.RankNames.AddRange(CareerRecord.RankNames);
+            sc.RankThresholds.AddRange(CareerRecord.RankThresholds);
+            foreach (Verdict v in Enum.GetValues(typeof(Verdict))) sc.Verdicts.Add(Scorer.VerdictText(v));
+            return _scoring = sc;
+        }
+
+        // ---------------- export ----------------
+
+        /// <summary>
+        /// Everything above as plain dictionaries and lists, keyed by id, so a path such as units.cavalry.movePoints
+        /// names one number (the manual text uses these paths as {{tokens}}). Built once and shared: treat it as read-only.
+        /// </summary>
+        public static Dictionary<string, object> ToTable()
+        {
+            if (_table != null) return _table;
+            var root = new Dictionary<string, object>
+            {
+                { "about", "Generated from the rules code by RulesReference (BalanceRunner --manual). Do not edit by hand." },
+                { "sampleStrength", SampleStrength },
+                { "sampleMorale", SampleMorale },
+                { "strongPermille", StrongPermille },
+                { "weakPermille", WeakPermille },
+            };
+
+            var units = new Dictionary<string, object>();
+            var turnOrder = new List<object>();
+            var turnOrderNames = new List<object>();
+            var byGroup = new SortedDictionary<int, List<object>>();
+            foreach (var u in Units())
+            {
+                units[u.Id] = new Dictionary<string, object>
+                {
+                    { "name", u.Name }, { "movePoints", u.MovePoints }, { "openHexesPerTurn", u.OpenHexesPerTurn },
+                    { "attack", u.Attack }, { "defense", u.Defense }, { "range", u.Range },
+                    { "chargeBonusPercent", u.ChargeBonusPercent }, { "initiative", u.Initiative }, { "actsInGroup", u.ActsInGroup },
+                    { "shoots", u.Shoots }, { "canCharge", u.CanCharge }, { "stopsFrontalCharge", u.StopsFrontalCharge },
+                    { "withdrawHexes", u.WithdrawHexes }, { "cutsDownRoutersPercent", u.CutsDownRoutersPermille / 10 },
+                    { "specialRules", new List<object>(u.SpecialRules) },
+                };
+                if (!byGroup.ContainsKey(u.ActsInGroup)) byGroup[u.ActsInGroup] = new List<object>();
+                byGroup[u.ActsInGroup].Add(u.Id);
+            }
+            foreach (var g in byGroup) turnOrder.AddRange(g.Value);
+            foreach (string id in turnOrder) turnOrderNames.Add(((string)((Dictionary<string, object>)units[id])["name"]).ToLowerInvariant());
+            root["units"] = units;
+            root["turnOrder"] = turnOrder;
+            root["turnOrderNames"] = turnOrderNames;
+
+            var terrains = new Dictionary<string, object>();
+            foreach (var t in Terrains())
+            {
+                var cost = new Dictionary<string, object>();
+                foreach (var kv in t.MoveCost) cost[kv.Key] = kv.Value;
+                var hexes = new Dictionary<string, object>();
+                foreach (var kv in t.HexesPerTurn) hexes[kv.Key] = kv.Value;
+                terrains[t.Id] = new Dictionary<string, object>
+                {
+                    { "name", t.Name }, { "symbol", t.Symbol.ToString() }, { "moveCost", cost }, { "hexesPerTurn", hexes },
+                    { "defensePercent", t.DefensePercent }, { "damageTakenPercent", t.DamageTakenPercent },
+                    { "meleeFromHerePercent", t.MeleeFromHerePercent }, { "specialRules", new List<object>(t.SpecialRules) },
+                };
+            }
+            root["terrain"] = terrains;
+            int minHexes = int.MaxValue;
+            foreach (var t in Terrains()) foreach (var kv in t.HexesPerTurn) minHexes = Math.Min(minHexes, kv.Value);
+            root["minHexesPerTurn"] = minHexes;
+
+            var orders = new Dictionary<string, object>();
+            foreach (var o in Orders())
+            {
+                orders[o.Id] = new Dictionary<string, object>
+                {
+                    { "name", o.Name }, { "summary", o.Summary }, { "whenToUse", o.WhenToUse },
+                    { "needsTarget", o.NeedsTarget }, { "needsDestination", o.NeedsDestination },
+                    { "keepsHoldBonus", o.KeepsHoldBonus }, { "allowedWhileRouting", o.AllowedWhileRouting },
+                    { "worksInContact", o.WorksInContact }, { "conditions", new List<object>(o.Conditions) },
+                };
+            }
+            root["orders"] = orders;
+
+            var matchups = new Dictionary<string, object>();
+            foreach (var m in Matchups())
+            {
+                if (!matchups.TryGetValue(IdOf(m.Attacker), out var row)) matchups[IdOf(m.Attacker)] = row = new Dictionary<string, object>();
+                ((Dictionary<string, object>)row)[IdOf(m.Defender)] = new Dictionary<string, object>
+                {
+                    { "ranged", m.Ranged }, { "mirror", m.Mirror },
+                    { "front", CellTable(m.Front) }, { "flank", CellTable(m.Flank) }, { "rear", CellTable(m.Rear) }, { "chargeFront", CellTable(m.ChargeFront) },
+                    { "chargeFlank", CellTable(m.ChargeFlank) }, { "chargeRear", CellTable(m.ChargeRear) },
+                };
+            }
+            root["matchups"] = matchups;
+
+            var c = CombatRules();
+            root["combat"] = new Dictionary<string, object>
+            {
+                { "meleeBasePermille", c.MeleeBase }, { "shootBasePermille", c.ShootBase },
+                { "flankPercent", c.FlankPercent }, { "rearPercent", c.RearPercent },
+                { "flankBonusPercent", c.FlankPercent - 100 }, { "rearBonusPercent", c.RearPercent - 100 },
+                { "holdDefensePercent", c.HoldDefensePercent }, { "holdDamageCutPercent", 100 - 10000 / c.HoldDefensePercent },
+                { "holdAttackPercent", c.HoldAttackPercent },
+                { "strikeBackFrontPercent", c.StrikeBackFrontPercent }, { "strikeBackFlankPercent", c.StrikeBackFlankPercent },
+                { "strikeBackFromRear", c.StrikeBackFromRear }, { "strikeBackAtRange", c.StrikeBackAtRange },
+                { "fullFrontage", c.FullFrontage }, { "extraMenPercent", c.ExtraMenPercent },
+                { "randomMinPercent", c.RandomMinPercent }, { "randomMaxPercent", c.RandomMaxPercent },
+                { "frontHexes", c.FrontHexes }, { "flankHexes", c.FlankHexes }, { "rearHexes", c.RearHexes },
+                { "flairFlank", c.FlairFlank }, { "flairRear", c.FlairRear }, { "flairSurround", c.FlairSurround },
+                { "chargeNeedsMove", c.ChargeNeedsMove },
+                { "cadetDealtBonusPercent", Combat.CadetPlayerDealtPercent - 100 }, { "cadetTakenCutPercent", 100 - Combat.CadetPlayerTakenPercent },
+            };
+
+            var mo = MoraleRules();
+            root["morale"] = new Dictionary<string, object>
+            {
+                { "shakenAt", mo.ShakenAt }, { "routAt", mo.RoutAt },
+                { "shakenDamagePercent", mo.ShakenDamagePercent }, { "shakenDamageCutPercent", 100 - mo.ShakenDamagePercent },
+                { "hitRoutingPercent", mo.HitRoutingPercent }, { "hitRoutingBonusPercent", mo.HitRoutingPercent - 100 },
+                { "flankShock", mo.FlankShock }, { "rearShock", mo.RearShock }, { "panicSpread", mo.PanicSpread },
+                { "destroyedBelowPercent", mo.DestroyedBelowPercent }, { "recoveryPerTurn", mo.RecoveryPerTurn },
+                { "rallyGain", mo.RallyGain }, { "rallyFromRoutGain", mo.RallyFromRoutGain }, { "rallyFromRoutMinimum", mo.RallyFromRoutMinimum },
+                { "rallyWorksInContact", mo.RallyWorksInContact }, { "surroundedLoss", mo.SurroundedLoss },
+                { "defaultBreakPercent", mo.DefaultBreakPercent }, { "moralePerPercentLost", mo.MoralePerPercentLost },
+            };
+
+            var sc = ScoringRules();
+            var ranks = new List<object>();
+            for (int i = 0; i < sc.RankNames.Count; i++)
+                ranks.Add(new Dictionary<string, object> { { "name", sc.RankNames[i] }, { "points", sc.RankThresholds[i] } });
+            root["scoring"] = new Dictionary<string, object>
+            {
+                { "categories", new List<object>(sc.Categories) }, { "categoryCount", sc.Categories.Count },
+                { "matchBand", sc.MatchBand },
+                { "casualtiesNone", sc.CasualtiesNone }, { "casualtiesAsHistory", sc.CasualtiesAsHistory }, { "casualtiesDoubleHistory", sc.CasualtiesDoubleHistory },
+                { "ranks", ranks }, { "topRank", sc.RankNames[sc.RankNames.Count - 1] },
+                { "topRankPoints", sc.RankThresholds[sc.RankThresholds.Count - 1] },
+                { "verdicts", new List<object>(sc.Verdicts) },
+            };
+            return _table = root;
+        }
+
+        static Dictionary<string, object> CellTable(MatchupCell c) => new Dictionary<string, object>
+        {
+            { "dealt", c.Dealt }, { "takenBack", c.TakenBack }, { "ratioPermille", c.RatioPermille }, { "rating", c.Rating },
+        };
+
+        /// <summary>The tables as pretty JSON with \n line ends: the content of docs/design/manual-tables.json.</summary>
+        public static string ToJson() => MiniJson.Write(ToTable(), pretty: true).Replace("\r\n", "\n") + "\n";
+
+        /// <summary>
+        /// Looks up a dotted path (units.cavalry.movePoints, scoring.ranks.0.name) in <see cref="ToTable"/>.
+        /// Returns null when the path does not exist.
+        /// </summary>
+        public static object Lookup(string path)
+        {
+            object cur = ToTable();
+            foreach (var part in path.Split('.'))
+            {
+                if (cur is Dictionary<string, object> d) { if (!d.TryGetValue(part, out cur)) return null; }
+                else if (cur is List<object> l && int.TryParse(part, out int i) && i >= 0 && i < l.Count) cur = l[i];
+                else return null;
+            }
+            return cur;
+        }
+    }
+}

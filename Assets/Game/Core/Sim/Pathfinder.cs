@@ -51,7 +51,10 @@ namespace BattleGame.Core.Sim
                     var next = cur.Hex.Neighbor(d);
                     if (!state.Map.Contains(next) || closed.Contains(next)) continue;
                     if (Occupant(state, next, treatAsEmpty) != null) continue;
-                    int cost = cur.Cost + Rules.TerrainRules.MoveCost(state.Map.TerrainAt(next), unit.Type);
+                    int step = Rules.TerrainRules.MoveCost(state.Map.TerrainAt(next), unit.Profile);
+                    // Impassable is checked before the one-free-step rule below, so water is a real wall.
+                    if (step >= Rules.TerrainRules.Impassable) continue;
+                    int cost = cur.Cost + step;
                     // A unit may always move one hex if it has not moved yet, even into costly terrain.
                     if (cost > budget && !(startHex && cur.Cost == 0)) continue;
                     if (best.TryGetValue(next, out var known) && known.Cost <= cost) continue;

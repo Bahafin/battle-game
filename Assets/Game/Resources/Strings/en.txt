@@ -1,4 +1,4 @@
-# Refought interface text. key = text (one per line, \n for a line break). Keep every key when translating.
+# Tactia interface text. key = text (one per line, \n for a line break). Keep every key when translating.
 
 # coach
 coach.good_orders_show_as_arrows = Good. Orders show as arrows and badges. Give more orders, or tap End turn. Formations without orders hold their ground.
@@ -124,8 +124,8 @@ view.pause = Pause
 view.play = Play
 view.rally = Rally
 view.refight_history_beat_the_real = Refight history. Beat the real commander.
-view.refought = REFOUGHT
-view.refought_is_a_work_in = Refought is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.
+view.refought = TACTIA
+view.refought_is_a_work_in = Tactia is a work in progress.\n\nArt in this build is placeholder. Final art will include AI-generated illustrations, which will be disclosed on the store page (see docs/design/ai-art-log.md).\n\nHistory: Polybius, Livy and modern scholarship, cited in each battle's briefing.
 view.replay_turn = Replay turn
 view.settings = Settings
 view.show = Show
@@ -208,6 +208,10 @@ pop.volley = VOLLEY
 type.cavalry = cavalry
 type.ranged = ranged
 type.infantry = infantry
+type.musketeers = musketeers
+type.pike_shot = pike and shot
+type.artillery = artillery
+type.horse_archers = horse archers
 
 # order buttons and account errors
 info.routing_only_rally = Routing: it can only rally.
@@ -239,3 +243,15 @@ manual.p7.title = Morale, routing and rallying
 manual.p7.body = Losses and surprises wear morale down. A formation turns shaken, then routing: it runs for its own side's edge of the map, can be cut down on the way, and escapes if it gets off the map. Enemies on three sides, or in front and behind, surround a formation and shake it further.\n\nRally lets a shaken or routing formation recover, but only when no enemy is next to it.\n\nAn army breaks when about 70% of its men are lost, routed or fled (the top bar shows both armies' share). Break theirs before yours breaks.
 manual.p8.title = Scoring
 manual.p8.body = You are scored out of 100 on five things: Objective, Casualties, Tempo, Survival and Tactical flair. The result screen shows each against its weight, and your total against the real commander's score.
+era.label_free = Free
+era.locked = Locked
+era.coming_soon = Coming soon
+era.coming_soon_header = {0}: coming soon
+era.header.ancient = Ancient era: free
+era.medieval.name = Medieval and Ottoman
+era.medieval.years = 500-1500
+era.medieval.blurb = Sieges and great clashes from the fall of Rome to the fall of Constantinople.
+era.napoleonic.name = Napoleonic
+era.napoleonic.years = 1789-1830
+era.napoleonic.blurb = Massed infantry, cavalry and guns: Austerlitz, Waterloo and more.
+era.pack_header = {0}
