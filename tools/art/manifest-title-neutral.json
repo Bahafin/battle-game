@@ -1,0 +1,14 @@
+{
+  "assets": [
+    {
+      "id": "title_a", "use": "Title screen backdrop (era-neutral)", "out": "Assets/Game/Art/AI/title/title_a.png", "aspect": "16:9", "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and fine paper grain, soft light from the top left. A wide view of a war-room table seen from slightly above: a large hex-gridded campaign map of rolling land with a river, scattered small wooden miniature standards and pennants of many different periods, a brass compass, rolled maps, a pair of dividers and a candle at the edges, dark wooden table around the map. Calm, serious, museum-atlas and vintage war-game box-art feeling. The upper third is quiet and dark so a title can be placed there. No people, no soldiers, no text, no letters, no numbers, no logos, no borders.",
+      "negative": "text, letters, words, watermark, people, gore"
+    },
+    {
+      "id": "title_b", "use": "Title screen backdrop (era-neutral)", "out": "Assets/Game/Art/AI/title/title_b.png", "aspect": "16:9", "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette, visible brush strokes and paper grain. A wide aerial view of an old parchment campaign map covered with a faint hexagonal grid, hills drawn in hatching, a winding blue river, little forests, and many tiny wooden battle standards on poles standing on the hexes, some with square flags, some with swallow-tail pennants, in red, blue, gold and green, with thin red arrows of movement across the map. A leather map case and a brass compass lie at the corner. Soft even light, vintage war-game box-art feeling, calm and serious. The top of the picture is quiet empty parchment. No people, no text, no letters, no numbers.",
+      "negative": "text, letters, words, watermark, people, gore"
+    }
+  ]
+}
