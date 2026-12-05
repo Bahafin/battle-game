@@ -53,6 +53,8 @@ namespace BattleGame.UnityView
             GUILayout.Label(S.T("settings.settings"), _title);
             _settingsScroll = TouchScroll(_settingsScroll, "settings", Opt.ExpandH);
 
+            if (GUILayout.Button(S.T("settings.manual"), _button, Opt.H(btnH))) OpenManual();
+            GUILayout.Space(pad);
             GUILayout.Label(S.T("settings.playing"), _label);
             bool cadetNow = GUILayout.Toggle(_cadet, _cadet ? S.T("settings.starting_difficulty_cadet_easier_enemy") : S.T("settings.starting_difficulty_normal"), _button, Opt.H(btnH));
             if (cadetNow != _cadet) { _cadet = cadetNow; SavePref("cadetDefault", _cadet ? 1 : 0); }
