@@ -1,4 +1,4 @@
-# Refought: interface text and localisation
+# Tactia: interface text and localisation
 
 ## How it works
 All interface sentences are in one table, `Assets/Game/Resources/Strings/en.txt`: one `key = text` per line, `\n` for a line break, `#` for comments. The code calls `S.T("key")` for plain text and `S.F("key", args...)` for text with `{0}`, `{1}` holes (`Assets/Game/Unity/Strings.cs`). Numbers are formatted with the invariant culture so the table, not the device, decides.

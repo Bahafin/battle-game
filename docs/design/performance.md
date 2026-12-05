@@ -1,4 +1,4 @@
-# Refought: performance pass (2026-12-02)
+# Tactia: performance pass (2026-12-02)
 
 ## How it was measured
 `Refought.exe -perf result.txt [-battle cannae] [-side 1]` (`BattleViewPerf.cs`) plays the game through the screens a player spends time on, with the frame-rate cap and vsync off so each frame's time is the work it takes, and writes frame times and heap growth per frame per phase. Run on this PC at 932x430 (an iPhone 14 Pro Max landscape size): Intel Core i5-7200U (2 cores, 4 threads), Intel HD Graphics 620, Windows, Mono scripting backend, Cannae as Rome. "Heap growth per frame" is the growth in managed memory between frames, a lower bound on what is allocated (a collection in between hides some).

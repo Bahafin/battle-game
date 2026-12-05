@@ -1,4 +1,4 @@
-# Refought: Generals (design proposal)
+# Tactia: Generals (design proposal)
 
 Status: proposal, 2026-12-04. Nothing is built. Every number here is a **starting value for a balance sweep**, not a tuned value. Owner decisions are listed in section 9. Points marked **[unverified]** come from memory, not from a page checked today.
 
@@ -343,7 +343,7 @@ Total dev effort: roughly 15-25 days. Phases 1-5 deliver free generals end to en
 ## 9. Open questions for the owner (decisive first)
 
 1. **Fairness model:** accept option A (only no-general games are ranked; generals are unranked)? This decides the verifier, board and UI work.
-2. **Business model:** is Refought free to download with paid battle packs and generals, or paid up front (especially on Steam)? Selling power in a paid game reads worse, and it changes whether Steam gets DLC or a Deluxe edition.
+2. **Business model:** is Tactia free to download with paid battle packs and generals, or paid up front (especially on Steam)? Selling power in a paid game reads worse, and it changes whether Steam gets DLC or a Deluxe edition.
 3. **Roster and free three:** approve the 12 names and Leonidas, Miltiades and Paullus as free. Swap Themistocles for Callimachus (better fit, less famous)? Give Scipio no home battle until Zama exists?
 4. **Prices:** single general tier, Hannibal at a higher tier or not, the bundle tier, and whether era packs exist.
 5. **Trial:** one free trial battle per paid general (recommended)? "General of the week" rotation too?

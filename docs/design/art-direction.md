@@ -1,4 +1,4 @@
-# Refought: art direction and AI art policy
+# Tactia: art direction and AI art policy
 
 Status: decided with the owner, 2026-11-29. Supersedes section 4 of `ux-revamp.md` (the three options). Owner decisions are marked **[decided]**.
 
