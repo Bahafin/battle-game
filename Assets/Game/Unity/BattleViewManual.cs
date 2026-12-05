@@ -56,9 +56,24 @@ namespace BattleGame.UnityView
             }
             else
             {
-                foreach (var para in ManualContent.Body(_manualPage).Split(new[] { "\n\n" }, System.StringSplitOptions.None))
+                float inner = panel.width - pad * 4 - 22f * _ui;
+                foreach (var block in ManualContent.Blocks(_manualPage))
                 {
-                    GUILayout.Label(para, _small);
+                    if (block.Rows == null) { GUILayout.Label(block.Text, _small); GUILayout.Space(6f * _ui); continue; }
+                    int cols = block.Rows[0].Length;
+                    float first = cols > 3 ? inner * 0.22f : inner * 0.34f;
+                    float other = (inner - first) / Mathf.Max(1, cols - 1);
+                    for (int r = 0; r < block.Rows.Count; r++)
+                    {
+                        GUILayout.BeginHorizontal();
+                        for (int c = 0; c < cols; c++)
+                        {
+                            string cell = c < block.Rows[r].Length ? block.Rows[r][c] : "";
+                            if (r == 0 || c == 0) cell = "<b>" + cell + "</b>";
+                            GUILayout.Label(cell, _small, Opt.W(c == 0 ? first : other));
+                        }
+                        GUILayout.EndHorizontal();
+                    }
                     GUILayout.Space(8f * _ui);
                 }
                 GUILayout.Space(pad);
