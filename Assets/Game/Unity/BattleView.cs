@@ -1973,7 +1973,7 @@ namespace BattleGame.UnityView
                 string reason = reasonKey != null ? S.T(reasonKey) : null;
                 if (shown != null)
                     // Two lines at most: who it is, then the one most useful extra (why buttons are off, the last message, or what it did last turn).
-                    info = S.F("info.unit", shown.Name, TypeName(shown.Type), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
+                    info = S.F("info.unit", shown.Name, TypeName(shown.Profile), shown.Strength.ToString("N0"), shown.Morale, StateName(shown.State)) +
                            (pending != null ? S.F("info.order", Describe(pending)) : "") +
                            (reason != null ? "\n" + reason
                             : _message.Length > 0 && shown == _selected ? "\n" + _message
@@ -2132,6 +2132,19 @@ namespace BattleGame.UnityView
             if (GUILayout.Button(S.T("view.hide"), _btnSmall, Opt.H(btnH))) _summaryOpen = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+        }
+
+        /// <summary>Gunpowder profiles have their own names; the ancient ones use their class name.</summary>
+        static string TypeName(UnitProfile p)
+        {
+            switch (p.Id)
+            {
+                case "musketeers": return S.T("type.musketeers");
+                case "pike_shot": return S.T("type.pike_shot");
+                case "artillery": return S.T("type.artillery");
+                case "horse_archers": return S.T("type.horse_archers");
+                default: return TypeName(p.Class);
+            }
         }
 
         static string TypeName(UnitType t)
