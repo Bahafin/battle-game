@@ -11,10 +11,12 @@ using BattleGame.Core.Sim;
 //   dotnet run --project tools/dotnet/BalanceRunner -- --runs 200
 //   dotnet run --project tools/dotnet/BalanceRunner -- --watch 42
 //   dotnet run --project tools/dotnet/BalanceRunner -- --battle path/to/battle.json --runs 100
+//   dotnet run --project tools/dotnet/BalanceRunner -- --manual   (writes docs/design/manual-tables.json)
 static class Program
 {
     static int Main(string[] args)
     {
+        if (Array.IndexOf(args, "--manual") >= 0) return ManualTables.Write(Arg(args, "--manual"));
         string battlePath = Arg(args, "--battle") ?? FindBattle("cannae");
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
         string watch = Arg(args, "--watch");
