@@ -2,6 +2,14 @@
 
 The one list of decisions and tasks only the owner can do. Updated 2026-12-02. Tick items off or tell the App dev session and it will update this file.
 
+## 0. Decisions made (2026-12-05)
+- **Name: Tactia** (approved). Owner-side still to do: run the USPTO and EUIPO searches (classes 9 and 41; links in `docs/marketing/naming-round3.md`), check Google Play and social handles, buy a domain (`.com` is registered; `.game` looked free), and rename the app in App Store Connect when ready (the bundle id `com.refought.game` stays).
+- **Eras and money:** Ancient era is FREE; later eras (Medieval/Ottoman, Early Modern, Napoleonic) are in-app purchases, each with occasional tasters/promotions. Start with what exists and add eras and battles as we go.
+- **Engine Phase A (Mohács first)** approved: profile model, no new orders. Ancient battles must stay bit-identical (live leaderboard).
+- **Fact-check process** approved: skill in `.claude/skills/battle-fact-check`, ledgers in `docs/battles/ledgers/`.
+- **Icon:** E (before/after hex) unless something clearly better is found; design lead has authority.
+- **History is history:** outcomes are not changed to avoid offence; wording stays factual and hedged where sources disagree. (Legal note, not legal advice: lawsuits over depicting events centuries old are very unlikely; the realistic risks are App Store/Steam content rules and regional store or age-rating issues, plus any real-person or trademark use. Have the privacy policy and age-rating answers reviewed before launch.)
+
 ## 1. Do these soon (they block or test finished work)
 - [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
 - [ ] **Play the latest TestFlight build** on the iPhone 14 Pro Max and report: landscape edges and notch, panels over hexes, ordering troops with the summary open, the new order flow, battle select, the account screen, save and resume, tutorial. Send what you see to the App dev session; it relays to the design lead.
