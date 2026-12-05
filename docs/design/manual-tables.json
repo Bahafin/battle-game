@@ -1,0 +1,875 @@
+{
+  "about": "Generated from the rules code by RulesReference (BalanceRunner --manual). Do not edit by hand.",
+  "sampleStrength": 5000,
+  "sampleMorale": 80,
+  "strongPermille": 1250,
+  "weakPermille": 800,
+  "units": {
+    "infantry": {
+      "name": "Infantry",
+      "movePoints": 4,
+      "openHexesPerTurn": 2,
+      "attack": 10,
+      "defense": 10,
+      "range": 1,
+      "chargeBonusPercent": 20,
+      "initiative": 2,
+      "actsInGroup": 3,
+      "shoots": false,
+      "canCharge": true,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Charge adds +20% after moving at least one hex."
+      ]
+    },
+    "heavy_infantry": {
+      "name": "Heavy infantry",
+      "movePoints": 3,
+      "openHexesPerTurn": 1,
+      "attack": 12,
+      "defense": 14,
+      "range": 1,
+      "chargeBonusPercent": 10,
+      "initiative": 3,
+      "actsInGroup": 4,
+      "shoots": false,
+      "canCharge": true,
+      "stopsFrontalCharge": true,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Charge adds +10% after moving at least one hex.",
+        "Charges into its front get no charge bonus."
+      ]
+    },
+    "cavalry": {
+      "name": "Cavalry",
+      "movePoints": 8,
+      "openHexesPerTurn": 4,
+      "attack": 12,
+      "defense": 8,
+      "range": 1,
+      "chargeBonusPercent": 60,
+      "initiative": 0,
+      "actsInGroup": 1,
+      "shoots": false,
+      "canCharge": true,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 2,
+      "cutsDownRoutersPercent": 10,
+      "specialRules": [
+        "Charge adds +60% after moving at least one hex.",
+        "Withdraws 2 hexes instead of 1.",
+        "Cuts down 10% of a routing enemy it touches, every turn.",
+        "Slowed more in forest (6 points a hex, foot pay 4).",
+        "Slowed more in marsh (8 points a hex, foot pay 5).",
+        "Acts first in every turn."
+      ]
+    },
+    "ranged": {
+      "name": "Ranged",
+      "movePoints": 4,
+      "openHexesPerTurn": 2,
+      "attack": 7,
+      "defense": 6,
+      "range": 2,
+      "chargeBonusPercent": 0,
+      "initiative": 1,
+      "actsInGroup": 2,
+      "shoots": true,
+      "canCharge": false,
+      "stopsFrontalCharge": false,
+      "withdrawHexes": 1,
+      "cutsDownRoutersPercent": 0,
+      "specialRules": [
+        "Shoots up to 2 hexes away; a target it shoots cannot strike back.",
+        "Cannot charge. Holding, it fires at the weakest enemy in range."
+      ]
+    }
+  },
+  "turnOrder": [
+    "cavalry",
+    "ranged",
+    "infantry",
+    "heavy_infantry"
+  ],
+  "terrain": {
+    "open": {
+      "name": "Open",
+      "symbol": ".",
+      "moveCost": {
+        "infantry": 2,
+        "heavy_infantry": 2,
+        "cavalry": 2,
+        "ranged": 2
+      },
+      "hexesPerTurn": {
+        "infantry": 2,
+        "heavy_infantry": 1,
+        "cavalry": 4,
+        "ranged": 2
+      },
+      "defensePercent": 100,
+      "damageTakenPercent": 100,
+      "meleeFromHerePercent": 100,
+      "specialRules": []
+    },
+    "forest": {
+      "name": "Forest",
+      "symbol": "F",
+      "moveCost": {
+        "infantry": 4,
+        "heavy_infantry": 4,
+        "cavalry": 6,
+        "ranged": 4
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 1,
+        "ranged": 1
+      },
+      "defensePercent": 125,
+      "damageTakenPercent": 80,
+      "meleeFromHerePercent": 100,
+      "specialRules": [
+        "Defenders here take 20% less damage."
+      ]
+    },
+    "hill": {
+      "name": "Hill",
+      "symbol": "H",
+      "moveCost": {
+        "infantry": 3,
+        "heavy_infantry": 3,
+        "cavalry": 3,
+        "ranged": 3
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 2,
+        "ranged": 1
+      },
+      "defensePercent": 130,
+      "damageTakenPercent": 76,
+      "meleeFromHerePercent": 115,
+      "specialRules": [
+        "Defenders here take 24% less damage.",
+        "Fighting down from here hits 15% harder (not against a unit on the same terrain).",
+        "Shooting from here is not affected."
+      ]
+    },
+    "river": {
+      "name": "River",
+      "symbol": "~",
+      "moveCost": {
+        "infantry": 6,
+        "heavy_infantry": 6,
+        "cavalry": 6,
+        "ranged": 6
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 1,
+        "ranged": 1
+      },
+      "defensePercent": 80,
+      "damageTakenPercent": 125,
+      "meleeFromHerePercent": 85,
+      "specialRules": [
+        "Defenders here take 25% more damage.",
+        "Units fighting out of here hit 15% softer.",
+        "Shooting from here is not affected."
+      ]
+    },
+    "marsh": {
+      "name": "Marsh",
+      "symbol": "M",
+      "moveCost": {
+        "infantry": 5,
+        "heavy_infantry": 5,
+        "cavalry": 8,
+        "ranged": 5
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 1,
+        "ranged": 1
+      },
+      "defensePercent": 90,
+      "damageTakenPercent": 111,
+      "meleeFromHerePercent": 85,
+      "specialRules": [
+        "Defenders here take 11% more damage.",
+        "Units fighting out of here hit 15% softer.",
+        "Shooting from here is not affected."
+      ]
+    },
+    "road": {
+      "name": "Road",
+      "symbol": "=",
+      "moveCost": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 1,
+        "ranged": 1
+      },
+      "hexesPerTurn": {
+        "infantry": 4,
+        "heavy_infantry": 3,
+        "cavalry": 8,
+        "ranged": 4
+      },
+      "defensePercent": 100,
+      "damageTakenPercent": 100,
+      "meleeFromHerePercent": 100,
+      "specialRules": []
+    }
+  },
+  "orders": {
+    "hold": {
+      "name": "Hold",
+      "summary": "Stay put and fight. Enemies attacking your front do 20% less damage. It strikes the weakest enemy in its front arc at 75% strength; shooters fire at the weakest enemy in range.",
+      "whenToUse": "Defending a good position, waiting for the enemy to come to you, or keeping a line steady.",
+      "needsTarget": false,
+      "needsDestination": false,
+      "keepsHoldBonus": true,
+      "allowedWhileRouting": false,
+      "worksInContact": true,
+      "conditions": [
+        "A formation with no order holds.",
+        "The bonus protects the front only, not the flanks or rear."
+      ]
+    },
+    "move": {
+      "name": "Move",
+      "summary": "March to a hex. No attack this turn.",
+      "whenToUse": "Getting into position: round a flank, onto a hill, into a gap.",
+      "needsTarget": false,
+      "needsDestination": true,
+      "keepsHoldBonus": false,
+      "allowedWhileRouting": false,
+      "worksInContact": true,
+      "conditions": [
+        "Stops as soon as it steps next to an enemy.",
+        "Other formations, friend or foe, block the way.",
+        "Too far away: it goes as far as it can."
+      ]
+    },
+    "attack": {
+      "name": "Attack",
+      "summary": "Move up to an enemy and strike it. Melee units pick the rear, then a flank, then the front.",
+      "whenToUse": "Hitting an enemy you can reach, best from the side or behind.",
+      "needsTarget": true,
+      "needsDestination": false,
+      "keepsHoldBonus": false,
+      "allowedWhileRouting": false,
+      "worksInContact": true,
+      "conditions": [
+        "Pick an enemy formation.",
+        "Out of reach this turn: it advances toward the target instead.",
+        "No hold bonus this turn."
+      ]
+    },
+    "charge": {
+      "name": "Charge",
+      "summary": "Attack with a bonus for the run-up (cavalry: +60%).",
+      "whenToUse": "Smashing into an enemy one or more hexes away, best into a flank or the rear.",
+      "needsTarget": true,
+      "needsDestination": false,
+      "keepsHoldBonus": false,
+      "allowedWhileRouting": false,
+      "worksInContact": true,
+      "conditions": [
+        "Must move at least one hex first; from a standstill it is a plain attack.",
+        "Shooters cannot charge.",
+        "No bonus against the front of heavy infantry.",
+        "No hold bonus this turn."
+      ]
+    },
+    "withdraw": {
+      "name": "Withdraw",
+      "summary": "Step back away from the nearest enemy, still facing it.",
+      "whenToUse": "Pulling a tired formation out of a losing fight before it breaks, or luring the enemy forward.",
+      "needsTarget": false,
+      "needsDestination": false,
+      "keepsHoldBonus": false,
+      "allowedWhileRouting": false,
+      "worksInContact": true,
+      "conditions": [
+        "Infantry: 1 hex.",
+        "Heavy infantry: 1 hex.",
+        "Cavalry: 2 hexes.",
+        "Ranged: 1 hex.",
+        "No hold bonus this turn."
+      ]
+    },
+    "rally": {
+      "name": "Rally",
+      "summary": "Steady the men: +15 morale, or turn a rout back into shaken.",
+      "whenToUse": "A shaken or routing formation that has got clear of the enemy.",
+      "needsTarget": false,
+      "needsDestination": false,
+      "keepsHoldBonus": false,
+      "allowedWhileRouting": true,
+      "worksInContact": false,
+      "conditions": [
+        "Does nothing while an enemy is next to it.",
+        "The only order a routing formation will take.",
+        "Cannot raise morale above where it started the battle."
+      ]
+    }
+  },
+  "matchups": {
+    "infantry": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 400,
+        "front": {
+          "dealt": 400,
+          "takenBack": 184,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 600,
+          "takenBack": 88,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 800,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 480,
+          "takenBack": 180,
+          "ratioPermille": 1200,
+          "rating": "even"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 576,
+        "front": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 364,
+          "takenBack": 133,
+          "ratioPermille": 631,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 485,
+          "takenBack": 0,
+          "ratioPermille": 842,
+          "rating": "even"
+        },
+        "chargeFront": {
+          "dealt": 242,
+          "takenBack": 274,
+          "ratioPermille": 420,
+          "rating": "weak"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 528,
+        "front": {
+          "dealt": 500,
+          "takenBack": 237,
+          "ratioPermille": 946,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 750,
+          "takenBack": 112,
+          "ratioPermille": 1420,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1000,
+          "takenBack": 0,
+          "ratioPermille": 1893,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 600,
+          "takenBack": 232,
+          "ratioPermille": 1136,
+          "rating": "even"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 231,
+        "front": {
+          "dealt": 866,
+          "takenBack": 127,
+          "ratioPermille": 3748,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1299,
+          "takenBack": 56,
+          "ratioPermille": 5623,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1733,
+          "takenBack": 0,
+          "ratioPermille": 7502,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1039,
+          "takenBack": 121,
+          "ratioPermille": 4497,
+          "rating": "strong"
+        }
+      }
+    },
+    "heavy_infantry": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 242,
+        "front": {
+          "dealt": 576,
+          "takenBack": 107,
+          "ratioPermille": 2380,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 864,
+          "takenBack": 50,
+          "ratioPermille": 3570,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1152,
+          "takenBack": 0,
+          "ratioPermille": 4760,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 633,
+          "takenBack": 106,
+          "ratioPermille": 2615,
+          "rating": "strong"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 342,
+        "front": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 514,
+          "takenBack": 76,
+          "ratioPermille": 1502,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 685,
+          "takenBack": 0,
+          "ratioPermille": 2002,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 342,
+          "takenBack": 159,
+          "ratioPermille": 1000,
+          "rating": "even"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 239,
+        "front": {
+          "dealt": 840,
+          "takenBack": 99,
+          "ratioPermille": 3514,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1260,
+          "takenBack": 44,
+          "ratioPermille": 5271,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1680,
+          "takenBack": 0,
+          "ratioPermille": 7029,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 924,
+          "takenBack": 97,
+          "ratioPermille": 3866,
+          "rating": "strong"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 195,
+        "front": {
+          "dealt": 880,
+          "takenBack": 107,
+          "ratioPermille": 4512,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1320,
+          "takenBack": 47,
+          "ratioPermille": 6769,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1760,
+          "takenBack": 0,
+          "ratioPermille": 9025,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 968,
+          "takenBack": 104,
+          "ratioPermille": 4964,
+          "rating": "strong"
+        }
+      }
+    },
+    "cavalry": {
+      "infantry": {
+        "ranged": false,
+        "mirror": 500,
+        "front": {
+          "dealt": 528,
+          "takenBack": 223,
+          "ratioPermille": 1056,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 792,
+          "takenBack": 105,
+          "ratioPermille": 1584,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1056,
+          "takenBack": 0,
+          "ratioPermille": 2112,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 844,
+          "takenBack": 207,
+          "ratioPermille": 1688,
+          "rating": "strong"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": false,
+        "mirror": 840,
+        "front": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 359,
+          "takenBack": 194,
+          "ratioPermille": 427,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 479,
+          "takenBack": 0,
+          "ratioPermille": 570,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 239,
+          "takenBack": 399,
+          "ratioPermille": 284,
+          "rating": "weak"
+        }
+      },
+      "cavalry": {
+        "ranged": false,
+        "mirror": 600,
+        "front": {
+          "dealt": 600,
+          "takenBack": 264,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 900,
+          "takenBack": 123,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 1200,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 960,
+          "takenBack": 242,
+          "ratioPermille": 1600,
+          "rating": "strong"
+        }
+      },
+      "ranged": {
+        "ranged": false,
+        "mirror": 236,
+        "front": {
+          "dealt": 1200,
+          "takenBack": 119,
+          "ratioPermille": 5084,
+          "rating": "strong"
+        },
+        "flank": {
+          "dealt": 1800,
+          "takenBack": 50,
+          "ratioPermille": 7627,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 2400,
+          "takenBack": 0,
+          "ratioPermille": 10169,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 1920,
+          "takenBack": 97,
+          "ratioPermille": 8135,
+          "rating": "strong"
+        }
+      }
+    },
+    "ranged": {
+      "infantry": {
+        "ranged": true,
+        "mirror": 866,
+        "front": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 346,
+          "takenBack": 0,
+          "ratioPermille": 399,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 462,
+          "takenBack": 0,
+          "ratioPermille": 533,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 231,
+          "takenBack": 0,
+          "ratioPermille": 266,
+          "rating": "weak"
+        }
+      },
+      "heavy_infantry": {
+        "ranged": true,
+        "mirror": 880,
+        "front": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 292,
+          "takenBack": 0,
+          "ratioPermille": 331,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 390,
+          "takenBack": 0,
+          "ratioPermille": 443,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 195,
+          "takenBack": 0,
+          "ratioPermille": 221,
+          "rating": "weak"
+        }
+      },
+      "cavalry": {
+        "ranged": true,
+        "mirror": 1200,
+        "front": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        },
+        "flank": {
+          "dealt": 354,
+          "takenBack": 0,
+          "ratioPermille": 295,
+          "rating": "weak"
+        },
+        "rear": {
+          "dealt": 472,
+          "takenBack": 0,
+          "ratioPermille": 393,
+          "rating": "weak"
+        },
+        "chargeFront": {
+          "dealt": 236,
+          "takenBack": 0,
+          "ratioPermille": 196,
+          "rating": "weak"
+        }
+      },
+      "ranged": {
+        "ranged": true,
+        "mirror": 350,
+        "front": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        },
+        "flank": {
+          "dealt": 525,
+          "takenBack": 0,
+          "ratioPermille": 1500,
+          "rating": "strong"
+        },
+        "rear": {
+          "dealt": 700,
+          "takenBack": 0,
+          "ratioPermille": 2000,
+          "rating": "strong"
+        },
+        "chargeFront": {
+          "dealt": 350,
+          "takenBack": 0,
+          "ratioPermille": 1000,
+          "rating": "even"
+        }
+      }
+    }
+  },
+  "combat": {
+    "meleeBasePermille": 80,
+    "shootBasePermille": 60,
+    "flankPercent": 150,
+    "rearPercent": 200,
+    "flankBonusPercent": 50,
+    "rearBonusPercent": 100,
+    "holdDefensePercent": 125,
+    "holdDamageCutPercent": 20,
+    "holdAttackPercent": 75,
+    "strikeBackFrontPercent": 50,
+    "strikeBackFlankPercent": 25,
+    "strikeBackFromRear": false,
+    "strikeBackAtRange": false,
+    "fullFrontage": 5000,
+    "extraMenPercent": 25,
+    "randomMinPercent": 85,
+    "randomMaxPercent": 115,
+    "frontHexes": 3,
+    "flankHexes": 2,
+    "rearHexes": 1,
+    "flairFlank": 1,
+    "flairRear": 2,
+    "flairSurround": 3,
+    "chargeNeedsMove": true
+  },
+  "morale": {
+    "shakenAt": 45,
+    "routAt": 20,
+    "shakenDamagePercent": 75,
+    "shakenDamageCutPercent": 25,
+    "hitRoutingPercent": 150,
+    "hitRoutingBonusPercent": 50,
+    "flankShock": 8,
+    "rearShock": 15,
+    "panicSpread": 10,
+    "destroyedBelowPercent": 10,
+    "recoveryPerTurn": 5,
+    "rallyGain": 15,
+    "rallyFromRoutGain": 20,
+    "rallyFromRoutMinimum": 25,
+    "rallyWorksInContact": false,
+    "surroundedLoss": 10,
+    "defaultBreakPercent": 70
+  },
+  "scoring": {
+    "categories": [
+      "Objective",
+      "Casualties",
+      "Tempo",
+      "Survival",
+      "Tactical flair"
+    ],
+    "categoryCount": 5,
+    "matchBand": 5,
+    "casualtiesNone": 100,
+    "casualtiesAsHistory": 50,
+    "casualtiesDoubleHistory": 0,
+    "ranks": [
+      {
+        "name": "Captain",
+        "points": 0
+      },
+      {
+        "name": "Major",
+        "points": 100
+      },
+      {
+        "name": "Colonel",
+        "points": 250
+      },
+      {
+        "name": "General",
+        "points": 450
+      },
+      {
+        "name": "Marshal",
+        "points": 650
+      }
+    ],
+    "topRank": "Marshal",
+    "topRankPoints": 650,
+    "verdicts": [
+      "Worse than history",
+      "Matched history",
+      "Beat history",
+      "Rewrote history"
+    ]
+  }
+}
