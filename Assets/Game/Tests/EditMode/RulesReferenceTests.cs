@@ -32,7 +32,7 @@ namespace BattleGame.Core.Tests
         public void EveryUnitTypeIsListedWithItsRealStats()
         {
             CollectionAssert.AreEqual(UnitRules.AllProfiles, RulesReference.Units().Select(u => u.Profile).ToList(), "one entry per unit profile");
-            Assert.AreEqual(8, RulesReference.Units().Count);
+            Assert.AreEqual(9, RulesReference.Units().Count);
             CollectionAssert.AllItemsAreUnique(RulesReference.Units().Select(u => u.Id));
             // The four ancient entries keep the ids every manual token was written with.
             CollectionAssert.AreEqual(new[] { "infantry", "heavy_infantry", "cavalry", "ranged" }, RulesReference.Units().Take(4).Select(u => u.Id));

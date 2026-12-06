@@ -35,7 +35,7 @@ namespace BattleGame.Core.Rules
         /// <summary>The counter class's id (heavy_infantry): the key into <c>matchups</c>.</summary>
         public string ClassId;
         public string ClassName;
-        public bool Mounted, Spear, Firearm, Guns, CanChargeFromRange;
+        public bool Mounted, Spear, Firearm, Guns, CanChargeFromRange, Square;
         public int FirepowerPercent;
         /// <summary>The traits in plain words.</summary>
         public readonly List<string> Traits = new List<string>();
@@ -373,7 +373,7 @@ namespace BattleGame.Core.Rules
                     // The ancient profiles keep the ids the manual always used; the others use the profile id.
                     Id = p.IsAncient ? IdOf(p.Class) : p.Id,
                     Name = p.IsAncient ? NameOf(p.Class.ToString()) : NameOf(p.Id),
-                    Mounted = p.Mounted, Spear = p.Spear, Firearm = p.Firearm, Guns = p.Guns, CanChargeFromRange = p.CanChargeFromRange,
+                    Mounted = p.Mounted, Spear = p.Spear, Firearm = p.Firearm, Guns = p.Guns, CanChargeFromRange = p.CanChargeFromRange, Square = p.Square,
                     FirepowerPercent = p.FirepowerPercent,
                     MovePoints = st.MovePoints, OpenHexesPerTurn = HexesPerTurn(p, Terrain.Open),
                     Attack = st.Attack, Defense = st.Defense, Range = st.Range, ChargeBonusPercent = st.ChargeBonus,
@@ -427,6 +427,10 @@ namespace BattleGame.Core.Rules
                 }
                 if (u.Spear) u.Traits.Add("Spear against cavalry charges: a charge into its front gets no charge bonus.");
                 if (u.CanChargeFromRange) u.Traits.Add("Can shoot while charging: it shoots up to " + u.Range + " hexes away and can still charge home.");
+                if (u.Square)
+                    u.Traits.Add("Forms square: holding with enemy horse within " + Combat.SquareRadius + " hexes, it takes " + Combat.SquareVsHorsePercent
+                                 + "% damage from horse (no flank, rear or charge bonus) but " + Combat.SquareVsGunsPercent + "% from guns, and strikes at "
+                                 + Combat.SquareOwnStrikePercent + "%.");
                 if (u.Mounted) u.Traits.Add("Mounted: pays more in forest, marsh and rivers, withdraws " + u.WithdrawHexes + " hexes and cuts down routers.");
             }
             return _units = list;
@@ -871,7 +875,7 @@ namespace BattleGame.Core.Rules
                     { "specialRules", new List<object>(u.SpecialRules) },
                     { "profileId", u.ProfileId }, { "classId", u.ClassId }, { "className", u.ClassName },
                     { "mounted", u.Mounted }, { "spear", u.Spear }, { "firearm", u.Firearm }, { "guns", u.Guns },
-                    { "canChargeFromRange", u.CanChargeFromRange }, { "firepowerPercent", u.FirepowerPercent },
+                    { "canChargeFromRange", u.CanChargeFromRange }, { "square", u.Square }, { "firepowerPercent", u.FirepowerPercent },
                     { "traits", new List<object>(u.Traits) },
                     { "fire", FireTable(u) },
                 };

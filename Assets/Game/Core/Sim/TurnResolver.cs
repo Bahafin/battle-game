@@ -16,8 +16,41 @@ namespace BattleGame.Core.Sim
         public static void BeginTurn(BattleState s, List<BattleEvent> log)
         {
             int stamped = log.Count;
+            Arrivals(s, log);
             BeginTurnEvents(s, log);
             Stamp(s, log, ref stamped);
+        }
+
+        /// <summary>
+        /// Reinforcements enter before orders are given, so the player can order them this turn. A unit appears at its hex, or the nearest
+        /// free hex it can enter within 2 (fixed distance, row, column order); if none is free it waits a turn. No random numbers.
+        /// </summary>
+        static void Arrivals(BattleState s, List<BattleEvent> log)
+        {
+            foreach (var u in s.Units)
+            {
+                if (u.State != FormationState.Reserve || u.ArrivesTurn > s.Turn) continue;
+                var at = ArrivalHex(s, u);
+                if (!at.HasValue) continue;
+                u.Position = at.Value;
+                u.State = FormationState.Ready;
+                log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = u.Id, From = u.Position, Text = u.Name + " arrives" });
+            }
+        }
+
+        static Hex? ArrivalHex(BattleState s, Formation u)
+        {
+            Hex? best = null;
+            int bestDist = int.MaxValue;
+            foreach (var h in s.Map.AllHexes())
+            {
+                int d = h.DistanceTo(u.Position);
+                if (d > 2 || d >= bestDist) continue; // AllHexes runs row by row, so the first hit at a distance wins the tie
+                if (s.UnitAt(h) != null || !TerrainRules.IsPassable(s.Map.TerrainAt(h), u.Profile)) continue;
+                best = h;
+                bestDist = d;
+            }
+            return best;
         }
 
         static void BeginTurnEvents(BattleState s, List<BattleEvent> log)
@@ -44,12 +77,17 @@ namespace BattleGame.Core.Sim
 
             var byUnit = new Dictionary<string, Order>();
             foreach (var o in orders) if (o != null && o.UnitId != null) byUnit[o.UnitId] = o;
+            // A unit held back until a later turn takes no orders (the session refuses them; scripts and the AI are dropped here).
+            foreach (var u in s.Units) if (u.LockedUntil > s.Turn && u.IsActive) byUnit.Remove(u.Id);
             foreach (var u in s.Units) if (byUnit.TryGetValue(u.Id, out var given)) report.Orders.Add(given);
 
-            foreach (var u in s.Units) u.Holding = false;
+            foreach (var u in s.Units) { u.Holding = false; u.InSquare = false; }
             // Holding is declared before anyone moves, so it protects against attacks this turn.
             foreach (var u in s.Units)
                 if (u.IsActive && (!byUnit.TryGetValue(u.Id, out var o) || o.Type == OrderType.Hold)) u.Holding = true;
+            // A holding Square unit with enemy horse close forms square for the turn (no order needed).
+            foreach (var u in s.Units)
+                if (u.Holding && u.Profile.Square) u.InSquare = Combat.WouldSquare(s, u);
 
             // General abilities fire now: after holding is declared (a dropped order gets no hold defence), before anyone moves.
             Generals.AbilityRules.FireAll(s, byUnit, log);
@@ -209,7 +247,7 @@ namespace BattleGame.Core.Sim
             Formation best = null;
             foreach (var e in s.AdjacentEnemies(u, activeOnly: false))
             {
-                if (Combat.PositionOf(u, e.Position) != AttackPosition.Front) continue;
+                if (Combat.PositionVs(u, e, e.Position) != AttackPosition.Front) continue;
                 if (best == null || e.Morale < best.Morale) best = e;
             }
             if (best == null && Tactics.IsRanged(u))
@@ -337,6 +375,8 @@ namespace BattleGame.Core.Sim
                 report.Events.Add(new BattleEvent { Kind = BattleEventKind.BattleEnded, Text = winner.Name + " wins the battle" });
             }
             Generals.AbilityRules.EndTurn(s);
+            // Square is a per-turn state: clear it so previews and the next turn's AI see no stale squares.
+            foreach (var u in s.Units) u.InSquare = false;
             s.Turn++;
         }
 

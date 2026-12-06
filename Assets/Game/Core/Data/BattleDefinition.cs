@@ -112,6 +112,10 @@ namespace BattleGame.Core.Data
         public int Morale = 80;
         /// <summary>Damage dealt in percent, 80-125 (default 100).</summary>
         public int Quality = 100;
+        /// <summary>Turn a reinforcement arrives at Position (0 = on the map from the start).</summary>
+        public int Arrives;
+        /// <summary>The unit holds and takes no orders before this turn (0 = free).</summary>
+        public int LockedUntil;
 
         public UnitProfile ProfileOrClass => Profile ?? UnitRules.ClassProfile(Type);
     }

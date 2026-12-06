@@ -327,7 +327,7 @@ static class Program
         Console.WriteLine(sb.ToString());
     }
 
-    // I infantry, H heavy, C cavalry, R ranged; M musketeers, P pike and shot, A artillery, K horse archers.
+    // I infantry, H heavy, C cavalry, R ranged; M musketeers, P pike and shot, A artillery, K horse archers, L line.
     static char ProfileLetter(BattleGame.Core.Rules.UnitProfile p)
     {
         switch (p.Id)
@@ -336,6 +336,7 @@ static class Program
             case "pike_shot": return 'P';
             case "artillery": return 'A';
             case "horse_archers": return 'K';
+            case "line": return 'L';
             default: return "IHCR"[(int)p.Class];
         }
     }

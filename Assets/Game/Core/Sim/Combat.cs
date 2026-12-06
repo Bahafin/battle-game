@@ -34,6 +34,28 @@ namespace BattleGame.Core.Sim
         /// <summary>Strength of fire at will by a holding firearm or gun unit (melee holders use HoldAttackPercent).</summary>
         public const int HoldFirePercent = 60;
 
+        // Square (Phase B). A holding Square unit with enemy horse within SquareRadius forms square for the turn.
+        public const int SquareRadius = 3;
+        /// <summary>Damage a squared unit takes from mounted strikers.</summary>
+        public const int SquareVsHorsePercent = 50;
+        /// <summary>Damage a squared unit takes from gun fire (squares were artillery targets).</summary>
+        public const int SquareVsGunsPercent = 130;
+        /// <summary>A squared unit strikes at this percent (it cannot advance or volley as a line).</summary>
+        public const int SquareOwnStrikePercent = 50;
+
+        /// <summary>Whether a unit would form square if it held now: it has the Square trait and an active enemy horse unit is within SquareRadius.</summary>
+        public static bool WouldSquare(BattleState s, Formation f)
+        {
+            if (!f.Profile.Square || !f.IsActive) return false;
+            foreach (var e in s.Units)
+                if (e.Side != f.Side && e.IsActive && e.Profile.Mounted && e.Position.DistanceTo(f.Position) <= SquareRadius) return true;
+            return false;
+        }
+
+        /// <summary>Where a strike by <paramref name="attacker"/> from attackerHex lands. A squared unit has no flank or rear against horse.</summary>
+        public static AttackPosition PositionVs(Formation defender, Formation attacker, Hex attackerHex) =>
+            defender.InSquare && attacker.Profile.Mounted ? AttackPosition.Front : PositionOf(defender, attackerHex);
+
         /// <summary>The extra percent a holding unit strikes with.</summary>
         public static int HoldPercent(Formation u) => u.Profile.Firearm || u.Profile.Guns ? HoldFirePercent : HoldAttackPercent;
 
@@ -130,12 +152,19 @@ namespace BattleGame.Core.Sim
             var targetTerrain = s.Map.TerrainAt(target.Position);
             v = v * 100 / (fire ? TerrainRules.FireDefensePercent(targetTerrain) : TerrainRules.DefensePercent(targetTerrain));
             if (target.Holding && pos == AttackPosition.Front) v = v * 100 / HoldDefensePercent;
+            if (target.InSquare)
+            {
+                if (ap.Mounted) v = Pct(v, SquareVsHorsePercent);
+                else if (ap.Guns && fire) v = Pct(v, SquareVsGunsPercent);
+            }
+            if (striker.InSquare) v = Pct(v, SquareOwnStrikePercent);
             if (charge)
             {
                 int bonus = a.ChargeBonus;
                 if (sm != null) bonus += sm.ChargeFor(ap);
-                // Spears stop a frontal charge.
+                // Spears stop a frontal charge; so does a square.
                 if (target.Profile.Spear && pos == AttackPosition.Front && target.IsActive) bonus = 0;
+                if (target.InSquare && ap.Mounted) bonus = 0;
                 v = Pct(v, 100 + bonus);
             }
             if (striker.State == FormationState.Shaken && !(sm != null && sm.IgnoreShaken)) v = Pct(v, 75);
@@ -178,20 +207,28 @@ namespace BattleGame.Core.Sim
         /// </summary>
         public static int EstimateExchange(BattleState s, Formation u, Hex hex, Formation enemy, bool charge, out int taken)
         {
-            taken = 0;
-            int dist = hex.DistanceTo(enemy.Position);
-            bool fire = IsFire(u, dist, charge);
-            var pos = PositionOf(enemy, hex);
-            int inflicted = ComputeLosses(s, u, hex, enemy, pos, fire, charge, 100, 100);
-            var backPos = PositionOf(hex, hex.RoughDirectionTo(enemy.Position), enemy.Position);
-            if (Retaliates(enemy, dist, fire, pos, out bool replyFire) && enemy.IsActive && pos != AttackPosition.Rear)
+            // The target is assumed to hold, so a Square unit with horse near is planned for as squared (the flag is
+            // restored before returning).
+            bool wasSquare = enemy.InSquare;
+            if (enemy.Profile.Square) enemy.InSquare = WouldSquare(s, enemy);
+            try
             {
-                int retaliate = pos == AttackPosition.Front ? RetaliateFrontPercent : RetaliateFlankPercent;
-                taken = ComputeLosses(s, enemy, enemy.Position, u, dist, backPos, replyFire, false, retaliate, 100);
+                taken = 0;
+                int dist = hex.DistanceTo(enemy.Position);
+                bool fire = IsFire(u, dist, charge);
+                var pos = PositionVs(enemy, u, hex);
+                int inflicted = ComputeLosses(s, u, hex, enemy, pos, fire, charge, 100, 100);
+                var backPos = PositionOf(hex, hex.RoughDirectionTo(enemy.Position), enemy.Position);
+                if (Retaliates(enemy, dist, fire, pos, out bool replyFire) && enemy.IsActive && pos != AttackPosition.Rear)
+                {
+                    int retaliate = pos == AttackPosition.Front ? RetaliateFrontPercent : RetaliateFlankPercent;
+                    taken = ComputeLosses(s, enemy, enemy.Position, u, dist, backPos, replyFire, false, retaliate, 100);
+                }
+                if (charge && ClosingVolley(u, hex, enemy, pos))
+                    taken += ComputeLosses(s, enemy, enemy.Position, u, 1, backPos, true, false, ClosingVolleyPercent, 100);
+                return inflicted;
             }
-            if (charge && ClosingVolley(u, hex, enemy, pos))
-                taken += ComputeLosses(s, enemy, enemy.Position, u, 1, backPos, true, false, ClosingVolleyPercent, 100);
-            return inflicted;
+            finally { enemy.InSquare = wasSquare; }
         }
 
         /// <summary>Runs one attack, with the defender striking back if it can, and logs it.</summary>
@@ -199,13 +236,13 @@ namespace BattleGame.Core.Sim
         {
             int dist = att.Position.DistanceTo(def.Position);
             bool ranged = IsFire(att, dist, charge);
-            var pos = PositionOf(def, att.Position);
+            var pos = PositionVs(def, att, att.Position);
 
             if (charge && ClosingVolley(att, att.Position, def, pos))
             {
                 // The defender fires first; the charge goes in only if the charger is still fighting.
                 int roll0 = s.Rng.Range(85, 116);
-                int volley = ComputeLosses(s, def, def.Position, att, PositionOf(att, def.Position), true, false, ClosingVolleyPercent, roll0);
+                int volley = ComputeLosses(s, def, def.Position, att, PositionVs(att, def, def.Position), true, false, ClosingVolleyPercent, roll0);
                 att.Strength -= volley;
                 att.Morale -= MoraleLoss(att, volley) + GunShock(def);
                 var vev = new BattleEvent
@@ -235,7 +272,7 @@ namespace BattleGame.Core.Sim
             if (Retaliates(def, dist, ranged, pos, out bool replyFire) && def.IsActive && pos != AttackPosition.Rear && def.Strength > 0)
             {
                 int retaliate = pos == AttackPosition.Front ? RetaliateFrontPercent : RetaliateFlankPercent;
-                var backPos = PositionOf(att, def.Position);
+                var backPos = PositionVs(att, def, def.Position);
                 int roll2 = s.Rng.Range(85, 116);
                 attLosses = ComputeLosses(s, def, def.Position, att, backPos, replyFire, false, retaliate, roll2);
                 att.Strength -= attLosses;

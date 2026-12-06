@@ -86,6 +86,8 @@ namespace BattleGame.Core.Data
                     Strength = Int(u, "strength", path),
                     Morale = OptInt(u, "morale", 80),
                     Quality = OptInt(u, "quality", 100),
+                    Arrives = OptInt(u, "arrives", 0),
+                    LockedUntil = OptInt(u, "lockedUntil", 0),
                 });
             }
 
