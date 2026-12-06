@@ -11,19 +11,19 @@ This ledger rebuilds the research sheet's claims from text actually read. Severa
 | Tag | Count |
 |---|---|
 | ATTESTED | 32 |
-| DEBATED | 27 |
+| DEBATED | 26 |
 | INFERENCE | 2 |
 | SCENARIO | 7 |
-| UNVERIFIED | 6 |
+| UNVERIFIED | 8 |
 
-(Counts are of the ledger rows below, computed by script from each row's first tag, 74 rows. Every row carries one tag.)
+(Counts are of the ledger rows below, computed by script from each row's first tag, 75 rows. Every row carries one tag.)
 
 **Five weakest claims** (the game must not state these as fact):
 1. **The ice disaster.** The bulletin's "20 mille" drowned, Marbot's "five or six thousand" on the lake, the German/French Wikipedia's "about 2,000", and English Wikipedia's "200 to 2,000" all disagree; the Czech Wikipedia, citing an estate manager's report, says the Satschan pond was drained 8-16 December and held two drowned men, 180 horses and 18 guns, and the Menitz pond nothing. Even *whether artillery broke the ice* is disputed (an ammunition cart exploding on the dike is the Czech version). Rows 31-33.
 2. **Napoleon "deliberately weakened his right" and "planned the Pratzen feint".** The abandonment of the heights is attested by the Austrian narrator and by Napoleon's own bulletin. Premeditation is [DEBATED]: Czech Wikipedia says the plan only turned offensive on 1 December after Davout's reduced strength was known; the bulletin and French Wikipedia say it was foreseen. Rows 36-38.
 3. **Strengths of both armies.** French 66,000-75,000, Allied 73,000-105,000 depending on source and whether Davout and a 70-gun Austrian park are counted. No primary source gives an exact count. Rows 7-11.
 4. **Davout's force and arrival.** The RS says "III Corps, about 7,000, arriving mid-morning". The primary sources say Friant's division and Bourcier's dragoons (Gudin was held back at Nikolsburg), about 4,000 reaching Telnitz near nine o'clock (Stutterheim). The "110 km in 48 hours" has only one tertiary source. Rows 6 and 14-16.
-5. **Kutuzov's role and wound.** "Commander-in-chief" is attested; effective control is [DEBATED]; "severely wounded" (English Wikipedia) against "a stray ball to the cheek" (Czech Wikipedia). Rows 43-44 and 55.
+5. **Kutuzov's role and wound.** "Commander-in-chief" is attested; effective control is [DEBATED]; "severely wounded" (English Wikipedia) against a stray shot to the face (Czech Wikipedia). Rows 43-44 and 55.
 
 **What was NOT verified (plain words):**
 - **No Russian-side primary source was read** (Langeron, Przybyszewski, Kutuzov's report, Mikhailovsky-Danilevsky). Russian Wikipedia could not be read (the request failed on the Cyrillic title, a 195-byte "missing" reply). What the ledger knows of the Russian side comes from an Austrian staff officer (Stutterheim), the French bulletin and memoirs, and Czech/English Wikipedia.
@@ -31,7 +31,7 @@ This ledger rebuilds the research sheet's claims from text actually read. Severa
 - **Marbot** wrote decades later and is a known embellisher; used only as a cross-check and flagged where he stands alone (the ice scene).
 - **Napoleon's proclamation (3 December)** was read in the napoleon.org French text: it says an army of 100,000, 40 standards, 120 guns, over 30,000 prisoners. English Wikipedia quotes a version saying 76,000. I did not resolve which text is the proclamation as issued.
 - **No modern book was read.** Chandler, Duffy, Goetz, Castle, Uffindell, Bowden, Roberts, Sokolov, Mikaberidze are cited only as they appear in the footnotes of English Wikipedia's infobox (marked "as cited by enWP"). The 2019 Sokolov and the Quintin research on French dead are known only from that footnote.
-- **Weyrother's own disposition was not read;** its content is as reported by Stutterheim (pp. 72-80 of the English text), who prints it in summary.
+- **Weyrother's own disposition was not read;** its content is as reported by Stutterheim (pp. 72-80 of the English text), who prints it in summary and never names its author; the attribution to Weyrother is Wikipedia only (row 75).
 - **Savary's memoirs were searched** (two editions on archive.org) but the passages found concern 1809 and 1813; no Savary account of Austerlitz was read. Rapp and Marbot are the French memoirs used.
 - **The Wikisource search failed** (rate-limited: "too many requests", not a 403). **Russian Wikipedia** failed as above. The first Rapp copy (`memoirsofgeneral55153gut`) returned 404; two other copies of Rapp worked. No fetch in this check returned a 403.
 - **German and French Wikipedia are one lineage** (same sentences and numbers); the French article visibly mislabels the wings and columns. Used as one source, and only for numbers that other sources do not contradict.
@@ -47,7 +47,7 @@ This ledger rebuilds the research sheet's claims from text actually read. Severa
 - Francis I: he was with the army (headquarters at Krzenowitz); the English Wikipedia sentence that he "was not present on the battlefield" is contradicted by Stutterheim, Rapp, the bulletin and Czech Wikipedia.
 - Casualty wording: "about 8,500-9,000 French killed, wounded and missing; Allied losses estimated at 27,000-36,000 including 12,000-20,000 prisoners".
 - Guns and standards: "reported 120 to 186 guns and 40 to 45 standards".
-- "Napoleon's bulletin claimed" for every number that comes only from the bulletin; it understates French losses by about a factor of three.
+- "Napoleon's bulletin claimed" for every number that comes only from the bulletin; it understates French losses by a factor of about 3.5 (row 60).
 
 **Owner decision needed:**
 1. **Kutuzov label and the paid general** (`docs/design/generals.md` rows 5 and 7 wait on this). Verdict: Napoleon commanding the French at Austerlitz is [ATTESTED] (row 40). Kutuzov was general-in-chief in name [ATTESTED] and in the field led the fourth column on the heights (Stutterheim); his *effective* control of the army is [DEBATED]. Recommended side label: **"Russo-Austrian army, Alexander I (Kutuzov, nominal commander-in-chief)"**. Kutuzov as a playable general is acceptable under that label; the ability flavour "Refuse battle" rests on English Wikipedia's account that he wanted to retreat, which no primary source read here states (row 44).
@@ -69,7 +69,7 @@ Source key. **Stut** = Stutterheim, *A Detailed Account of the Battle of Austerl
 | 5 | Terms: Austria lost Italian and Bavarian territories and paid 40 million francs; the Russians were allowed to go home | RS 4.6 | 40 million francs | [UNVERIFIED] | enWP: 40 million francs, free passage for the Russians. csWP: 40 million francs, 63,000 km2 and about 3,000,000 people lost. | Tertiary only, two versions agree. No treaty text read. |
 | 6 | Davout, Friant and Gudin: composition of the "French right-hand detachment" (Friant's division and Bourcier's dragoons; Gudin sent from Nikolsburg) | RS 2.1, 4.3 | Friant + Bourcier arrive; Gudin elsewhere | [ATTESTED] | Bull: Davout "la division Friant et les dragons de la division du général Bourcier"; Gudin to march from Nikolsburg. Stut pp. 67-68: Friant's division from Pressburg to the convent of Reygern; Gudin's division with some dragoons from Nikolsburg on the right. csWP, "Poslední přípravy": Davout would bring only a "considerably weakened" Friant division and Bourcier's cavalry. | Three sources, the first two independent. This **replaces the RS's "III Corps about 7,000"**. |
 | 7 | French strength: about 66,000-75,000 | RS 2.1 | about 70,000 | [DEBATED] | Marbot p. 201: 68,000. enWP text: about 72,000 with 157 guns; infobox 65,000-75,000; elsewhere 66,000; footnote (as cited by enWP): Chandler gives 67,000 without Davout. csWP: 605 staff + 58,000 infantry + 11,500 cavalry + 4,200 artillery and train = 74,305, 157 guns. deWP/frWP: about 73,000. Bull: no number ("moins nombreuse"). Stut: no count; Stut-FN says "25,000 men less" than the French had would have still won (a boast). | Sum for csWP computed here ([INFERENCE]); range 65,000-75,000. No primary count. Game value is [SCENARIO] (row 66). |
-| 8 | French field guns: 157 | RS 2.1 | 157 | [DEBATED] | enWP: 157. csWP: 157 (24 of them the Guard's). Bull: "Deux cents pièces de canon" for both armies together on the whole line, a rhetorical figure. | Two tertiary versions agree (157); the bulletin's 200 for both sides cannot be added to 157 + 318. |
+| 8 | French field guns: 157 | RS 2.1 | 157 | [UNVERIFIED] | enWP: 157. csWP: 157 (24 of them the Guard's). Bull: "Deux cents pièces de canon" for both armies together on the whole line, a rhetorical figure. | Two tertiary versions agree (157); the bulletin's 200 for both sides cannot be added to 157 + 318. |
 | 9 | Allied strength: about 85,000 (range 73,000 to 105,000) | RS 2.2 | about 85,000 | [DEBATED] | Stut pp. 17-21: the combined army at the junction counted 104 battalions and 159 squadrons ("about 72,000 men" in the same passage for the whole army then), and "above 80,000" at the battle. Marbot p. 201: 82,000. Bull: 105,000, 80,000 Russians and 25,000 Austrians (propaganda). Proc: "cent mille hommes". enWP: about 85,000 (text); infobox 73,000-89,000; footnote (as cited by enWP): Uffindell 73,000; Chandler 85,000; Bowden argues 85,000 was paper strength. deWP/frWP: 85,400. csWP: Russians 50,000 + 14,000 + 7,800 = 71,800; Austrians 11,000 + 3,000 + 1,700 = 15,700; total 87,500. | Primary and secondary ranges overlap at 80,000-89,000; the bulletin's 105,000 and the proclamation's 100,000 are inflated. csWP sum computed here ([INFERENCE]). |
 | 10 | Allied artillery: 278, 318 or 388 guns | RS 2.2, 6.1 | not fixed | [DEBATED] | enWP: 318. deWP/frWP: 278. csWP: 318 Russian guns, plus 70 Austrian guns (so 388 together). | Three different numbers; do not state a gun count as fact. |
 | 11 | The Allied army was about 70 percent Russian | RS 2.2 | about 70 percent | [DEBATED] | enWP: seventy percent. Bull: 80,000 Russians of 105,000 (76 percent). csWP: 71,800 of 87,500 (82 percent, computed). Stut: 20 Austrian battalions of 104 and 54 Austrian squadrons of 159 at the junction (19 and 34 percent). | Infantry about 80 percent Russian, cavalry more mixed. Wording: "most of the army was Russian". |
@@ -81,7 +81,7 @@ Source key. **Stut** = Stutterheim, *A Detailed Account of the Battle of Austerl
 | 17 | French order of battle: Lannes (left: Suchet, Caffarelli), Bernadotte (centre: Rivaud, Drouet), Soult (right: Vandamme, Saint-Hilaire, Legrand), Murat (cavalry), Davout (Friant, Bourcier), Guard and grenadiers in reserve | RS 2.1, 6.1 | as listed | [ATTESTED] | Bull: names every corps, division and cavalry division (Kellermann's hussars and chasseurs, dragoon divisions Walther and Beaumont, cuirassiers Nansouty and d'Hautpoul with 24 horse guns); the reserve of 10 Guard and 10 grenadier battalions with 40 guns served by Guard gunners. Stut pp. 66-67 (main text): the same corps and divisions, reserve of 10 Guard and 10 Oudinot battalions under Duroc. | Independent confirmation from the Austrian narrator. The RS's "Division-level detail from memory" is now attested. |
 | 18 | The French reserve (Guard infantry and grenadiers) was not engaged | RS 4.4 | locked reserve | [ATTESTED] | Stut p. 90: the reserve of 10 Guard and 10 grenadier battalions "did not fire a shot during the whole battle". Bull: "Pas un homme de la réserve n'avait été nécessaire". csWP: Napoleon kept six battalions of Oudinot's grenadiers and sent four under Duroc towards Tuřany to support Davout. | Applies to the infantry only: the Guard cavalry and horse artillery were engaged (row 52). Stut and Bull are independent. |
 | 19 | The Imperial Guard (as a whole) was part of the French line and fought at the Pratzen | RS 4.4 | contradicted for the infantry | [DEBATED] | enWP: Napoleon sent in "his own heavy Guard cavalry". csWP: Guard strength 3,885 infantry, 1,130 cavalry, 660 gunners with 24 guns. Bull: reserve with "quarante pièces" of Guard gunners; Guard cavalry under Bessieres struck the Russian Guard. | The RS's "Guard infantry grenadiers heavy" unit must be split: infantry unengaged, cavalry and horse artillery engaged. Guard guns: 24 (csWP) or 40 (Bull, which counts the whole reserve). |
-| 20 | Weyrother's plan: five columns to cross the Goldbach, turn the French right; Bagration and Liechtenstein hold the north | RS 6.3 | the AI script for the Allies | [ATTESTED] | Stut pp. 72-80: the disposition summarised (columns 1-3 on Telnitz, Sokolnitz and the lakes; column 4 through Kobelnitz; cavalry and Bagration to hold the French left; the Guard in reserve; 7 am start). csWP, "Spojenecké dispozice": columns 1-3 to descend at 7:00; Bagration along the imperial road; disposition written in German and badly translated. Bull: the Russians meant "de la tourner". | Stutterheim prints the plan; the RS thought it unread. Two sides agree on the aim. |
+| 20 | Weyrother's plan: five columns to cross the Goldbach, turn the French right; Bagration and Liechtenstein hold the north | RS 6.3 | the AI script for the Allies | [ATTESTED] | Stut pp. 72-80: the disposition summarised (columns 1-3 on Telnitz, Sokolnitz and the lakes; column 4 through Kobelnitz; cavalry and Bagration to hold the French left; the Guard in reserve; 7 am start). csWP, "Spojenecké dispozice": columns 1-3 to descend at 7:00; Bagration along the imperial road; disposition written in German and badly translated. Bull: the Russians meant "de la tourner". | Stutterheim prints the plan (without naming its author, row 75); the RS thought it unread. Two sides agree on the aim. |
 | 21 | The Allied columns were widely separated and the centre was weak after they left the heights | RS 4.2 | the Allied AI "marches on" | [ATTESTED] | Stut p. 96: the centre faced attack by four divisions with 27 weak battalions; the columns "perfectly insulated"; Stut pp. 128-131 lists the causes of defeat (bad information on the French, a plan that supposed the French entrenched, the flank march made in sight of the enemy, large gaps between columns). enWP: the Allied centre weakened by the move on the French right. | Stut gives his own judgment; enWP agrees. |
 | 22 | The French centre (Soult) lay hidden in the valley and the Allies did not see it | RS 3, 6.3 | fog event on turn 1 | [ATTESTED] | Stut pp. 69-71: the Allies noticed movements on the French left and lines of smoke but took them for the French weakening their centre; the arrival of Bernadotte was not known; Stut p. 90: Soult's divisions had been posted "during the night" in the valley of Kobelnitz. csWP, "Útok na Pratecké výšiny": Soult's divisions were hidden by fog in the valley of the Velatice stream; csWP "Poslední přípravy": they crossed the Goldbach at night between Ponětovice and Kobylnice. | The Austrian narrator and the Czech article agree. |
 | 23 | There was fog on the morning of the battle | RS 3 | event text turn 1 | [ATTESTED] | Stut p. 86 and p. 88: "a thick fog which suddenly darkened the whole valley" near Telnitz in the morning; Stut p. 117: a thick fog at Sokolnitz. csWP, "Střetnutí": "dense fog" over the field at dawn; Marbot p. 197: a thick fog during the night rounds. Bull: "le soleil se leva radieux" (a clear sunrise). | Bull contradicts the others; propaganda for the "sun of Austerlitz" (row 24). |
@@ -103,7 +103,7 @@ Source key. **Stut** = Stutterheim, *A Detailed Account of the Battle of Austerl
 | 39 | Napoleon spread the Allied plan's weakness: the Allies believed the French meant to retire; Allied officers and the Tsar's aides pressed for battle | RS 4.1 | briefing | [DEBATED] | enWP: the Tsar and Weyrother pressed for a fight, Francis and Kutuzov were cautious. Bull: the Tsar's young advisers presumed; old Austrian generals warned. Stut pp. 53-54: after Wischau "the prevailing opinion at head quarters" was that the French would not risk battle; the Allies then "wished to manoeuvre". csWP: nothing on the council. | Only the bulletin and enWP describe the council; no Allied primary read. Say "the Allied command expected the French to retreat" (attested by Stut). |
 | 40 | Napoleon commanded the French army at Austerlitz | `docs/design/generals.md` row 5 | side commander "Napoleon I" | [ATTESTED] | Stut, Bull, Rapp, Marbot all place Napoleon in command. | Settles generals.md row 5 for Austerlitz. |
 | 41 | Francis I and Alexander I were both with the army; Francis was on the field's edge, not "absent" | enWP claim; RS none | not used | [ATTESTED] | Stut p. 57 and p. 128: headquarters of the two emperors at Krzizanowitz (Křenovice); "the two Emperors" tried to restore order; Rapp p. 62: Alexander and the Emperor of Austria saw the Guard cut up from a height; Bull: "les deux empereurs virent la défaite". csWP: both had their headquarters at Křenovice. | **enWP says Francis "was not present on the battlefield"; that is contradicted by four sources.** |
-| 42 | Alexander I, Francis I and Kutuzov as commanders; Weyrother as author of the plan | RS 2.2 | side commanders | [ATTESTED] | Stut p. 80: "The general-in-chief, Koutousoff, was in the centre with the fourth column"; Buxhoeveden commanded the left; pp. 72-80 plan. Rapp, Bull: the Tsar's presence. | Weyrother as author: Stut's account of the plan and csWP. |
+| 42 | Alexander I, Francis I, Kutuzov (general-in-chief) and Buxhoeveden (left wing) as the Allied commanders | RS 2.2 | side commanders | [ATTESTED] | Stut p. 80: "The general-in-chief, Koutousoff, was in the centre with the fourth column"; Buxhoeveden commanded the left; p. 97: the Emperor of Russia with the commander in chief at the head of the fourth column. Rapp, Bull: the Tsar's presence. | Stutterheim never names Weyrother as author of the plan (row 75). |
 | 43 | Kutuzov "stripped of authority" by the Tsar; Kutuzov commanded only the fourth column in practice | RS 2.2 | label | [DEBATED] | enWP: the Tsar stripped Kutuzov of his authority and gave it to Weyrother; Kutuzov could command only the IV Column. Stut pp. 80, 97-99: Kutuzov acts as commander in chief with the fourth column, orders the occupation of the heights, and the Tsar and the commander arrive "at the head of the fourth column". csWP: the fourth column was delayed by Count Kutuzov. | Effective control: debated. Label "nominal commander-in-chief" is supported by enWP only; "general-in-chief" by Stut. |
 | 44 | Kutuzov wanted to retreat and avoid battle; the Tsar overruled him | RS 4.1; generals.md row 7 | "Refuse battle" ability flavour | [UNVERIFIED] | enWP: Kutuzov planned to retreat further; the Tsar blamed him afterwards. Bull: old Austrian generals warned; no Russian text read. | No primary source read supports it; keep the flavour out of the briefing. |
 | 45 | The fourth column (Kutuzov) was at the heights; the Tsar ordered it to leave, sealing the defeat | RS 4.4 | Allied heights set-up | [DEBATED] | enWP: Kutuzov's IV Corps stopped at the Pratzen; the Tsar ordered it to withdraw from the heights. Stut p. 97: Kollowrat had orders not to move before about eight so the left could gain ground; pp. 98-100: Kutuzov saw the importance of the heights and ordered a front and the occupation of the summit; the Tsar stayed with the infantry of the column. csWP: Miloradovich's Russians, on the Tsar's order, retreated in confusion to the southern slope during the fight; Kutuzov held the column back. | Three different accounts. Stut (primary) says the column was held until eight and then marched to the heights; the order to leave is enWP and partly csWP. Do not state "the Tsar ordered the heights abandoned". |
@@ -136,6 +136,7 @@ Source key. **Stut** = Stutterheim, *A Detailed Account of the Battle of Austerl
 | 72 | Scenario: fog is a text event and an AI-script delay, not a hidden-unit mechanic | proposed event | turn 1 | [SCENARIO] | `era-engine-extensions.md` section 2.1: "Fog and smoke: not worth it". | Contradicts RS 6.3 turn 1, which proposed hiding units. |
 | 73 | Allied battalion shares by wing: left (columns 1-3 and Kienmayer) 65 of 114 battalions, centre 27, Bagration 12, Guard 10 | proposed unit strengths | about 57 / 24 / 11 / 9 percent of the infantry | [INFERENCE] | Row 12 (Stut pp. 74-77): 24 + 5 + 18 + 18 = 65; 27; 12; 10; total 114. 65/114 = 57, 27/114 = 24, 12/114 = 10.5, 10/114 = 9 percent. | Battalion strength was uneven (row 13), so shares of men differ; used only to split the Allied total. |
 | 74 | Totals summed from the Czech Wikipedia's unit breakdown: French 74,305; Allies 87,500; Austrian fourth-column loss 2,387 (Stut's items) | rows 7, 9, 50 | as stated | [INFERENCE] | csWP "Armády": 605 + 58,000 + 11,500 + 4,200 = 74,305; Russians 50,000 + 14,000 + 7,800 and Austrians 11,000 + 3,000 + 1,700 = 87,500. Stut p. 107: 1 + 6 + 19 + 1,886 + 5 + 470 = 2,387. | Arithmetic only. csWP gives no grand totals itself. |
+| 75 | Franz von Weyrother, Austrian chief of staff, wrote the Allied plan | RS 2.2; side commander label | named as author | [UNVERIFIED] | enWP: the Allies adopted the plan of the Austrian chief of staff Weyrother. csWP, "Spojenecké dispozice": the plan's author was Weyrother. Stut names Weyrother once, as an officer sent to Galicia (inside a note), and never as author of the disposition. | Two tertiary sources agree and nothing contradicts them; no primary text read names the author. |
 
 ## Reconciliation of numbers
 
@@ -167,20 +168,22 @@ Source key. **Stut** = Stutterheim, *A Detailed Account of the Battle of Austerl
 
 ## Review (adversarial pass)
 
-- **Reviewer / model:** Claude Sonnet 5.5 (author), with a mid-task consultation of the session's advisor (a stronger model that saw the whole transcript and the sources as I had read them, but not the raw texts) before the ledger was written; and a mechanical check of every quoted phrase and every page-and-number cross-reference against the downloaded texts (below). **This is not an independent second pass on the raw sources**: no second model re-read Stutterheim, the bulletin or Marbot. The Mohács ledger used the same arrangement.
-- **Rows challenged and outcome:**
+- **Author's checks (mechanical).** Every straight-quoted string in this whole file (223 of them, including the sign-off and scenario sections) was searched, letters and digits only, in the downloaded texts: Stutterheim, the bulletin, the proclamation, Marbot, Rapp and the four Wikipedia language versions. 163 matched. Of the 60 that did not, 58 are my own wording in quotation marks (claim text, proposed game text, labels, rule names, translations I marked as paraphrase) and 2 are Stutterheim quotes whose OCR text carries a stray page marker or a misread letter ("regi- Ill ment", "zvhole"); I read those two against the OCR by eye. Paraphrases of Czech and German text are not in quotation marks. Page numbers were checked by eye against the OCR page markers, not by script, and may be off by one.
+- **Advisor review (stronger model, no raw texts).** The session's advisor read the transcript and the finished ledger (but not the downloaded source files) twice: once before writing and once on the committed file. It found: a turn table that contradicted the clock map and the events table; a map rotation that put Bagration in the French rows; objectives the schema cannot express ("by turn 6", "break the left"); a reserve locked "all game" against Stutterheim p. 119 and Czech Wikipedia; Weyrother named as author by an [ATTESTED] row when Stutterheim never says so; one tag that broke the ledger's own rule (row 8); and a 3 versus 3.5 inconsistency. All were fixed in this version (section 6 is rebuilt from one event list; rows 8, 42 and 75; sections 2-4 and 8).
+- **Independent reviewer on the raw sources:** see the paragraph at the end of this section.
+- **Rows challenged by the author and outcome:**
   - Row 15 (Davout 110 km in 48 hours): downgraded from the RS's [ATTESTED, UNVERIFIED] to [UNVERIFIED]; the only source is enWP, and the Austrian narrator gives Pressburg.
-  - Row 6 and 14 (Davout's force): the RS's "III Corps about 7,000" is replaced; the primary sources name Friant, Bourcier and about 4,000.
+  - Rows 6 and 14 (Davout's force): the RS's "III Corps about 7,000" is replaced; the primary sources name Friant, Bourcier and about 4,000.
   - Row 41 (Francis I present): enWP's statement that he was absent is contradicted by Stut, Rapp, Bull and csWP, so the row records the presence as [ATTESTED] and flags the enWP sentence.
   - Row 32 (ponds drained): the RS's "1806" is wrong in both Wikipedias that give a date (December 1805).
-  - Row 28-29 (Santon): the bulletin and Stutterheim name different regiments; both give 18 guns.
+  - Rows 28-29 (Santon): the bulletin and Stutterheim name different regiments; both give 18 guns.
   - Row 45 (the Tsar ordering the 4th column off the heights): enWP only; Stut says the column was held until about eight and then went to the heights; csWP says the Tsar ordered Miloradovich back during the fight. Left [DEBATED].
-  - Row 18 and 19 (Guard unengaged): the bulletin both claims "pas un homme de la réserve" and describes the Guard cavalry fighting; resolved as infantry unengaged, cavalry engaged.
+  - Rows 18 and 19 (Guard unengaged): the bulletin both claims "pas un homme de la réserve" and describes the Guard cavalry fighting; resolved as infantry unengaged (though it moved forward late, Stut p. 119), cavalry engaged.
   - Row 50 (Austrian losses): Stut 1,886 + 26 officers + 475 prisoners = 2,387 matches csWP's 2,388; kept [ATTESTED] with the note that the match may not be independent.
-  - Row 60-62: all casualty and matériel numbers kept [DEBATED]; none upgraded.
-- **Claims in the text with no row:** the RS's "Austerlitz castle ... command post", "Tolstoy", "Prussians entered the war in 1806" and "Confederation of the Rhine" are not rowed: they fall outside the battle and rest on enWP only. The proposed briefing's list of the three emperors' roles rests on rows 41-42. The Guard strengths (3,885 / 1,130 / 660) come from csWP only and are not rowed beyond row 19.
-- **Broken or unverifiable references found:** the RS cites Wikipedia summaries; the "7,000 III Corps", "110 km", "ice 2-3 bodies" and "Santon 210 m / Žuráň 270 m" figures trace only to Wikipedia. The sources named in enWP's footnotes were not opened. Stutterheim page numbers are from OCR markers and may be off by one.
-- **Mechanical checks run:** each short quotation in the table above was searched, letter for letter, in the downloaded Stutterheim, Marbot, Rapp, bulletin and Wikipedia texts; the results are in the hand-over note, not repeated here.
+  - Rows 60-62: all casualty and matériel numbers kept [DEBATED]; none upgraded.
+  - Row 42 and 75: "Weyrother as author" moved to its own [UNVERIFIED] row.
+- **Claims in the text with no row:** the RS's "Austerlitz castle ... command post", "Tolstoy", "Prussians entered the war in 1806" and "Confederation of the Rhine" are not rowed: they fall outside the battle and rest on enWP only. The Guard strengths (3,885 / 1,130 / 660) come from csWP only and are not rowed beyond row 19.
+- **Broken or unverifiable references found:** the RS cites Wikipedia summaries; the "7,000 III Corps", "110 km", "ice 2-3 bodies" and "Santon 210 m / Žuráň 270 m" figures trace only to Wikipedia. The sources named in enWP's footnotes were not opened. Stutterheim page numbers are from OCR markers.
 
 ## Scenario decisions (what it takes to turn this into a playable battle)
 
@@ -191,110 +194,127 @@ Everything in this section is [SCENARIO] unless a row is cited. "History stays a
 - **Side 1, Russo-Austrian army, commander label "Alexander I (Kutuzov, nominal commander-in-chief)"** (rows 42-43). The player may take either side. When the player takes the Allies, the AI French follow the historical dispositions; when the player takes the French, the AI Allies follow Weyrother's plan.
 - Generals (`docs/design/generals.md`): Napoleon at Austerlitz is attested (row 40). Kutuzov is acceptable as a general under the label above; his "Refuse battle" ability matches a view (row 44) that only English Wikipedia supports.
 
-### 2. Map (about 13 columns x 11 rows, rotated)
-Geography runs west (French) to east (Allies) and north (Olomouc road, Santon) to south (Telnitz, ponds). The engine needs a north/south split between home edges, so **the map is turned 90 degrees clockwise: the geographic west becomes the north edge (French home), geographic east becomes the south edge (Allied home), geographic north becomes the east side and geographic south the west side.** Hex scale (about 800 m) is [SCENARIO]; real distances were not checked.
+### 2. Map (13 columns x 11 rows, rotated 90 degrees)
+Geography runs west (French) to east (Allies) and north (Olomouc road, Santon) to south (Telnitz, ponds). The engine needs a north/south split between home edges, so **the map is turned 90 degrees clockwise**: geographic west becomes the **north** edge (French home), geographic east the **south** edge (Allied home), geographic north the **east** side, geographic south the **west** side. In (row, column) terms: row 0 is the French rear, row 10 the Allied rear, column 12 the Santon/Olomouc-road side, column 0 the Telnitz/ponds side. The hex scale (about 800 m) is [SCENARIO]; real distances were not checked. Hex coordinates below are [SCENARIO] placements of attested features, not measurements.
 
-| Feature (geographic) | On the game map | Terrain (engine proposal) | Basis |
+| Feature (geographic) | Game hexes (row, col) | Terrain (engine proposal) | Basis |
 |---|---|---|---|
-| Santon and the Olomouc-Brno road, French left | north-east corner, rows 0-2 | `Slope` with a French artillery hex | rows 28, 54 |
-| Bosenitz/Velatice low ground, French centre | north-centre, rows 0-3 | open, no cover (fog is text only) | rows 22, 26 |
-| Goldbach with the villages Kobelnitz, Sokolnitz, Telnitz from north-east to south-west | a line of three `Town` hexes across the west half, with a stream or marsh in front | `Town` x3, `River`/`Marsh` | rows 26-27, 47-48 |
-| The Pratzen heights | middle rows 4-6, columns 5-9 | `Slope` plateau (higher ground, defence bonus), one `Hill` summit | row 25 |
-| Frozen Satschan and Menitz ponds, with the dike between | south-west corner, rows 8-10, columns 0-3 | `Marsh` (passable at a cost); dike hex of `Road` | rows 30-32 |
-| Allied right: Bagration's heights and the road, Blasowitz, Krug | north-east, columns 9-12, rows 0-3 | open and `Town` (Blasowitz, Holubitz) | rows 54 |
-| Allied rear / retreat | south edge | open | row 65 |
+| Santon hill, French left, with 18 guns | (1,11) hill, battery on it | `Slope` | rows 28, 54 |
+| Olomouc-Brno road (runs west-east, so north-south on the map) | column 11, rows 0-10 | `Road` | row 54 |
+| Goldbach stream | row 3, columns 1-8 | `River`/`Marsh` line | rows 26-27 |
+| Kobelnitz, Sokolnitz, Telnitz on the Goldbach (north to south geographically) | (3,7), (3,4), (3,1) | `Town` x3 | row 26 |
+| Pratzen heights (Allied centre at the start) | rows 4-7, columns 4-7, summit at (6,6) | `Slope`, one `Hill` summit | row 25 |
+| Pratzen village and Staré Vinohrady (heights' north-east shoulder, where the French attacked) | (5,7) and (4,6) | `Town` and `Slope` | row 49 |
+| Frozen Satschan and Menitz ponds with the dike between | rows 8-10, columns 0-3; dike at (9,2) | `Marsh`; dike `Road` | rows 30-32 |
+| Blasowitz and Krug, on Bagration's front | (7,10) and (8,9) | `Town` | row 54 |
+| French low ground (Soult's and Bernadotte's divisions, hidden at the start) | rows 1-3, columns 5-9 | open | row 22 |
+| Allied rear and retreat edge | row 10 | open | row 65 |
 
-The map need not be geographic in detail; the ledger only requires the **order of the villages**, the **heights between the armies**, the **ponds behind the Allied left**, and the **Santon on the French left**.
+The map need not be geographic in detail; the ledger only fixes the **order of the villages along the stream**, the **heights between the armies**, the **ponds behind the Allied left**, and the **Santon on the French left**. **Deployment zones** (one rectangle each): French rows 0-3, Allies rows 5-10, all columns; row 4 is neutral. The check "every starting unit lies in its zone" was done by hand for the table in section 3, not by running the validator.
 
 ### 3. Deployments (historical positions at about 07:00 on 2 December)
 **French (12 formations)**, positions as in rows 17, 22, 28 and 36:
 
-| Formation | Historical force | Start | Notes |
+| Formation | Historical force | Start hex (row, col) | Notes |
 |---|---|---|---|
-| Legrand's division | IV Corps division on the right | Sokolnitz/Telnitz line | thin: 5,000-6,000 (row 14) |
-| Davout's detachment (Friant + Bourcier) | row 6 | enters turn 3 (`arrives`) | the historical first arrivals were about nine (row 16) |
-| Saint-Hilaire's division | IV Corps centre | low ground near Puntowitz | does not appear to the Allies (row 22) |
-| Vandamme's division | IV Corps | low ground near Kobelnitz | row 22 |
-| Bernadotte's I Corps (Rivaud + Drouet) | centre | behind Girschikowitz | row 17 |
-| Lannes's V Corps (Suchet + Caffarelli) | left | below the Santon | 13,230 (csWP) |
-| Murat's cuirassiers (Nansouty, d'Hautpoul) | cavalry reserve | behind Lannes | row 17 |
-| Murat's light and dragoon cavalry (Kellermann, Walther, Beaumont) | forward cavalry | before Lannes | row 17 |
-| Guard cavalry (Bessieres) | Guard | locked until turn 5 (`lockedUntil`) | row 52 |
-| Reserve infantry (Guard and Oudinot's grenadiers under Duroc) | row 18 | locked all game, becomes available only to a player who orders it | historically unengaged |
-| Santon battery | 18 guns | Santon hex | row 28 |
-| Guard artillery | 24 or 40 guns (row 19) | with the reserve | |
+| Legrand's division | IV Corps division on the right | (3,4) Sokolnitz | thin: 5,000-6,000 (row 14); a detachment also at Telnitz |
+| Davout's detachment (Friant + Bourcier) | row 6 | enters at (3,0), `arrives` 3 | historical first arrivals about nine (row 16) |
+| Saint-Hilaire's division | IV Corps centre | (3,6) | at the stream near Puntowitz; not seen by the Allies (row 22) |
+| Vandamme's division | IV Corps | (3,7) Kobelnitz | row 22 |
+| Bernadotte's I Corps (Rivaud + Drouet) | centre | (2,9) | behind Girschikowitz (row 17) |
+| Lannes's V Corps (Suchet + Caffarelli) | left | (2,11) | below the Santon |
+| Murat's cuirassiers (Nansouty, d'Hautpoul) | cavalry reserve | (1,9) | row 17 |
+| Murat's light and dragoon cavalry (Kellermann, Walther, Beaumont) | forward cavalry | (3,10) | row 17 |
+| Guard cavalry (Bessieres) | Guard | (1,7), `lockedUntil` 6 | engaged about 12:15-13:30 (row 52) |
+| Reserve infantry (Guard and Oudinot's grenadiers under Duroc) | row 18 | (0,6), `lockedUntil` 8 | unengaged, but moved forward after the centre fell (Stut p. 119, csWP) |
+| Santon battery | 18 guns | (1,11) | row 28 |
+| Guard artillery | 24 or 40 guns (row 19) | (1,6) | with the reserve; ends up at the lake (rows 31, 35) |
 
 **Allies (12 formations)**, positions as in rows 12 and 36:
 
-| Formation | Historical force | Start | Notes |
+| Formation | Historical force | Start hex (row, col) | Notes |
 |---|---|---|---|
-| Dokhturov's column (+ Kienmayer's infantry) | 29 battalions | south end of the heights, near Aujest | Weyrother's column 1 |
-| Langeron's column | 18 battalions | heights, centre-south | column 2 |
-| Przybyszewski's column | 18 battalions | heights, right of Pratzen village | column 3 |
-| Kollowrat's Austrians | 15 battalions | rear of the heights | column 4 (Austrian half) |
-| Miloradovich's Russians | 12 battalions | on the heights | column 4 (Russian half); 400 men a battalion (row 13) |
-| Kienmayer's cavalry | 22 Austrian squadrons, 10 Cossack squadrons | south of the heights | rows 12, 64 |
-| Liechtenstein's heavy cavalry | 82 squadrons | behind the heights | column 5 |
-| Bagration's infantry | 12 battalions | Allied right | advance guard |
-| Bagration's cavalry (Essen/Uvarov) | 40 squadrons | Allied right | row 54 |
-| Russian Guard infantry (Konstantin) | 10 battalions | rear, near Krug | arrives turn 3-4 |
-| Russian Guard cavalry (Chevalier Guards, Horse Guards, hussars, Cossacks) | 18 squadrons | with the Guard | rows 51-52 |
-| Allied artillery | many guns | one formation with the heights | count not fixed (row 10) |
+| Dokhturov's column (+ Kienmayer's infantry) | 29 battalions | (7,3) | Weyrother's column 1, near Aujest |
+| Langeron's column | 18 battalions | (6,4) | column 2 |
+| Przybyszewski's column | 18 battalions | (6,5) | column 3, right of Pratzen village |
+| Kollowrat's Austrians | 15 battalions | (7,6) | column 4 (Austrian half), rear of the heights |
+| Miloradovich's Russians | 12 battalions | (6,6) summit | column 4 (Russian half); about 400 men a battalion (row 13) |
+| Kienmayer's cavalry | 22 Austrian squadrons, 10 Cossack squadrons | (8,2) | rows 12, 64 |
+| Liechtenstein's heavy cavalry | 82 squadrons | (7,8) | column 5, behind the heights |
+| Bagration's infantry | 12 battalions | (8,11) | advance guard |
+| Bagration's cavalry (Essen/Uvarov) | 40 squadrons | (7,11) | row 54 |
+| Russian Guard infantry (Konstantin) | 10 battalions | (9,9), `lockedUntil` 3 | arrives near Blasowitz about ten (csWP) |
+| Russian Guard cavalry (Chevalier Guards, Horse Guards, hussars, Cossacks) | 18 squadrons | (9,8), `lockedUntil` 3 | rows 51-52 |
+| Allied artillery | many guns | (8,7) | count not fixed (row 10) |
 
-### 4. Objectives (both sides)
-- **French:** hold the Santon line (hex hold); **take the Pratzen heights** by turn 6; **break the Allied left** (`breakEnemy` target 450); do not let the Allies cut the road south-west (hold Telnitz-Sokolnitz line until turn 5).
-- **Allies:** **execute Weyrother's plan** (take Telnitz and Sokolnitz by turn 4 and cross the Goldbach); **keep the Pratzen** (hold hex) is an alternative the historical army did not choose (it left the heights; row 36); **save the retreat route** (survive 10 turns with the south edge open).
-- The scoring weights follow the other battles; this ledger sets none.
+All twenty-four start hexes are inside their side's rectangle (French rows 0-3, Allies rows 5-10), except the entry hex of Davout's detachment, which the validator exempts.
+
+### 4. Objectives (both sides), mapped to the existing objective types
+`BattleDefinition.ObjectiveType` is `BreakEnemy` (a share of the whole enemy strength), `Hold`, `Capture` (hexes controlled **at the end**) and `Survive` (turns). There is no deadline ("by turn N") and no per-wing break.
+- **French:** `Capture` the Pratzen summit (6,6) and Pratzen village (5,7); `Hold` the Santon (1,11) and Sokolnitz (3,4); `BreakEnemy` 400 per mille.
+- **Allies:** `Capture` Sokolnitz (3,4) and Telnitz (3,1) (the aim of Weyrother's disposition, row 20); alternative `Hold` the summit (6,6), which the historical army did not choose (row 36); `Survive` 10 turns.
+- **Engine requests, not available today:** an objective deadline ("by turn 6"), a per-wing break ("break the Allied left") and "keep the retreat route open". Not used above.
+- Score weights follow the other battles; this ledger sets none.
 
 ### 5. What is scaled, and what is not
 | Item | History | Game | Note |
 |---|---|---|---|
-| Army sizes | French about 70,000; Allies about 85,000 | same | rows 66 |
+| Army sizes | French about 70,000; Allies about 85,000 | same | row 66 |
 | Formations | 114 Allied battalions, about 25 French divisions | 12 per side | row 67 |
 | Guns | French 157, Allies 278-388 | 2 or 3 artillery formations per side | row 67; the Allied superiority is carried by strength, not gun count |
-| Time | about nine hours | 10 turns of about 55 minutes | row 68 |
+| Time | about nine hours | 10 turns of 55 minutes from 07:00 | row 68 |
 | Fog | thick in the valley until about nine | a text event on turn 1 plus the AI script | row 72 |
 | Davout | Friant + Bourcier arriving about nine | one formation at turn 3 | rows 6, 16 |
 | Loss targets | French about 8,500 k/w; Allies about 13,000-16,000 k/w | 120 and 170 per mille | row 69 |
 | Prisoners | 12,000-20,000 | not modelled | row 69 |
 
-### 6. Turn by turn: what each commander historically did (mapped to turns)
-Clock times differ between sources by up to an hour; the map to turns is [SCENARIO]. Where one side's historical act is [DEBATED] the game text says "reported".
+### 6. Turn by turn: one event list, with the clock and the turn it falls in
+Turns are 55 minutes from 07:00: **T1 07:00, T2 07:55, T3 08:50, T4 09:45, T5 10:40, T6 11:35, T7 12:30, T8 13:25, T9 14:20, T10 15:15 (to about 16:10)** [SCENARIO]. Clock times are from Stutterheim (Stut) or the Czech article (csWP) and differ between them by up to an hour, so a turn is "about"; where one side's act is disputed the game text says "reported". The events table (section 8) and the `arrives`/`lockedUntil` values are read from this one list.
 
-| Turn (clock) | French (Napoleon and marshals) | Allies (Alexander, Kutuzov, Weyrother, Buxhoeveden) | Basis |
-|---|---|---|---|
-| 1 (07:00-08:00) | Napoleon waits for the horizon to clear; Soult's divisions stand hidden in the low ground; Legrand holds Sokolnitz and Telnitz with detachments. | Five columns descend from the heights in the dark and the fog; Kienmayer's advance guard attacks Telnitz; the columns separate. | rows 20-23, 46-47 |
-| 2 (08:00-09:00) | Legrand's men are driven out of Telnitz and Sokolnitz; Davout's first troops arrive about nine. Soult's divisions begin to move on the heights, hidden by fog. | Dokhturov's column crosses at Telnitz; Langeron and Przybyszewski take Sokolnitz after a bombardment; the 4th column is waiting for the left to gain ground (not before eight). | rows 14, 16, 47-49 |
-| 3 (09:00-10:00) | Davout's 4,000 retake Telnitz; Saint-Hilaire and Vandamme take Prace village; Bernadotte moves to support. | Kutuzov and the Tsar with the 4th column see the French column near nine and order a front on the heights; Kollowrat and Miloradovich go in. | rows 24, 49 |
-| 4 (10:00-11:00) | Saint-Hilaire and Vandamme beat the Austrians and Russians for the summit; Kutuzov is wounded (disputed). | The 4th column loses the heights with most of its artillery; Kamensky's brigade fights separately. | rows 49-50, 55 |
-| 5 (11:00-12:00) | Lannes and Murat hold the north (Uhlans broken; Lannes' guns on the height); Napoleon moves to the heights. | Liechtenstein's cavalry arrive late; the Grand Duke's Uhlans charge and are destroyed; Bagration holds Posorsitz. | rows 54 |
-| 6 (12:00-13:00) | The Russian Guard counter-attack on Vandamme's left; the 4th Line loses an eagle; Napoleon sends Rapp with the Guard cavalry. | The Russian Guard (Konstantin) attack and fail; Guard cavalry broken; Repnin taken. | rows 51-52 |
-| 7 (13:00-14:00) | Napoleon orders Soult to turn south on the Allied left from the heights; Saint-Hilaire and Vandamme move on Sokolnitz and Aujest. | Kutuzov orders a retreat after 12:30 (csWP); Buxhoeveden begins to withdraw; the left is cut in two. | row 56 |
-| 8 (14:00-15:00) | The left is attacked from the rear; Przybyszewski surrenders about three; Lannes attacks Bagration at 12:30-14:30. | Fugitives reach the dike and the ponds; the ice and the dike become the only exit; Bagration retreats. | rows 30-32, 54, 57 |
-| 9 (15:00-16:00) | French artillery fire on the ponds; Vandamme's division at Aujest; Napoleon at the chapel of St Anthony. | Dokhturov saves about 8,000 men; the Guard and Bagration fall back on Austerlitz. | rows 35, 58 |
-| 10 (16:00-dusk) | The French pause on the heights and at the dike; pursuit is slight. | The army retreats through the night towards Hodiegitz and the Hungarian road. | rows 59, 65 |
+| Clock | Turn | Who | What happened | Basis |
+|---|---|---|---|---|
+| 07:00 | T1 | Allies (Weyrother's disposition; Buxhoeveden on the left) | Columns 1-3 move down from the heights in the dark and fog; Kienmayer's advance guard goes for Telnitz. | rows 20, 23, 46 (Stut p. 80) |
+| 07:30-08:00 | T1-T2 | French (Legrand) / Allies | First contact at Telnitz; Legrand's troops hold the village, are pushed out. | rows 46-47 |
+| about 08:00 | T2 | Allies (Kutuzov, with the Tsar) | The fourth column is released to move (it had orders not to move before about eight). | row 45 (Stut p. 97) |
+| about 08:00 (enWP 08:45) | T2-T3 | French (Napoleon, Soult) | Saint-Hilaire's and Vandamme's divisions leave the low ground for the heights, hidden in fog. | row 24 |
+| about 09:00 | T3 | French (Davout) | About 4,000 men of Davout's detachment reach Telnitz and retake it; the Allies retake it again. | rows 14, 16, 47 |
+| about 09:00-09:30 | T3 | Allies (Kutuzov, Kollowrat, Miloradovich) | The fourth column sights the French column and fights at Prace village; Langeron reaches Sokolnitz. | rows 48-49 |
+| 09:30-10:00 | T3-T4 | Allies (Liechtenstein) / French (Lannes, Murat) | The Grand Duke's Uhlans charge Kellermann's light cavalry in front of Caffarelli and are broken; General Essen dies a prisoner. | row 54 |
+| 10:00-11:00 | T4-T5 | French (Saint-Hilaire, Vandamme) / Allies | Fight for the heights and Staré Vinohrady; the Austrians lose about 2,400 men; Kutuzov is wounded in the face about eleven (disputed). | rows 49-50, 55 |
+| 10:00-11:00 | T4-T5 | Allies (Konstantin) / French (Bernadotte) | The Russian Guard jaegers take Blasowitz and are driven out. | csWP (row 54 note) |
+| about 11:00 | T5 | French (Napoleon) | The heights are in French hands; Napoleon leaves Žuráň for the Staré Vinohrady (csWP). | rows 34, 49 |
+| 12:15-12:30 | T6 | Allies (Konstantin) / French (4th Line, Vandamme) | The Russian Guard cavalry attack the 4th Line, which loses its eagle. | row 51 |
+| about 12:30 | T7 | French (Lannes) / Allies (Bagration) | Lannes advances with the whole V Corps against Bagration. | row 54 |
+| after 12:30 | T7 | Allies (Kutuzov) | Kutuzov orders a general withdrawal; Buxhoeveden receives it after 12:30 and starts about 13:30-13:45. | csWP (row 45, 56) |
+| about 13:00-13:30 | T7 | French (Napoleon, Rapp, Bessieres) | The French Guard cavalry counter-attack and defeat the Russian Guard; Repnin is taken. | row 52 |
+| after 13:00 | T7 | French (Napoleon, Soult) | Napoleon orders Soult to turn south on the Allied left from the heights. | row 56 |
+| about 14:00 | T8 | French (Napoleon, Vandamme) | Napoleon takes post at the chapel of St Anthony; Vandamme's division advances to Aujest; Davout and Saint-Hilaire close on Sokolnitz. | rows 35, 56 |
+| about 14:30 | T8 | Allies (Bagration) | Bagration retreats in order under cover of heavy batteries. | row 54 |
+| about 15:00 | T9 | French / Allies (Przybyszewski) | Przybyszewski is surrounded and surrenders (3,000 to 6,000 men). | row 57 |
+| 15:00-16:00 | T9-T10 | Allies (Dokhturov) / French artillery | The remains of the left reach the dike and the ponds; French guns fire on them; about 8,000 get away under Dokhturov at dusk. | rows 30-32, 58 |
+| night | after T10 | Allies | The army retreats through the night to Hodiegitz and the Hungarian road. | row 65 |
 
 ### 7. The Pratzen feint (as it must appear in the game)
 - **What is attested:** before the battle the French left Austerlitz and the heights, the Allies occupied them (row 36), the French centre stood hidden in the low ground (row 22), and the French right was thin (row 14). The Allied plan was to leave the heights and strike the French right (row 20); the French then took the heights while the Allied columns were away (rows 21, 49).
 - **What is not attested:** that the weak right was a prepared bait is the French account (the bulletin, row 37); Czech Wikipedia places the finished plan on 1 December. **The game states the position, not the intention.**
-- **How it plays:** it is a **starting position**, not a French move. The Allies start with columns 1-3 and the cavalry already committed on the heights' south side and the fourth column on the summit; the French centre starts in low ground beside the Goldbach with `lockedUntil` for the reserve. A player on the French side can attack the heights at turn 2-3 as Soult did; a player on the Allied side can choose to stay on the heights (the alternative Weyrother did not take).
-- **History stays as it happened:** the scripted AI follows the historical sequence: the Allied AI marches down; the French AI goes up at turn 2-3.
+- **How it plays:** it is a **starting position**, not a French move. The Allies start with columns 1-3 and the cavalry on the heights' south side and the fourth column on the summit; the French centre starts in low ground at the Goldbach (section 3). A player on the French side can go for the heights at turn 2-3 as Soult did; a player on the Allied side can choose to stay on the heights (the alternative Weyrother's plan did not take).
+- **History stays as it happened:** the scripted AI follows the historical sequence in section 6: the Allied AI marches down at turn 1; the French AI goes up at turn 2.
 
-### 8. Scripted events (all [SCENARIO] in size, historical in order)
+### 8. Scripted events (the text and `arrives`/`lockedUntil` come from the list in section 6)
 | Turn | Event text (factual) | Effect |
 |---|---|---|
-| 1 | "A thick fog fills the valleys. The Allied columns, in the dark, move down from the heights." (row 23) | none (text only) |
-| 3 | "French troops arrive at Telnitz about nine; Allied reports differ on their strength." (row 14) | Davout's formation enters |
-| 4 | "The Allies on the heights see a French column below them." (row 24) | none |
-| 5 | "The Russian Guard counter-attacks; a French battalion loses its eagle." (row 51) | morale shock on Vandamme's side |
-| 6 | "The French Guard cavalry charges." (row 52) | Guard cavalry unlocked |
-| 8 | "Allied troops retreat across the frozen ponds; accounts of how many were lost differ widely." (rows 31-32) | attrition on the pond hexes; size small |
+| 1 | A thick fog fills the valleys. The Allied columns move down from the heights in the dark. (rows 23, 46) | none (text only) |
+| 3 | French troops from Davout's detachment reach Telnitz about nine; the reports of their strength differ. (row 14) | Davout's formation enters (`arrives` 3); Russian Guard units unlock (`lockedUntil` 3) |
+| 3 | The Allied fourth column sees a French column below the heights. (row 49) | none |
+| 6 | The Russian Guard cavalry attack a French battalion on the heights, which loses its eagle. (row 51) | morale shock to the French unit nearest; French Guard cavalry unlocks (`lockedUntil` 6, AI sends it at turn 7) |
+| 8 | The French reserve, which had not fired, moves forward along the crest (rows 18, Stut p. 119). | reserve infantry unlocks (`lockedUntil` 8) |
+| 9 | Allied troops retreat across the frozen ponds; accounts of how many were lost differ widely. (rows 31-32) | attrition on units in pond hexes; size small |
 
-**Ice.** Phase B lists no `Marsh` to `Water` `setTerrain` transition, so the ice cannot "break". Options for the engine session: (a) allow `Marsh` to `Water` in one scripted event; (b) make a scripted attrition and morale hit on units in pond hexes; recommended (b), small, because the sources disagree by two orders of magnitude (row 31-32).
+**Ice.** Phase B lists no `Marsh` to `Water` `setTerrain` transition, so the ice cannot "break". Options for the engine session: (a) allow `Marsh` to `Water` in one scripted event; (b) make a scripted attrition and morale hit on units in pond hexes; recommended (b), small, because the sources disagree by two orders of magnitude (rows 31-32).
 
 ### 9. Proposed briefing and history text (every factual sentence is rowed)
 - **Briefing:** "2 December 1805, near Austerlitz in Moravia. A French army of about 70,000 faces about 85,000 Russians and Austrians (row 7, 9). The French have left the Pratzen heights and the Allies have taken them (row 36). The Allied plan is to march down and turn the French right (row 20). A detachment of French III Corps is still on the march (row 6). Estimates of the numbers differ."
-- **History:** "The Allied columns left the heights and attacked the French right near Telnitz and Sokolnitz (rows 47-48), while two French divisions took the heights (row 49), beat the Russian Guard counter-attack with their own Guard cavalry (rows 51-52), and turned on the Allied left (row 56). French losses are put at about 8,500 to 9,000, Allied at 27,000 to 36,000, with 12,000 to 20,000 prisoners (rows 60-61). Accounts of the number drowned on the frozen ponds differ from a few hundred to some thousands (rows 31-32)."
+- **History:** "The Allied columns left the heights and attacked the French right near Telnitz and Sokolnitz (rows 47-48), while two French divisions took the heights (row 49). The Russian Guard then counter-attacked and was beaten by the French Guard cavalry (rows 51-52), and the French turned on the Allied left (row 56). French losses are put at about 8,500 to 9,000, Allied at 27,000 to 36,000, with 12,000 to 20,000 prisoners (rows 60-61). Accounts of the number drowned on the frozen ponds differ from a few hundred to some thousands (rows 31-32)."
 
 ### 10. Engine dependencies and risks (not ledger rows)
 - Needs profiles `line`, `artillery`, a `Slope` terrain and `arrives`/`lockedUntil` (Phase B). The `Town` terrain with fire defence is needed for Telnitz/Sokolnitz.
