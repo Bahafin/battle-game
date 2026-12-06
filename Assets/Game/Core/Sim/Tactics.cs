@@ -44,6 +44,66 @@ namespace BattleGame.Core.Sim
             return found;
         }
 
+        /// <summary>Horse archers ordered to charge close to melee; every other attack uses the normal rules.</summary>
+        public static bool IsMeleeOnlyCharge(Formation u, OrderType type) =>
+            type == OrderType.Charge && IsRanged(u) && u.Profile.CanChargeFromRange;
+
+        /// <summary>
+        /// Checks a player-chosen attack hex against what the unit can do this turn.
+        /// On failure <paramref name="reason"/> says why (shown in the log when the resolver falls back).
+        /// </summary>
+        public static bool TryChosenAttackHex(Formation unit, Formation target, List<ReachableHex> reach, bool meleeOnly, Hex chosen, out string reason)
+        {
+            reason = null;
+            bool inReach = false;
+            foreach (var r in reach) if (r.Hex == chosen) { inReach = true; break; }
+            if (!inReach) { reason = "cannot reach that hex this turn"; return false; }
+            if (meleeOnly ? chosen.DistanceTo(target.Position) != 1 : !Combat.CanStrike(unit, chosen, target))
+            { reason = "that hex is not in striking range of " + target.Name; return false; }
+            return true;
+        }
+
+        /// <summary>One hex a unit could attack a target from this turn.</summary>
+        public sealed class AttackApproach
+        {
+            public Hex Hex;
+            /// <summary>Front, flank or rear of the target, judged on the target's facing right now.</summary>
+            public AttackPosition Position;
+            public int Cost;
+            public int Steps;
+            /// <summary>Hexes walked, start excluded (empty when the unit already stands there).</summary>
+            public List<Hex> Path;
+            /// <summary>True for the hex the resolver picks when the order names none.</summary>
+            public bool IsAutomaticChoice;
+        }
+
+        /// <summary>
+        /// Every hex the unit could attack the target from this turn, in the pathfinder's fixed order, with facing,
+        /// path and movement cost. Uses current positions: units that move earlier in the turn may change the picture.
+        /// </summary>
+        public static List<AttackApproach> AttackApproaches(BattleState s, Formation unit, Formation target, OrderType type = OrderType.Attack, ICollection<Hex> treatAsEmpty = null)
+        {
+            var result = new List<AttackApproach>();
+            if (unit == null || target == null || !unit.OnField || !target.OnField || unit.Side == target.Side) return result;
+            var reach = Pathfinder.Reachable(s, unit, false, treatAsEmpty);
+            bool meleeOnly = IsMeleeOnlyCharge(unit, type);
+            BestAttackHex(s, unit, target, reach, meleeOnly, out var auto);
+            foreach (var r in reach)
+            {
+                if (meleeOnly ? r.Hex.DistanceTo(target.Position) != 1 : !Combat.CanStrike(unit, r.Hex, target)) continue;
+                result.Add(new AttackApproach
+                {
+                    Hex = r.Hex,
+                    Position = Combat.PositionOf(target, r.Hex),
+                    Cost = r.Cost,
+                    Steps = r.Steps,
+                    Path = Pathfinder.PathTo(reach, r.Hex),
+                    IsAutomaticChoice = r.Hex == auto,
+                });
+            }
+            return result;
+        }
+
         /// <summary>The reachable hex closest to a destination, cheaper first on ties.</summary>
         public static Hex ClosestTo(List<ReachableHex> reach, Hex destination)
         {

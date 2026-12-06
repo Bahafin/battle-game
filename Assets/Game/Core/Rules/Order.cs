@@ -24,6 +24,15 @@ namespace BattleGame.Core.Rules
         public OrderType Type;
         public Hex Destination;
         public string TargetId;
+        /// <summary>
+        /// Attack and Charge only: the hex the player wants to attack from (flank or rear approach). Null means the
+        /// automatic choice. If it cannot be reached or cannot strike the target, the resolver falls back to the
+        /// automatic choice and logs why.
+        /// </summary>
+        public Hex? AttackHex;
+
+        public static Order Attack(string unit, string target, Hex from) => new Order { UnitId = unit, Type = OrderType.Attack, TargetId = target, AttackHex = from };
+        public static Order Charge(string unit, string target, Hex from) => new Order { UnitId = unit, Type = OrderType.Charge, TargetId = target, AttackHex = from };
 
         public static Order Hold(string unit) => new Order { UnitId = unit, Type = OrderType.Hold };
         public static Order Move(string unit, Hex to) => new Order { UnitId = unit, Type = OrderType.Move, Destination = to };
@@ -37,8 +46,8 @@ namespace BattleGame.Core.Rules
             switch (Type)
             {
                 case OrderType.Move: return UnitId + " move " + Destination;
-                case OrderType.Attack: return UnitId + " attack " + TargetId;
-                case OrderType.Charge: return UnitId + " charge " + TargetId;
+                case OrderType.Attack: return UnitId + " attack " + TargetId + (AttackHex.HasValue ? " from " + AttackHex.Value : "");
+                case OrderType.Charge: return UnitId + " charge " + TargetId + (AttackHex.HasValue ? " from " + AttackHex.Value : "");
                 default: return UnitId + " " + Type.ToString().ToLowerInvariant();
             }
         }

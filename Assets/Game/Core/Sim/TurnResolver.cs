@@ -151,8 +151,23 @@ namespace BattleGame.Core.Sim
                     var reach = Pathfinder.Reachable(s, u);
                     int moved;
                     // Horse archers ordered to charge close to melee; everyone else picks their normal attack hex.
-                    bool meleeOnly = order.Type == OrderType.Charge && Tactics.IsRanged(u) && u.Profile.CanChargeFromRange;
-                    if (Tactics.BestAttackHex(s, u, target, reach, meleeOnly, out var hex)) moved = Tactics.MoveTo(s, u, reach, hex, log);
+                    bool meleeOnly = Tactics.IsMeleeOnlyCharge(u, order.Type);
+                    Hex hex;
+                    bool haveHex;
+                    if (order.AttackHex.HasValue)
+                    {
+                        // The player picked the approach. If it is impossible, say why and attack the usual way.
+                        var chosen = order.AttackHex.Value;
+                        if (u.Position == chosen && (meleeOnly ? u.Position.DistanceTo(target.Position) == 1 : Combat.CanStrike(u, u.Position, target))) { hex = chosen; haveHex = true; }
+                        else if (Tactics.TryChosenAttackHex(u, target, reach, meleeOnly, chosen, out var why)) { hex = chosen; haveHex = true; }
+                        else
+                        {
+                            log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = u.Id, Text = u.Name + " " + why + "; attacks the usual way" });
+                            haveHex = Tactics.BestAttackHex(s, u, target, reach, meleeOnly, out hex);
+                        }
+                    }
+                    else haveHex = Tactics.BestAttackHex(s, u, target, reach, meleeOnly, out hex);
+                    if (haveHex) moved = Tactics.MoveTo(s, u, reach, hex, log);
                     else moved = Tactics.MoveTo(s, u, reach, Tactics.ClosestTo(reach, target.Position), log);
                     // Guns that moved this turn cannot fire (limbered).
                     if (u.IsActive && Combat.CanStrike(u, u.Position, target) && !(u.Profile.Guns && moved > 0))
