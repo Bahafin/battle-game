@@ -30,6 +30,7 @@ namespace BattleGame.Core.Data
                 Id = Str(o, "id", "battle"),
                 Name = Str(o, "name", "battle"),
                 Year = OptStr(o, "year"),
+                Era = OptStr(o, "era"),
                 Briefing = OptStr(o, "briefing"),
                 HistorySummary = OptStr(o, "historySummary"),
                 MaxTurns = Int(o, "maxTurns", "battle"),
@@ -131,6 +132,8 @@ namespace BattleGame.Core.Data
                 HomeEdge = Str(o, "homeEdge", path),
                 FlairTarget = OptInt(o, "flairTarget", 30),
                 AiDamagePercent = OptInt(o, "aiDamagePercent", 100),
+                AiDamagePercentWithGeneral = OptInt(o, "aiDamagePercentWithGeneral", -1),
+                General = OptStr(o, "general"),
             };
 
             var w = Obj(Get(o, "weights", path), path + ".weights");

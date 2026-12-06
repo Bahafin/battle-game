@@ -1,9 +1,9 @@
 {
   "battles": [
-    { "id": "cannae", "pack": "free" },
-    { "id": "thermopylae", "pack": "ancient" },
-    { "id": "marathon", "pack": "ancient" },
-    { "id": "leuctra", "pack": "ancient" },
-    { "id": "mohacs", "pack": "medieval" }
+    { "id": "cannae", "pack": "free", "era": "ancient" },
+    { "id": "thermopylae", "pack": "ancient", "era": "ancient" },
+    { "id": "marathon", "pack": "ancient", "era": "ancient" },
+    { "id": "leuctra", "pack": "ancient", "era": "ancient" },
+    { "id": "mohacs", "pack": "medieval", "era": "earlymodern" }
   ]
 }

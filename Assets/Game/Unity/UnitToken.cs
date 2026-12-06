@@ -18,6 +18,7 @@ namespace BattleGame.UnityView
         readonly Transform _pip;
         readonly Mesh _bodyMesh;
         readonly Mesh _ring;
+        TextMesh _orderText, _orderShadow;
         readonly Transform _barFill;
         readonly Mesh _barFillMesh;
         readonly TextMesh _label;
@@ -80,6 +81,9 @@ namespace BattleGame.UnityView
 
             // Vector unit icon (shield, sword, horseshoe, arrow); the "!" label shows instead while routing.
             _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Profile), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
+            // Act-order number, top left (docs/design/turn-order.md); a dark copy behind keeps it readable on any side colour.
+            _orderShadow = MapFx.MakeText(_labelGroup, font, "", 0.085f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(-0.5f, 0.5f, -0.05f));
+            _orderText = MapFx.MakeText(_labelGroup, font, "", 0.085f, Color.white, new Vector3(-0.52f, 0.52f, -0.06f));
             _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
             _label.gameObject.SetActive(false);
             // Pending-order badge, top right of the counter (upright with the labels).
@@ -197,5 +201,22 @@ namespace BattleGame.UnityView
 
         /// <summary>Selection and target rings: yellow = selected, red = can be attacked, clear = none.</summary>
         public void SetRing(Color c) => MeshFactory.SetColor(_ring, c);
+
+        /// <summary>The number of this formation in the turn's act order (0 hides it). A routing formation's number is dimmed.</summary>
+        public void SetOrderNumber(int n, bool dim)
+        {
+            string t = n > 0 ? n.ToString() : "";
+            _orderText.text = t; _orderShadow.text = t;
+            _orderText.color = dim ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
+        }
+
+        /// <summary>While this formation is acting during the replay, its number turns yellow and pulses.</summary>
+        public void SetActing(bool on, float time)
+        {
+            _orderText.color = on ? new Color(1f, 0.92f, 0.3f) : Color.white;
+            float s = on ? 1.5f + 0.35f * Mathf.Sin(time * 8f) : 1f;
+            _orderText.transform.localScale = Vector3.one * s;
+            _orderShadow.transform.localScale = Vector3.one * s;
+        }
     }
 }

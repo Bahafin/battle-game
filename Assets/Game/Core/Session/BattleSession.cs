@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BattleGame.Core.AI;
 using BattleGame.Core.Data;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
 using BattleGame.Core.Scoring;
@@ -32,6 +33,9 @@ namespace BattleGame.Core.Session
         public readonly BattleDefinition Definition;
         public readonly BattleState State;
         public readonly ulong Seed;
+        /// <summary>The player's general and the AI's (chosen by GeneralPicker); both null in a Classic battle.</summary>
+        public readonly General PlayerGeneral, AiGeneral;
+        public readonly GeneralCatalog Catalog;
         public BattlePhase Phase { get; private set; }
         public int PlayerSide => State.PlayerSide;
         public Difficulty Difficulty => State.Difficulty;
@@ -42,19 +46,32 @@ namespace BattleGame.Core.Session
         readonly List<SaveData.Deployment> _deployLog = new List<SaveData.Deployment>();
         readonly List<List<Order>> _turnLog = new List<List<Order>>();
         readonly Dictionary<string, Order> _pending = new Dictionary<string, Order>();
+        SaveData.AbilityUse _ability;
 
-        BattleSession(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed)
+        BattleSession(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general, GeneralCatalog catalog)
         {
             Definition = def;
             Seed = seed;
-            State = new BattleState(def, playerSide, difficulty, seed);
+            BattleGenerals gens = null;
+            if (general != null)
+            {
+                // Rule 0 (generals.md 3.3): the AI fields a general only when the player picked one.
+                Catalog = catalog;
+                PlayerGeneral = general;
+                AiGeneral = GeneralPicker.PickAi(def, 1 - playerSide, general, catalog);
+                gens = BattleGenerals.Build(def, playerSide == 0 ? general : AiGeneral, playerSide == 0 ? AiGeneral : general);
+            }
+            State = new BattleState(def, playerSide, difficulty, seed, gens);
             Phase = BattlePhase.Deployment;
         }
 
-        public static BattleSession Start(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed)
+        /// <param name="general">The player's commander, or null for a Classic battle.</param>
+        /// <param name="catalog">The generals roster; required with a general (the AI's general is picked from it).</param>
+        public static BattleSession Start(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general = null, GeneralCatalog catalog = null)
         {
             if (playerSide != 0 && playerSide != 1) throw new ArgumentOutOfRangeException(nameof(playerSide));
-            return new BattleSession(def, playerSide, difficulty, seed);
+            if (general != null && catalog == null) throw new ArgumentException("A general needs the generals catalog", nameof(catalog));
+            return new BattleSession(def, playerSide, difficulty, seed, general, catalog);
         }
 
         // ---------------- Deployment ----------------
@@ -132,9 +149,46 @@ namespace BattleGame.Core.Session
                 if (!_pending.ContainsKey(o.UnitId)) _pending[o.UnitId] = o;
         }
 
+        // ---------------- General abilities ----------------
+
+        /// <summary>
+        /// Chooses the general's once-per-battle ability for this turn. It fires when the turn resolves, after holding is
+        /// declared. <paramref name="targetUnitId"/> is null for an ability with no target.
+        /// </summary>
+        public bool TryUseAbility(string targetUnitId, out string error)
+        {
+            error = null;
+            if (Phase != BattlePhase.Command) { error = "Not in the command phase"; return false; }
+            if (PlayerGeneral == null) { error = "You have no general"; return false; }
+            if (!AbilityRules.CanUse(State, PlayerSide, targetUnitId, out error)) return false;
+            State.Pending[PlayerSide] = new PendingAbility { TargetId = targetUnitId };
+            _ability = new SaveData.AbilityUse { Turn = State.Turn, UnitId = targetUnitId };
+            return true;
+        }
+
+        /// <summary>Takes back an ability chosen this turn (nothing is spent until the turn resolves).</summary>
+        public bool ClearAbility()
+        {
+            if (Phase != BattlePhase.Command || State.Pending[PlayerSide] == null) return false;
+            State.Pending[PlayerSide] = null;
+            _ability = null;
+            return true;
+        }
+
+        /// <summary>The ability chosen for this turn, or null.</summary>
+        public PendingAbility PendingAbility => Phase == BattlePhase.Command ? State.Pending[PlayerSide] : null;
+
+        public bool AbilityUsed => State.AbilityUsed[PlayerSide];
+
         public TurnReport EndTurn()
         {
             if (Phase != BattlePhase.Command) throw new InvalidOperationException("Not in the command phase");
+            // The AI general's ability is a pure function of the state, so a replay recomputes it.
+            if (State.Gen != null)
+            {
+                var aiAbility = EnemyAI.DecideAbility(State, 1 - PlayerSide);
+                if (aiAbility != null) State.Pending[1 - PlayerSide] = aiAbility;
+            }
             var playerOrders = new List<Order>();
             foreach (var u in State.Units)
                 if (u.Side == PlayerSide && _pending.TryGetValue(u.Id, out var o)) playerOrders.Add(o);
@@ -188,16 +242,34 @@ namespace BattleGame.Core.Session
                 Seed = Seed,
                 Started = Phase != BattlePhase.Deployment,
             };
+            if (PlayerGeneral != null)
+            {
+                save.General = PlayerGeneral.Id;
+                save.AiGeneral = AiGeneral?.Id;
+                save.GeneralsRev = Catalog.Rev;
+                // An ability chosen on a turn that has not resolved yet is not saved, like the orders of that turn.
+                if (_ability != null && _ability.Turn < State.Turn) save.Ability = new SaveData.AbilityUse { Turn = _ability.Turn, UnitId = _ability.UnitId };
+            }
             save.Deployments.AddRange(_deployLog);
             foreach (var turn in _turnLog) save.Turns.Add(new List<Order>(turn));
             return save;
         }
 
         /// <summary>Rebuilds a session by replaying a save. The simulation is deterministic, so the state matches exactly.</summary>
-        public static BattleSession FromSave(BattleDefinition def, SaveData save)
+        /// <param name="catalog">Required when the save names a general (a Classic save ignores it). The save's general,
+        /// revision and AI general must match what the catalog gives, otherwise the replay would not be the same battle.</param>
+        public static BattleSession FromSave(BattleDefinition def, SaveData save, GeneralCatalog catalog = null)
         {
             if (save.BattleId != def.Id) throw new ArgumentException("Save is for battle '" + save.BattleId + "', not '" + def.Id + "'");
-            var session = Start(def, save.PlayerSide, save.Difficulty, save.Seed);
+            General general = null;
+            if (save.General != null)
+            {
+                if (catalog == null) throw new ArgumentException("The save names the general '" + save.General + "' and needs the generals catalog", nameof(catalog));
+                if (save.GeneralsRev != catalog.Rev) throw new ArgumentException("The save uses generals revision " + save.GeneralsRev + ", the catalog is revision " + catalog.Rev);
+                general = catalog.Find(save.General) ?? throw new ArgumentException("Unknown general '" + save.General + "'");
+            }
+            var session = Start(def, save.PlayerSide, save.Difficulty, save.Seed, general, catalog);
+            if (session.AiGeneral?.Id != save.AiGeneral) throw new ArgumentException("The save's AI general '" + save.AiGeneral + "' differs from '" + session.AiGeneral?.Id + "'");
             foreach (var d in save.Deployments)
             {
                 if (d.FacingOnly) session.SetFacing(d.UnitId, d.Facing);
@@ -209,6 +281,8 @@ namespace BattleGame.Core.Session
             {
                 if (session.Phase != BattlePhase.Command) break;
                 foreach (var o in turn) session.TryIssueOrder(o, out _);
+                if (save.Ability != null && save.Ability.Turn == session.State.Turn && !session.TryUseAbility(save.Ability.UnitId, out var abilityError))
+                    throw new ArgumentException("The save's ability on turn " + save.Ability.Turn + " is not legal: " + abilityError);
                 session.EndTurn();
             }
             return session;

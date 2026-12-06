@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using BattleGame.Core.Data;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Hexes;
 
 namespace BattleGame.Core.Sim
@@ -38,8 +39,16 @@ namespace BattleGame.Core.Sim
         public bool Ended;
         public int Winner = -1;
 
-        public BattleState(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed)
+        /// <summary>The generals in this battle, or null for a Classic battle (no general on either side). Every general hook tests this first.</summary>
+        public readonly BattleGenerals Gen;
+        public readonly bool[] AbilityUsed = new bool[2];
+        public readonly PendingAbility[] Pending = new PendingAbility[2];
+        public readonly List<ActiveAbility> Active = new List<ActiveAbility>();
+        readonly Dictionary<string, ModifierSet> _modCache = new Dictionary<string, ModifierSet>();
+
+        public BattleState(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, BattleGenerals generals = null)
         {
+            Gen = generals != null && generals.Any ? generals : null;
             Def = def;
             PlayerSide = playerSide;
             Difficulty = difficulty;
@@ -70,6 +79,16 @@ namespace BattleGame.Core.Sim
                     foreach (var h in obj.Hexes)
                         if (!Control.ContainsKey(h) || obj.Type == ObjectiveType.Hold)
                             Control[h] = obj.Type == ObjectiveType.Hold ? side.Index : -1;
+
+            // H8: a general raises his side's start morale once (passive + era + home).
+            if (Gen != null)
+                foreach (var f in Units)
+                {
+                    var m = Gen.Passive[f.Side];
+                    if (m == null || m.StartMoraleAdd == 0) continue;
+                    f.Morale = System.Math.Min(100, f.Morale + m.StartMoraleAdd);
+                    f.StartMorale = System.Math.Min(100, f.StartMorale + m.StartMoraleAdd);
+                }
         }
 
         public Formation Find(string id)
@@ -161,6 +180,34 @@ namespace BattleGame.Core.Sim
 
         public bool IsAi(int side) => side != PlayerSide;
 
+        /// <summary>The bonuses in force for a formation (passive + era + home + its active abilities), or null in a Classic battle or for a side with no general.</summary>
+        public ModifierSet ModsOf(Formation f)
+        {
+            if (Gen == null) return null;
+            var baseSet = Gen.Passive[f.Side];
+            if (baseSet == null) return null;
+            if (Active.Count == 0) return baseSet;
+            if (_modCache.TryGetValue(f.Id, out var cached)) return cached;
+            var set = baseSet;
+            foreach (var a in Active) if (a.Covers(f)) set = ModifierSet.Combine(set, a.Ability.Mods);
+            _modCache[f.Id] = set;
+            return set;
+        }
+
+        /// <summary>The side-wide bonuses: passive plus abilities that cover the whole side (encirclement and initiative use this).</summary>
+        public ModifierSet SideMods(int side)
+        {
+            if (Gen == null) return null;
+            var baseSet = Gen.Passive[side];
+            if (baseSet == null) return null;
+            var set = baseSet;
+            foreach (var a in Active) if (a.Side == side && a.Units == null) set = ModifierSet.Combine(set, a.Ability.Mods);
+            return set;
+        }
+
+        /// <summary>Call when Active changes so cached per-formation sets are rebuilt.</summary>
+        public void ModsChanged() => _modCache.Clear();
+
         /// <summary>A compact text snapshot of the whole state, for determinism checks and replays.</summary>
         public string Fingerprint()
         {
@@ -172,6 +219,14 @@ namespace BattleGame.Core.Sim
                   .Append((int)u.State).Append(';');
             for (int s = 0; s < 2; s++) sb.Append('|').Append(Stats[s].FlairPoints).Append(',').Append(Stats[s].CompletedTurn);
             sb.Append('|').Append(Rng.State);
+            if (Gen != null)
+            {
+                // Only when a general is present, so Classic fingerprints are unchanged.
+                sb.Append("|G");
+                for (int s = 0; s < 2; s++)
+                    sb.Append(',').Append(Gen.Leader[s]?.Id ?? "-").Append(AbilityUsed[s] ? "u" : "").Append(Pending[s] != null ? "p" : "");
+                foreach (var a in Active) sb.Append(';').Append(a.Side).Append(a.TurnsLeft);
+            }
             return sb.ToString();
         }
     }

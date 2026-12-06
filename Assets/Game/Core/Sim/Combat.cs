@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
 
@@ -87,6 +88,15 @@ namespace BattleGame.Core.Sim
         public static int PositionPercent(AttackPosition p) =>
             p == AttackPosition.Rear ? RearPercent : p == AttackPosition.Flank ? FlankPercent : FrontPercent;
 
+        /// <summary>Position percent with general bonuses: H3/H5 add to the flank and rear multipliers (striker) and to the flank multiplier (target).</summary>
+        public static int PositionPercent(AttackPosition p, ModifierSet striker, ModifierSet target)
+        {
+            int pct = PositionPercent(p);
+            if (p == AttackPosition.Rear) { if (striker != null) pct += striker.RearAdd; }
+            else if (p == AttackPosition.Flank) { if (striker != null) pct += striker.FlankAdd; if (target != null) pct += target.FlankTakenAdd; }
+            return pct;
+        }
+
         static long Pct(long v, int percent) => v * percent / 100;
 
         /// <summary>
@@ -113,7 +123,9 @@ namespace BattleGame.Core.Sim
             v = v * a.Attack / d.Defense;
             v = Pct(v, UnitRules.CounterPercent(striker.Type, target.Type));
             if (striker.Quality != 100) v = Pct(v, striker.Quality);
-            v = Pct(v, PositionPercent(pos));
+            var sm = s.ModsOf(striker);
+            var tm = s.ModsOf(target);
+            v = Pct(v, sm == null && tm == null ? PositionPercent(pos) : PositionPercent(pos, sm, tm));
             if (!fire) v = Pct(v, TerrainRules.AttackPercent(s.Map.TerrainAt(strikerHex), s.Map.TerrainAt(target.Position)));
             var targetTerrain = s.Map.TerrainAt(target.Position);
             v = v * 100 / (fire ? TerrainRules.FireDefensePercent(targetTerrain) : TerrainRules.DefensePercent(targetTerrain));
@@ -121,19 +133,28 @@ namespace BattleGame.Core.Sim
             if (charge)
             {
                 int bonus = a.ChargeBonus;
+                if (sm != null) bonus += sm.ChargeFor(ap);
                 // Spears stop a frontal charge.
                 if (target.Profile.Spear && pos == AttackPosition.Front && target.IsActive) bonus = 0;
                 v = Pct(v, 100 + bonus);
             }
-            if (striker.State == FormationState.Shaken) v = Pct(v, 75);
+            if (striker.State == FormationState.Shaken && !(sm != null && sm.IgnoreShaken)) v = Pct(v, 75);
             if (target.State == FormationState.Routing) v = Pct(v, 150);
+            // H1/H2: general bonuses, after the routing step and before extraPercent. Skipped entirely in a Classic battle.
+            if (sm != null) v = sm.ApplyDealt(v, ap);
+            if (tm != null) v = tm.ApplyTaken(v, target.Profile);
             v = Pct(v, extraPercent);
             if (s.Difficulty == Difficulty.Cadet)
             {
                 if (striker.Side == s.PlayerSide) v = Pct(v, CadetPlayerDealtPercent);
                 else if (target.Side == s.PlayerSide) v = Pct(v, CadetPlayerTakenPercent);
             }
-            if (striker.Side != s.PlayerSide) v = Pct(v, s.Def.Sides[striker.Side].AiDamagePercent);
+            if (striker.Side != s.PlayerSide)
+            {
+                var sd = s.Def.Sides[striker.Side];
+                // An AI side with a general may use its own damage percent (generals.md 3.3).
+                v = Pct(v, sm != null && sd.AiDamagePercentWithGeneral >= 0 ? sd.AiDamagePercentWithGeneral : sd.AiDamagePercent);
+            }
             v = Pct(v, randomPercent);
             v /= 1000;
             return (int)Math.Min(v, target.Strength);
@@ -206,6 +227,8 @@ namespace BattleGame.Core.Sim
 
             def.Strength -= losses;
             int hit = pos == AttackPosition.Rear ? RearMoraleHit : pos == AttackPosition.Flank ? FlankMoraleHit : 0;
+            var attMods = s.ModsOf(att);
+            if (attMods != null) hit += pos == AttackPosition.Rear ? attMods.RearMoraleHitAdd : pos == AttackPosition.Flank ? attMods.FlankMoraleHitAdd : 0;
             def.Morale -= MoraleLoss(def, losses) + hit + GunShock(att);
 
             int attLosses = 0;
@@ -244,7 +267,7 @@ namespace BattleGame.Core.Sim
             bool wasActive = def.IsActive;
             Morale.Update(s, def, log);
             Morale.Update(s, att, log);
-            if (wasActive && !def.IsActive && att.IsActive) att.Morale = Math.Min(100, att.Morale + 5);
+            if (wasActive && !def.IsActive && att.IsActive) att.Morale = Math.Min(100, att.Morale + 5 + (attMods != null ? attMods.BreakMoraleAdd : 0));
             return ev;
         }
     }

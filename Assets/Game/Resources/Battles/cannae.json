@@ -2,6 +2,7 @@
   "id": "cannae",
   "name": "Battle of Cannae",
   "year": "216 BC",
+  "era": "ancient",
   "briefing": "Apulia, 2 August 216 BC by the Roman calendar. Hannibal's army of Africans, Gauls, Spaniards and Numidians faces eight Roman legions and their allies, a force larger, says Polybius, than Rome had ever put into one field, under the consuls Varro and Paullus. Rome means to crush him with weight of numbers in the centre. Hannibal means to let them.",
   "historySummary": "Hannibal placed the Gauls and Spaniards in a thin crescent bulging toward the Romans, with his African infantry, armed with captured Roman equipment, held back on both wings. The Roman legions pushed the crescent back until it bent inward, and marched deep into a pocket. According to Polybius, Hasdrubal's Spanish and Gallic cavalry beat the Roman horse by the river, crossed to help the Numidians rout the allied cavalry, then fell on the legions from behind. The Africans turned inward on both flanks. Surrounded and packed too tightly to fight, the Roman army was destroyed: tens of thousands were killed and most of the rest captured, for the loss of a few thousand of Hannibal's men.",
   "sources": [
@@ -32,6 +33,7 @@
     {
       "name": "Carthage",
       "commander": "Hannibal",
+      "general": "hannibal",
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south", "aiDamagePercent": 120,

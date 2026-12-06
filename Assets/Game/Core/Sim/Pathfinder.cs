@@ -25,6 +25,13 @@ namespace BattleGame.Core.Sim
         public static List<ReachableHex> Reachable(BattleState state, Formation unit, bool ignoreZoc = false, ICollection<Hex> treatAsEmpty = null)
         {
             int budget = unit.Stats.MovePoints;
+            var mods = state.ModsOf(unit);
+            if (mods != null)
+            {
+                // H7 and H19: ability-only move bonuses.
+                budget += mods.MoveAdd;
+                if (mods.IgnoreZoc) ignoreZoc = true;
+            }
             var best = new Dictionary<Hex, ReachableHex>();
             var start = new ReachableHex { Hex = unit.Position, Cost = 0, Steps = 0 };
             best[unit.Position] = start;

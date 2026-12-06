@@ -2,6 +2,7 @@
   "id": "mohacs",
   "name": "Battle of Mohács",
   "year": "1526",
+  "era": "earlymodern",
   "briefing": "Mohács, on the Danube in southern Hungary, 29 August 1526. Sultan Suleiman I has marched north with an army of uncertain size: modern estimates run from about 45,000 to 100,000, and the Hungarian commander Tomori's scouts reported about 70,000 picked fighters, with Janissaries armed with firearms and a large artillery train. King Louis II of Hungary, aged twenty, has about 25,000 men by his chancellor Brodarics's count (modern estimates run to 30,000); John Zápolya's Transylvanians and Christoph Frankopan's Croatian force have not arrived. After a long debate, the king's council chose to fight on the open plain rather than fall back, although the king and his chancellor had urged waiting for reinforcements. Their hope is the armoured cavalry: a charge that breaks the Ottoman line before its guns and handguns can tell.",
   "historySummary": "According to the eyewitness accounts on both sides, the Hungarians stood in formation from the morning and the fighting began in the afternoon, at about three or four o'clock, while the Ottoman army was still coming into position. The first Hungarian line, under Archbishop Pál Tomori, charged and drove back the first Ottoman line. Accounts differ on what came next. The chancellor Brodarics, who was there, could not tell whether the Ottoman line fell back because it was forced to or on purpose, to draw the Hungarians onto its guns and Janissaries. A later account says the Hungarians halted to plunder; neither Brodarics nor the Ottoman accounts mention that. Either way, the Hungarian army collapsed in about an hour and a half by Brodarics's reckoning (later books say within two hours), and the gunfire is described as breaking its attack. King Louis II is said to have drowned in flooded ground near the village of Csele as he fled, and his body was found later; Tomori was among the dead. Estimates of Hungarian dead run from about 14,000 to 24,000, including seven archbishops and bishops and some five hundred nobles by Brodarics's account. Modern books give Ottoman losses of about 1,500 to 2,000, while the sultan's own diary admits only 50 to 60 fallen; both figures are probably too low. Prisoners, about 1,500 to 2,000 by the two sides' accounts, were reportedly executed after the battle, and Buda and Pest were looted and burned. Suleiman left Buda in late September and was already marching home when news of a revolt in Anatolia reached him in October. The kingdom split between rival kings, and in 1541 Buda fell and central Hungary came under Ottoman rule.",
   "sources": [
@@ -33,6 +34,7 @@
     {
       "name": "Ottoman army",
       "commander": "Suleiman I",
+      "general": "suleiman",
       "historicallyWon": true,
       "difficultyTag": "Hard",
       "homeEdge": "north",
