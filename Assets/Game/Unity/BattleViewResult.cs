@@ -95,6 +95,7 @@ namespace BattleGame.UnityView
             GUILayout.BeginArea(inner);
             GUILayout.Label(won ? S.T("result.victory") : S.T("result.defeat"), _title);
             GUILayout.Label(S.F("result.verdict", Scorer.VerdictText(r.Verdict), r.Score.Total, side.Commander, r.Benchmark), _banner2);
+            if (_session != null && _session.PlayerGeneral != null) GUILayout.Label("<b>" + S.F("gen.result_line", _session.PlayerGeneral.Name) + "</b>", _small);
 
             GUILayout.BeginHorizontal(Opt.ExpandH);
 

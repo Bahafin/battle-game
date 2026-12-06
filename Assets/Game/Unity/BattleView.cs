@@ -299,12 +299,13 @@ namespace BattleGame.UnityView
             _banner = "";
             _result = null;
             _newBest = false;
+            _abilityOpen = _abilityTargeting = false;
 
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
             {
                 ulong seed = ShotOptions.Active ? ShotOptions.Seed : RecordingOptions.Seed ?? (ulong)DateTime.UtcNow.Ticks;
-                _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed);
+                _session = BattleSession.Start(_def, side, _cadet ? Difficulty.Cadet : Difficulty.Normal, seed, _general, _general != null ? Generals : null);
             }
 
             // The player's side is always at the bottom of the screen.
@@ -358,7 +359,7 @@ namespace BattleGame.UnityView
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
             TickActingPulse();
-            if (_manualOpen) return;
+            if (_manualOpen || _pickerOpen || _abilityOpen) return;
             HandleCameraKeys();
             HandleOrderKeys();
             if (_mode == Mode.Replay)
@@ -626,6 +627,7 @@ namespace BattleGame.UnityView
             if (!state.Map.Contains(h)) { Deselect(); return; }
             var unit = state.UnitAt(h);
             int player = _session.PlayerSide;
+            if (_abilityTargeting && TapAbilityTarget(h)) return;
             if (_pick != null)
             {
                 if (TapAttackHex(h)) return;
@@ -1342,7 +1344,7 @@ namespace BattleGame.UnityView
                 NoteResultForReview();
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
-                if (!_cadet && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
+                if (!_cadet && _session.PlayerGeneral == null && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
                     _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
@@ -1581,7 +1583,7 @@ namespace BattleGame.UnityView
             }
             else
             {
-                bool underManual = _manualOpen;
+                bool underManual = _manualOpen || _pickerOpen || _abilityOpen;
                 if (underManual) GUI.enabled = false; // the manual is modal: nothing underneath reacts
                 switch (_mode)
                 {
@@ -1595,6 +1597,8 @@ namespace BattleGame.UnityView
                 }
                 if (underManual) GUI.enabled = true;
                 if (_manualOpen) DrawManual(w, h, pad, btnH);
+                else if (_pickerOpen) DrawGeneralPicker(w, h, pad, btnH);
+                else if (_abilityOpen && HasAbility) DrawAbilityPanel(w, h, pad, btnH);
                 if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
                 if (_confirmLeave && (_mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay || _mode == Mode.Result)) DrawLeaveConfirm(w, h, pad, btnH);
             }
@@ -1872,7 +1876,9 @@ namespace BattleGame.UnityView
                 if (GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
                 GUILayout.Space(pad);
             }
+            DrawGeneralRow(btnH, pad);
             GUILayout.BeginHorizontal();
+            GeneralButton(btnH);
             bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), _button, Opt.H(btnH));
             if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
             if (GUILayout.Button(S.T("view.back_2"), _button, Opt.WH(btnH * 2.2f, btnH)))
@@ -1930,10 +1936,19 @@ namespace BattleGame.UnityView
                 _statusText = S.F("status.line", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10, _def.BreakThreshold / 10);
             }
             string status = _statusText;
-            GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - btnH * (_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f), top.height - pad), status, _info);
+            GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - btnH * ((_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f) + (_mode == Mode.Command && HasAbility ? 1.7f : 0f)), top.height - pad), status, _info);
             var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
             if (!replay && Button(menuRect, S.T("view.menu_2"), _btnSmall)) _confirmLeave = true;
             if (_mode == Mode.Command && _undo.Count > 0 && Button(new Rect(menuRect.x - btnH * 1.6f - pad, menuRect.y, btnH * 1.6f, btnH), S.T("view.undo"), _btnSmall)) Undo();
+            if (_mode == Mode.Command && HasAbility)
+            {
+                // The general's ability: queued shows a mark, used is greyed (never hidden).
+                float gx = menuRect.x - (btnH * 1.6f + pad) * (_undo.Count > 0 ? 2f : 1f) - btnH * 1.6f;
+                var oldG = GUI.color;
+                if (_session.AbilityUsed) GUI.color = new Color(1, 1, 1, 0.55f);
+                if (Button(new Rect(gx, menuRect.y, btnH * 1.6f, btnH), _session.PendingAbility != null ? S.T("gen.btn_queued") : S.T("gen.btn"), _btnSmall)) { _abilityOpen = true; _scroll = Vector2.zero; _scrollPos.Remove("ability"); }
+                GUI.color = oldG;
+            }
             var endRect = new Rect(top.xMax - btnH * 3.2f - pad, top.y + pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, S.T("view.begin_battle"))) BeginCommand(); }
             else if (_mode == Mode.Command) { if (Button(endRect, S.T("view.end_turn"))) TryEndTurn(); }
