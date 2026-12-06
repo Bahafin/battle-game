@@ -130,3 +130,31 @@ Rev 1, 400 runs per cell, AI general auto, ability auto. Cells are win% for the 
 3. The home bonus is inert (0). Re-introduce it with a lever finer than 1 start morale if the owner wants it.
 4. Wellington has no battle of his era or home yet (Waterloo), so he is passive-plus-ability only in these tables.
 5. Cells at 400 runs have about 2.5 points of noise; re-run borderline cells at 1000 before shipping any paid general.
+
+## Second pass: `aiDamagePercentWithGeneral` (AI-general pairings)
+Method: `--sweep --runs 200 --ai-delta N` for N in -12, -8, -4, 0, +4, meaning the AI side's percent with a general is its Classic percent plus N, on every battle. Counted per (battle, player side): gate failures and the sum of absolute changes against Classic over the three free generals x four styles.
+
+| Battle, player side | -12 | -8 | -4 | 0 | +4 |
+|---|---|---|---|---|---|
+| cannae 0 | 9 / 333 | 9 / 257 | 7 / 145 | **2 / 48** | 6 / 130 |
+| cannae 1 | 7 / 204 | 5 / 166 | 5 / 226 | **0 / 18** | 4 / 198 |
+| thermopylae 0 | 12 / 465 | 10 / 330 | 7 / 168 | **2 / 62** | 4 / 159 |
+| thermopylae 1 | 7 / 200 | 6 / 150 | 4 / 90 | **1 / 25** | 2 / 66 |
+| marathon 0 | 9 / 229 | 9 / 177 | 4 / 95 | **1 / 42** | 3 / 55 |
+| marathon 1 | 10 / 442 | 9 / 329 | 6 / 217 | **6 / 96** | 5 / 132 |
+| leuctra 0 | 5 / 88 | 3 / 110 | 1 / 90 | 5 / 68 | 7 / 162 |
+| leuctra 1 | 9 / 301 | 9 / 197 | 9 / 148 | 4 / 87 | 2 / 76 |
+| mohacs 0 | 9 / 273 | 6 / 167 | 3 / 58 | 3 / 65 | 3 / 50 |
+| mohacs 1 | 6 / 148 | 6 / 137 | 5 / 117 | **1 / 21** | 6 / 96 |
+
+(failures / sum of absolute changes; best by both measures in bold.) **Result: leave every battle at "use `aiDamagePercent`" (delta 0).** Lowering the AI's damage makes the pairings worse almost everywhere, and the remaining swings come from the AI general's own bonuses and from knife-edge battles, not from a damage multiplier. Only Leuctra (player side 1) improved at +4 (800 runs: Suleiman and Wellington greedy +9/+8 down to +2/+5), but a value other than the Classic percent breaks test G1 ("an identity general changes nothing", AI general included), so it was not shipped. If the owner wants that fix, G1 must be taught to exclude battles with `aiDamagePercentWithGeneral`.
+
+## Which generals have no home battle yet
+Only the three free generals exist in `generals.json`; the other 13 of the roster are not written yet.
+- Hannibal: home Cannae side 0 only.
+- Suleiman I: home Mohacs side 0 only.
+- **Wellington: no home battle and no battle of his era (napoleonic); his home is Waterloo, which does not exist.** His era bonus is also inert.
+- No battle has `era` "medieval", "napoleonic" or "modern" (Mohacs is earlymodern; the other four are ancient), so only Hannibal (ancient) and Suleiman (earlymodern) ever receive an era bonus today.
+
+## WeekId
+`ReplayVerifier.Matches(..., catalog, expectedWeekId)` now rejects a claim whose `WeekId` differs from the expected week (0 = none) and rejects a week on a Classic claim. The save does not record the week, so the caller (the server) supplies the current week.

@@ -184,6 +184,10 @@ static class Program
         var baseGen = new Gen { Catalog = cat, AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
         var dir = Path.GetDirectoryName(FindBattle("cannae"));
         var battles = new[] { "cannae", "thermopylae", "marathon", "leuctra", "mohacs" };
+        string only = Arg(args, "--only");
+        if (only != null) battles = battles.Where(x => x == only).ToArray();
+        // --ai-delta N: the AI side's damage percent with a general is its Classic percent + N (tuning lever, generals.md 3.3).
+        int aiDelta = int.Parse(Arg(args, "--ai-delta") ?? "0");
         Console.WriteLine("Rev " + cat.Rev + ", " + runs + " runs per cell, AI general " + baseGen.AiMode + ", ability " + baseGen.Ability + ". Cells are win% for the player; (+n) is the change against Classic.");
         Console.WriteLine();
         Console.Write("| Battle | Side | Style | Classic |");
@@ -194,6 +198,8 @@ static class Program
         foreach (var b in battles)
         {
             var def = BattleLoader.FromJson(File.ReadAllText(Path.Combine(dir, b + ".json")));
+            if (Arg(args, "--ai-delta") != null)
+                foreach (var sd in def.Sides) sd.AiDamagePercentWithGeneral = sd.AiDamagePercent + aiDelta;
             for (int side = 0; side < 2; side++)
                 foreach (var style in styles)
                 {

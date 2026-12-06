@@ -80,8 +80,8 @@ namespace BattleGame.Core.Online
             }
         }
 
-        /// <summary>True when the replay is valid and matches what the client claimed.</summary>
-        public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason, GeneralCatalog catalog = null)
+        /// <summary>True when the replay is valid and matches what the client claimed. <paramref name="expectedWeekId"/> is the current weekly-general id (0 = none); a claim with another week is rejected.</summary>
+        public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason, GeneralCatalog catalog = null, int expectedWeekId = 0)
         {
             var v = Verify(def, save, catalog);
             if (!v.Valid) { reason = v.Reason; return false; }
@@ -90,6 +90,9 @@ namespace BattleGame.Core.Online
             // Classic needs no general; Commanders needs one (a known id, checked by Verify). Ownership of a paid general cannot be proven here.
             bool commanders = claimed.Board.Class == BoardClass.Commanders;
             if (commanders != (save.General != null)) { reason = commanders ? "A Commanders score needs a general." : "A Classic score cannot use a general."; return false; }
+            // The save does not record the week; the caller (a server) says which "general of the week" is current, 0 for none.
+            if (claimed.WeekId != expectedWeekId) { reason = "The claimed week " + claimed.WeekId + " differs from the expected week " + expectedWeekId + "."; return false; }
+            if (claimed.WeekId != 0 && !commanders) { reason = "A Classic score cannot carry a week."; return false; }
             if (claimed.GeneralId != save.General) { reason = "The claimed general differs from the replay."; return false; }
             if (claimed.AiGeneralId != save.AiGeneral) { reason = "The claimed AI general differs from the replay."; return false; }
             if (claimed.Seed != save.Seed) { reason = "Seed differs."; return false; }
