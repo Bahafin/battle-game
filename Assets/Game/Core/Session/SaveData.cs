@@ -50,6 +50,7 @@ namespace BattleGame.Core.Session
                 {
                     var o = new Dictionary<string, object> { { "unit", order.UnitId }, { "order", order.Type.ToString().ToLowerInvariant() } };
                     if (order.TargetId != null) o["target"] = order.TargetId;
+                    if (order.AttackHex.HasValue) o["from"] = new List<object> { order.AttackHex.Value.Col, order.AttackHex.Value.Row };
                     if (order.Type == OrderType.Move) o["to"] = new List<object> { order.Destination.Col, order.Destination.Row };
                     orders.Add(o);
                 }
@@ -107,6 +108,7 @@ namespace BattleGame.Core.Session
                     var order = new Order { UnitId = (string)o["unit"], Type = type };
                     if (o.TryGetValue("target", out var t)) order.TargetId = t as string;
                     if (o.TryGetValue("to", out var to) && to is List<object> hex) order.Destination = Hex.FromOffset((int)(long)hex[0], (int)(long)hex[1]);
+                    if (o.TryGetValue("from", out var af) && af is List<object> ah) order.AttackHex = Hex.FromOffset((int)(long)ah[0], (int)(long)ah[1]);
                     orders.Add(order);
                 }
                 save.Turns.Add(orders);

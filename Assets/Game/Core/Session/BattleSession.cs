@@ -113,6 +113,8 @@ namespace BattleGame.Core.Session
                 var target = State.Find(order.TargetId);
                 if (target == null || target.Side == PlayerSide || !target.OnField) { error = "Pick an enemy formation"; return false; }
             }
+            if (order.AttackHex.HasValue && order.Type != OrderType.Attack && order.Type != OrderType.Charge) order.AttackHex = null;
+            if (order.AttackHex.HasValue && !State.Map.Contains(order.AttackHex.Value)) { error = "Off the map"; return false; }
             if (order.Type == OrderType.Move && !State.Map.Contains(order.Destination)) { error = "Off the map"; return false; }
             _pending[order.UnitId] = order;
             return true;
