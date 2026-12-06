@@ -3,20 +3,24 @@ using System.Collections.Generic;
 
 namespace BattleGame.Core.Online
 {
-    /// <summary>Which board a result belongs to: one board per battle and side.</summary>
+    /// <summary>Classic: no general on either side (the original boards). Commanders: the player led by a general.</summary>
+    public enum BoardClass { Classic = 0, Commanders = 1 }
+
+    /// <summary>Which board a result belongs to: one board per battle, side and class.</summary>
     public readonly struct BoardKey : IEquatable<BoardKey>
     {
         public readonly string BattleId;
         public readonly int Side;
+        public readonly BoardClass Class;
 
-        public BoardKey(string battleId, int side) { BattleId = battleId; Side = side; }
+        public BoardKey(string battleId, int side, BoardClass boardClass = BoardClass.Classic) { BattleId = battleId; Side = side; Class = boardClass; }
 
-        /// <summary>Leaderboard id used by the services: letters, digits, underscore only, e.g. "cannae_s0".</summary>
-        public string Id => BattleId + "_s" + Side;
+        /// <summary>Leaderboard id used by the services: letters, digits, underscore only, e.g. "cannae_s0" (Classic) or "cannae_s0_cmd" (Commanders).</summary>
+        public string Id => BattleId + "_s" + Side + (Class == BoardClass.Commanders ? "_cmd" : "");
 
-        public bool Equals(BoardKey o) => BattleId == o.BattleId && Side == o.Side;
+        public bool Equals(BoardKey o) => BattleId == o.BattleId && Side == o.Side && Class == o.Class;
         public override bool Equals(object obj) => obj is BoardKey k && Equals(k);
-        public override int GetHashCode() => (BattleId ?? "").GetHashCode() * 31 + Side;
+        public override int GetHashCode() => ((BattleId ?? "").GetHashCode() * 31 + Side) * 31 + (int)Class;
         public override string ToString() => Id;
     }
 
@@ -28,7 +32,20 @@ namespace BattleGame.Core.Online
         public int Score;
         public int Turns;
         public ulong Seed;
-        public int GameVersion = 1;
+        /// <summary>The player's general (Commanders boards), or null for Classic.</summary>
+        public string GeneralId;
+        /// <summary>The general the AI side fielded, or null.</summary>
+        public string AiGeneralId;
+        /// <summary>The "general of the week" this game used, or 0 for none.</summary>
+        public int WeekId;
+
+        int _gameVersion;
+        /// <summary>Format version: 1 for Classic submissions (unchanged), 2 once a general is involved.</summary>
+        public int GameVersion
+        {
+            get => _gameVersion != 0 ? _gameVersion : GeneralId != null ? 2 : 1;
+            set => _gameVersion = value;
+        }
 
         /// <summary>
         /// The single number boards sort by, higher is better: the score, then fewer turns as the tiebreak.

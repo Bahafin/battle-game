@@ -20,6 +20,10 @@ namespace BattleGame.Core.Online
             _remote = remote;
         }
 
+        /// <summary>The board a game belongs to: Commanders when the player led with a general, otherwise Classic.</summary>
+        public static BoardKey BoardFor(string battleId, int side, string generalId) =>
+            new BoardKey(battleId, side, generalId != null ? BoardClass.Commanders : BoardClass.Classic);
+
         public LocalScoreBoard Local => _local;
         public bool HasRemote => _remote != null;
 
