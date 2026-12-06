@@ -116,6 +116,12 @@ namespace BattleGame.UnityView
             }
             GUILayout.Space(pad / 2);
             if (GUILayout.Button(S.T("legal.support"), _button, Opt.H(btnH))) { OpenLegal(true); _settingsNote = _legalNote; }
+            if (ShopMock.Enabled)
+            {
+                // MOCK ONLY (dev flag): the same Restore purchases row the real settings will have.
+                GUILayout.Space(pad / 2);
+                if (GUILayout.Button(S.T("shop.restore"), _button, Opt.H(btnH))) _settingsNote = S.F("shop.restored", ShopMock.Restore());
+            }
             if (!string.IsNullOrEmpty(_settingsNote)) GUILayout.Label("<i>" + _settingsNote + "</i>", _small);
             EndTouchScroll("settings");
             GUILayout.Space(pad / 2);

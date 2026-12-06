@@ -133,6 +133,7 @@ namespace BattleGame.UnityView
             GUILayout.Label("<i>" + S.T("gen.unranked_note") + "</i>", _small);
             EndTouchScroll("generals");
             GUILayout.Space(pad / 2);
+            if (ShopMock.Enabled && GUILayout.Button(S.T("shop.open_mock"), _btnSmall, Opt.H(btnH))) OpenShop();
             if (GUILayout.Button(S.T("manual.close"), _button, Opt.H(btnH))) _pickerOpen = false;
             GUILayout.EndArea();
         }
