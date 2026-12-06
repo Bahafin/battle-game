@@ -107,6 +107,11 @@ namespace BattleGame.Core.Tests
             c = ClaimOf(s); c.AiGeneralId = null;
             StringAssert.Contains("AI general", Why(def, Through(s), c, cat));
 
+            // The week must match the one the verifier expects.
+            c = ClaimOf(s); c.WeekId = 5;
+            StringAssert.Contains("week", Why(def, Through(s), c, cat));
+            Assert.IsTrue(ReplayVerifier.Matches(def, Through(s), c, out var wk, cat, 5), wk);
+
             // A Classic game cannot be filed on the Commanders board, nor a Classic save carry general fields.
             var classic = BattleSession.Start(def, 0, Difficulty.Normal, 5); classic.BeginBattle();
             for (int i = 0; i < 50 && classic.Phase == BattlePhase.Command; i++) { classic.AutoOrderPlayer(); classic.EndTurn(); }
