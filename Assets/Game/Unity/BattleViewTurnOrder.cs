@@ -149,15 +149,27 @@ namespace BattleGame.UnityView
                     {
                         var tex = ArtKit.IconMaterial(f.Profile).mainTexture;
                         GUI.color = new Color(1f, 1f, 1f, a);
-                        if (tex != null) GUI.DrawTexture(new Rect(r.x + r.width * 0.12f, r.y + r.height * 0.22f, r.width * 0.76f, r.height * 0.76f), tex, ScaleMode.ScaleToFit, true);
+                        if (tex != null) GUI.DrawTexture(new Rect(r.x + r.width * 0.3f, r.y + r.height * 0.32f, r.width * 0.64f, r.height * 0.64f), tex, ScaleMode.ScaleToFit, true);
                     }
                     GUI.color = new Color(1f, 1f, 1f, a);
-                    GUI.Label(new Rect(r.x + bw, r.y, r.width - bw * 2, r.height * 0.4f), "<b>" + (i + 1) + "</b>", _small);
+                    GUI.Label(new Rect(r.x + bw + 1f * _ui, r.y + bw * 0.5f, r.width, r.height * 0.6f), "<b>" + (i + 1) + "</b>", NumStyle(chip));
                 }
                 x += chip + gap;
             }
             GUI.color = old;
             GUI.EndGroup();
+        }
+
+        GUIStyle _stripNum;
+        GUIStyle NumStyle(float chip)
+        {
+            int size = Mathf.Max(10, Mathf.RoundToInt(chip * 0.42f));
+            if (_stripNum == null || _stripNum.fontSize != size)
+            {
+                _stripNum = new GUIStyle(_small) { fontSize = size, alignment = TextAnchor.UpperLeft, wordWrap = false, clipping = TextClipping.Overflow, richText = true };
+                _stripNum.normal.textColor = Color.white;
+            }
+            return _stripNum;
         }
 
         void TapStrip(float xInContent, float chip, float gap, float classGap, float labelW)

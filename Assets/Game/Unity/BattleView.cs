@@ -408,7 +408,7 @@ namespace BattleGame.UnityView
                 // A selected formation gets a second row: its information on top, its order buttons below, each the full width.
                 bool unitBar = _mode == Mode.Command && _selected != null && _preview == null;
                 _topRowH = bandH;
-                _stripH = Mathf.Round(btnH * 0.82f * Mathf.Min(_textScale, 1.25f));
+                _stripH = Mathf.Round(btnH * 0.82f);
                 _bands = ScreenLayout.Split(safe, bandH + _stripH, bandH + (unitBar ? btnH + pad : 0f) + (CoachTip() != null ? CoachHeight : 0f), rightW);
                 _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
             }
