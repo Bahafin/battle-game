@@ -626,6 +626,11 @@ namespace BattleGame.UnityView
             if (!state.Map.Contains(h)) { Deselect(); return; }
             var unit = state.UnitAt(h);
             int player = _session.PlayerSide;
+            if (_pick != null)
+            {
+                if (TapAttackHex(h)) return;
+                if (unit == null || unit.Id != _pick.TargetId) ClearPick();
+            }
 
             if (_mode == Mode.Deploy)
             {
@@ -658,6 +663,8 @@ namespace BattleGame.UnityView
             }
             if (_selected != null)
             {
+                if (unit != null && TryStartAttackPick(_selected, unit)) return; // more than one hex to attack from: let the player choose
+                ClearPick();
                 TryOrder(unit != null ? (_chargeMode ? Order.Charge(_selected.Id, unit.Id) : Order.Attack(_selected.Id, unit.Id)) : Order.Move(_selected.Id, h));
                 return;
             }
@@ -682,6 +689,7 @@ namespace BattleGame.UnityView
 
         void Select(Formation f)
         {
+            ClearPick();
             ClearPreview();
             _selected = f;
             GameAudio.Play(SoundCue.SelectUnit);
@@ -694,6 +702,7 @@ namespace BattleGame.UnityView
 
         void Deselect(bool keepMessage = false)
         {
+            ClearPick();
             ClearPreview();
             _selected = null;
             _chargeMode = false;
@@ -717,7 +726,7 @@ namespace BattleGame.UnityView
         }
 
         static bool SameOrder(Order a, Order b) =>
-            a.Type == b.Type && a.UnitId == b.UnitId && a.TargetId == b.TargetId && (a.Type != OrderType.Move || a.Destination == b.Destination);
+            a.Type == b.Type && a.UnitId == b.UnitId && a.TargetId == b.TargetId && a.AttackHex == b.AttackHex && (a.Type != OrderType.Move || a.Destination == b.Destination);
 
         /// <summary>
         /// A tap on a destination or an enemy. With "confirm orders" on it only previews (ghost, arrow, words); a second tap
@@ -757,6 +766,7 @@ namespace BattleGame.UnityView
             var reachable = Pathfinder.Reachable(state, u, treatAsEmpty: PlannedVacated(u));
             if (Tactics.BestAttackHex(state, u, t, reachable, out var from))
             {
+                if (o.AttackHex.HasValue) from = o.AttackHex.Value; // the player chose the hex
                 var pos = Combat.PositionOf(t, from);
                 string where = pos == AttackPosition.Rear ? S.T("preview.from_behind") : pos == AttackPosition.Flank ? S.T("preview.in_the_flank") : S.T("preview.from_the_front");
                 p.Text = charge ? S.F("preview.charge", t.Name, where, u.Strength.ToString("N0"), t.Strength.ToString("N0"))
@@ -1053,6 +1063,7 @@ namespace BattleGame.UnityView
             _moraleShown = false;
             foreach (var kv in pre) ApplySnap(kv.Key, kv.Value);
             _fx.ClearFloaters();
+            ClearPick();
             ClearActing();
 
             // Beat 1: everyone's orders at once, with the whole field in view.
@@ -1488,6 +1499,7 @@ namespace BattleGame.UnityView
                     if (e.Side != _selected.Side && e.OnField && Tactics.BestAttackHex(state, _selected, e, reach, out _))
                         _tokens[e.Id].SetRing(new Color(0.95f, 0.2f, 0.15f));
             }
+            ColourPickHexes();
             if (_preview != null && _preview.Order.TargetId != null && _tokens.TryGetValue(_preview.Order.TargetId, out var pt)) pt.SetRing(new Color(1f, 0.55f, 0.1f));
             if (_selected != null) _tokens[_selected.Id].SetRing(new Color(1f, 0.92f, 0.2f));
             if (_inspected != null && _tokens.TryGetValue(_inspected.Id, out var it)) it.SetRing(new Color(0.8f, 0.8f, 0.8f));
