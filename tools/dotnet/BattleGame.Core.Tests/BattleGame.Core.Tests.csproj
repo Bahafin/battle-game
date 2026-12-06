@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="../../../Assets/Game/Tests/EditMode/**/*.cs" />
     <None Include="../../../Assets/Game/Resources/Battles/*.json" LinkBase="Battles" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../Assets/Game/Resources/Generals/*.json" LinkBase="Generals" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
