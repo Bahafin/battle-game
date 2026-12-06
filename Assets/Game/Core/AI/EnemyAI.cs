@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleGame.Core.Data;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
 using BattleGame.Core.Sim;
@@ -27,6 +28,48 @@ namespace BattleGame.Core.AI
             }
             return orders;
         }
+
+        /// <summary>
+        /// Whether and how the side's general uses his once-per-battle ability this turn (the general's aiUse trigger).
+        /// Pure and random-free, so a replay recomputes the same choice. Returns null at once when the side has no general.
+        /// </summary>
+        public static PendingAbility DecideAbility(BattleState s, int side)
+        {
+            var general = s.Gen?.Leader[side];
+            if (general == null || general.Ability == null || s.AbilityUsed[side] || s.Pending[side] != null || s.Ended) return null;
+            var a = general.Ability;
+
+            bool go = false;
+            switch (general.AiUse.Trigger)
+            {
+                case AiUse.AtTurn: go = s.Turn >= general.AiUse.Turn; break;
+                case AiUse.LowestMorale:
+                    foreach (var u in s.Units) if (u.Side == side && u.IsActive && u.Morale <= LowMoraleForAbility) { go = true; break; }
+                    break;
+                default: // first contact
+                    foreach (var u in s.Units) if (u.Side == side && u.IsActive && s.AdjacentEnemies(u).Count > 0) { go = true; break; }
+                    break;
+            }
+            if (!go) return null;
+            if (a.Target == AbilityTarget.None) return new PendingAbility();
+
+            Formation best = null;
+            long bestScore = long.MinValue;
+            foreach (var u in s.Units)
+            {
+                if (!u.OnField || !AbilityRules.CanUse(s, side, u.Id, out _)) continue;
+                long score = u.Strength;
+                if (a.Target == AbilityTarget.Own)
+                {
+                    if (s.AdjacentEnemies(u).Count > 0) score += 1000000;
+                    if (general.AiUse.Trigger == AiUse.LowestMorale) score += (100 - u.Morale) * 1000L;
+                }
+                if (score > bestScore || (score == bestScore && string.CompareOrdinal(u.Id, best.Id) < 0)) { best = u; bestScore = score; }
+            }
+            return best == null ? null : new PendingAbility { TargetId = best.Id };
+        }
+
+        const int LowMoraleForAbility = 50;
 
         public static Order DecideOne(BattleState s, Formation u, bool useScript = true)
         {

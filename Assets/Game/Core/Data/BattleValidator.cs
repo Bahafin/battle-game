@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
@@ -12,6 +13,8 @@ namespace BattleGame.Core.Data
         public const int MinQuality = 80, MaxQuality = 125;
         /// <summary>Guns are slow, dull to move and dominate the counter proxy: a fun cap.</summary>
         public const int MaxGunsPerSide = 3;
+        /// <summary>aiDamagePercentWithGeneral may differ from aiDamagePercent by this much; the AI side's worst case stays at or under MaxAiWorstCase.</summary>
+        public const int MaxAiGeneralDelta = 15, MaxAiWorstCase = 200;
 
         public static List<string> Validate(BattleDefinition def)
         {
@@ -22,6 +25,7 @@ namespace BattleGame.Core.Data
             if (string.IsNullOrEmpty(def.Name)) Err("Battle name is empty");
             if (def.Sources.Count == 0) Err("No sources listed: every battle must record where its facts come from");
             if (string.IsNullOrEmpty(def.HistorySummary)) Err("historySummary is empty (needed for the \"what actually happened\" screen)");
+            if (def.Era != null && !Generals.Eras.IsKnown(def.Era)) Err("era '" + def.Era + "' is unknown (use " + string.Join(", ", Generals.Eras.All) + ")");
             if (def.MaxTurns < MinTurns || def.MaxTurns > MaxTurns) Err("maxTurns is " + def.MaxTurns + ", must be " + MinTurns + "-" + MaxTurns + " to fit a 10-15 minute session");
             if (def.BreakThreshold < 100 || def.BreakThreshold > 1000) Err("breakThreshold must be 100-1000 (per mille)");
             if (def.HistoricalWinner != 0 && def.HistoricalWinner != 1) Err("historicalWinner must be 0 or 1");
@@ -37,6 +41,11 @@ namespace BattleGame.Core.Data
                 if (s.Weights.Sum != 100) Err(p + ": score weights sum to " + s.Weights.Sum + ", must be 100");
                 if (s.Objectives.Count == 0) Err(p + ": no objectives defined");
                 if (s.HomeEdge != "north" && s.HomeEdge != "south") Err(p + ": homeEdge must be \"north\" or \"south\"");
+                if (s.AiDamagePercentWithGeneral != -1 && (s.AiDamagePercentWithGeneral < 1 || Math.Abs(s.AiDamagePercentWithGeneral - s.AiDamagePercent) > MaxAiGeneralDelta))
+                    Err(p + ": aiDamagePercentWithGeneral must be -1 or within " + MaxAiGeneralDelta + " of aiDamagePercent");
+                int aiPercent = s.AiDamagePercentWithGeneral != -1 ? s.AiDamagePercentWithGeneral : s.AiDamagePercent;
+                if (aiPercent * Generals.GeneralValidator.MaxDealtAll / 100 > MaxAiWorstCase) Err(p + ": AI damage " + aiPercent + " with a general's bonus would pass " + MaxAiWorstCase);
+                if (s.General != null && !Generals.GeneralValidator.IsValidId(s.General)) Err(p + ": general id is malformed");
                 if (s.FlairTarget <= 0) Err(p + ": flairTarget must be positive");
                 if (s.HistoricallyWon != (def.HistoricalWinner == i)) Err(p + ": historicallyWon disagrees with historicalWinner");
                 if (s.Historical.LossPermille <= 0 || s.Historical.LossPermille > 1000) Err(p + ": historical lossPermille must be 1-1000");
