@@ -14,7 +14,16 @@ namespace BattleGame.Core.Session
     /// </summary>
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>Highest version this code reads. Version 2 added the general fields; a save without a general is still written as version 1, so Classic saves are unchanged.</summary>
+        public const int CurrentVersion = 2;
+
+        public sealed class AbilityUse
+        {
+            /// <summary>The turn it was used on (1-based).</summary>
+            public int Turn;
+            /// <summary>The chosen formation, or null for an ability with no target.</summary>
+            public string UnitId;
+        }
 
         public sealed class Deployment
         {
@@ -24,12 +33,16 @@ namespace BattleGame.Core.Session
             public bool FacingOnly;
         }
 
-        public int Version = CurrentVersion;
+        public int Version = 1;
         public string BattleId;
         public int PlayerSide;
         public Difficulty Difficulty;
         public ulong Seed;
         public bool Started;
+        /// <summary>The player's general id, the AI's, the roster revision, and the one ability use (null in a Classic save).</summary>
+        public string General, AiGeneral;
+        public int GeneralsRev;
+        public AbilityUse Ability;
         public readonly List<Deployment> Deployments = new List<Deployment>();
         public readonly List<List<Order>> Turns = new List<List<Order>>();
 
@@ -58,7 +71,7 @@ namespace BattleGame.Core.Session
             }
             var root = new Dictionary<string, object>
             {
-                { "version", Version },
+                { "version", General != null ? 2 : 1 },
                 { "battle", BattleId },
                 { "side", PlayerSide },
                 { "difficulty", Difficulty.ToString().ToLowerInvariant() },
@@ -68,6 +81,18 @@ namespace BattleGame.Core.Session
                 { "deployments", deployments },
                 { "turns", turns },
             };
+            if (General != null)
+            {
+                root["general"] = General;
+                if (AiGeneral != null) root["aiGeneral"] = AiGeneral;
+                root["generalsRev"] = GeneralsRev;
+                if (Ability != null)
+                {
+                    var ab = new Dictionary<string, object> { { "turn", Ability.Turn } };
+                    if (Ability.UnitId != null) ab["unit"] = Ability.UnitId;
+                    root["ability"] = ab;
+                }
+            }
             return MiniJson.Write(root);
         }
 
@@ -86,6 +111,14 @@ namespace BattleGame.Core.Session
                 Seed = ulong.Parse((string)root["seed"], CultureInfo.InvariantCulture),
                 Started = root.TryGetValue("started", out var st) && st is bool b && b,
             };
+            if (root.TryGetValue("general", out var gv) && gv is string gs)
+            {
+                save.General = gs;
+                save.AiGeneral = root.TryGetValue("aiGeneral", out var ag) ? ag as string : null;
+                save.GeneralsRev = root.TryGetValue("generalsRev", out var gr) && gr is long grl ? (int)grl : 0;
+                if (root.TryGetValue("ability", out var abv) && abv is Dictionary<string, object> abo)
+                    save.Ability = new AbilityUse { Turn = (int)(long)abo["turn"], UnitId = abo.TryGetValue("unit", out var au) ? au as string : null };
+            }
             foreach (var item in (List<object>)root["deployments"])
             {
                 var o = (Dictionary<string, object>)item;

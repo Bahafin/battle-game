@@ -1,0 +1,51 @@
+{
+  "rev": 1,
+  "generals": [
+    {
+      "id": "hannibal",
+      "name": "Hannibal",
+      "era": "ancient",
+      "free": true,
+      "home": [ { "battle": "cannae", "side": 0 } ],
+      "passive": { "flankAdd": 10, "rearAdd": 10, "flankMoraleHitAdd": 1 },
+      "ability": {
+        "name": "The jaws close",
+        "target": "none",
+        "turns": 1,
+        "mods": { "flankAdd": 20, "rearAdd": 20, "encircleAdd": 5 }
+      },
+      "aiUse": { "trigger": "firstContact" }
+    },
+    {
+      "id": "suleiman",
+      "name": "Suleiman I",
+      "era": "earlymodern",
+      "free": true,
+      "home": [ { "battle": "mohacs", "side": 0 } ],
+      "passive": { "dealt": { "firearm": 105 }, "breakMorale": 1 },
+      "ability": {
+        "name": "Volley of the Janissaries",
+        "target": "own",
+        "requires": "firearm",
+        "turns": 1,
+        "mods": { "dealt": { "all": 125 } }
+      },
+      "aiUse": { "trigger": "firstContact" }
+    },
+    {
+      "id": "wellington",
+      "name": "Wellington",
+      "era": "napoleonic",
+      "free": true,
+      "home": [ { "battle": "waterloo", "side": 1 } ],
+      "passive": { "taken": { "all": 98 }, "routSpreadCut": 3 },
+      "ability": {
+        "name": "Reverse slope",
+        "target": "own",
+        "turns": 1,
+        "mods": { "taken": { "all": 80 } }
+      },
+      "aiUse": { "trigger": "lowestMorale" }
+    }
+  ]
+}
