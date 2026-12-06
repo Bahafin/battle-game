@@ -4,7 +4,7 @@
   "year": "216 BC",
   "era": "ancient",
   "briefing": "Apulia, 2 August 216 BC by the Roman calendar. Hannibal's army of Africans, Gauls, Spaniards and Numidians faces eight Roman legions and their allies, a force larger, says Polybius, than Rome had ever put into one field, under the consuls Varro and Paullus. Rome means to crush him with weight of numbers in the centre. Hannibal means to let them.",
-  "historySummary": "Hannibal placed the Gauls and Spaniards in a thin crescent bulging toward the Romans, with his African infantry, armed with captured Roman equipment, held back on both wings. The Roman legions pushed the crescent back until it bent inward, and marched deep into a pocket. According to Polybius, Hasdrubal's Spanish and Gallic cavalry beat the Roman horse by the river, crossed to help the Numidians rout the allied cavalry, then fell on the legions from behind. The Africans turned inward on both flanks. Surrounded and packed too tightly to fight, the Roman army was destroyed: tens of thousands were killed and most of the rest captured, for the loss of a few thousand of Hannibal's men.",
+  "historySummary": "Hannibal placed the Gauls and Spaniards in a thin crescent bulging toward the Romans, with his African infantry, armed with captured Roman equipment, held back on both wings. The Roman legions pushed the crescent back until it bent inward, and marched deep into a pocket. According to Polybius, Hasdrubal's Spanish and Gallic cavalry beat the Roman horse by the river, crossed to help the Numidians rout the allied cavalry, then fell on the legions from behind. The Africans turned inward on both flanks. Surrounded and pressed into an ever-smaller circle, the Roman army was destroyed: tens of thousands were killed and many of the rest captured, for the loss of a few thousand of Hannibal's men.",
   "sources": [
     "Polybius, The Histories, Book 3, chapters 107-117; Macrobius, Saturnalia 1.16.26 (the date); Appian, Hannibalic War 21-25",
     "Livy, History of Rome (Ab Urbe Condita), Book 22, chapters 43-52",
@@ -117,6 +117,6 @@
   ],
   "events": [
     { "turn": 1, "text": "Dawn by the Aufidus. The wind the locals call the Volturnus blows dust off the parched plain into Roman faces.", "side": 1, "morale": -5 },
-    { "turn": 4, "text": "Hannibal and his brother Mago fight among the Gauls of the centre to keep the line from breaking.", "side": 0, "morale": 5 }
+    { "turn": 4, "text": "Hannibal takes his place in the centre among the Spaniards and Gauls, with his brother Mago beside him, and fights and cheers his men on.", "side": 0, "morale": 5 }
   ]
 }
