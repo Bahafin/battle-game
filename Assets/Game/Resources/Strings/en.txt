@@ -333,3 +333,6 @@ gen.fx.morale_now = morale {0} at once
 gen.fx.drop_order = its order is dropped
 gen.fx.face_enemy = turn to face the enemy
 gen.unranked_short = Unranked: personal best only.
+status.line_short = {0}: {1} {2}%, {3} {4}%
+replay.speed_short = {0}x
+view.skip_short = >>
