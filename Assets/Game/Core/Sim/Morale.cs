@@ -16,6 +16,9 @@ namespace BattleGame.Core.Sim
         {
             if (!f.OnField) return;
             f.Morale = Math.Max(0, Math.Min(100, f.Morale));
+            // H20: a general's ability can keep a formation above the rout line.
+            var mods = s.ModsOf(f);
+            if (mods != null && mods.MoraleFloor > 0 && f.Morale < mods.MoraleFloor && f.State != FormationState.Routing) f.Morale = mods.MoraleFloor;
 
             if ((long)f.Strength * 1000 <= (long)f.StartStrength * DestroyedPermille)
             {
@@ -46,7 +49,8 @@ namespace BattleGame.Core.Sim
             {
                 if (u == source || u.Side != source.Side || !u.IsActive) continue;
                 if (u.Position.DistanceTo(source.Position) != 1) continue;
-                u.Morale -= RoutSpread;
+                var um = s.ModsOf(u);
+                u.Morale -= um == null ? RoutSpread : Math.Max(0, RoutSpread - um.RoutSpreadCut);
                 Update(s, u, log);
             }
         }
@@ -54,14 +58,16 @@ namespace BattleGame.Core.Sim
         public static void Rally(BattleState s, Formation f, List<BattleEvent> log)
         {
             if (!f.OnField || s.AdjacentEnemies(f).Count > 0) return;
+            var rm = s.ModsOf(f);
+            int rally = rm == null ? 0 : rm.RallyAdd;
             if (f.State == FormationState.Routing)
             {
-                f.Morale = Math.Max(f.Morale + 20, RoutThreshold + 5);
+                f.Morale = Math.Max(f.Morale + 20 + rally, RoutThreshold + 5);
                 f.State = FormationState.Shaken;
             }
             else
             {
-                f.Morale += 15;
+                f.Morale += 15 + rally;
             }
             f.Morale = Math.Min(f.Morale, Math.Max(f.StartMorale, RoutThreshold + 5));
             if (f.State == FormationState.Shaken && f.Morale > ShakenThreshold) f.State = FormationState.Ready;

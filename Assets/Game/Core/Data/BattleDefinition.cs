@@ -10,6 +10,8 @@ namespace BattleGame.Core.Data
         public string Id;
         public string Name;
         public string Year;
+        /// <summary>"ancient", "medieval", "earlymodern", "napoleonic" or "modern" (generals.md 2.3); null when a file does not say. Separate from the sold pack.</summary>
+        public string Era;
         public string Briefing;
         public string HistorySummary;
         public List<string> Sources = new List<string>();
@@ -42,6 +44,10 @@ namespace BattleGame.Core.Data
         public string DifficultyTag;
         /// <summary>Damage this side deals while the computer commands it (100 = as written). Lets a battle make its AI a tougher opponent than the same army is when a person plays it.</summary>
         public int AiDamagePercent = 100;
+        /// <summary>Used instead of AiDamagePercent while this side is AI-controlled and fields a general; -1 = use AiDamagePercent.</summary>
+        public int AiDamagePercentWithGeneral = -1;
+        /// <summary>The general this side historically had (generals.md 3.3 rule 1); null = none named. Only read when a general is in play.</summary>
+        public string General;
         /// <summary>Which map edge the side retreats toward: "north" or "south".</summary>
         public string HomeEdge;
         public ScoreWeights Weights = new ScoreWeights();

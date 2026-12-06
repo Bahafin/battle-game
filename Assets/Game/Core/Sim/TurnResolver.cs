@@ -51,6 +51,9 @@ namespace BattleGame.Core.Sim
             foreach (var u in s.Units)
                 if (u.IsActive && (!byUnit.TryGetValue(u.Id, out var o) || o.Type == OrderType.Hold)) u.Holding = true;
 
+            // General abilities fire now: after holding is declared (a dropped order gets no hold defence), before anyone moves.
+            Generals.AbilityRules.FireAll(s, byUnit, log);
+
             int stamped = 0;
             var queue = InitiativeOrder(s);
             var deferrals = new Dictionary<string, int>();
@@ -114,6 +117,12 @@ namespace BattleGame.Core.Sim
                 var a = new List<Formation>();
                 var b = new List<Formation>();
                 int lead = (s.Turn % 2 == 1) ? 0 : 1;
+                if (s.Gen != null)
+                {
+                    // H18: a side that seized the initiative leads every class this turn.
+                    bool seize0 = s.SideMods(0)?.SeizeInitiative == true, seize1 = s.SideMods(1)?.SeizeInitiative == true;
+                    if (seize0 != seize1) lead = seize0 ? 0 : 1;
+                }
                 foreach (var u in s.Units)
                 {
                     if (!u.OnField || u.Stats.Initiative != cls) continue;
@@ -182,6 +191,8 @@ namespace BattleGame.Core.Sim
                 {
                     var reach = Pathfinder.Reachable(s, u);
                     int maxSteps = u.Profile.Mounted ? 2 : 1;
+                    var wm = s.ModsOf(u);
+                    if (wm != null) maxSteps += wm.WithdrawAdd;
                     Tactics.MoveTo(s, u, reach, Tactics.RetreatHex(s, u, reach, maxSteps), log, keepFacing: true);
                     break;
                 }
@@ -229,7 +240,12 @@ namespace BattleGame.Core.Sim
                 }
                 if (dirs.Count >= 3 || (rear && dirs.Count >= 2))
                 {
-                    u.Morale -= 10;
+                    int enc = 10;
+                    var encMine = s.ModsOf(u);
+                    var encTheirs = s.SideMods(1 - u.Side);
+                    if (encMine != null) enc -= encMine.EncircledCut;
+                    if (encTheirs != null) enc += encTheirs.EncircleAdd;
+                    u.Morale -= Math.Max(0, enc);
                     var st = s.Stats[1 - u.Side];
                     st.Encirclements++;
                     st.FlairPoints += 3;
@@ -252,12 +268,12 @@ namespace BattleGame.Core.Sim
                 }
                 bool cavalryAdjacent = false;
                 foreach (var e in s.AdjacentEnemies(u)) if (e.Profile.Mounted) cavalryAdjacent = true;
-                if (cavalryAdjacent) CutDown(s, u, 100, log);
+                if (cavalryAdjacent) CutDown(s, u, CutDownPermille(s, u, 100, true), log);
                 if (!u.OnField) continue;
 
                 var reach = Pathfinder.Reachable(s, u, ignoreZoc: true);
                 var to = Tactics.RetreatHex(s, u, reach, 99);
-                if (to == u.Position && s.AdjacentEnemies(u).Count > 0) CutDown(s, u, 150, log);
+                if (to == u.Position && s.AdjacentEnemies(u).Count > 0) CutDown(s, u, CutDownPermille(s, u, 150, false), log);
                 else Tactics.MoveTo(s, u, reach, to, log);
             }
 
@@ -265,13 +281,34 @@ namespace BattleGame.Core.Sim
             foreach (var u in s.Units)
             {
                 if (!u.IsActive || s.AdjacentEnemies(u).Count > 0) continue;
-                u.Morale = Math.Min(u.StartMorale, u.Morale + 5);
+                var rec = s.ModsOf(u);
+                u.Morale = Math.Min(u.StartMorale, u.Morale + 5 + (rec != null ? rec.RecoveryAdd : 0));
                 if (u.State == FormationState.Shaken && u.Morale > Morale.ShakenThreshold) u.State = FormationState.Ready;
             }
 
             // 4. Objective hexes belong to whoever last stood on them unbroken.
             foreach (var u in s.Units)
                 if (u.IsActive && s.Control.ContainsKey(u.Position)) s.Control[u.Position] = u.Side;
+        }
+
+        /// <summary>H15 (the router's own side) and H16 (the best adjacent enemy cavalry) scale the cut-down. Unchanged in a Classic battle.</summary>
+        static int CutDownPermille(BattleState s, Formation u, int basePermille, bool cavalry)
+        {
+            if (s.Gen == null) return basePermille;
+            long p = basePermille;
+            var own = s.ModsOf(u);
+            if (own != null) p = p * own.CutDownOwnPct / 100;
+            if (cavalry)
+            {
+                int best = 100;
+                foreach (var e in s.AdjacentEnemies(u))
+                {
+                    var em = s.ModsOf(e);
+                    if (e.Profile.Mounted && em != null && em.CutDownCavPct > best) best = em.CutDownCavPct;
+                }
+                p = p * best / 100;
+            }
+            return (int)p;
         }
 
         static void CutDown(BattleState s, Formation u, int permille, List<BattleEvent> log)
@@ -299,6 +336,7 @@ namespace BattleGame.Core.Sim
                 var winner = s.Def.Sides[s.Winner];
                 report.Events.Add(new BattleEvent { Kind = BattleEventKind.BattleEnded, Text = winner.Name + " wins the battle" });
             }
+            Generals.AbilityRules.EndTurn(s);
             s.Turn++;
         }
 
