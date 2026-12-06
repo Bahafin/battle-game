@@ -93,11 +93,19 @@ namespace BattleGame.Core.Online
             }
             var pending = new List<object>();
             foreach (var p in _pending)
-                pending.Add(new Dictionary<string, object>
+            {
+                var item = new Dictionary<string, object>
                 {
                     { "battle", p.Board.BattleId }, { "side", p.Board.Side }, { "score", p.Score }, { "turns", p.Turns },
                     { "seed", p.Seed.ToString(CultureInfo.InvariantCulture) }, { "v", p.GameVersion },
-                });
+                };
+                // Only written when set, so a Classic entry keeps its old shape.
+                if (p.Board.Class == BoardClass.Commanders) item["class"] = "cmd";
+                if (p.GeneralId != null) item["general"] = p.GeneralId;
+                if (p.AiGeneralId != null) item["aiGeneral"] = p.AiGeneralId;
+                if (p.WeekId != 0) item["week"] = p.WeekId;
+                pending.Add(item);
+            }
             return MiniJson.Write(new Dictionary<string, object> { { "version", 1 }, { "best", best }, { "pending", pending } });
         }
 
@@ -127,7 +135,13 @@ namespace BattleGame.Core.Online
                         {
                             ulong seed = 0;
                             if (d.TryGetValue("seed", out var sdv) && sdv is string ss) ulong.TryParse(ss, NumberStyles.None, CultureInfo.InvariantCulture, out seed);
-                            b._pending.Add(new ScoreSubmission { Board = new BoardKey(bid, (int)side), Score = (int)score, Turns = (int)turns, Seed = seed });
+                            var cls = d.TryGetValue("class", out var cv) && cv is string cs && cs == "cmd" ? BoardClass.Commanders : BoardClass.Classic;
+                            var sub = new ScoreSubmission { Board = new BoardKey(bid, (int)side, cls), Score = (int)score, Turns = (int)turns, Seed = seed };
+                            if (d.TryGetValue("general", out var gv) && gv is string gs) sub.GeneralId = gs;
+                            if (d.TryGetValue("aiGeneral", out var av) && av is string ags) sub.AiGeneralId = ags;
+                            if (d.TryGetValue("week", out var wv) && wv is long wl) sub.WeekId = (int)wl;
+                            if (d.TryGetValue("v", out var vv) && vv is long vl && vl > 0) sub.GameVersion = (int)vl;
+                            b._pending.Add(sub);
                         }
             }
             catch (JsonException) { /* a damaged file starts a fresh board rather than crashing the game */ }

@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Data;
 using BattleGame.Core.Scoring;
 using BattleGame.Core.Session;
@@ -12,11 +15,15 @@ using BattleGame.Core.Sim;
 //   dotnet run --project tools/dotnet/BalanceRunner -- --watch 42
 //   dotnet run --project tools/dotnet/BalanceRunner -- --battle path/to/battle.json --runs 100
 //   dotnet run --project tools/dotnet/BalanceRunner -- --manual   (writes docs/design/manual-tables.json)
+// Generals (with --human <style>): --general <id|all|none> (default none), --ai-general <auto|none|id> (default auto),
+//   --ability <auto|never|turn:N> (default auto: the general's own aiUse hint).  --sweep runs the generals.md 2.4 gate over
+//   every battle, side and style for none + each general and prints a markdown table (--runs, --generals-file <path>).
 static class Program
 {
     static int Main(string[] args)
     {
         if (Array.IndexOf(args, "--manual") >= 0) return ManualTables.Write(Arg(args, "--manual"));
+        if (Array.IndexOf(args, "--sweep") >= 0) return Sweep(args);
         string battlePath = Arg(args, "--battle") ?? FindBattle("cannae");
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
         string watch = Arg(args, "--watch");
@@ -35,7 +42,7 @@ static class Program
         string human = Arg(args, "--human");
         string show = Arg(args, "--show");
         if (human != null && show != null) { ShowProxy(def, human, int.Parse(Arg(args, "--side") ?? "1"), ulong.Parse(show)); return 0; }
-        if (human != null) { HumanProxies(def, human, runs, (Arg(args, "--cadet") ?? "no") == "yes"); return 0; }
+        if (human != null) { HumanProxies(def, human, runs, (Arg(args, "--cadet") ?? "no") == "yes", Gen.From(args)); return 0; }
 
         Console.WriteLine(def.Name + " (" + def.Year + "): " + runs + " AI-vs-AI runs");
         Console.WriteLine("Benchmarks: " + def.Sides[0].Name + " " + Scorer.Benchmark(def, 0) + ", " + def.Sides[1].Name + " " + Scorer.Benchmark(def, 1));
@@ -67,32 +74,149 @@ static class Program
     // A stand-in for a person: plays one side with a simple style against the scripted AI on the other.
     //   turtle: never gives an order (every formation holds)   greedy: the AI's own scoring, minus the historical script
     //   counter: attacks what it can reach, never advances      scripted: the full AI, historical script included
-    static void HumanProxies(BattleDefinition def, string style, int runs, bool cadet)
+    /// <summary>Which generals a proxy game uses (all null = Classic).</summary>
+    sealed class Gen
     {
-        Console.WriteLine(def.Name + ": a '" + style + "' player against the scripted AI, " + runs + " runs per side" + (cadet ? " (Cadet)" : ""));
-        for (int side = 0; side < 2; side++)
+        public GeneralCatalog Catalog;
+        public General Player;
+        public bool All;
+        public string AiMode = "auto";   // auto | none | an id
+        public string Ability = "auto";  // auto | never | turn:N
+
+        public static Gen From(string[] args)
         {
-            int won = 0;
-            long score = 0, turns = 0;
-            for (int i = 0; i < runs; i++)
-            {
-                var s = BattleSession.Start(def, side, cadet ? Difficulty.Cadet : Difficulty.Normal, (ulong)(i + 1));
-                s.BeginBattle();
-                while (s.Phase == BattlePhase.Command)
-                {
-                    foreach (var o in PlayerOrders(s, style)) s.TryIssueOrder(o, out _);
-                    s.EndTurn();
-                }
-                var r = s.GetResult();
-                if (r.Winner == side) won++;
-                score += r.Score.Total;
-                turns += r.TurnsPlayed;
-            }
-            // Targets: doing nothing or only waiting must lose; plain aggression should be a fair fight, not a walkover.
-            int pct = won * 100 / runs;
-            bool bad = style == "turtle" ? pct > 15 : style == "counter" ? pct > 35 : style == "greedy" && (pct < 35 || pct > 65);
-            Console.WriteLine($"  as {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score / runs,3}   avg length {(double)turns / runs:0.0} turns{(bad ? "  <-- outside target" : "")}");
+            var g = new Gen { AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
+            string id = Arg(args, "--general") ?? "none";
+            if (id != "none" || g.AiMode != "auto" && g.AiMode != "none") g.Catalog = LoadCatalog(Arg(args, "--generals-file"));
+            g.All = id == "all";
+            if (id != "none" && id != "all") g.Player = g.Catalog.Find(id) ?? throw new ArgumentException("Unknown general " + id);
+            return g;
         }
+
+        public Gen With(General player) => new Gen { Catalog = Catalog, Player = player, AiMode = AiMode, Ability = Ability };
+    }
+
+    static GeneralCatalog LoadCatalog(string path)
+    {
+        path = path ?? FindFile(Path.Combine("Assets", "Game", "Resources", "Generals", "generals.json"));
+        return GeneralLoader.FromJson(File.ReadAllText(path));
+    }
+
+    static BattleSession StartProxy(BattleDefinition def, int side, bool cadet, ulong seed, Gen g)
+    {
+        var diff = cadet ? Difficulty.Cadet : Difficulty.Normal;
+        if (g == null || g.Catalog == null) return BattleSession.Start(def, side, diff, seed);
+        General aiOverride = null;
+        bool noAi = g.AiMode == "none";
+        if (g.AiMode != "auto" && !noAi) aiOverride = g.Catalog.Find(g.AiMode) ?? throw new ArgumentException("Unknown AI general " + g.AiMode);
+        return BattleSession.Start(def, side, diff, seed, g.Player, g.Catalog, aiOverride, noAi);
+    }
+
+    static void MaybeUseAbility(BattleSession s, Gen g)
+    {
+        if (g == null || s.PlayerGeneral == null || s.AbilityUsed || g.Ability == "never") return;
+        if (g.Ability == "auto")
+        {
+            var pa = BattleGame.Core.AI.EnemyAI.DecideAbility(s.State, s.PlayerSide);
+            if (pa != null) s.TryUseAbility(pa.TargetId, out _);
+            return;
+        }
+        if (g.Ability.StartsWith("turn:") && s.State.Turn == int.Parse(g.Ability.Substring(5)))
+        {
+            if (!s.TryUseAbility(null, out _))
+                foreach (var u in s.State.Units.OrderBy(u => u.Id, StringComparer.Ordinal))
+                    if (u.Side == s.PlayerSide && s.TryUseAbility(u.Id, out _)) break;
+        }
+    }
+
+    // One proxy run per seed 1..runs, in parallel (each run is independent and deterministic).
+    static (int won, long score, long turns) RunProxy(BattleDefinition def, int side, string style, int runs, bool cadet, Gen g)
+    {
+        int won = 0; long score = 0, turns = 0;
+        Parallel.For(1, runs + 1, i =>
+        {
+            var s = StartProxy(def, side, cadet, (ulong)i, g);
+            s.BeginBattle();
+            while (s.Phase == BattlePhase.Command)
+            {
+                MaybeUseAbility(s, g);
+                foreach (var o in PlayerOrders(s, style)) s.TryIssueOrder(o, out _);
+                s.EndTurn();
+            }
+            var r = s.GetResult();
+            if (r.Winner == side) Interlocked.Increment(ref won);
+            Interlocked.Add(ref score, r.Score.Total);
+            Interlocked.Add(ref turns, r.TurnsPlayed);
+        });
+        return (won, score, turns);
+    }
+
+    // A stand-in for a person: plays one side with a simple style against the scripted AI on the other.
+    //   turtle: never gives an order (every formation holds)   greedy: the AI's own scoring, minus the historical script
+    //   counter: attacks what it can reach, never advances      scripted: the full AI, historical script included
+    static void HumanProxies(BattleDefinition def, string style, int runs, bool cadet, Gen gen)
+    {
+        var players = new System.Collections.Generic.List<General> { gen.Player };
+        if (gen.All) { players.Clear(); players.AddRange(gen.Catalog.Generals); }
+        foreach (var player in players)
+        {
+            var g = gen.With(player);
+            Console.WriteLine(def.Name + ": a '" + style + "' player against the scripted AI, " + runs + " runs per side" + (cadet ? " (Cadet)" : "")
+                + (player != null ? ", general " + player.Id : "") + (gen.Catalog != null ? ", AI general " + gen.AiMode : ""));
+            for (int side = 0; side < 2; side++)
+            {
+                var (won, score, turns) = RunProxy(def, side, style, runs, cadet, g);
+                // Targets: doing nothing or only waiting must lose; plain aggression should be a fair fight, not a walkover.
+                int pct = won * 100 / runs;
+                Console.WriteLine($"  as {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score / runs,3}   avg length {(double)turns / runs:0.0} turns{(Bad(style, pct) ? "  <-- outside target" : "")}");
+            }
+        }
+    }
+
+    static bool Bad(string style, int pct) => style == "turtle" ? pct > 15 : style == "counter" ? pct > 35 : style == "greedy" && (pct < 35 || pct > 65);
+
+    // generals.md 2.4: every battle x side x style, Classic and each general (AI general auto), as a markdown table.
+    static int Sweep(string[] args)
+    {
+        int runs = int.Parse(Arg(args, "--runs") ?? "200");
+        var cat = LoadCatalog(Arg(args, "--generals-file"));
+        var styles = new[] { "turtle", "counter", "greedy", "scripted" };
+        var baseGen = new Gen { Catalog = cat, AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
+        var dir = Path.GetDirectoryName(FindBattle("cannae"));
+        var battles = new[] { "cannae", "thermopylae", "marathon", "leuctra", "mohacs" };
+        Console.WriteLine("Rev " + cat.Rev + ", " + runs + " runs per cell, AI general " + baseGen.AiMode + ", ability " + baseGen.Ability + ". Cells are win% for the player; (+n) is the change against Classic.");
+        Console.WriteLine();
+        Console.Write("| Battle | Side | Style | Classic |");
+        foreach (var gn in cat.Generals) Console.Write(" " + gn.Id + " |");
+        Console.WriteLine();
+        Console.WriteLine("|---|---|---|---|" + string.Concat(cat.Generals.Select(_ => "---|")));
+        int bad = 0;
+        foreach (var b in battles)
+        {
+            var def = BattleLoader.FromJson(File.ReadAllText(Path.Combine(dir, b + ".json")));
+            for (int side = 0; side < 2; side++)
+                foreach (var style in styles)
+                {
+                    int classic = RunProxy(def, side, style, runs, false, new Gen { Catalog = null }).won * 100 / runs;
+                    var row = new StringBuilder($"| {b} | {side} | {style} | {classic}{(Bad(style, classic) ? "*" : "")} |");
+                    foreach (var gn in cat.Generals)
+                    {
+                        int pct = RunProxy(def, side, style, runs, false, baseGen.With(gn)).won * 100 / runs;
+                        int d = pct - classic;
+                        string flag = "";
+                        // The 2.4 gate. A cell already outside its target may not get more than 3 points worse.
+                        bool inTarget = !Bad(style, pct);
+                        if (style == "turtle" || style == "counter") { if (!inTarget && (!Bad(style, classic) || d > 3)) flag = "!"; }
+                        else if (d > 12 || d < -5) flag = "!";
+                        if (flag != "") bad++;
+                        row.Append($" {pct} ({(d >= 0 ? "+" : "")}{d}){flag} |");
+                    }
+                    Console.WriteLine(row);
+                }
+        }
+        Console.WriteLine();
+        Console.WriteLine("`*` Classic cell outside its target. `!` gate failure. Failures: " + bad);
+        return 0;
     }
 
     static void ShowProxy(BattleDefinition def, string style, int side, ulong seed)
@@ -214,6 +338,18 @@ static class Program
     {
         int i = Array.IndexOf(args, name);
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    static string FindFile(string relative)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            var p = Path.Combine(dir.FullName, relative);
+            if (File.Exists(p)) return p;
+            dir = dir.Parent;
+        }
+        throw new FileNotFoundException("Could not find " + relative);
     }
 
     static string FindBattle(string id)

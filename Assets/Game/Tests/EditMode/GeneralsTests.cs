@@ -339,8 +339,8 @@ namespace BattleGame.Core.Tests
             Assert.IsEmpty(Check("{ \"dealt\": { \"all\": 103 } }"));
             Assert.IsNotEmpty(Check("{ \"taken\": { \"cavalry\": 91 } }"), "one scope under 92");
             Assert.IsNotEmpty(Check("{ \"taken\": { \"all\": 95 } }"), "all scopes under 96");
-            Assert.IsNotEmpty(Check("{ \"startMorale\": 5 }"), "5 + era 2 + home 2 = 9 over 8");
-            Assert.IsEmpty(Check("{ \"startMorale\": 4 }"));
+            Assert.IsNotEmpty(Check("{ \"startMorale\": 9 }"), "over the cap of 8 (era and home add nothing since the first sweep, see generals-balance.md)");
+            Assert.IsEmpty(Check("{ \"startMorale\": 8 }"));
             Assert.IsNotEmpty(Check("{ \"flankAdd\": 21 }"));
             Assert.IsNotEmpty(Check("{ \"rearAdd\": 21 }"));
             Assert.IsNotEmpty(Check("{ \"rally\": 9 }"));
@@ -769,10 +769,10 @@ namespace BattleGame.Core.Tests
 
             var home = GeneralRules.SetFor(hannibal, cannaeDef.Era, cannaeDef.Id, 0);
             Assert.AreEqual(101, home.All, "era: +1% dealt for every scope");
-            Assert.AreEqual(4, home.StartMoraleAdd, "era +2 and home +2");
-            Assert.AreEqual(10, home.FlankAdd);
+            Assert.AreEqual(GeneralRules.EraStartMorale + GeneralRules.HomeStartMorale, home.StartMoraleAdd, "era and home start morale (0 each since the first balance sweep)");
+            Assert.AreEqual(hannibal.Passive.FlankAdd, home.FlankAdd);
             var awayFromHome = GeneralRules.SetFor(hannibal, cannaeDef.Era, cannaeDef.Id, 1);
-            Assert.AreEqual(2, awayFromHome.StartMoraleAdd, "era only");
+            Assert.AreEqual(GeneralRules.EraStartMorale, awayFromHome.StartMoraleAdd, "era only");
             var otherEra = GeneralRules.SetFor(hannibal, "earlymodern", "mohacs", 0);
             Assert.AreEqual(100, otherEra.All);
             Assert.AreEqual(0, otherEra.StartMoraleAdd);
@@ -781,19 +781,19 @@ namespace BattleGame.Core.Tests
 
             var suleiman = cat.Find("suleiman");
             var mohacs = GeneralRules.SetFor(suleiman, "earlymodern", "mohacs", 0);
-            Assert.AreEqual(106, mohacs.DealtPercent(UnitRules.Musketeers), "Firearm 105 then era 101: 106, under the cap of 108");
+            Assert.AreEqual(103, mohacs.DealtPercent(UnitRules.Musketeers), "Firearm 102 then era 101: 103, under the cap of 108");
             Assert.AreEqual(101, mohacs.DealtPercent(UnitRules.InfantryProfile));
             Assert.AreEqual(101, mohacs.DealtPercent(UnitRules.CavalryProfile));
-            Assert.AreEqual(4, mohacs.StartMoraleAdd);
-            Assert.AreEqual(1, mohacs.BreakMoraleAdd);
+            Assert.AreEqual(0, mohacs.StartMoraleAdd);
+            Assert.AreEqual(0, mohacs.BreakMoraleAdd);
         }
 
         [Test]
         public void G10_StartMorale_IsRaisedOnTheGeneralsSideOnly_AndCapsAt100()
         {
-            var cat = Shipped();
             var def = TestBattles.Cannae();
-            var s = BattleSession.Start(def, 0, Difficulty.Normal, 1, cat.Find("hannibal"), cat);
+            var cat = Cat("sm", "{ \"startMorale\": 4 }", NoAbility, "ancient");
+            var s = BattleSession.Start(def, 0, Difficulty.Normal, 1, cat.Find("sm"), cat);
             foreach (var u in s.State.Units)
             {
                 var original = def.Units.First(d => d.Id == u.Id);
@@ -852,17 +852,16 @@ namespace BattleGame.Core.Tests
             var cat = Shipped();
             Assert.AreEqual(1, cat.Rev);
             var h = cat.Find("hannibal");
-            Assert.AreEqual(10, h.Passive.FlankAdd);
-            Assert.AreEqual(1, h.Passive.FlankMoraleHitAdd);
+            Assert.AreEqual(4, h.Passive.FlankAdd);
             Assert.AreEqual(AbilityTarget.None, h.Ability.Target);
-            Assert.AreEqual(20, h.Ability.Mods.FlankAdd);
+            Assert.AreEqual(10, h.Ability.Mods.FlankAdd);
             Assert.IsTrue(h.IsHome("cannae", 0));
             Assert.IsFalse(h.IsHome("cannae", 1));
             var s = cat.Find("suleiman");
-            Assert.AreEqual(105, s.Passive.Dealt[(int)ModScope.Firearm]);
+            Assert.AreEqual(102, s.Passive.Dealt[(int)ModScope.Firearm]);
             Assert.AreEqual(ModScope.Firearm, s.Ability.Requires);
-            Assert.AreEqual(125, s.Ability.Mods.All);
-            Assert.AreEqual(98, cat.Find("wellington").Passive.AllTaken);
+            Assert.AreEqual(112, s.Ability.Mods.All);
+            Assert.AreEqual(99, cat.Find("wellington").Passive.AllTaken);
             Assert.IsNull(cat.Find("nobody"));
             Assert.IsNull(cat.Find(null));
         }

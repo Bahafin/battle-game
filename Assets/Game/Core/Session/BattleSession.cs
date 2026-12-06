@@ -48,17 +48,18 @@ namespace BattleGame.Core.Session
         readonly Dictionary<string, Order> _pending = new Dictionary<string, Order>();
         SaveData.AbilityUse _ability;
 
-        BattleSession(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general, GeneralCatalog catalog)
+        BattleSession(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general, GeneralCatalog catalog, General aiOverride, bool noAiGeneral)
         {
             Definition = def;
             Seed = seed;
             BattleGenerals gens = null;
-            if (general != null)
+            if (general != null || aiOverride != null)
             {
                 // Rule 0 (generals.md 3.3): the AI fields a general only when the player picked one.
+                // aiOverride / noAiGeneral exist for balance tooling only; a save records the AI general it really had.
                 Catalog = catalog;
                 PlayerGeneral = general;
-                AiGeneral = GeneralPicker.PickAi(def, 1 - playerSide, general, catalog);
+                AiGeneral = noAiGeneral ? null : aiOverride ?? GeneralPicker.PickAi(def, 1 - playerSide, general, catalog);
                 gens = BattleGenerals.Build(def, playerSide == 0 ? general : AiGeneral, playerSide == 0 ? AiGeneral : general);
             }
             State = new BattleState(def, playerSide, difficulty, seed, gens);
@@ -67,11 +68,14 @@ namespace BattleGame.Core.Session
 
         /// <param name="general">The player's commander, or null for a Classic battle.</param>
         /// <param name="catalog">The generals roster; required with a general (the AI's general is picked from it).</param>
-        public static BattleSession Start(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general = null, GeneralCatalog catalog = null)
+        /// <param name="aiGeneralOverride">Balance tooling only: fields this general for the AI instead of the picker's choice.</param>
+        /// <param name="noAiGeneral">Balance tooling only: the AI fields no general even though the player has one.</param>
+        public static BattleSession Start(BattleDefinition def, int playerSide, Difficulty difficulty, ulong seed, General general = null, GeneralCatalog catalog = null,
+            General aiGeneralOverride = null, bool noAiGeneral = false)
         {
             if (playerSide != 0 && playerSide != 1) throw new ArgumentOutOfRangeException(nameof(playerSide));
-            if (general != null && catalog == null) throw new ArgumentException("A general needs the generals catalog", nameof(catalog));
-            return new BattleSession(def, playerSide, difficulty, seed, general, catalog);
+            if ((general != null || aiGeneralOverride != null) && catalog == null) throw new ArgumentException("A general needs the generals catalog", nameof(catalog));
+            return new BattleSession(def, playerSide, difficulty, seed, general, catalog, aiGeneralOverride, noAiGeneral);
         }
 
         // ---------------- Deployment ----------------

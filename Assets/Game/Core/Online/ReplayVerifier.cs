@@ -1,5 +1,6 @@
 using System;
 using BattleGame.Core.Data;
+using BattleGame.Core.Generals;
 using BattleGame.Core.Hexes;
 using BattleGame.Core.Rules;
 using BattleGame.Core.Session;
@@ -24,7 +25,8 @@ namespace BattleGame.Core.Online
     /// </summary>
     public static class ReplayVerifier
     {
-        public static VerifyResult Verify(BattleDefinition def, SaveData save)
+        /// <param name="catalog">The generals roster. Required for a save that names a general; a Classic save ignores it.</param>
+        public static VerifyResult Verify(BattleDefinition def, SaveData save, GeneralCatalog catalog = null)
         {
             try
             {
@@ -33,7 +35,18 @@ namespace BattleGame.Core.Online
                 if (save.Difficulty != Difficulty.Normal) return Fail("Only normal-difficulty games count.");
                 if (!save.Started) return Fail("The battle never started.");
 
-                var s = BattleSession.Start(def, save.PlayerSide, save.Difficulty, save.Seed);
+                General general = null;
+                if (save.General != null)
+                {
+                    if (catalog == null) return Fail("The save names a general but no generals roster was given.");
+                    if (save.GeneralsRev != catalog.Rev) return Fail("Unknown generals revision " + save.GeneralsRev + ".");
+                    general = catalog.Find(save.General);
+                    if (general == null) return Fail("Unknown general '" + save.General + "'.");
+                }
+                else if (save.AiGeneral != null || save.Ability != null) return Fail("An AI general or ability without a general.");
+
+                var s = BattleSession.Start(def, save.PlayerSide, save.Difficulty, save.Seed, general, catalog);
+                if (s.AiGeneral?.Id != save.AiGeneral) return Fail("The AI general '" + save.AiGeneral + "' differs from the recomputed '" + s.AiGeneral?.Id + "'.");
                 foreach (var d in save.Deployments)
                 {
                     if (d.FacingOnly) s.SetFacing(d.UnitId, d.Facing);
@@ -41,14 +54,22 @@ namespace BattleGame.Core.Online
                 }
                 s.BeginBattle();
                 int turn = 0;
+                bool abilityFired = false;
                 foreach (var orders in save.Turns)
                 {
                     if (s.Phase != BattlePhase.Command) return Fail("Orders continue after the battle ended.");
                     turn++;
                     foreach (var o in orders)
                         if (!s.TryIssueOrder(o, out var err)) return Fail("Illegal order on turn " + turn + ": " + err);
+                    if (save.Ability != null && save.Ability.Turn == s.State.Turn)
+                    {
+                        if (s.AbilityUsed) return Fail("The ability was used twice.");
+                        if (!s.TryUseAbility(save.Ability.UnitId, out var aerr)) return Fail("Illegal ability on turn " + save.Ability.Turn + ": " + aerr);
+                        abilityFired = true;
+                    }
                     s.EndTurn();
                 }
+                if (save.Ability != null && !abilityFired) return Fail("The ability turn " + save.Ability.Turn + " is not a turn of this battle (after the end or never reached).");
                 if (s.Phase != BattlePhase.Ended) return Fail("The battle was not finished.");
                 var r = s.GetResult();
                 return new VerifyResult { Valid = true, Score = r.Score.Total, Turns = r.TurnsPlayed, Winner = r.Winner };
@@ -60,12 +81,17 @@ namespace BattleGame.Core.Online
         }
 
         /// <summary>True when the replay is valid and matches what the client claimed.</summary>
-        public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason)
+        public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason, GeneralCatalog catalog = null)
         {
-            var v = Verify(def, save);
+            var v = Verify(def, save, catalog);
             if (!v.Valid) { reason = v.Reason; return false; }
             if (claimed.Board.BattleId != def.Id || claimed.Board.Side != save.PlayerSide) { reason = "Wrong board."; return false; }
             if (claimed.Score != v.Score || claimed.Turns != v.Turns) { reason = "Claimed " + claimed.Score + " in " + claimed.Turns + " turns, replay gives " + v.Score + " in " + v.Turns + "."; return false; }
+            // Classic needs no general; Commanders needs one (a known id, checked by Verify). Ownership of a paid general cannot be proven here.
+            bool commanders = claimed.Board.Class == BoardClass.Commanders;
+            if (commanders != (save.General != null)) { reason = commanders ? "A Commanders score needs a general." : "A Classic score cannot use a general."; return false; }
+            if (claimed.GeneralId != save.General) { reason = "The claimed general differs from the replay."; return false; }
+            if (claimed.AiGeneralId != save.AiGeneral) { reason = "The claimed AI general differs from the replay."; return false; }
             if (claimed.Seed != save.Seed) { reason = "Seed differs."; return false; }
             reason = null;
             return true;
