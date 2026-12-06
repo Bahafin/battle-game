@@ -47,6 +47,13 @@ namespace BattleGame.Core.Tests
         /// <summary>A general whose every number is the identity: must never change a battle.</summary>
         static GeneralCatalog IdentityCatalog() => Cat("ident", "{}", NoAbility);
 
+        /// <summary>Two identity generals: the player picks the first and the AI gets the second, so the AI-general paths run too.</summary>
+        static GeneralCatalog TwoIdentityCatalog()
+        {
+            string g(string id) => "{ \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"era\": \"modern\", \"free\": true, \"passive\": {}, \"ability\": " + NoAbility + " }";
+            return GeneralLoader.FromJson("{ \"rev\": 1, \"generals\": [ " + g("ident_a") + ", " + g("ident_b") + " ] }");
+        }
+
         static string Strip(string fingerprint)
         {
             int i = fingerprint.IndexOf("|G", StringComparison.Ordinal);
@@ -91,7 +98,7 @@ namespace BattleGame.Core.Tests
         [Test]
         public void G1_IdentityGeneral_ChangesNothing_InEveryBattleSideAndSeed()
         {
-            var cat = IdentityCatalog();
+            var cat = TwoIdentityCatalog();
             foreach (var id in AllBattles)
             {
                 string json = TestBattles.ReadBattleJson(id);
@@ -102,6 +109,8 @@ namespace BattleGame.Core.Tests
                             var classic = Play(BattleLoader.FromJson(json), side, seed, mode);
                             var general = Play(BattleLoader.FromJson(json), side, seed, mode, cat.Generals[0], cat);
                             Assert.IsNotNull(general.State.Gen);
+                            Assert.AreEqual("ident_b", general.AiGeneral.Id);
+                            Assert.IsTrue(general.State.AbilityUsed[1 - side], "the AI general used his (identity) ability, so DecideAbility and FireAll ran");
                             Assert.AreEqual(Strip(classic.State.Fingerprint()), Strip(general.State.Fingerprint()), id + " " + mode + " side " + side + " seed " + seed);
                             Assert.AreEqual(classic.GetResult().Score.Total, general.GetResult().Score.Total);
                         }
@@ -258,7 +267,7 @@ namespace BattleGame.Core.Tests
 
             // Without the ability the same orders play out differently: the ability really did something.
             var plain = Play(TestBattles.Cannae(), 0, 21, "ai", cat.Find("hannibal"), cat);
-            Assert.AreNotEqual(plain.State.Fingerprint(), s.State.Fingerprint());
+            Assert.AreNotEqual(Strip(plain.State.Fingerprint()), Strip(s.State.Fingerprint()));
         }
 
         [Test]
@@ -649,48 +658,103 @@ namespace BattleGame.Core.Tests
         }
 
         [Test]
-        public void G9_CombatMoraleHooks_FlankHit_BreakMorale()
+        public void G9_FlankHit_AndBreakMorale_AreAddedExactly()
         {
             var cat = Cat("tester", "{ \"flankMoraleHitAdd\": 3, \"breakMorale\": 3 }", NoAbility);
-            Formation Defender(GeneralCatalog c, out BattleState st)
+            void Strike(GeneralCatalog c, out Formation att, out Formation def)
             {
-                var def = TestBattles.Field();
-                TestBattles.Unit(def, "a", 0, UnitRules.InfantryProfile, 4, 6, 0);
-                TestBattles.Unit(def, "b", 1, UnitRules.InfantryProfile, 4, 5, 1);  // facing NE: attacked from the south = flank/rear side
-                st = new BattleState(def, 0, Difficulty.Normal, 1, c == null ? null : BattleGenerals.Build(def, c.Generals[0], null));
-                var att = st.Find("a"); var d = st.Find("b");
-                var pos = Combat.PositionOf(d, att.Position);
-                Assert.AreEqual(AttackPosition.Flank, pos);
-                Combat.Resolve(st, att, d, false, 100, new List<BattleEvent>());
-                return d;
+                var d = TestBattles.Field();
+                TestBattles.Unit(d, "a", 0, UnitRules.InfantryProfile, 4, 6, 0);
+                TestBattles.Unit(d, "b", 1, UnitRules.InfantryProfile, 4, 5, 1);  // facing NE: struck from the south = flank
+                var st = new BattleState(d, 0, Difficulty.Normal, 1, c == null ? null : BattleGenerals.Build(d, c.Generals[0], null));
+                att = st.Find("a"); def = st.Find("b");
+                Assert.AreEqual(AttackPosition.Flank, Combat.PositionOf(def, att.Position));
+                def.Morale = 40;  // not low enough to rout from the plain hit
+                Combat.Resolve(st, att, def, false, 100, new List<BattleEvent>());
             }
-            var plain = Defender(null, out _);
-            var general = Defender(cat, out _);
-            Assert.AreEqual(plain.Morale - 3, general.Morale, "3 more morale lost to a flank attack (same rolls: same losses)");
+            Strike(null, out var attPlain, out var defPlain);
+            Strike(cat, out var attGen, out var defGen);
+            Assert.AreEqual(defPlain.Strength, defGen.Strength, "same rolls, same losses");
+            Assert.AreEqual(defPlain.Morale - 3, defGen.Morale, "3 more morale lost to a flank attack");
+
+            // Break morale: a defender that routs from the blow gives the attacker +5, plus 3 with Suleiman-style bonus.
+            void Break(GeneralCatalog c, out Formation att, out Formation def)
+            {
+                var d = TestBattles.Field();
+                TestBattles.Unit(d, "a", 0, UnitRules.InfantryProfile, 4, 6, 0, 5000, 70);
+                TestBattles.Unit(d, "b", 1, UnitRules.InfantryProfile, 4, 5, 1);
+                var st = new BattleState(d, 0, Difficulty.Normal, 1, c == null ? null : BattleGenerals.Build(d, c.Generals[0], null));
+                att = st.Find("a"); def = st.Find("b");
+                def.Morale = 22;
+                Combat.Resolve(st, att, def, false, 100, new List<BattleEvent>());
+            }
+            Break(null, out attPlain, out defPlain);
+            Break(cat, out attGen, out defGen);
+            Assert.AreEqual(FormationState.Routing, defPlain.State);
+            Assert.AreEqual(FormationState.Routing, defGen.State);
+            Assert.AreEqual(attPlain.Morale + 3, attGen.Morale, "break morale +3 on top of the usual +5");
         }
 
-        [Test]
-        public void G9_Encirclement_CutDown_Hooks()
+        static int VictimMorale(GeneralCatalog side1, bool fire1, string passive1Unused = null)
         {
-            // Encirclement: an AI side with encircleAdd costs the surrounded side more; encircledCut costs it less.
             var def = TestBattles.Field();
             TestBattles.Unit(def, "v", 0, UnitRules.InfantryProfile, 4, 4, 0, 5000, 80);
             TestBattles.Unit(def, "e1", 1, UnitRules.InfantryProfile, 4, 3, 3);
             TestBattles.Unit(def, "e2", 1, UnitRules.InfantryProfile, 3, 4, 1);
             TestBattles.Unit(def, "e3", 1, UnitRules.InfantryProfile, 5, 4, 5);
+            var s = new BattleState(def, 0, Difficulty.Normal, 1, side1 == null ? null : BattleGenerals.Build(def, null, side1.Generals[0]));
+            if (fire1) s.Pending[1] = new PendingAbility();
+            TurnResolver.Resolve(s, new List<Order> { Order.Hold("v") });
+            Assert.IsTrue(s.Find("v").OnField);
+            return s.Find("v").Morale;
+        }
+
+        static int VictimMoraleWithOwnGeneral(GeneralCatalog side0)
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "v", 0, UnitRules.InfantryProfile, 4, 4, 0, 5000, 80);
+            TestBattles.Unit(def, "e1", 1, UnitRules.InfantryProfile, 4, 3, 3);
+            TestBattles.Unit(def, "e2", 1, UnitRules.InfantryProfile, 3, 4, 1);
+            TestBattles.Unit(def, "e3", 1, UnitRules.InfantryProfile, 5, 4, 5);
+            var s = new BattleState(def, 0, Difficulty.Normal, 1, BattleGenerals.Build(def, side0.Generals[0], null));
+            TurnResolver.Resolve(s, new List<Order> { Order.Hold("v") });
+            return s.Find("v").Morale;
+        }
+
+        [Test]
+        public void G9_Encirclement_EncircledCut_AndEncircleAdd()
+        {
+            int plain = VictimMorale(null, false);
+            var cutter = Cat("cutter", "{ \"encircledCut\": 3 }", NoAbility);
+            Assert.AreEqual(plain + 3, VictimMoraleWithOwnGeneral(cutter), "the surrounded side's general softens it: 10 - 3");
+            var jaws = Cat("jaws", "{}", "{ \"name\": \"Jaws\", \"target\": \"none\", \"mods\": { \"encircleAdd\": 5 } }");
+            Assert.AreEqual(plain, VictimMorale(jaws, false), "not yet used");
+            Assert.AreEqual(plain - 5, VictimMorale(jaws, true), "the encircling side's ability: 10 + 5");
+        }
+
+        static int StrengthAfterCutDown(GeneralCatalog side0, GeneralCatalog side1)
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "v", 0, UnitRules.InfantryProfile, 4, 4, 0, 5000, 80);
+            TestBattles.Unit(def, "c", 1, UnitRules.CavalryProfile, 4, 3, 0);   // faces away (north): never strikes the router
             TestBattles.Unit(def, "far0", 0, UnitRules.InfantryProfile, 0, 8, 0);
-            int Morale(string passive0, string passive1)
-            {
-                var c0 = passive0 == null ? null : Cat("zero", passive0, NoAbility).Generals[0];
-                var c1 = passive1 == null ? null : Cat("one", passive1, NoAbility).Generals[0];
-                var d = TestBattles.Field();
-                foreach (var u in def.Units) d.Units.Add(u);
-                var s = new BattleState(d, 0, Difficulty.Normal, 1, c0 == null && c1 == null ? null : BattleGenerals.Build(d, c0, c1));
-                TurnResolver.Resolve(s, new List<Order> { Order.Hold("v") });
-                return s.Find("v").Morale;
-            }
-            int plain = Morale(null, null);
-            Assert.Greater(Morale("{ \"encircledCut\": 3 }", null), plain, "the surrounded side's general softens it");
+            var g0 = side0?.Generals[0]; var g1 = side1?.Generals[0];
+            var s = new BattleState(def, 0, Difficulty.Normal, 1, g0 == null && g1 == null ? null : BattleGenerals.Build(def, g0, g1));
+            s.Find("v").State = FormationState.Routing;
+            s.Find("v").Morale = 10;
+            TurnResolver.Resolve(s, new List<Order>());
+            var v = s.Find("v");
+            Assert.IsTrue(v.OnField);
+            return v.Strength;
+        }
+
+        [Test]
+        public void G9_CutDown_OwnAndCavalry()
+        {
+            Assert.AreEqual(4500, StrengthAfterCutDown(null, null), "cavalry cuts down 10% of a router");
+            Assert.AreEqual(4650, StrengthAfterCutDown(Cat("kut", "{ \"cutDownOwn\": 70 }", NoAbility), null), "his own routers lose 7%");
+            Assert.AreEqual(4425, StrengthAfterCutDown(null, Cat("mon", "{ \"cutDownCav\": 115 }", NoAbility)), "the enemy's cavalry cut down 11.5%");
+            Assert.AreEqual(4500, StrengthAfterCutDown(null, Cat("mon", "{ \"cutDownOwn\": 70 }", NoAbility)), "the enemy's own-router bonus is not ours");
         }
 
         // ---------------- G10: era, home and cap arithmetic ----------------
