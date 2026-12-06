@@ -75,10 +75,18 @@ namespace BattleGame.Core.Data
                 if (u.Strength <= 0) Err(p + ": strength must be positive");
                 if (u.Morale <= 0 || u.Morale > 100) Err(p + ": morale must be 1-100");
                 if (!InBounds(u.Position)) { Err(p + ": placed off the map at " + u.Position); continue; }
-                if (occupied.TryGetValue(u.Position, out var other)) Err(p + ": shares hex " + u.Position + " with " + other);
+                bool reserve = u.Arrives != 0;
+                if (reserve)
+                {
+                    // A reinforcement enters at its hex on its turn (or the nearest free hex): no deployment zone, no hex of its own.
+                    if (u.Arrives < 2 || u.Arrives > def.MaxTurns - 1) Err(p + ": arrives must be 2-" + (def.MaxTurns - 1));
+                }
+                else if (occupied.TryGetValue(u.Position, out var other)) Err(p + ": shares hex " + u.Position + " with " + other);
                 else occupied[u.Position] = u.Id;
+                if (u.LockedUntil != 0 && (u.LockedUntil < 2 || u.LockedUntil > def.MaxTurns)) Err(p + ": lockedUntil must be 2-" + def.MaxTurns);
+                if (u.LockedUntil != 0 && reserve && u.LockedUntil <= u.Arrives) Err(p + ": lockedUntil must be after the arrival turn");
                 var side = def.Sides[u.Side];
-                if (side != null && !side.Deployment.Contains(u.Position)) Err(p + ": starts outside its side's deployment zone");
+                if (!reserve && side != null && !side.Deployment.Contains(u.Position)) Err(p + ": starts outside its side's deployment zone");
                 if (u.Quality < MinQuality || u.Quality > MaxQuality) Err(p + ": quality must be " + MinQuality + "-" + MaxQuality);
                 if (def.Terrain != null && !TerrainRules.IsPassable(def.TerrainAt(u.Position.Col, u.Position.Row), u.ProfileOrClass))
                     Err(p + ": starts on terrain it cannot enter");

@@ -77,6 +77,8 @@ namespace BattleGame.Core.AI
             if (scripted != null && (u.IsActive || scripted.Type == OrderType.Rally)) return scripted;
 
             if (u.State == FormationState.Routing) return Order.Rally(u.Id);
+            // Held back until a later turn: no orders, it just stands and fights.
+            if (u.LockedUntil > s.Turn) return Order.Hold(u.Id);
 
             var adjacent = s.AdjacentEnemies(u);
             if (u.State == FormationState.Shaken && u.Morale < 35)
@@ -101,6 +103,8 @@ namespace BattleGame.Core.AI
                     if (moved && u.Profile.Guns) continue;
                     bool charge = moved && (meleeOnly || !Tactics.IsRanged(u));
                     var pos = Combat.PositionOf(enemy, hex);
+                    // Horse gets no flank or rear against a unit that will form square.
+                    if (u.Profile.Mounted && Combat.WouldSquare(s, enemy)) pos = AttackPosition.Front;
                     int inflicted = Combat.EstimateExchange(s, u, hex, enemy, charge, out int taken);
                     int score = inflicted * 1000 / System.Math.Max(1, enemy.StartStrength);
                     if (pos == AttackPosition.Flank) score += FlankValue;
@@ -155,14 +159,28 @@ namespace BattleGame.Core.AI
         static int HoldScore(BattleState s, Formation u)
         {
             int score = OnOwnObjective(s, u) ? HoldObjectiveScore : 0;
-            foreach (var e in s.AdjacentEnemies(u, activeOnly: false))
+            // Holding strong ground (town, works) with the enemy close is worth staying for, not walking off.
+            if (TerrainRules.DefensePercent(s.Map.TerrainAt(u.Position)) >= StrongGroundPercent && s.NearestEnemy(u) is Formation near && near.Position.DistanceTo(u.Position) <= 3)
+                score += HoldGroundScore;
+            // A Square unit with horse within reach holds and forms square.
+            bool square = Combat.WouldSquare(s, u);
+            if (square) score += SquareHoldBonus;
+            bool wasSquare = u.InSquare;
+            u.InSquare = square;
+            try
             {
-                if (Combat.PositionOf(u, e.Position) != AttackPosition.Front) continue;
-                int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), Combat.IsFire(u, 1, false), false, Combat.HoldPercent(u), 100);
-                score = System.Math.Max(score, inflicted * 1000 / System.Math.Max(1, e.StartStrength) + 20);
+                foreach (var e in s.AdjacentEnemies(u, activeOnly: false))
+                {
+                    if (Combat.PositionVs(u, e, e.Position) != AttackPosition.Front) continue;
+                    int inflicted = Combat.ComputeLosses(s, u, u.Position, e, Combat.PositionOf(e, u.Position), Combat.IsFire(u, 1, false), false, Combat.HoldPercent(u), 100);
+                    score = System.Math.Max(score, inflicted * 1000 / System.Math.Max(1, e.StartStrength) + 20);
+                }
             }
+            finally { u.InSquare = wasSquare; }
             return score;
         }
+
+        const int StrongGroundPercent = 135, HoldGroundScore = 150, SquareHoldBonus = 150;
 
         static bool OnOwnObjective(BattleState s, Formation u)
         {

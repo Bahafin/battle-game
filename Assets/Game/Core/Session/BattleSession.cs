@@ -86,6 +86,7 @@ namespace BattleGame.Core.Session
             if (Phase != BattlePhase.Deployment) { error = "Deployment is over"; return false; }
             var unit = State.Find(unitId);
             if (unit == null || unit.Side != PlayerSide) { error = "Not your formation"; return false; }
+            if (unit.State == FormationState.Reserve) { error = unit.Name + " arrives on turn " + unit.ArrivesTurn; return false; }
             if (!State.Map.Contains(hex)) { error = "Off the map"; return false; }
             if (!Definition.Sides[PlayerSide].Deployment.Contains(hex)) { error = "Outside your deployment zone"; return false; }
             if (!TerrainRules.IsPassable(State.Map.TerrainAt(hex), unit.Profile)) { error = "Impassable ground"; return false; }
@@ -127,7 +128,9 @@ namespace BattleGame.Core.Session
             if (Phase != BattlePhase.Command) { error = "Not in the command phase"; return false; }
             var unit = State.Find(order.UnitId);
             if (unit == null || unit.Side != PlayerSide) { error = "Not your formation"; return false; }
+            if (unit.State == FormationState.Reserve) { error = unit.Name + " arrives on turn " + unit.ArrivesTurn; return false; }
             if (!unit.OnField) { error = unit.Name + " has left the field"; return false; }
+            if (unit.LockedUntil > State.Turn && unit.IsActive) { error = unit.Name + " is held in reserve until turn " + unit.LockedUntil; return false; }
             if (unit.State == FormationState.Routing && order.Type != OrderType.Rally) { error = unit.Name + " is routing and can only rally"; return false; }
             if (order.Type == OrderType.Attack || order.Type == OrderType.Charge)
             {

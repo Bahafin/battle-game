@@ -38,12 +38,14 @@ namespace BattleGame.Core.Rules
         public readonly bool CanChargeFromRange;
         /// <summary>Multiplies the striker's fighting strength (guns: few men, much damage).</summary>
         public readonly int FirepowerPercent;
+        /// <summary>Forms square when it holds with enemy horse nearby: safe from horse, a target for guns (see Combat.SquareRadius).</summary>
+        public readonly bool Square;
 
         public UnitProfile(string id, UnitType cls, UnitStats stats, bool mounted = false, bool spear = false, bool firearm = false,
-            bool guns = false, bool canChargeFromRange = false, int firepowerPercent = 100)
+            bool guns = false, bool canChargeFromRange = false, int firepowerPercent = 100, bool square = false)
         {
             Id = id; Class = cls; Stats = stats; Mounted = mounted; Spear = spear; Firearm = firearm; Guns = guns;
-            CanChargeFromRange = canChargeFromRange; FirepowerPercent = firepowerPercent;
+            CanChargeFromRange = canChargeFromRange; FirepowerPercent = firepowerPercent; Square = square;
         }
 
         /// <summary>True for the four profiles of the original game (no gunpowder rules apply to them).</summary>
@@ -79,7 +81,11 @@ namespace BattleGame.Core.Rules
         public static readonly UnitProfile HorseArchers = new UnitProfile("horse_archers", UnitType.Cavalry,
             new UnitStats { MovePoints = 8, Attack = 9, Defense = 7, Range = 2, ChargeBonus = 30, Initiative = 0 }, mounted: true, canChargeFromRange: true);
 
-        public static readonly UnitProfile[] AllProfiles = { InfantryProfile, HeavyProfile, CavalryProfile, RangedProfile, Musketeers, PikeShot, Artillery, HorseArchers };
+        // Napoleonic line infantry (Phase B): volleys like musketeers, sturdier, and it forms square against horse.
+        public static readonly UnitProfile Line = new UnitProfile("line", UnitType.Infantry,
+            new UnitStats { MovePoints = 4, Attack = 10, Defense = 10, Range = 1, ChargeBonus = 20, Initiative = 2 }, firearm: true, square: true);
+
+        public static readonly UnitProfile[] AllProfiles = { InfantryProfile, HeavyProfile, CavalryProfile, RangedProfile, Musketeers, PikeShot, Artillery, HorseArchers, Line };
 
         public static UnitStats Stats(UnitType t) => ClassProfile(t).Stats;
 
@@ -123,6 +129,7 @@ namespace BattleGame.Core.Rules
                 case "pike_shot": return PikeShot;
                 case "artillery": return Artillery;
                 case "horse_archers": return HorseArchers;
+                case "line": return Line;
                 default: throw new System.FormatException("Unknown unit type '" + s + "'");
             }
         }

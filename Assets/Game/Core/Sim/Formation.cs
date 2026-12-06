@@ -3,7 +3,8 @@ using BattleGame.Core.Rules;
 
 namespace BattleGame.Core.Sim
 {
-    public enum FormationState { Ready, Shaken, Routing, Destroyed, Fled }
+    /// <summary>Reserve (Phase B) is a unit not yet arrived: off the map, unorderable; its strength counts as active.</summary>
+    public enum FormationState { Ready, Shaken, Routing, Destroyed, Fled, Reserve }
 
     /// <summary>One tappable token on the map: a formation of soldiers, not an individual.</summary>
     public sealed class Formation
@@ -26,6 +27,12 @@ namespace BattleGame.Core.Sim
         public FormationState State;
         /// <summary>Set for the current turn when the unit holds its ground.</summary>
         public bool Holding;
+        /// <summary>Set for the current turn when a holding Square unit has enemy horse close (recomputed every turn, not saved).</summary>
+        public bool InSquare;
+        /// <summary>Turn a Reserve unit arrives (0 = starts on the map).</summary>
+        public int ArrivesTurn;
+        /// <summary>The unit holds and takes no orders before this turn (0 = free).</summary>
+        public int LockedUntil;
 
         public UnitStats Stats => Profile.Stats;
 
@@ -33,7 +40,7 @@ namespace BattleGame.Core.Sim
         public bool IsActive => State == FormationState.Ready || State == FormationState.Shaken;
 
         /// <summary>Still occupies a hex on the map.</summary>
-        public bool OnField => State != FormationState.Destroyed && State != FormationState.Fled;
+        public bool OnField => State != FormationState.Destroyed && State != FormationState.Fled && State != FormationState.Reserve;
 
         public Formation Clone() => (Formation)MemberwiseClone();
 

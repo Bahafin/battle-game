@@ -70,7 +70,9 @@ namespace BattleGame.Core.Sim
                     Strength = u.Strength,
                     StartMorale = u.Morale,
                     Morale = u.Morale,
-                    State = FormationState.Ready,
+                    State = u.Arrives != 0 ? FormationState.Reserve : FormationState.Ready,
+                    ArrivesTurn = u.Arrives,
+                    LockedUntil = u.LockedUntil,
                 });
             }
             // Hexes a side must hold start under its control; hexes to capture start neutral.
@@ -145,11 +147,11 @@ namespace BattleGame.Core.Sim
             return s;
         }
 
-        /// <summary>Soldiers still fighting in active formations.</summary>
+        /// <summary>Soldiers still fighting in active formations. Reinforcements not yet arrived count, so a late corps neither breaks its side early nor swings the score when it comes.</summary>
         public int ActiveStrength(int side)
         {
             int s = 0;
-            foreach (var u in Units) if (u.Side == side && u.IsActive) s += u.Strength;
+            foreach (var u in Units) if (u.Side == side && (u.IsActive || u.State == FormationState.Reserve)) s += u.Strength;
             return s;
         }
 
