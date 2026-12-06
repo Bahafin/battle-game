@@ -248,3 +248,9 @@ manual.rating.weak = Weak
 legal.support = Support
 legal.support_not_yet = The support page is not published yet. It will open here once it is.
 manual.rating.key = S = strong, E = even, W = weak
+pick.front = Front
+pick.flank = Flank
+pick.rear = Rear
+pick.label = {0}, cost {1}
+pick.auto_mark =  (usual)
+pick.help = Tap a lit hex to attack {0} from there, or tap {0} again to attack the usual way.
