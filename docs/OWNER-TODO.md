@@ -1,6 +1,6 @@
 # Waiting on the owner
 
-The one list of decisions and tasks only the owner can do. Updated 2026-12-02. Tick items off or tell the App dev session and it will update this file.
+The one list of decisions and tasks only the owner can do. Updated 2026-12-05. Tick items off or tell the App dev session and it will update this file.
 
 ## 0. Decisions made (2026-12-05)
 - **Name: Tactia** (approved). Owner-side still to do: run the USPTO and EUIPO searches (classes 9 and 41; links in `docs/marketing/naming-round3.md`), check Google Play and social handles, buy a domain (`.com` is registered; `.game` looked free), and rename the app in App Store Connect when ready (the bundle id `com.refought.game` stays).
@@ -8,6 +8,7 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-02. T
 - **Engine Phase A (Mohács first)** approved: profile model, no new orders. Ancient battles must stay bit-identical (live leaderboard).
 - **Fact-check process** approved: skill in `.claude/skills/battle-fact-check`, ledgers in `docs/battles/ledgers/`.
 - **Icon:** E (before/after hex) unless something clearly better is found; design lead has authority.
+- **Generals (v2 design in `docs/design/generals.md`):** build the mechanics first, monetization later. Roster is era-neutral (16 commanders, ancient to modern, including Genghis Khan and Atatürk). Each has a small capped **era bonus** (stronger in a battle of their own era), so paid and free generals can rank together. The AI side may field a general (chosen deterministically; only when the player picks one). App is free to download; eras and generals are sold in-game with tasters (one free trial battle per paid general, a "general of the week", bundles). **Family Sharing on non-consumables.** Apple first, Android also ships. Unity IAP: stay on 4.15.1 for the first release (it ships Google Play Billing 8.3.0, accepted until Aug 2027), spike 5.x later.
 - **History is history:** outcomes are not changed to avoid offence; wording stays factual and hedged where sources disagree. (Legal note, not legal advice: lawsuits over depicting events centuries old are very unlikely; the realistic risks are App Store/Steam content rules and regional store or age-rating issues, plus any real-person or trademark use. Have the privacy policy and age-rating answers reviewed before launch.)
 
 ## 1. Do these soon (they block or test finished work)
@@ -30,7 +31,9 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-02. T
 ## 3. Decisions
 - [ ] **Era scope (decided in chat 2026-12-04: not ancient-only).** Battles planned: Constantinople 1453, Mohács 1526, Vienna 1683, Austerlitz 1805, Waterloo 1815. This needs new unit types and terrain (musketeers, artillery, walls, squares): plan in `docs/design/era-engine-extensions.md` (being written). Approve the plan and the era packs before engine work starts.
 - [ ] **Pick a NEW NAME (era-neutral).** Round 2 (`docs/marketing/naming-round2.md`) was ancient-leaning; round 3 is being written (`naming-round3.md`). Then pick an **app icon** from `docs/design/icon-concepts*` (era-neutral set coming). Run the USPTO/EUIPO searches for the finalists.
-- [ ] **Generals feature** (`docs/design/generals.md`): accept that only no-general games are ranked; free to download or paid up front (Steam too); approve the roster (12 generals, 3 free) and prices.
+- [ ] **Generals, still open** (`docs/design/generals.md` section 9): (1) confirm two board classes per battle side, **Classic** (today's boards, unchanged) and **Commanders** (any general, free and paid together); (2) approve the roster of 16 and the free three (proposed: Hannibal, Suleiman, Wellington; one from each of three eras); (3) **prices and bundles**; (4) **fact sign-off** on the general claims (section 4; nothing was source-checked yet); (5) **Atatürk and Turkish storefront review** (Turkey has a law protecting his memory; also age-rating answers); (6) agree not to sell generals before a battle of their era exists (8 of the 16 have none yet).
+- [ ] **Family Sharing is irreversible.** Apple does not let you turn it off once it is on for an in-app purchase. You decided ON for non-consumables, so double-check each product when you create it. On Google Play I did not verify that in-app items are shared.
+- [ ] **When store work starts:** accept the Paid Applications Agreement and enter banking and tax details; create the IAP products (ids in `generals.md` section 6.1) in App Store Connect and, for Android, in Play Console; Sandbox testers; update App Privacy ("Purchases"). Later: create the new `_cmd` leaderboards (two per battle side).
 - [ ] **New unit type for chariots/elephants?** Gaugamela and Zama need it. It is a non-MVP feature, so it needs your approval.
 - [ ] **Does Android ship?** It builds in CI but you cannot test it. If not, Google sign-in and Play Games stay out.
 - [ ] **Unity Leaderboards is "free for a limited time"** with no published end date. Accept the risk, or move to Cloudflare Workers + D1 (hard stops on the free plan, 3-5 extra days). No billing is attached today.
