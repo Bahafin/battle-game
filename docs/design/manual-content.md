@@ -18,7 +18,7 @@ You command one side of a real battle. You are scored against the general who re
 
 **How to win.** Break the enemy army before yours breaks. An army is broken when {{morale.defaultBreakPercent}}% of its men are lost, routing or fled. The top bar shows both armies. Some battles also ask you to hold or take places, or to last a number of turns: the briefing says.
 
-**Each turn.** Give your orders, then tap End turn. Both armies act together, one formation at a time: {{turnOrderNames.0}} first, then {{turnOrderNames.1}}, {{turnOrderNames.2}} and {{turnOrderNames.3}}. Within each group the two sides take turns. A morale phase follows. The battle ends when an army breaks or the last turn is played.
+**Each turn.** Give your orders, then tap End turn. Both armies act together, one formation at a time: {{turnOrderNames.0}} first, then {{turnOrderNames.1}}, {{turnOrderNames.2}} and {{turnOrderNames.3}}. Within each group sides alternate, as the top strip shows. A morale phase follows. The battle ends when an army breaks or the last turn is played.
 
 > Live: the break line is per battle. Show `BattleDefinition.BreakThreshold / 10`; `morale.defaultBreakPercent` is the default, which all four battles use today.
 

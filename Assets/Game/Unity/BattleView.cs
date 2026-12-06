@@ -284,7 +284,7 @@ namespace BattleGame.UnityView
         {
             StopReplay();
             foreach (var t in _tokens.Values) Destroy(t.Root);
-            _tokens.Clear();
+            _tokens.Clear(); _orderKey = -1;
             foreach (var l in _orderArrows.Values) l.Destroy();
             _orderArrows.Clear();
             ClearReplayArrows();
@@ -357,6 +357,7 @@ namespace BattleGame.UnityView
             ApplyLayout();
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
+            TickActingPulse();
             if (_manualOpen) return;
             HandleCameraKeys();
             HandleOrderKeys();
@@ -406,7 +407,9 @@ namespace BattleGame.UnityView
                 float bandH = (btnH + pad * 2) * (1f + (_textScale - 1f) * 0.9f); // taller bands keep larger text from clipping
                 // A selected formation gets a second row: its information on top, its order buttons below, each the full width.
                 bool unitBar = _mode == Mode.Command && _selected != null && _preview == null;
-                _bands = ScreenLayout.Split(safe, bandH, bandH + (unitBar ? btnH + pad : 0f) + (CoachTip() != null ? CoachHeight : 0f), rightW);
+                _topRowH = bandH;
+                _stripH = Mathf.Round(btnH * 0.82f);
+                _bands = ScreenLayout.Split(safe, bandH + _stripH, bandH + (unitBar ? btnH + pad : 0f) + (CoachTip() != null ? CoachHeight : 0f), rightW);
                 _rig.SetViewport(ScreenLayout.ToCameraRect(_bands.Map, sw, sh));
             }
             else
@@ -948,6 +951,8 @@ namespace BattleGame.UnityView
         {
             if (_replay != null) StopCoroutine(_replay);
             _replay = null;
+            ClearActing();
+            _orderKey = -1;
             _paused = _next = _skipBeat = _skipAll = _beatLive = false;
         }
 
@@ -1048,6 +1053,7 @@ namespace BattleGame.UnityView
             _moraleShown = false;
             foreach (var kv in pre) ApplySnap(kv.Key, kv.Value);
             _fx.ClearFloaters();
+            ClearActing();
 
             // Beat 1: everyone's orders at once, with the whole field in view.
             yield return BeatStart();
@@ -1093,6 +1099,7 @@ namespace BattleGame.UnityView
                 }
                 var ev = report.Events[i];
                 yield return BeatStart();
+                NoteActing(ev);
                 yield return HandleEvent(ev, turn);
                 BeatEnd();
             }
@@ -1891,13 +1898,16 @@ namespace BattleGame.UnityView
         {
             var state = _session.State;
             bool replay = _mode == Mode.Replay;
-            var top = L(_bands.Top);
+            var topFull = L(_bands.Top);
+            var top = new Rect(topFull.x, topFull.y, topFull.width, _topRowH);
             var bottom = L(_bands.Bottom);
             var right = L(_bands.Right);
             float zoomW = btnH + pad * 2;
 
-            // ---- top band: turn, phase, army status, menu and the main action
-            Panel(top);
+            // ---- top band: turn, phase, army status, menu and the main action, with the turn-order strip underneath
+            Panel(topFull);
+            UpdateTurnOrder();
+            DrawTurnStrip(new Rect(topFull.x + pad / 2, topFull.y + _topRowH - pad / 2, topFull.width - pad, _stripH), pad);
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             int statusKey = ((((int)_mode * 64 + state.Turn) * 1024 + b0 / 10) * 1024 + b1 / 10) * 31 + _def.GetHashCode();
             if (statusKey != _statusKey || _statusText == null)
