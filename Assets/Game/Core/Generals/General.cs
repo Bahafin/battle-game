@@ -90,7 +90,7 @@ namespace BattleGame.Core.Generals
     /// <summary>Era and home bonuses and how a side's passive set is built (generals.md 2.3).</summary>
     public static class GeneralRules
     {
-        public const int EraDealtPercent = 101, EraStartMorale = 2, HomeStartMorale = 2;
+        public const int EraDealtPercent = 101, EraStartMorale = 0, HomeStartMorale = 0;
 
         public static ModifierSet EraBonus() => new ModifierSet { All = EraDealtPercent, StartMoraleAdd = EraStartMorale };
         public static ModifierSet HomeBonus() => new ModifierSet { StartMoraleAdd = HomeStartMorale };

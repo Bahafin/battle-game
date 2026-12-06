@@ -7,12 +7,12 @@
       "era": "ancient",
       "free": true,
       "home": [ { "battle": "cannae", "side": 0 } ],
-      "passive": { "flankAdd": 10, "rearAdd": 10, "flankMoraleHitAdd": 1 },
+      "passive": { "flankAdd": 4, "rearAdd": 4 },
       "ability": {
         "name": "The jaws close",
         "target": "none",
         "turns": 1,
-        "mods": { "flankAdd": 20, "rearAdd": 20, "encircleAdd": 5 }
+        "mods": { "flankAdd": 10, "rearAdd": 10, "encircleAdd": 2 }
       },
       "aiUse": { "trigger": "firstContact" }
     },
@@ -22,13 +22,13 @@
       "era": "earlymodern",
       "free": true,
       "home": [ { "battle": "mohacs", "side": 0 } ],
-      "passive": { "dealt": { "firearm": 105 }, "breakMorale": 1 },
+      "passive": { "dealt": { "firearm": 102 } },
       "ability": {
         "name": "Volley of the Janissaries",
         "target": "own",
         "requires": "firearm",
         "turns": 1,
-        "mods": { "dealt": { "all": 125 } }
+        "mods": { "dealt": { "all": 112 } }
       },
       "aiUse": { "trigger": "firstContact" }
     },
@@ -38,12 +38,12 @@
       "era": "napoleonic",
       "free": true,
       "home": [ { "battle": "waterloo", "side": 1 } ],
-      "passive": { "taken": { "all": 98 }, "routSpreadCut": 3 },
+      "passive": { "taken": { "all": 99 } },
       "ability": {
         "name": "Reverse slope",
         "target": "own",
         "turns": 1,
-        "mods": { "taken": { "all": 80 } }
+        "mods": { "taken": { "all": 90 } }
       },
       "aiUse": { "trigger": "lowestMorale" }
     }
