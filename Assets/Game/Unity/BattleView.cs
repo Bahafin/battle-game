@@ -359,7 +359,7 @@ namespace BattleGame.UnityView
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
             TickActingPulse();
-            if (_manualOpen || _pickerOpen || _abilityOpen) return;
+            if (_manualOpen || _pickerOpen || _abilityOpen || _shopOpen) return;
             HandleCameraKeys();
             HandleOrderKeys();
             if (_mode == Mode.Replay)
@@ -1583,7 +1583,7 @@ namespace BattleGame.UnityView
             }
             else
             {
-                bool underManual = _manualOpen || _pickerOpen || _abilityOpen;
+                bool underManual = _manualOpen || _pickerOpen || _abilityOpen || _shopOpen;
                 if (underManual) GUI.enabled = false; // the manual is modal: nothing underneath reacts
                 switch (_mode)
                 {
@@ -1597,6 +1597,7 @@ namespace BattleGame.UnityView
                 }
                 if (underManual) GUI.enabled = true;
                 if (_manualOpen) DrawManual(w, h, pad, btnH);
+                else if (_shopOpen) DrawShop(w, h, pad, btnH);
                 else if (_pickerOpen) DrawGeneralPicker(w, h, pad, btnH);
                 else if (_abilityOpen && HasAbility) DrawAbilityPanel(w, h, pad, btnH);
                 if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
