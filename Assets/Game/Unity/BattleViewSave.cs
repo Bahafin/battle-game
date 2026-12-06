@@ -74,7 +74,7 @@ namespace BattleGame.UnityView
             try
             {
                 if (!SelectBattle(_save.BattleId)) throw new InvalidOperationException("battle not found");
-                var session = BattleSession.FromSave(_def, _save);
+                var session = BattleSession.FromSave(_def, _save, Generals);
                 _cadet = _save.Difficulty == Difficulty.Cadet;
                 StartBattle(_save.PlayerSide, session);
             }
