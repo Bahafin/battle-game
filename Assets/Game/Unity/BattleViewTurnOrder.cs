@@ -76,7 +76,7 @@ namespace BattleGame.UnityView
             var e = Event.current;
             float chip = strip.height - pad * 0.5f;
             float gap = 4f * _ui, classGap = 8f * _ui;
-            float labelW = 70f * _ui;
+            float labelW = 70f * _ui * Mathf.Max(1f, _textScale);
 
             // Total length, for clamping the scroll.
             float total = labelW;

@@ -352,3 +352,6 @@ shop.restore = Restore purchases
 shop.restored = Restore (mock): {0} purchases found on this device.
 shop.reset = Reset mock
 shop.reset_done = Mock purchases and trials cleared.
+status.line_short = {0}: {1} {2}%, {3} {4}%
+replay.speed_short = {0}x
+view.skip_short = >>

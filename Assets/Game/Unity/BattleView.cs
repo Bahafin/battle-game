@@ -1760,7 +1760,7 @@ namespace BattleGame.UnityView
 
         void DrawBattleSelect(float w, float h, float pad, float btnH)
         {
-            var panel = new Rect(w * 0.1f, h * 0.06f, w * 0.8f, h * 0.88f);
+            var panel = w < h ? new Rect(w * 0.03f, h * 0.04f, w * 0.94f, h * 0.92f) : new Rect(w * 0.1f, h * 0.06f, w * 0.8f, h * 0.88f);
             Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4));
             GUILayout.Label(S.T("view.choose_a_battle"), _title);
@@ -1856,16 +1856,19 @@ namespace BattleGame.UnityView
             var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
             GUILayout.BeginArea(inner);
             GUILayout.Label(DefTitle(), _title);
-            GUILayout.BeginHorizontal(Opt.ExpandH);
-            GUILayout.BeginVertical(Opt.W(inner.width * 0.46f));
+            bool portrait = w < h;   // a phone held upright: one column, the briefing above the side cards
+            float colW = portrait ? inner.width : inner.width * 0.46f;
+            if (portrait) GUILayout.BeginVertical(Opt.ExpandH); else GUILayout.BeginHorizontal(Opt.ExpandH);
+            GUILayout.BeginVertical(portrait ? Opt.W(colW) : Opt.W(colW));
             var art = BattleArt(_def.Id);
             if (art != null)
             {
-                var ar = GUILayoutUtility.GetRect(inner.width * 0.46f, inner.width * 0.46f * art.height / art.width, GUILayout.ExpandWidth(false));
+                float artW = portrait ? colW * 0.42f : colW;
+                var ar = GUILayoutUtility.GetRect(artW, artW * art.height / art.width, GUILayout.ExpandWidth(false));
                 GUI.DrawTexture(ar, art, ScaleMode.ScaleToFit, false);
                 GUILayout.Space(pad / 2);
             }
-            _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
+            _scroll = TouchScroll(_scroll, "briefing", portrait ? Opt.H(inner.height * 0.1f) : Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
             if (EraCatalog.ShowScenarioNote) GUILayout.Label("<i>" + S.T("briefing.scenario_note") + "</i>", _small);
             EndTouchScroll("briefing");
@@ -1874,21 +1877,22 @@ namespace BattleGame.UnityView
             GUILayout.BeginVertical();
             for (int s = 0; s < 2; s++)
             {
-                if (GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
+                if (portrait ? GUILayout.Button(SideCardText(s), _card) : GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
                 GUILayout.Space(pad);
             }
             DrawGeneralRow(btnH, pad);
+            if (portrait) GeneralButton(btnH);
             GUILayout.BeginHorizontal();
-            GeneralButton(btnH);
-            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), _button, Opt.H(btnH));
+            if (!portrait) GeneralButton(btnH);
+            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), portrait ? _btnSmall : _button, Opt.H(btnH));
             if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
-            if (GUILayout.Button(S.T("view.back_2"), _button, Opt.WH(btnH * 2.2f, btnH)))
+            if (GUILayout.Button(S.T("view.back_2"), portrait ? _btnSmall : _button, Opt.WH(btnH * 2.2f, btnH)))
             {
                 if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
-            GUILayout.EndHorizontal();
+            if (portrait) GUILayout.EndVertical(); else GUILayout.EndHorizontal();
             GUILayout.EndArea();
         }
 
@@ -1928,16 +1932,18 @@ namespace BattleGame.UnityView
             UpdateTurnOrder();
             DrawTurnStrip(new Rect(topFull.x + pad / 2, topFull.y + _topRowH - pad / 2, topFull.width - pad, _stripH), pad);
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
-            int statusKey = ((((int)_mode * 64 + state.Turn) * 1024 + b0 / 10) * 1024 + b1 / 10) * 31 + _def.GetHashCode();
+            bool narrowTop = topFull.width < 560f * _ui;
+            int statusKey = (((((int)_mode * 64 + state.Turn) * 1024 + b0 / 10) * 1024 + b1 / 10) * 31 + _def.GetHashCode()) * 2 + (narrowTop ? 1 : 0);
             if (statusKey != _statusKey || _statusText == null)
             {
                 _statusKey = statusKey;
                 string phase = _mode == Mode.Deploy ? S.T("status.deployment") : replay ? S.F("status.resolving", Mathf.Min(state.Turn - 1, _def.MaxTurns))
                              : S.F("status.your_orders", Mathf.Min(state.Turn, _def.MaxTurns), _def.MaxTurns);
-                _statusText = S.F("status.line", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10, _def.BreakThreshold / 10);
+                _statusText = narrowTop ? S.F("status.line_short", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10)
+                                        : S.F("status.line", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10, _def.BreakThreshold / 10);
             }
             string status = _statusText;
-            GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - btnH * ((_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f) + (_mode == Mode.Command && HasAbility ? 1.7f : 0f)), top.height - pad), status, _info);
+            GUI.Label(new Rect(top.x + pad, top.y + pad / 2, top.width - (replay ? pad * 2 : btnH * ((_mode == Mode.Command && _undo.Count > 0 ? 8.3f : 6.5f) + (_mode == Mode.Command && HasAbility ? 1.7f : 0f))), top.height - pad), status, _info);
             var menuRect = new Rect(top.xMax - btnH * 3.2f - btnH * 1.6f - pad * 2, top.y + pad, btnH * 1.6f, btnH);
             if (!replay && Button(menuRect, S.T("view.menu_2"), _btnSmall)) _confirmLeave = true;
             if (_mode == Mode.Command && _undo.Count > 0 && Button(new Rect(menuRect.x - btnH * 1.6f - pad, menuRect.y, btnH * 1.6f, btnH), S.T("view.undo"), _btnSmall)) Undo();
@@ -1956,15 +1962,19 @@ namespace BattleGame.UnityView
 
             // ---- right band: camera buttons in a column; the turn summary sits left of it, never over the map
             float zx = right.xMax - zoomW + pad, zy = right.y + pad;
-            if (Button(new Rect(zx, zy, btnH, btnH), "+")) _rig.ZoomStep(0.8f);
-            if (Button(new Rect(zx, zy + (btnH + pad), btnH, btnH), "-")) _rig.ZoomStep(1.25f);
-            if (Button(new Rect(zx, zy + (btnH + pad) * 2, btnH, btnH), S.T("view.fit"))) _rig.FitAll();
-            if (Button(new Rect(zx, zy + (btnH + pad) * 3, btnH, btnH), "?")) OpenManual();
+            int colCount = _mode == Mode.Command && _lastReport != null ? 5 : 4;
+            float bs = Mathf.Clamp((right.height - pad * (colCount + 1)) / colCount, 30f * _ui, btnH);   // smaller buttons when the column is short, so "?" never falls off
+            float zs = bs + pad;
+            zx += (btnH - bs) / 2f;
+            if (Button(new Rect(zx, zy, bs, bs), "+")) _rig.ZoomStep(0.8f);
+            if (Button(new Rect(zx, zy + zs, bs, bs), "-")) _rig.ZoomStep(1.25f);
+            if (Button(new Rect(zx, zy + zs * 2, bs, bs), S.T("view.fit"), _btnSmall)) _rig.FitAll();
+            if (Button(new Rect(zx, zy + zs * 3, bs, bs), "?")) OpenManual();
             if (_mode == Mode.Command && _lastReport != null)
             {
                 var oldC = GUI.color;
                 if (!_showGhosts) GUI.color = new Color(1, 1, 1, 0.55f);
-                if (Button(new Rect(zx, zy + (btnH + pad) * 4, btnH, btnH), S.T("view.foe"), _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
+                if (Button(new Rect(zx, zy + zs * 4, bs, bs), S.T("view.foe"), _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
                 GUI.color = oldC;
             }
             if (_summaryOpen && _summary != null && _mode == Mode.Command)
@@ -2149,9 +2159,10 @@ namespace BattleGame.UnityView
             x += bw + pad;
             if (Button(new Rect(x, y, bw, btnH), S.T("view.next"), _btnSmall)) ReplayNext();
             x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), S.F("replay.speed", Speeds[_speedIdx]), _btnSmall)) ReplaySpeed();
+            bool tight = bw < 80f * _ui;
+            if (Button(new Rect(x, y, bw, btnH), tight ? S.F("replay.speed_short", Speeds[_speedIdx]) : S.F("replay.speed", Speeds[_speedIdx]), _btnSmall)) ReplaySpeed();
             x += bw + pad;
-            if (Button(new Rect(x, y, bw, btnH), S.T("view.skip"), _btnSmall)) ReplaySkip();
+            if (Button(new Rect(x, y, bw, btnH), tight ? S.T("view.skip_short") : S.T("view.skip"), _btnSmall)) ReplaySkip();
         }
 
         /// <summary>Builds the summary card's sentences once, so drawing the card allocates no strings.</summary>
