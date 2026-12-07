@@ -18,7 +18,7 @@ namespace BattleGame.UnityView
         readonly Transform _pip;
         readonly Mesh _bodyMesh;
         readonly Mesh _ring;
-        TextMesh _orderText, _orderShadow;
+        TextMesh _orderText, _orderShadow, _badgeText, _badgeShadow;
         readonly Transform _barFill;
         readonly Mesh _barFillMesh;
         readonly TextMesh _label;
@@ -84,6 +84,8 @@ namespace BattleGame.UnityView
             // Act-order number, top left (docs/design/turn-order.md); a dark copy behind keeps it readable on any side colour.
             _orderShadow = MapFx.MakeText(_labelGroup, font, "", 0.085f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(-0.5f, 0.5f, -0.05f));
             _orderText = MapFx.MakeText(_labelGroup, font, "", 0.085f, Color.white, new Vector3(-0.52f, 0.52f, -0.06f));
+            _badgeShadow = MapFx.MakeText(_labelGroup, font, "", 0.065f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(0.03f, -0.57f, -0.05f));
+            _badgeText = MapFx.MakeText(_labelGroup, font, "", 0.065f, new Color(1f, 0.95f, 0.6f), new Vector3(0f, -0.54f, -0.06f));
             _label = MapFx.MakeText(_labelGroup, font, "!", 0.12f, Color.white, new Vector3(0, 0.05f, -0.03f));
             _label.gameObject.SetActive(false);
             // Pending-order badge, top right of the counter (upright with the labels).
@@ -201,6 +203,13 @@ namespace BattleGame.UnityView
 
         /// <summary>Selection and target rings: yellow = selected, red = can be attacked, clear = none.</summary>
         public void SetRing(Color c) => MeshFactory.SetColor(_ring, c);
+
+        /// <summary>A short badge under the counter: "SQUARE", or "Held to T3" for a locked unit. Empty hides it.</summary>
+        public void SetBadge(string text)
+        {
+            if (_badgeText.text == text) return;
+            _badgeText.text = text; _badgeShadow.text = text;
+        }
 
         /// <summary>The number of this formation in the turn's act order (0 hides it). A routing formation's number is dimmed.</summary>
         public void SetOrderNumber(int n, bool dim)

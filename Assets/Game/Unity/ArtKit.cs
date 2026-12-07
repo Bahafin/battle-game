@@ -25,6 +25,9 @@ namespace BattleGame.UnityView
         static readonly Color Water = new Color(0.32f, 0.49f, 0.62f); // deep water (impassable): darker than a fordable river
         static readonly Color Marsh = new Color(0.50f, 0.60f, 0.46f);
         static readonly Color Road = new Color(0.82f, 0.72f, 0.53f);
+        static readonly Color Town = new Color(0.66f, 0.55f, 0.46f);    // roofs and walls: a warm grey-brown
+        static readonly Color Works = new Color(0.55f, 0.48f, 0.30f);   // earthworks: packed earth
+        static readonly Color SlopeC = new Color(0.64f, 0.66f, 0.38f);  // a steep grassy slope: lighter olive than a hill
 
         static Shader _shader;
         static Shader SpriteShader => _shader ? _shader : (_shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color"));
@@ -83,6 +86,9 @@ namespace BattleGame.UnityView
                 case Terrain.Water: return Water;
                 case Terrain.Marsh: return Marsh;
                 case Terrain.Road: return Road;
+                case Terrain.Town: return Town;
+                case Terrain.Works: return Works;
+                case Terrain.Slope: return SlopeC;
                 default: return Plain;
             }
         }
@@ -195,6 +201,27 @@ namespace BattleGame.UnityView
                         {
                             float dot = Hash(x / 3, y / 3, 21);
                             if (dot > 0.88f) { k *= 0.78f; }
+                            break;
+                        }
+                        case (byte)Terrain.Town:
+                        {
+                            // Streets and blocks: a coarse grid of darker roofs with lighter lanes between.
+                            float cell = Hash(x / 14, y / 14, 41);
+                            bool lane = (x % 14) < 2 || (y % 14) < 2;
+                            k *= lane ? 1.08f : (cell > 0.3f ? 0.84f : 0.95f);
+                            break;
+                        }
+                        case (byte)Terrain.Works:
+                        {
+                            float band = Mathf.Sin(y * 0.5f + Fbm(x * 0.04f, y * 0.04f, 43, 2) * 5f) * 0.5f + 0.5f;
+                            k *= 0.86f + 0.2f * band;
+                            break;
+                        }
+                        case (byte)Terrain.Slope:
+                        {
+                            float lump = Fbm(x * 0.03f, y * 0.03f, 47, 3);
+                            float hatch = Mathf.Sin((x * 0.6f - y * 0.8f) * 0.5f + lump * 7f) * 0.5f + 0.5f;
+                            k *= 0.92f + 0.22f * lump + 0.1f * hatch;
                             break;
                         }
                         case (byte)Terrain.Road:
@@ -349,7 +376,7 @@ namespace BattleGame.UnityView
         // ------------------------------------------------------------------ counters and icons
 
         static Material _counterMat;
-        static readonly Material[] _iconMats = new Material[8];
+        static readonly Material[] _iconMats = new Material[9];
 
         /// <summary>Round wooden counter: soft radial shading, grain and an engraved inner ring. Tinted by the side colour.</summary>
         public static Material CounterMaterial()
@@ -393,6 +420,7 @@ namespace BattleGame.UnityView
                 case "pike_shot": return IconByIndex(5, p.Id);
                 case "artillery": return IconByIndex(6, p.Id);
                 case "horse_archers": return IconByIndex(7, p.Id);
+                case "line": return IconByIndex(8, p.Id);
                 default: return IconMaterial(p.Class);
             }
         }
@@ -436,6 +464,11 @@ namespace BattleGame.UnityView
                         case 4: // musket: long barrel, stock and a muzzle
                             d = Mathf.Min(SegDist(p, new Vector2(-0.5f, -0.45f), new Vector2(0.62f, 0.62f)) - 0.075f,
                                  Mathf.Min(SegDist(p, new Vector2(-0.62f, -0.3f), new Vector2(-0.22f, -0.62f)) - 0.14f, (p - new Vector2(0.66f, 0.66f)).magnitude - 0.1f));
+                            break;
+                        case 8: // line infantry: a musket over a rank of men
+                            d = Mathf.Min(SegDist(p, new Vector2(-0.45f, -0.05f), new Vector2(0.6f, 0.62f)) - 0.07f,
+                                 Mathf.Min(SegDist(p, new Vector2(-0.58f, 0.08f), new Vector2(-0.3f, -0.15f)) - 0.12f,
+                                 Mathf.Min((p - new Vector2(-0.45f, -0.5f)).magnitude - 0.13f, Mathf.Min((p - new Vector2(0f, -0.5f)).magnitude - 0.13f, (p - new Vector2(0.45f, -0.5f)).magnitude - 0.13f))));
                             break;
                         case 5: // pike and shot: a pike with a leaf head, and a ball of shot
                             d = Mathf.Min(SegDist(p, new Vector2(-0.12f, -0.72f), new Vector2(-0.12f, 0.4f)) - 0.065f,

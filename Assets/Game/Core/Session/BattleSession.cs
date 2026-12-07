@@ -154,9 +154,9 @@ namespace BattleGame.Core.Session
         {
             foreach (var o in EnemyAI.Decide(State, PlayerSide))
             {
-                // A formation held back until a later turn takes no order, not even Hold (TryIssueOrder and the replay check refuse it).
-                var u = State.Find(o.UnitId);
-                if (u != null && u.LockedUntil > State.Turn && u.IsActive) continue;
+                // A held (locked) unit takes no orders, so none may be recorded: the verifier rejects any order to one.
+                var unit = State.Find(o.UnitId);
+                if (unit != null && (unit.State == FormationState.Reserve || unit.LockedUntil > State.Turn && unit.IsActive)) continue;
                 if (!_pending.ContainsKey(o.UnitId)) _pending[o.UnitId] = o;
             }
         }

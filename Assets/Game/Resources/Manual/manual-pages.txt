@@ -135,3 +135,13 @@ History runs through the same formula. Within {{scoring.matchBand}} points of it
 ## 10. Gunpowder units
 
 Musketeers and pike and shot fire volleys instead of fighting hand to hand: {{units.musketeers.fire.1.ratioPercent}}% of a line infantry blow, answered only by other firearms. Artillery fires {{units.artillery.range}} hexes, hardest at one hex ({{units.artillery.fire.1.ratioPercent}}%) and weakest at three ({{units.artillery.fire.3.ratioPercent}}%), and cannot fire after moving. Horse archers shoot {{units.horse_archers.range}} hexes and can still charge. Water blocks every unit.
+
+## 11. Napoleonic: line and square
+
+Line infantry fires volleys like musketeers: {{units.line.fire.1.ratioPercent}}% of a line infantry blow. It also forms **square** by itself, with no order.
+
+**Square.** {{units.line.traits.2}}
+
+Horse cannot break a square, but guns tear it up. Keep your guns behind the line, and send cavalry at the guns and at anything not in square.
+
+**Ground.** Towns, works and slopes protect shooters most. {{terrain.town.specialRules.1}}

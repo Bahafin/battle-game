@@ -183,7 +183,7 @@ static class Program
         var styles = new[] { "turtle", "counter", "greedy", "scripted" };
         var baseGen = new Gen { Catalog = cat, AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
         var dir = Path.GetDirectoryName(FindBattle("cannae"));
-        var battles = new[] { "cannae", "thermopylae", "marathon", "leuctra", "mohacs" };
+        var battles = new[] { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "austerlitz", "waterloo" };
         string only = Arg(args, "--only");
         if (only != null) battles = battles.Where(x => x == only).ToArray();
         // --ai-delta N: the AI side's damage percent with a general is its Classic percent + N (tuning lever, generals.md 3.3).
