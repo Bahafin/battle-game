@@ -153,7 +153,12 @@ namespace BattleGame.Core.Session
         public void AutoOrderPlayer()
         {
             foreach (var o in EnemyAI.Decide(State, PlayerSide))
+            {
+                // A formation held back until a later turn takes no order, not even Hold (TryIssueOrder and the replay check refuse it).
+                var u = State.Find(o.UnitId);
+                if (u != null && u.LockedUntil > State.Turn && u.IsActive) continue;
                 if (!_pending.ContainsKey(o.UnitId)) _pending[o.UnitId] = o;
+            }
         }
 
         // ---------------- General abilities ----------------

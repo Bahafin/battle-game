@@ -1,0 +1,644 @@
+{
+  "id": "austerlitz",
+  "name": "Battle of Austerlitz",
+  "year": "1805",
+  "era": "napoleonic",
+  "briefing": "2 December 1805, near Austerlitz in Moravia. The French army, estimated at between about 66,000 and 75,000 men, faces a Russian and Austrian army estimated at about 73,000 to 105,000 (80,000 to 90,000 by most counts). Before the battle the French left Austerlitz and the Pratzen heights, and the Allies took the heights. Weyrother's plan, as Austrian and French sources describe it, is to march the columns down and turn the French right at the Goldbach, while Bagration and Liechtenstein hold the north. French centre troops stand hidden in the low ground, and the French right is thin; part of Davout's corps is still on the march. Whether Napoleon meant to tempt the Allies this way is argued by the sources; the game gives the positions, not the intention. A thick fog lies in the valleys.",
+  "historySummary": "According to Stutterheim, an Austrian staff officer who was there, and to Napoleon's own bulletin, the Allied columns left the heights in the morning fog and attacked the French right at Telnitz and Sokolnitz, villages that changed hands more than once, while the French divisions of Saint-Hilaire and Vandamme went up onto the Pratzen heights; Stutterheim says the fight for the heights lasted about two hours, and the clock times in different accounts differ by an hour or two. The Russian Guard then counter-attacked, and a French battalion of the 4th Line lost its eagle, but the French Guard cavalry beat the Russian Guard cavalry and Prince Repnin was taken. In the north Lannes and Murat held Bagration and Liechtenstein, and Bagration withdrew. The French then turned south against the Allied left from behind: Przybyszewski's column was taken in the Sokolnitz valley, and about 8,000 men under Dokhturov got away at dusk. Both Stutterheim and the bulletin describe the Allied army as routed. French losses are put at about 8,000 to 9,300 by modern counts, and Allied losses at about 27,000 to 36,000, including 12,000 to 20,000 prisoners; the bulletin's own figures for both sides are not reliable. How many men were lost on the frozen ponds, and how the ice broke, are disputed: estimates run from a few hundred to many thousands.",
+  "sources": [
+    "Stutterheim, A Detailed Account of the Battle of Austerlitz (London, 1807), the English translation of an Austrian staff officer's account, read on archive.org (OCR text, about 130 pages)",
+    "Napoleon, 30th Bulletin of the Grande Armee (3 December 1805), official French account (Pascal's 1844 edition, via napoleon.org), propaganda strong on orders of battle and unreliable on losses and the ponds; Rapp's and Marbot's memoirs (English editions) for the Guard cavalry fight, the lost eagle and the ice anecdote",
+    "Wikipedia, 'Battle of Austerlitz' and, for army breakdowns and clock times, the Czech 'Bitva u Slavkova' (read as summaries, tertiary); the German and French articles only for casualty ranges",
+    "Fact-check ledger: docs/battles/ledgers/austerlitz.md (2026-12-06): 27 rows are DEBATED and 9 UNVERIFIED there and are not used as facts. Army sizes, casualties, clock times, the ice disaster, the authorship of the plan and whether the weak French right was bait are all uncertain",
+    "Scenario choices, not historical claims: the map is turned so the French hold the north edge and the Allies the south; the village order, the heights between the armies, the ponds behind the Allied left and the Santon on the French left follow the sources, but hex positions are placements, not measurements. About 70,000 French against about 85,000 Allies, folded into 12 formations a side (about 25 French divisions and 114 Allied battalions) with 2 and 1 gun formations instead of 157 and 278 to 388 guns; both totals are play values inside the sources' ranges. Davout's arrival at turn 3, the 55-minute turns from 07:00, the fog as a text event, the ice as a text event with no attrition, and the loss figures (120 and 170 per mille, killed and wounded only) are scenario values. Unit quality, morale and the computer's damage bonus are set for balance"
+  ],
+  "maxTurns": 10,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      ".............",
+      "...........S.",
+      "...........=.",
+      ".T~~T~~T~..=.",
+      "....SSSS...=.",
+      "....SSST...=.",
+      "....SSHS...=.",
+      "....SSSS..T=.",
+      "MMMM.....T.=.",
+      "MM=M.......=.",
+      "MMMM.......=."
+    ]
+  },
+  "sides": [
+    {
+      "name": "French army (Grande Armee)",
+      "commander": "Napoleon I",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "north",
+      "aiDamagePercent": 92,
+      "weights": {
+        "objective": 35,
+        "casualties": 25,
+        "tempo": 15,
+        "survival": 10,
+        "flair": 15
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "breakEnemy",
+          "target": 400,
+          "description": "Break the Russo-Austrian army"
+        },
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              6,
+              6
+            ],
+            [
+              7,
+              5
+            ]
+          ],
+          "description": "Take the Pratzen summit and village"
+        },
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              11,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "description": "Hold the Santon and Sokolnitz"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 12,
+        "minRow": 0,
+        "maxRow": 3
+      },
+      "historical": {
+        "lossPermille": 120,
+        "objectivePermille": 1000,
+        "completedTurn": 8,
+        "savedPermille": 880,
+        "turnsSurvived": 10,
+        "flairPoints": 11,
+        "note": "Scenario estimate (ledger: docs/battles/ledgers/austerlitz.md). About 8,000 to 9,300 killed, wounded and missing out of about 66,000 to 75,000 (about 120 per mille) is used; the heights fell about 10:00-11:00 and the turn on the Allied left came about 13:00-15:00, taken as turn 8 of 10."
+      }
+    },
+    {
+      "name": "Russo-Austrian army",
+      "commander": "Alexander I (Kutuzov, nominal commander-in-chief)",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "south",
+      "aiDamagePercent": 84,
+      "weights": {
+        "objective": 30,
+        "casualties": 20,
+        "tempo": 10,
+        "survival": 30,
+        "flair": 10
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "description": "Take Sokolnitz and Telnitz"
+        },
+        {
+          "type": "survive",
+          "turns": 10,
+          "description": "Keep the army in the field to the end"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 12,
+        "minRow": 5,
+        "maxRow": 10
+      },
+      "historical": {
+        "lossPermille": 170,
+        "objectivePermille": 200,
+        "completedTurn": 0,
+        "savedPermille": 830,
+        "turnsSurvived": 9,
+        "flairPoints": 3,
+        "note": "Scenario estimate (ledger: docs/battles/ledgers/austerlitz.md). Killed and wounded of about 12,800 to 16,000 out of about 85,000 (about 150 to 190 per mille) is used, prisoners not counted; total losses with prisoners were about 27,000 to 36,000. Telnitz and Sokolnitz were taken and lost again, so the first objective is scored as partly met. The army broke up on the afternoon of the battle, taken as turn 9 of 10."
+      }
+    }
+  ],
+  "units": [
+    {
+      "id": "f_legrand",
+      "name": "Legrand's division (IV Corps)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        4,
+        3
+      ],
+      "facing": "S",
+      "strength": 6000,
+      "morale": 75,
+      "quality": 105
+    },
+    {
+      "id": "f_davout",
+      "name": "Friant's division and Bourcier's dragoons (Davout)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        0,
+        3
+      ],
+      "facing": "S",
+      "strength": 5000,
+      "morale": 80,
+      "quality": 105,
+      "arrives": 3
+    },
+    {
+      "id": "f_sthilaire",
+      "name": "Saint-Hilaire's division (IV Corps)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        6,
+        2
+      ],
+      "facing": "S",
+      "strength": 8000,
+      "morale": 80,
+      "quality": 105
+    },
+    {
+      "id": "f_vandamme",
+      "name": "Vandamme's division (IV Corps)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        7,
+        3
+      ],
+      "facing": "S",
+      "strength": 8000,
+      "morale": 80,
+      "quality": 105
+    },
+    {
+      "id": "f_bernadotte",
+      "name": "Bernadotte's I Corps",
+      "side": 0,
+      "type": "line",
+      "at": [
+        9,
+        2
+      ],
+      "facing": "S",
+      "strength": 9500,
+      "morale": 75,
+      "quality": 105
+    },
+    {
+      "id": "f_lannes",
+      "name": "Lannes's V Corps",
+      "side": 0,
+      "type": "line",
+      "at": [
+        10,
+        2
+      ],
+      "facing": "S",
+      "strength": 11000,
+      "morale": 80,
+      "quality": 105
+    },
+    {
+      "id": "f_cuirass",
+      "name": "Murat's cuirassiers (Nansouty, d'Hautpoul)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        9,
+        1
+      ],
+      "facing": "S",
+      "strength": 6000,
+      "morale": 80,
+      "quality": 105
+    },
+    {
+      "id": "f_lightcav",
+      "name": "Murat's light and dragoon cavalry",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        10,
+        3
+      ],
+      "facing": "S",
+      "strength": 4500,
+      "morale": 75,
+      "quality": 105
+    },
+    {
+      "id": "f_guardcav",
+      "name": "Guard cavalry (Bessieres, Rapp)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        7,
+        1
+      ],
+      "facing": "S",
+      "strength": 2500,
+      "morale": 90,
+      "quality": 110,
+      "lockedUntil": 6
+    },
+    {
+      "id": "f_reserve",
+      "name": "Reserve: Guard infantry and Oudinot's grenadiers",
+      "side": 0,
+      "type": "line",
+      "at": [
+        6,
+        0
+      ],
+      "facing": "S",
+      "strength": 6500,
+      "morale": 85,
+      "quality": 110,
+      "lockedUntil": 8
+    },
+    {
+      "id": "f_santon",
+      "name": "Santon battery (Lannes)",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        11,
+        1
+      ],
+      "facing": "S",
+      "strength": 1500,
+      "morale": 75
+    },
+    {
+      "id": "f_guardguns",
+      "name": "Guard artillery",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        6,
+        1
+      ],
+      "facing": "S",
+      "strength": 1500,
+      "morale": 75
+    },
+    {
+      "id": "a_dokhturov",
+      "name": "Dokhturov's column (with Kienmayer's infantry)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        3,
+        7
+      ],
+      "facing": "N",
+      "strength": 16000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_langeron",
+      "name": "Langeron's column",
+      "side": 1,
+      "type": "line",
+      "at": [
+        4,
+        6
+      ],
+      "facing": "N",
+      "strength": 12000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_przyb",
+      "name": "Przybyszewski's column",
+      "side": 1,
+      "type": "line",
+      "at": [
+        5,
+        6
+      ],
+      "facing": "N",
+      "strength": 10000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_kollowrat",
+      "name": "Kollowrat's Austrians (fourth column)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        6,
+        7
+      ],
+      "facing": "N",
+      "strength": 8000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_milor",
+      "name": "Miloradovich's Russians (fourth column)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        6,
+        6
+      ],
+      "facing": "N",
+      "strength": 5000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_kienmayer",
+      "name": "Kienmayer's Austrian hussars and Cossacks",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        2,
+        6
+      ],
+      "facing": "N",
+      "strength": 4000,
+      "morale": 65,
+      "quality": 95
+    },
+    {
+      "id": "a_liecht",
+      "name": "Liechtenstein's cavalry",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        8,
+        7
+      ],
+      "facing": "N",
+      "strength": 9000,
+      "morale": 70,
+      "quality": 95
+    },
+    {
+      "id": "a_bagration",
+      "name": "Bagration's advance guard",
+      "side": 1,
+      "type": "line",
+      "at": [
+        11,
+        8
+      ],
+      "facing": "N",
+      "strength": 6000,
+      "morale": 75,
+      "quality": 95
+    },
+    {
+      "id": "a_bagcav",
+      "name": "Bagration's cavalry (Essen, Uvarov)",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        11,
+        7
+      ],
+      "facing": "N",
+      "strength": 4500,
+      "morale": 70,
+      "quality": 95
+    },
+    {
+      "id": "a_guard",
+      "name": "Russian Guard infantry (Grand Duke Konstantin)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        9,
+        9
+      ],
+      "facing": "N",
+      "strength": 6000,
+      "morale": 85,
+      "quality": 105,
+      "lockedUntil": 4
+    },
+    {
+      "id": "a_guardcav",
+      "name": "Russian Guard cavalry",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        8,
+        9
+      ],
+      "facing": "N",
+      "strength": 2500,
+      "morale": 85,
+      "quality": 105,
+      "lockedUntil": 4
+    },
+    {
+      "id": "a_guns",
+      "name": "Allied artillery",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        7,
+        8
+      ],
+      "facing": "N",
+      "strength": 2000,
+      "morale": 70
+    }
+  ],
+  "aiScript": [
+    {
+      "turn": 1,
+      "unit": "a_dokhturov",
+      "order": "move",
+      "to": [
+        1,
+        3
+      ]
+    },
+    {
+      "turn": 1,
+      "unit": "a_langeron",
+      "order": "move",
+      "to": [
+        4,
+        4
+      ]
+    },
+    {
+      "turn": 1,
+      "unit": "a_przyb",
+      "order": "move",
+      "to": [
+        5,
+        4
+      ]
+    },
+    {
+      "turn": 1,
+      "unit": "a_kienmayer",
+      "order": "move",
+      "to": [
+        2,
+        4
+      ]
+    },
+    {
+      "turn": 2,
+      "unit": "a_dokhturov",
+      "order": "move",
+      "to": [
+        1,
+        3
+      ]
+    },
+    {
+      "turn": 2,
+      "unit": "a_langeron",
+      "order": "move",
+      "to": [
+        4,
+        4
+      ]
+    },
+    {
+      "turn": 2,
+      "unit": "a_przyb",
+      "order": "move",
+      "to": [
+        5,
+        4
+      ]
+    },
+    {
+      "turn": 2,
+      "unit": "a_kienmayer",
+      "order": "move",
+      "to": [
+        2,
+        4
+      ]
+    },
+    {
+      "turn": 3,
+      "unit": "a_langeron",
+      "order": "attack",
+      "target": "f_legrand"
+    },
+    {
+      "turn": 3,
+      "unit": "a_przyb",
+      "order": "attack",
+      "target": "f_legrand"
+    },
+    {
+      "turn": 2,
+      "unit": "f_sthilaire",
+      "order": "move",
+      "to": [
+        7,
+        5
+      ]
+    },
+    {
+      "turn": 2,
+      "unit": "f_vandamme",
+      "order": "move",
+      "to": [
+        6,
+        4
+      ]
+    },
+    {
+      "turn": 1,
+      "unit": "f_legrand",
+      "order": "hold"
+    },
+    {
+      "turn": 1,
+      "unit": "f_lannes",
+      "order": "hold"
+    },
+    {
+      "turn": 1,
+      "unit": "f_bernadotte",
+      "order": "hold"
+    }
+  ],
+  "events": [
+    {
+      "turn": 1,
+      "text": "A thick fog fills the valleys. The Allied columns move down from the heights in the dark, to turn the French right."
+    },
+    {
+      "turn": 3,
+      "text": "About nine o'clock, French troops from Davout's detachment reach Telnitz; the reports of their strength differ. Austrian and Russian accounts agree that Telnitz changed hands more than once."
+    },
+    {
+      "turn": 3,
+      "text": "The Allied fourth column, still near the heights, sees a French column in the valley below."
+    },
+    {
+      "turn": 4,
+      "text": "The Russian Guard comes up near Blasowitz, behind the Allied line."
+    },
+    {
+      "turn": 6,
+      "text": "The Russian Guard cavalry attack a French battalion on the heights, which loses its eagle. The French Guard cavalry is released to answer.",
+      "side": 0,
+      "morale": -4
+    },
+    {
+      "turn": 8,
+      "text": "The French reserve, which had not fired, moves forward along the crest."
+    },
+    {
+      "turn": 9,
+      "text": "Allied troops retreat toward the frozen ponds. Accounts of how many were lost there differ widely, and the cause of the loss is disputed."
+    }
+  ]
+}
