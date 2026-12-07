@@ -153,7 +153,12 @@ namespace BattleGame.Core.Session
         public void AutoOrderPlayer()
         {
             foreach (var o in EnemyAI.Decide(State, PlayerSide))
+            {
+                // A held (locked) unit takes no orders, so none may be recorded: the verifier rejects any order to one.
+                var unit = State.Find(o.UnitId);
+                if (unit != null && (unit.State == FormationState.Reserve || unit.LockedUntil > State.Turn && unit.IsActive)) continue;
                 if (!_pending.ContainsKey(o.UnitId)) _pending[o.UnitId] = o;
+            }
         }
 
         // ---------------- General abilities ----------------

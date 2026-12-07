@@ -16,7 +16,7 @@ namespace BattleGame.Core.Tests
     /// <summary>Generals (docs/design/generals.md section 8): tests G1-G6 and G8-G13.</summary>
     public class GeneralsTests
     {
-        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs" };
+        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "waterloo" };
 
         // ---------------- helpers ----------------
 
@@ -804,10 +804,12 @@ namespace BattleGame.Core.Tests
         }
 
         [Test]
-        public void G10_TheEraBonus_IsInertWithoutABattleOfThatEra()
+        public void G10_TheEraBonus_IsLiveOnlyInABattleOfThatEra()
         {
             var wellington = Shipped().Find("wellington");
-            foreach (var id in AllBattles) Assert.AreNotEqual(wellington.Era, Load(id).Era, id);
+            foreach (var id in AllBattles)
+                if (id == "waterloo") Assert.AreEqual(wellington.Era, Load(id).Era, id);
+                else Assert.AreNotEqual(wellington.Era, Load(id).Era, id);
         }
 
         static string FindBattleFile(string name)

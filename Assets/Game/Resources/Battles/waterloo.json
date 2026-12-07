@@ -1,0 +1,531 @@
+{
+  "id": "waterloo",
+  "name": "Battle of Waterloo",
+  "year": "1815",
+  "era": "napoleonic",
+  "briefing": "Waterloo, south of Brussels, 18 June 1815. After heavy rain the night before, Napoleon, with about 72,000 men by the figures Ropes and Siborne give, stands on the southern ridge, with La Belle Alliance on the Brussels road behind his line. Facing him, on the Mont-Saint-Jean ridge across the valley, the Duke of Wellington has about 68,000 men by Siborne's table, a mix of British, King's German Legion, Hanoverian, Brunswick, Nassau and Dutch-Belgian troops; he has set the farm of Hougoumont and the farm of La Haye Sainte in front of his line and troops in the hamlets of Papelotte, La Haye and Smohain on his left. Marshal Blücher has promised to come to Wellington's help with his Prussians, but when they will arrive is not known: the armies differ on the hour, and Napoleon's marshal Grouchy, with a separate force, is away at Wavre. You may lead either army. The Allied player must hold the ridge until the Prussians come; the French player must break the line before they do.",
+  "historySummary": "Accounts differ on when the fighting began: Wellington's despatch dates the first French attack on Hougoumont to about ten o'clock, while most modern accounts say about half-past eleven; the game takes eleven-thirty as its first turn. The attack on Hougoumont was meant as a diversion, but the farm was held all day, although the house burned. At about half-past one d'Erlon's corps advanced against the Allied left centre; British heavy cavalry charged it and took two eagles, and the horsemen came back disordered and with heavy loss. Between about four and six o'clock Marshal Ney led great masses of French cavalry against the ridge, with no infantry beside them, and they did not break a single square. La Haye Sainte fell when its garrison, the King's German Legion's light battalion, had run out of ammunition; Ropes puts this before four o'clock, while Siborne's order of events puts it after six, so the game does not fix a time. At about half-past four the Prussian IV Corps (Bülow) began to attack the French right and Plancenoit, and Wellington's despatch called that move \"a most decisive one\". Blücher had promised support, but Wellington's despatch gives no hour for it; the Prussian report puts the first column of Zieten's corps near Smohain at about half-past seven, while English Wikipedia says about six. At about seven the Imperial Guard, not the Old Guard alone, advanced against the Allied right centre; Maitland's Guards and the 52nd Regiment, on its flank, drove it back, Wellington advanced his whole line, and the French army broke. Blücher and Wellington met near La Belle Alliance in the dark, and the Prussians kept up the pursuit through the night to Genappe. Casualties are estimates: roughly 17,000 Anglo-allied, 7,000 Prussian and 25,000 or more French, plus thousands of French prisoners. Napoleon abdicated within a week.",
+  "sources": [
+    "Wellington's Waterloo despatch to Bathurst, 19 June 1815 (London Gazette Extraordinary, 22 June 1815), read in full via Wikisource",
+    "The Prussian official report subscribed by Gneisenau (the account of the 18th of June), read via Wikisource",
+    "William Siborne, The Waterloo Campaign, 1815 (Project Gutenberg #58268, an abridged edition without the returns): chapter summaries and passages; Ropes, The Campaign of Waterloo (1892, Gutenberg #56995): the battle chapter in full",
+    "English and French Wikipedia, 'Battle of Waterloo' (the text read to about 98,000 characters, and the infoboxes), as a tertiary check; no modern book was opened",
+    "Fact-check ledger: docs/battles/ledgers/waterloo.md (2026-12-06). Army sizes, casualties, the start time, the fall of La Haye Sainte, the hour of Zieten's arrival and the make-up of the Guard's attack remain debated.",
+    "Scenario choices, not historical claims: the player leads the Allied or the French army and the clock is turn 1 = 11:30 in 45-minute turns, 12 turns to about 20:30, the pursuit not played. The map is 13 by 12 hexes with the distances much compressed (the valley is a few hexes wide; its real width was not checked), north up: the Mont-Saint-Jean ridge at the top, the Brussels road down the middle, Hougoumont and La Haye Sainte as town hexes in front of the Allied line, Papelotte and Plancenoit as town hexes, a few works hexes for the sunken lane on the ridge, slopes on the valley sides; the mud of the morning is not modelled. Army sizes are scaled for play: a unit is a brigade cluster and each side has the 12-unit limit. The French army is about 74,800 men on 12 units, a little above the 72,000 central figure (71,947 to 74,500 in the sources). The Anglo-allied army on the field at the start is about 54,700 men on 8 units, about 80 percent of the 68,000 of Siborne's table; the Prussians, about 48,000 in action, are cut to about 30,000 on 4 units (about 63 percent) and count in the Allied total, so that the Allies are neither unbreakable nor hopeless. The engine has no third side: Bülow's brigades arrive on turn 7 (16:00-16:45; the Prussian report and others say about 16:30), Zieten's first column on turn 10 and his main body on turn 11 (a compromise between about 18:00 and about 19:30), and once on the map the Allied player commands them. The Prussian cavalry arrives on turn 9, an invented timing. The Imperial Guard is locked and cannot be ordered until turn 11 (about 19:00-19:45); its strength of about 3,500 follows Ropes's 'about 3,000' and it is not the whole Guard. There is no ammunition rule: La Haye Sainte can be taken like any town and its fall is not scripted. Hougoumont's garrison strength is unsourced. The Grand Battery is one gun unit, the other batteries are folded into infantry or two gun units, and the engine's four-class unit list is used. The computer's damage bonus on each side and the unit qualities and morale are set for balance, not taken from the sources. The Allied hold objective and the French capture objective use the same three hexes, a scenario simplification of the ledger's side goals."
+  ],
+  "maxTurns": 12,
+  "breakThreshold": 700,
+  "historicalWinner": 1,
+  "map": {
+    "rows": [
+      "......=......",
+      "......=......",
+      "......=......",
+      "HHHHHH=HEEEHH",
+      "......=......",
+      "..TFF.T...T..",
+      "..FF..=......",
+      ".SSS..=..SSS.",
+      "HHHHHH=HHHHHH",
+      "......=......",
+      "..........T..",
+      "......=......"
+    ]
+  },
+  "sides": [
+    {
+      "name": "French army",
+      "commander": "Napoleon",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "south",
+      "aiDamagePercent": 114,
+      "weights": {
+        "objective": 35,
+        "casualties": 20,
+        "tempo": 20,
+        "survival": 10,
+        "flair": 15
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "breakEnemy",
+          "target": 500,
+          "description": "Break the Allied army"
+        },
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              6,
+              3
+            ]
+          ],
+          "description": "Take Hougoumont and La Haye Sainte and break through at the road"
+        },
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              10,
+              10
+            ]
+          ],
+          "description": "Keep Plancenoit"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 12,
+        "minRow": 8,
+        "maxRow": 11
+      },
+      "historical": {
+        "lossPermille": 400,
+        "objectivePermille": 370,
+        "completedTurn": 0,
+        "savedPermille": 600,
+        "turnsSurvived": 11,
+        "flairPoints": 5,
+        "note": "Scenario estimate (ledger: docs/battles/ledgers/waterloo.md). About 25,000 killed or wounded plus thousands taken, of about 72,000 (roughly 350-460 per mille by the ledger's arithmetic): 400 used. Of the objectives, only La Haye Sainte fell and Plancenoit was lost late; the army broke after the Imperial Guard was repulsed, taken as turn 11 of 12."
+      }
+    },
+    {
+      "name": "Anglo-allied army",
+      "commander": "Wellington",
+      "general": "wellington",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "north",
+      "aiDamagePercent": 110,
+      "weights": {
+        "objective": 35,
+        "casualties": 25,
+        "tempo": 10,
+        "survival": 15,
+        "flair": 15
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              6,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "description": "Hold the ridge at the road, Hougoumont and La Haye Sainte"
+        },
+        {
+          "type": "breakEnemy",
+          "target": 500,
+          "description": "Break the French army"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 12,
+        "minRow": 0,
+        "maxRow": 5
+      },
+      "historical": {
+        "lossPermille": 210,
+        "objectivePermille": 830,
+        "completedTurn": 0,
+        "savedPermille": 790,
+        "turnsSurvived": 12,
+        "flairPoints": 8,
+        "note": "Scenario estimate (ledger: docs/battles/ledgers/waterloo.md). The engine scores the Anglo-allied army and the Prussians as one force: about 17,000 and about 7,000 casualties on about 68,000 and about 48,000 men is roughly 210 per mille (the ledger's Anglo-allied range alone is 219-251). The ridge and Hougoumont held, La Haye Sainte fell, and the French army broke."
+      }
+    }
+  ],
+  "units": [
+    {
+      "id": "a_hougoumont",
+      "name": "Hougoumont garrison (Guards light companies, Nassau, Hanoverians)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        2,
+        5
+      ],
+      "facing": "S",
+      "strength": 3500,
+      "morale": 88,
+      "quality": 110
+    },
+    {
+      "id": "a_right",
+      "name": "Right wing (Cooke's Guards division, Clinton, Chassé)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        3,
+        3
+      ],
+      "facing": "S",
+      "strength": 13000,
+      "morale": 82,
+      "quality": 105
+    },
+    {
+      "id": "a_lhs",
+      "name": "La Haye Sainte (King's German Legion light battalion)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        6,
+        5
+      ],
+      "facing": "S",
+      "strength": 1200,
+      "morale": 84,
+      "quality": 105
+    },
+    {
+      "id": "a_centre",
+      "name": "Centre (Alten's division, KGL and Hanoverians)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        7,
+        3
+      ],
+      "facing": "S",
+      "strength": 11000,
+      "morale": 80
+    },
+    {
+      "id": "a_picton",
+      "name": "Left centre (Picton's division, Kempt and Pack)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        8,
+        3
+      ],
+      "facing": "S",
+      "strength": 10000,
+      "morale": 82,
+      "quality": 105
+    },
+    {
+      "id": "a_papelotte",
+      "name": "Papelotte and La Haye (Bernhard of Saxe-Weimar's Nassau and Dutch-Belgian brigade)",
+      "side": 1,
+      "type": "line",
+      "at": [
+        10,
+        5
+      ],
+      "facing": "S",
+      "strength": 5000,
+      "morale": 72,
+      "quality": 90
+    },
+    {
+      "id": "a_cav",
+      "name": "Allied cavalry (Uxbridge: Household, Union, light and Dutch-Belgian brigades)",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        4,
+        1
+      ],
+      "facing": "S",
+      "strength": 8500,
+      "morale": 80
+    },
+    {
+      "id": "a_guns",
+      "name": "Allied batteries",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        5,
+        3
+      ],
+      "facing": "S",
+      "strength": 2500,
+      "morale": 78
+    },
+    {
+      "id": "p_bulow",
+      "name": "Prussian IV Corps (Bülow), first two brigades",
+      "side": 1,
+      "type": "line",
+      "at": [
+        12,
+        8
+      ],
+      "facing": "NW",
+      "strength": 10500,
+      "morale": 80,
+      "arrives": 7
+    },
+    {
+      "id": "p_zieten1",
+      "name": "Prussian I Corps (Zieten), first column",
+      "side": 1,
+      "type": "line",
+      "at": [
+        12,
+        5
+      ],
+      "facing": "NW",
+      "strength": 7500,
+      "morale": 82,
+      "arrives": 10
+    },
+    {
+      "id": "p_zieten2",
+      "name": "Prussian I Corps (Zieten), main body",
+      "side": 1,
+      "type": "line",
+      "at": [
+        12,
+        6
+      ],
+      "facing": "NW",
+      "strength": 7500,
+      "morale": 82,
+      "arrives": 11
+    },
+    {
+      "id": "p_cav",
+      "name": "Prussian cavalry (Bülow's and Zieten's horse)",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        12,
+        7
+      ],
+      "facing": "NW",
+      "strength": 4500,
+      "morale": 80,
+      "arrives": 9
+    },
+    {
+      "id": "f_jerome",
+      "name": "Reille's II Corps: Prince Jérôme's division (attack on Hougoumont)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        2,
+        8
+      ],
+      "facing": "N",
+      "strength": 8250,
+      "morale": 82
+    },
+    {
+      "id": "f_foy",
+      "name": "Reille's II Corps: Foy and Bachelu",
+      "side": 0,
+      "type": "line",
+      "at": [
+        4,
+        8
+      ],
+      "facing": "N",
+      "strength": 8250,
+      "morale": 80
+    },
+    {
+      "id": "f_derlon1",
+      "name": "d'Erlon's I Corps: left (Quiot, Donzelot)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        7,
+        8
+      ],
+      "facing": "N",
+      "strength": 10450,
+      "morale": 78
+    },
+    {
+      "id": "f_derlon2",
+      "name": "d'Erlon's I Corps: right (Marcognet, Durutte)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        9,
+        8
+      ],
+      "facing": "N",
+      "strength": 10450,
+      "morale": 78
+    },
+    {
+      "id": "f_lobau",
+      "name": "Lobau's VI Corps",
+      "side": 0,
+      "type": "line",
+      "at": [
+        11,
+        9
+      ],
+      "facing": "N",
+      "strength": 7700,
+      "morale": 78
+    },
+    {
+      "id": "f_young",
+      "name": "Young Guard",
+      "side": 0,
+      "type": "line",
+      "at": [
+        10,
+        10
+      ],
+      "facing": "N",
+      "strength": 4400,
+      "morale": 85,
+      "quality": 105
+    },
+    {
+      "id": "f_guard",
+      "name": "Imperial Guard (the grenadiers and chasseurs of the last attack)",
+      "side": 0,
+      "type": "line",
+      "at": [
+        6,
+        10
+      ],
+      "facing": "N",
+      "strength": 3850,
+      "morale": 92,
+      "quality": 120,
+      "lockedUntil": 11
+    },
+    {
+      "id": "f_cuir",
+      "name": "Cuirassiers (Milhaud, Kellermann)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        5,
+        9
+      ],
+      "facing": "N",
+      "strength": 6050,
+      "morale": 85,
+      "quality": 110
+    },
+    {
+      "id": "f_cav",
+      "name": "Cavalry of the line and the Guard (Lefebvre-Desnoëttes, Guyot)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        8,
+        9
+      ],
+      "facing": "N",
+      "strength": 7150,
+      "morale": 82,
+      "quality": 105
+    },
+    {
+      "id": "f_light",
+      "name": "Light cavalry on the right (Jacquinot, Subervie)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        12,
+        9
+      ],
+      "facing": "N",
+      "strength": 2750,
+      "morale": 76,
+      "quality": 95
+    },
+    {
+      "id": "f_battery",
+      "name": "The Grand Battery",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        6,
+        8
+      ],
+      "facing": "N",
+      "strength": 3850,
+      "morale": 78
+    },
+    {
+      "id": "f_guns2",
+      "name": "Corps and Guard artillery",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        3,
+        9
+      ],
+      "facing": "N",
+      "strength": 1650,
+      "morale": 76
+    }
+  ],
+  "aiScript": [
+    {
+      "turn": 1,
+      "unit": "f_jerome",
+      "order": "attack",
+      "target": "a_hougoumont"
+    },
+    {
+      "turn": 2,
+      "unit": "f_jerome",
+      "order": "attack",
+      "target": "a_hougoumont"
+    }
+  ],
+  "events": [
+    {
+      "turn": 1,
+      "text": "About half-past eleven (Wellington's despatch gives about ten). The rain of the night has passed. The French attack on Hougoumont begins as a diversion."
+    },
+    {
+      "turn": 3,
+      "text": "At about half-past one d'Erlon's corps advances against the Allied left centre, after a bombardment by the French guns (the accounts differ on when it began)."
+    },
+    {
+      "turn": 7,
+      "text": "At about half-past four the first Prussian brigades under Bülow appear on the French right. Wellington's despatch later called their move \"a most decisive one\".",
+      "side": 0,
+      "morale": -3
+    },
+    {
+      "turn": 9,
+      "text": "Since about four o'clock Ney's cavalry have attacked the ridge, in Ropes's account without infantry beside them, and have not broken a single square."
+    },
+    {
+      "turn": 10,
+      "text": "The first column of Zieten's corps comes up near Papelotte and Smohain (the Prussian report says about half-past seven)."
+    },
+    {
+      "turn": 11,
+      "text": "About seven o'clock the Imperial Guard advances against the Allied right centre."
+    }
+  ]
+}
