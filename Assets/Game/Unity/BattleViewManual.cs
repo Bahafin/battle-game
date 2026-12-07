@@ -66,7 +66,7 @@ namespace BattleGame.UnityView
                     float other = (inner - first) / Mathf.Max(1, cols - 1);
                     // A wide rating table on a narrow screen: 3-letter column heads and one letter per rating, with a key underneath.
                     bool compact = block.CompactHeader != null && other < 60f * _ui;
-                    if (compact) { first = inner * 0.28f; other = (inner - first - 14f * _ui) / (cols - 1); }
+                    if (compact) { first = inner * (cols > 8 ? 0.27f : 0.28f); other = (inner - first - 24f * _ui) / (cols - 1); }
                     for (int r = 0; r < block.Rows.Count; r++)
                     {
                         GUILayout.BeginHorizontal();
@@ -75,7 +75,7 @@ namespace BattleGame.UnityView
                             string cell = c < block.Rows[r].Length ? block.Rows[r][c] : "";
                             if (compact) cell = r == 0 ? block.CompactHeader[c] : c == 0 ? cell : (cell.Length > 0 ? cell.Substring(0, 1) : cell);
                             if (r == 0 || c == 0) cell = "<b>" + cell + "</b>";
-                            GUILayout.Label(cell, _small, Opt.W(c == 0 ? first : other));
+                            GUILayout.Label(cell, compact ? NoWrapCell() : _small, Opt.W(c == 0 ? first : other));
                         }
                         GUILayout.EndHorizontal();
                     }
@@ -95,6 +95,14 @@ namespace BattleGame.UnityView
             else if (pick == 2) ManualGoto(_manualPage + 1);
             else if (pick == 3) _manualOpen = false;
             GUILayout.EndArea();
+        }
+
+        GUIStyle _noWrapCell;
+        GUIStyle NoWrapCell()
+        {
+            if (_noWrapCell == null || _noWrapCell.fontSize != _small.fontSize)
+                _noWrapCell = new GUIStyle(_small) { wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, _small.padding.top, _small.padding.bottom) };
+            return _noWrapCell;
         }
 
         /// <summary>A row of equal buttons where some can be greyed out; returns the index pressed, or -1.</summary>
