@@ -16,7 +16,7 @@ namespace BattleGame.Core.Tests
     /// <summary>Generals (docs/design/generals.md section 8): tests G1-G6 and G8-G13.</summary>
     public class GeneralsTests
     {
-        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "austerlitz", "waterloo" };
+        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "vienna", "austerlitz", "waterloo" };
 
         // ---------------- helpers ----------------
 

@@ -1,0 +1,561 @@
+{
+  "id": "vienna",
+  "name": "Relief of Vienna",
+  "year": "1683",
+  "era": "earlymodern",
+  "briefing": "Vienna, 12 September 1683. An Ottoman army under Grand Vizier Kara Mustafa Pasha has besieged the city since mid-July. Mines and assaults have broken the Burg ravelin and shaken the Burg and Löbel bastions (accounts differ on the dates), and the garrison under Count Starhemberg has lost a large part of its strength. On the Kahlenberg ridge above the city stands a relief army of Imperial, Bavarian, Saxon, Franconian, Swabian and Polish troops, estimated at about 65,000 to 80,000 men, with King John III Sobieski of Poland as its senior commander. Estimates of the Ottoman field army run from about 30,000 to 50,000, with more in the siege trenches; nobody counted them on the day. According to a modern Turkish study that draws on Ottoman chroniclers, the vizier's war council in June heard the Crimean Khan argue for taking Győr and Komárom first, and late in the siege several of his pashas advised ending the siege and facing the relief army; he refused. The Ottoman army attacks at dawn, before the relief army has finished deploying. You can take either side.",
+  "historySummary": "The relief army took Nussdorf and Heiligenstadt in the morning after heavy fighting on the Danube side. In the afternoon the Polish cavalry came out of the woods. The Ottoman army, with its elite Janissaries still held in the siege trenches, broke after a combined charge of Polish and Imperial cavalry, led by Sobieski with the Polish hussars at its head, followed the infantry fight; accounts put the charge between about four and six in the evening. Ottoman losses are estimated at 8,000 to 20,000 dead, and relief army losses at 3,500 to 5,000 killed and wounded. The garrison sallied out and the siege ended. According to Sobieski's letter and a nineteenth-century account that follows it, Ottoman troops killed many captives in the camp, many of them women, and the relief troops and the garrison killed the Janissaries left in the trenches. A large part of the Ottoman army got away toward Győr. Kara Mustafa Pasha was executed at Belgrade on 25 December 1683. The Ottomans never besieged Vienna again; the war ended with the Treaty of Karlowitz in 1699.",
+  "sources": [
+    "Jan III Sobieski, letter to Maria Kazimiera of 13 September 1683 (English translation, Wilanów Palace Museum), a primary source and a self-interested witness; Dalairac, Polish Manuscripts (London, 1700), a summary of the same letters, so not independent of it",
+    "H. E. Malden, Vienna 1683 (1883), chapters IV to VII, a partisan nineteenth-century account that leans on Sobieski's letters; Wikipedia, 'Battle of Vienna' (read as a summary of Podhorodecki, Tucker, Ágoston, Şakul and others, whom it cites and which were not opened)",
+    "Çolak and Aydar, 'Savaş ve Propaganda: 1683 Viyana Kuşatması Üzerine Bir Değerlendirme', Belleten 84/301 (2020), the only Ottoman-perspective source read, a modern Turkish article that cites Ottoman chroniclers who were not opened. No Ottoman primary text and no Starhemberg or Kunitz papers were read",
+    "Fact-check ledger: docs/battles/ledgers/vienna-1683.md (2026-12-06). Army sizes, losses, the hour of the charge, the Ottoman order of battle and the vizier's decisions remain debated or rest on one source; see also docs/battles/vienna-1683-research.md",
+    "Scenario choices, not historical claims: the map is turned so the relief army holds the north edge (the Kahlenberg ridge, historically to the north-west of the city) and the Danube is impassable water on the east edge, with the city in the south; one hex is about 750 m and one turn about 90 minutes from 04:00. Army sizes are scaled for play: about 70,000 on the relief side (the sources run from 65,000 to 85,000; the Polish share of 24,000 is inside the 18,000 to 27,000 range) and about 61,000 Ottoman units on the map, which is above the 28,000 to 50,000 estimated in the field because it adds a separate siege force of 12,000, Tatars at 6,000 and a vassal unit of 3,000 that is a game invention (the vassals held bridges and did not fight). The garrison is 12,000 in two units, an effective figure inside the 10,000 to 24,700 range. The hussar strength (3,000) rests on one source and is a game value. Guns are two batteries a side instead of 168 and 156 pieces. Allied infantry are pike and shot, the Janissaries musketeers, the sipahis and Tatars horse archers; these are game mappings. The Polish wing enters on turn 3 as a design choice: the sources do not show the Poles late. The garrison appears on turn 2 and holds until turn 9, and the siege Janissaries wait until turn 2, so that no unit can walk into the city on turn 1. Mines, the general assault, withdrawal to the Wien and the release of the trench force are not modelled as rules. The computer's historical orders (the Tatars and the trench Janissaries hold) are the scenario's default and not a limit on a player. Strengths, qualities and the computer's damage bonus are set for balance."
+  ],
+  "maxTurns": 10,
+  "breakThreshold": 700,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      "FFFHHHHHHHHHW",
+      "FFHHHHHHHHHHW",
+      "F.S.=..=..SMW",
+      "....=..=..TMW",
+      "....=....T.MW",
+      ".T.....T...MW",
+      "...TEE.....MW",
+      "...........MW",
+      "~~~~~.EEE..MW",
+      "....EETTT.=MW",
+      ".....ETTT.=MW"
+    ]
+  },
+  "sides": [
+    {
+      "name": "Relief army",
+      "commander": "John III Sobieski (senior commander), with Charles of Lorraine",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "north",
+      "aiDamagePercent": 65,
+      "weights": {
+        "objective": 35,
+        "casualties": 25,
+        "tempo": 15,
+        "survival": 10,
+        "flair": 15
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              10,
+              3
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          "description": "Take Nussdorf, Heiligenstadt and the Währing redoubt"
+        },
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              6,
+              9
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "description": "Keep the city from falling"
+        },
+        {
+          "type": "breakEnemy",
+          "target": 450,
+          "description": "Break the Ottoman army"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 11,
+        "minRow": 0,
+        "maxRow": 2
+      },
+      "historical": {
+        "lossPermille": 60,
+        "objectivePermille": 1000,
+        "completedTurn": 9,
+        "savedPermille": 940,
+        "turnsSurvived": 10,
+        "flairPoints": 10,
+        "note": "Scenario estimate (ledger: docs/battles/ledgers/vienna-1683.md, S8). About 3,500 to 5,000 killed and wounded out of the 70,000 on the map (about 50 to 70 per mille) is used as 60. The Währing redoubt fell about 4 to 5 p.m. and the city was relieved in the evening, taken as turn 9 of 10."
+      }
+    },
+    {
+      "name": "Ottoman army",
+      "commander": "Kara Mustafa Pasha (Grand Vizier)",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "south",
+      "aiDamagePercent": 178,
+      "weights": {
+        "objective": 30,
+        "casualties": 20,
+        "tempo": 10,
+        "survival": 30,
+        "flair": 10
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              6,
+              9
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "description": "Take a bastion before the city is relieved"
+        },
+        {
+          "type": "breakEnemy",
+          "target": 450,
+          "description": "Break the relief army"
+        },
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              10,
+              9
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          "description": "Keep the road toward Győr open"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 11,
+        "minRow": 3,
+        "maxRow": 8
+      },
+      "historical": {
+        "lossPermille": 300,
+        "objectivePermille": 200,
+        "completedTurn": 0,
+        "savedPermille": 700,
+        "turnsSurvived": 9,
+        "flairPoints": 4,
+        "note": "Scenario estimate (ledger S8, S27, S28). Ottoman dead and captured of about 8,000 to 25,000 out of the 52,000 field and siege force is used as 300 per mille. The city was not taken; a large part of the army got away toward Győr (ledger row 81)."
+      }
+    }
+  ],
+  "units": [
+    {
+      "id": "r_imp_foot",
+      "name": "Imperial infantry (Lorraine)",
+      "side": 0,
+      "type": "pike_shot",
+      "at": [
+        9,
+        2
+      ],
+      "facing": "S",
+      "strength": 9000,
+      "morale": 80,
+      "quality": 80
+    },
+    {
+      "id": "r_sax",
+      "name": "Saxon infantry (John George III)",
+      "side": 0,
+      "type": "musketeers",
+      "at": [
+        8,
+        1
+      ],
+      "facing": "S",
+      "strength": 9000,
+      "morale": 80,
+      "quality": 80
+    },
+    {
+      "id": "r_bav",
+      "name": "Bavarian infantry",
+      "side": 0,
+      "type": "musketeers",
+      "at": [
+        6,
+        1
+      ],
+      "facing": "S",
+      "strength": 10000,
+      "morale": 80,
+      "quality": 80
+    },
+    {
+      "id": "r_fra",
+      "name": "Franconian and Swabian infantry (Waldeck)",
+      "side": 0,
+      "type": "musketeers",
+      "at": [
+        5,
+        1
+      ],
+      "facing": "S",
+      "strength": 9000,
+      "morale": 78,
+      "quality": 80
+    },
+    {
+      "id": "r_imp_cav",
+      "name": "Imperial cuirassiers and dragoons (Louis of Baden)",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        10,
+        1
+      ],
+      "facing": "S",
+      "strength": 7000,
+      "morale": 80,
+      "quality": 80
+    },
+    {
+      "id": "r_guns",
+      "name": "Imperial and German guns",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        7,
+        0
+      ],
+      "facing": "S",
+      "strength": 2000,
+      "morale": 75
+    },
+    {
+      "id": "r_hussars",
+      "name": "Polish hussars",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        3,
+        1
+      ],
+      "facing": "S",
+      "strength": 3000,
+      "morale": 90,
+      "quality": 95,
+      "arrives": 3
+    },
+    {
+      "id": "r_pol_cav",
+      "name": "Polish cavalry and dragoons",
+      "side": 0,
+      "type": "cavalry",
+      "at": [
+        2,
+        1
+      ],
+      "facing": "S",
+      "strength": 9000,
+      "morale": 80,
+      "quality": 80,
+      "arrives": 3
+    },
+    {
+      "id": "r_pol_foot",
+      "name": "Polish infantry",
+      "side": 0,
+      "type": "musketeers",
+      "at": [
+        4,
+        1
+      ],
+      "facing": "S",
+      "strength": 8000,
+      "morale": 80,
+      "quality": 80,
+      "arrives": 3
+    },
+    {
+      "id": "r_pol_guns",
+      "name": "Polish guns (Kouski)",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        3,
+        0
+      ],
+      "facing": "S",
+      "strength": 1000,
+      "morale": 75,
+      "arrives": 3
+    },
+    {
+      "id": "r_garr1",
+      "name": "Garrison, Burg bastion (Starhemberg)",
+      "side": 0,
+      "type": "pike_shot",
+      "at": [
+        6,
+        9
+      ],
+      "facing": "N",
+      "strength": 8000,
+      "morale": 85,
+      "arrives": 2,
+      "lockedUntil": 9
+    },
+    {
+      "id": "r_garr2",
+      "name": "Garrison, Löbel bastion",
+      "side": 0,
+      "type": "pike_shot",
+      "at": [
+        7,
+        9
+      ],
+      "facing": "N",
+      "strength": 7000,
+      "morale": 85,
+      "arrives": 2,
+      "lockedUntil": 9
+    },
+    {
+      "id": "o_osman",
+      "name": "Provincial infantry (Osman Pasha), Heiligenstadt",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        9,
+        4
+      ],
+      "facing": "N",
+      "strength": 12000,
+      "morale": 70,
+      "quality": 94
+    },
+    {
+      "id": "o_jan_f",
+      "name": "Janissaries (field army)",
+      "side": 1,
+      "type": "musketeers",
+      "at": [
+        7,
+        5
+      ],
+      "facing": "N",
+      "strength": 7000,
+      "morale": 85,
+      "quality": 114
+    },
+    {
+      "id": "o_guns_f",
+      "name": "Ottoman field guns",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        5,
+        6
+      ],
+      "facing": "N",
+      "strength": 2000,
+      "morale": 75
+    },
+    {
+      "id": "o_sip_r",
+      "name": "Provincial sipahis (Ibrahim Pasha)",
+      "side": 1,
+      "type": "horse_archers",
+      "at": [
+        8,
+        6
+      ],
+      "facing": "N",
+      "strength": 7000,
+      "morale": 72,
+      "quality": 104
+    },
+    {
+      "id": "o_sip_l",
+      "name": "Provincial sipahis (Hüseyin Pasha)",
+      "side": 1,
+      "type": "horse_archers",
+      "at": [
+        2,
+        6
+      ],
+      "facing": "N",
+      "strength": 7000,
+      "morale": 72,
+      "quality": 104
+    },
+    {
+      "id": "o_kapi",
+      "name": "Household cavalry (Kapıkulu sipahis)",
+      "side": 1,
+      "type": "cavalry",
+      "at": [
+        6,
+        7
+      ],
+      "facing": "N",
+      "strength": 5050,
+      "morale": 85,
+      "quality": 114
+    },
+    {
+      "id": "o_tatar",
+      "name": "Crimean Tatar horse (Murad Giray)",
+      "side": 1,
+      "type": "horse_archers",
+      "at": [
+        1,
+        5
+      ],
+      "facing": "N",
+      "strength": 6000,
+      "morale": 55,
+      "quality": 94
+    },
+    {
+      "id": "o_vassal",
+      "name": "Vassal levies (scenario unit)",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        10,
+        6
+      ],
+      "facing": "N",
+      "strength": 3000,
+      "morale": 55,
+      "quality": 89
+    },
+    {
+      "id": "o_jan_t1",
+      "name": "Janissaries, siege lines (west)",
+      "side": 1,
+      "type": "musketeers",
+      "at": [
+        6,
+        8
+      ],
+      "facing": "S",
+      "strength": 4500,
+      "morale": 88,
+      "quality": 110,
+      "lockedUntil": 2
+    },
+    {
+      "id": "o_jan_t2",
+      "name": "Janissaries, siege lines (north)",
+      "side": 1,
+      "type": "musketeers",
+      "at": [
+        8,
+        8
+      ],
+      "facing": "S",
+      "strength": 4500,
+      "morale": 88,
+      "quality": 110,
+      "lockedUntil": 2
+    },
+    {
+      "id": "o_guns_s",
+      "name": "Siege batteries",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        7,
+        8
+      ],
+      "facing": "S",
+      "strength": 1000,
+      "morale": 75,
+      "lockedUntil": 2
+    },
+    {
+      "id": "o_sapper",
+      "name": "Sappers and trench infantry",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        5,
+        8
+      ],
+      "facing": "S",
+      "strength": 2000,
+      "morale": 70,
+      "quality": 90,
+      "lockedUntil": 2
+    }
+  ],
+  "aiScript": [
+    {
+      "turn": 1,
+      "unit": "o_osman",
+      "order": "attack",
+      "target": "r_imp_foot"
+    },
+    {
+      "turn": 2,
+      "unit": "o_osman",
+      "order": "attack",
+      "target": "r_imp_foot"
+    },
+    {
+      "turn": 3,
+      "unit": "o_osman",
+      "order": "attack",
+      "target": "r_imp_foot"
+    }
+  ],
+  "events": [
+    {
+      "turn": 1,
+      "text": "Before daybreak the Ottoman army attacks the Imperial left near the Danube, before the relief army has finished forming; accounts give about four in the morning or soon after daybreak."
+    },
+    {
+      "turn": 3,
+      "text": "The Polish wing on the western side of the ridge enters the line. (In the game it enters on turn 3 as a design choice; the sources do not say that the Poles were late.)"
+    },
+    {
+      "turn": 5,
+      "text": "On the Danube side the Imperial and Saxon troops are reported to have cleared Nussdorf and Heiligenstadt after repeated counter-attacks, and to have reached Döbling about noon; one account says the Poles halted to rest around then."
+    },
+    {
+      "turn": 7,
+      "text": "The vizier is reported to have brought up infantry from the trenches against the relief army's right. Sobieski's letter says he threw his whole army against the Polish wing; accounts disagree on which Ottoman wing gave way first."
+    },
+    {
+      "turn": 9,
+      "text": "Late afternoon. By one account the Währing redoubt falls between four and five o'clock to dismounted Imperial dragoons. The relief army's cavalry, Polish and German together, gather for the great charge; accounts put it between four and six o'clock."
+    },
+    {
+      "turn": 10,
+      "text": "Evening. The garrison sallies out as the relief army reaches the city. Sobieski's letter says the Janissaries left in the trenches were killed."
+    }
+  ]
+}
