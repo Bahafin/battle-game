@@ -355,3 +355,7 @@ shop.reset_done = Mock purchases and trials cleared.
 status.line_short = {0}: {1} {2}%, {3} {4}%
 replay.speed_short = {0}x
 view.skip_short = >>
+state.reserve = Reserve
+badge.square = SQUARE
+badge.held = Held to T{0}
+badge.arrives = Arrives T{0}

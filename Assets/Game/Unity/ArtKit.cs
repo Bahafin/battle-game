@@ -25,6 +25,9 @@ namespace BattleGame.UnityView
         static readonly Color Water = new Color(0.32f, 0.49f, 0.62f); // deep water (impassable): darker than a fordable river
         static readonly Color Marsh = new Color(0.50f, 0.60f, 0.46f);
         static readonly Color Road = new Color(0.82f, 0.72f, 0.53f);
+        static readonly Color Town = new Color(0.66f, 0.55f, 0.46f);    // roofs and walls: a warm grey-brown
+        static readonly Color Works = new Color(0.55f, 0.48f, 0.30f);   // earthworks: packed earth
+        static readonly Color SlopeC = new Color(0.64f, 0.66f, 0.38f);  // a steep grassy slope: lighter olive than a hill
 
         static Shader _shader;
         static Shader SpriteShader => _shader ? _shader : (_shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color"));
@@ -83,6 +86,9 @@ namespace BattleGame.UnityView
                 case Terrain.Water: return Water;
                 case Terrain.Marsh: return Marsh;
                 case Terrain.Road: return Road;
+                case Terrain.Town: return Town;
+                case Terrain.Works: return Works;
+                case Terrain.Slope: return SlopeC;
                 default: return Plain;
             }
         }
@@ -195,6 +201,27 @@ namespace BattleGame.UnityView
                         {
                             float dot = Hash(x / 3, y / 3, 21);
                             if (dot > 0.88f) { k *= 0.78f; }
+                            break;
+                        }
+                        case (byte)Terrain.Town:
+                        {
+                            // Streets and blocks: a coarse grid of darker roofs with lighter lanes between.
+                            float cell = Hash(x / 14, y / 14, 41);
+                            bool lane = (x % 14) < 2 || (y % 14) < 2;
+                            k *= lane ? 1.08f : (cell > 0.3f ? 0.84f : 0.95f);
+                            break;
+                        }
+                        case (byte)Terrain.Works:
+                        {
+                            float band = Mathf.Sin(y * 0.5f + Fbm(x * 0.04f, y * 0.04f, 43, 2) * 5f) * 0.5f + 0.5f;
+                            k *= 0.86f + 0.2f * band;
+                            break;
+                        }
+                        case (byte)Terrain.Slope:
+                        {
+                            float lump = Fbm(x * 0.03f, y * 0.03f, 47, 3);
+                            float hatch = Mathf.Sin((x * 0.6f - y * 0.8f) * 0.5f + lump * 7f) * 0.5f + 0.5f;
+                            k *= 0.92f + 0.22f * lump + 0.1f * hatch;
                             break;
                         }
                         case (byte)Terrain.Road:

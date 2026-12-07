@@ -162,6 +162,41 @@ namespace BattleGame.UnityView
                             }
                             break;
                         }
+                        case Terrain.Town:
+                        {
+                            for (int i = 0; i < 3; i++)
+                            {
+                                float hx = cx + (Rand(sd, i, 14) - 0.5f) * R * 0.95f, hy = cy + (Rand(sd, i, 15) - 0.5f) * R * 0.7f;
+                                float hw = R * 0.2f, hh = R * 0.13f;
+                                Shadow(px, w, h, hx + 1f, hy - 1f, hw * 1.1f, hh * 0.9f, 0.0f);
+                                for (int y = Mathf.FloorToInt(hy - hh); y <= Mathf.CeilToInt(hy + hh); y++)
+                                    for (int x = Mathf.FloorToInt(hx - hw); x <= Mathf.CeilToInt(hx + hw); x++)
+                                        Blend(px, w, h, x, y, y > hy ? new Color(0.62f, 0.26f, 0.2f) : new Color(0.86f, 0.80f, 0.68f), 0.95f);
+                            }
+                            break;
+                        }
+                        case Terrain.Works:
+                        {
+                            var a = new Vector2(cx - R * 0.5f, cy - R * 0.1f);
+                            var b = new Vector2(cx + R * 0.5f, cy + R * 0.1f);
+                            Stroke(px, w, h, a, b, 3.2f, new Color(0.34f, 0.27f, 0.15f), 0.9f);
+                            for (int i = 0; i < 6; i++)
+                            {
+                                var p0 = Vector2.Lerp(a, b, i / 5f);
+                                Stroke(px, w, h, p0, p0 + new Vector2(0, R * 0.16f), 1.8f, new Color(0.30f, 0.22f, 0.12f), 0.9f);
+                            }
+                            break;
+                        }
+                        case Terrain.Slope:
+                        {
+                            for (int i = 0; i < 3; i++)
+                            {
+                                float oy = (i - 1) * R * 0.22f;
+                                var a = new Vector2(cx - R * 0.45f, cy + oy);
+                                Stroke(px, w, h, a, a + new Vector2(R * 0.9f, -R * 0.12f), 1.6f, new Color(0.40f, 0.44f, 0.20f), 0.8f);
+                            }
+                            break;
+                        }
                         case Terrain.River:
                         case Terrain.Water:
                         {
