@@ -447,5 +447,38 @@ namespace BattleGame.Core.Tests
             foreach (var t in new[] { Terrain.Town, Terrain.Works, Terrain.Slope })
                 Assert.IsTrue(RulesReference.Terrains().Any(x => x.Terrain == t), t.ToString());
         }
+
+        // ---------- Austerlitz (first Phase B battle) ----------
+
+        static BattleDefinition Austerlitz() => BattleLoader.FromJson(TestBattles.ReadBattleJson("austerlitz"));
+
+        [Test]
+        public void AusterlitzIsValidAndUsesPhaseBFeatures()
+        {
+            var def = Austerlitz();
+            Assert.IsEmpty(BattleValidator.Validate(def));
+            Assert.AreEqual("napoleonic", def.Era);
+            Assert.AreEqual("napoleonic", BattleCatalog.FromJson(TestBattles.ReadBattleJson("index")).Single(e => e.Id == "austerlitz").Pack);
+            Assert.IsTrue(def.Units.Any(u => u.ProfileOrClass.Id == "line"));
+            Assert.IsTrue(def.Units.Any(u => u.Arrives != 0), "Davout's detachment arrives");
+            Assert.IsTrue(def.Units.Any(u => u.LockedUntil != 0), "the Guards are held back");
+            foreach (var t in new[] { Terrain.Town, Terrain.Slope, Terrain.Hill, Terrain.Marsh }) Assert.IsTrue(def.Terrain.Contains(t), t.ToString());
+        }
+
+        [TestCase(0, 21UL)]
+        [TestCase(1, 22UL)]
+        public void AusterlitzPlaysToAnEndAndReplaysExactly(int side, ulong seed)
+        {
+            var s = BattleSession.Start(Austerlitz(), side, Difficulty.Normal, seed);
+            s.BeginBattle();
+            for (int i = 0; i < 40 && s.Phase == BattlePhase.Command; i++) { s.AutoOrderPlayer(); s.EndTurn(); }
+            Assert.AreEqual(BattlePhase.Ended, s.Phase);
+            var save = SaveData.FromJson(s.ToSave().ToJson());
+            var resumed = BattleSession.FromSave(Austerlitz(), save);
+            Assert.AreEqual(s.State.Fingerprint(), resumed.State.Fingerprint());
+            var r = s.GetResult();
+            var claim = new ScoreSubmission { Board = new BoardKey("austerlitz", r.PlayerSide), Score = r.Score.Total, Turns = r.TurnsPlayed, Seed = s.Seed };
+            Assert.IsTrue(ReplayVerifier.Matches(Austerlitz(), save, claim, out var why), why);
+        }
     }
 }

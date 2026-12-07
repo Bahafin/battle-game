@@ -16,7 +16,7 @@ namespace BattleGame.Core.Tests
     /// <summary>Generals (docs/design/generals.md section 8): tests G1-G6 and G8-G13.</summary>
     public class GeneralsTests
     {
-        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "waterloo" };
+        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "austerlitz", "waterloo" };
 
         // ---------------- helpers ----------------
 
@@ -807,8 +807,9 @@ namespace BattleGame.Core.Tests
         public void G10_TheEraBonus_IsLiveOnlyInABattleOfThatEra()
         {
             var wellington = Shipped().Find("wellington");
+            // The bonus is live exactly in the Napoleonic battles (Austerlitz, Waterloo); every older era stays unaffected.
             foreach (var id in AllBattles)
-                if (id == "waterloo") Assert.AreEqual(wellington.Era, Load(id).Era, id);
+                if (id == "austerlitz" || id == "waterloo") Assert.AreEqual(wellington.Era, Load(id).Era, id);
                 else Assert.AreNotEqual(wellington.Era, Load(id).Era, id);
         }
 
