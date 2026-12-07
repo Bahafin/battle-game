@@ -300,6 +300,7 @@ namespace BattleGame.UnityView
             _result = null;
             _newBest = false;
             _abilityOpen = _abilityTargeting = false;
+            ClearReserveMarks(); _badgeFrame = -100;
 
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
@@ -888,6 +889,7 @@ namespace BattleGame.UnityView
                 case FormationState.Routing: return S.T("state.routing");
                 case FormationState.Destroyed: return S.T("state.destroyed");
                 case FormationState.Fled: return S.T("state.fled");
+                case FormationState.Reserve: return S.T("state.reserve");
                 default: return s.ToString();
             }
         }
@@ -1008,7 +1010,7 @@ namespace BattleGame.UnityView
         void ApplySnap(string id, Snap s)
         {
             var t = _tokens[id];
-            bool onField = s.State != FormationState.Destroyed && s.State != FormationState.Fled;
+            bool onField = s.State != FormationState.Destroyed && s.State != FormationState.Fled && s.State != FormationState.Reserve;
             t.Root.SetActive(onField);
             t.SetBodyOffset(Vector3.zero);
             t.SetBodyScale(1f);
@@ -1126,6 +1128,16 @@ namespace BattleGame.UnityView
             UnitToken tok = ev.UnitId != null && _tokens.TryGetValue(ev.UnitId, out var t0) ? t0 : null;
             var unit = ev.UnitId != null ? _session.State.Find(ev.UnitId) : null;
             if (ev.Text != null) _banner = ev.Text;
+            if (ev.Kind == BattleEventKind.Message && tok != null && _run.TryGetValue(ev.UnitId, out var arriving) && arriving.State == FormationState.Reserve)
+            {
+                // A reinforcement enters: show it where it arrives.
+                arriving.State = FormationState.Ready; arriving.Pos = ev.From;
+                _run[ev.UnitId] = arriving;
+                ApplySnap(ev.UnitId, arriving);
+                _rig.Focus(HexLayout.ToWorld(ev.From));
+                yield return Tween(0.6f, _ => { });
+                yield break;
+            }
 
             switch (ev.Kind)
             {
@@ -1930,6 +1942,7 @@ namespace BattleGame.UnityView
             // ---- top band: turn, phase, army status, menu and the main action, with the turn-order strip underneath
             Panel(topFull);
             UpdateTurnOrder();
+            RefreshTokenBadges();
             DrawTurnStrip(new Rect(topFull.x + pad / 2, topFull.y + _topRowH - pad / 2, topFull.width - pad, _stripH), pad);
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             bool narrowTop = topFull.width < 560f * _ui;
