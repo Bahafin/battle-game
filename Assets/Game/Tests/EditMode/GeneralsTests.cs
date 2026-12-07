@@ -16,7 +16,7 @@ namespace BattleGame.Core.Tests
     /// <summary>Generals (docs/design/generals.md section 8): tests G1-G6 and G8-G13.</summary>
     public class GeneralsTests
     {
-        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs" };
+        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "austerlitz" };
 
         // ---------------- helpers ----------------
 
@@ -807,7 +807,8 @@ namespace BattleGame.Core.Tests
         public void G10_TheEraBonus_IsInertWithoutABattleOfThatEra()
         {
             var wellington = Shipped().Find("wellington");
-            foreach (var id in AllBattles) Assert.AreNotEqual(wellington.Era, Load(id).Era, id);
+            // Napoleonic battles (Austerlitz, ...) now exist: the bonus is live there, so only the older eras must stay unaffected.
+            foreach (var id in AllBattles.Where(b => Load(b).Era != wellington.Era)) Assert.AreNotEqual(wellington.Era, Load(id).Era, id);
         }
 
         static string FindBattleFile(string name)

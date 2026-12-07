@@ -4,6 +4,7 @@
     { "id": "thermopylae", "pack": "ancient", "era": "ancient" },
     { "id": "marathon", "pack": "ancient", "era": "ancient" },
     { "id": "leuctra", "pack": "ancient", "era": "ancient" },
-    { "id": "mohacs", "pack": "medieval", "era": "earlymodern" }
+    { "id": "mohacs", "pack": "medieval", "era": "earlymodern" },
+    { "id": "austerlitz", "pack": "napoleonic", "era": "napoleonic" }
   ]
 }
