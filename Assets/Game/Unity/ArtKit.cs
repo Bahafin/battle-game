@@ -376,7 +376,7 @@ namespace BattleGame.UnityView
         // ------------------------------------------------------------------ counters and icons
 
         static Material _counterMat;
-        static readonly Material[] _iconMats = new Material[8];
+        static readonly Material[] _iconMats = new Material[9];
 
         /// <summary>Round wooden counter: soft radial shading, grain and an engraved inner ring. Tinted by the side colour.</summary>
         public static Material CounterMaterial()
@@ -420,6 +420,7 @@ namespace BattleGame.UnityView
                 case "pike_shot": return IconByIndex(5, p.Id);
                 case "artillery": return IconByIndex(6, p.Id);
                 case "horse_archers": return IconByIndex(7, p.Id);
+                case "line": return IconByIndex(8, p.Id);
                 default: return IconMaterial(p.Class);
             }
         }
@@ -463,6 +464,11 @@ namespace BattleGame.UnityView
                         case 4: // musket: long barrel, stock and a muzzle
                             d = Mathf.Min(SegDist(p, new Vector2(-0.5f, -0.45f), new Vector2(0.62f, 0.62f)) - 0.075f,
                                  Mathf.Min(SegDist(p, new Vector2(-0.62f, -0.3f), new Vector2(-0.22f, -0.62f)) - 0.14f, (p - new Vector2(0.66f, 0.66f)).magnitude - 0.1f));
+                            break;
+                        case 8: // line infantry: a musket over a rank of men
+                            d = Mathf.Min(SegDist(p, new Vector2(-0.45f, -0.05f), new Vector2(0.6f, 0.62f)) - 0.07f,
+                                 Mathf.Min(SegDist(p, new Vector2(-0.58f, 0.08f), new Vector2(-0.3f, -0.15f)) - 0.12f,
+                                 Mathf.Min((p - new Vector2(-0.45f, -0.5f)).magnitude - 0.13f, Mathf.Min((p - new Vector2(0f, -0.5f)).magnitude - 0.13f, (p - new Vector2(0.45f, -0.5f)).magnitude - 0.13f))));
                             break;
                         case 5: // pike and shot: a pike with a leaf head, and a ball of shot
                             d = Mathf.Min(SegDist(p, new Vector2(-0.12f, -0.72f), new Vector2(-0.12f, 0.4f)) - 0.065f,

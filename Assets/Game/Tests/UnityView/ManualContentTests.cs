@@ -24,7 +24,7 @@ namespace BattleGame.UnityView.Tests
         [Test]
         public void EveryTokenResolves_AndThereAreTenPages()
         {
-            Assert.AreEqual(10, ManualContent.Count);
+            Assert.AreEqual(11, ManualContent.Count);
             for (int i = 0; i < ManualContent.Count; i++)
                 foreach (var b in ManualContent.Blocks(i))
                 {
