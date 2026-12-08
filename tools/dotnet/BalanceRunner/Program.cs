@@ -181,9 +181,13 @@ static class Program
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
         var cat = LoadCatalog(Arg(args, "--generals-file"));
         var styles = new[] { "turtle", "counter", "greedy", "scripted" };
+        // --generals a,b limits the columns (the AI general is still chosen from the whole roster).
+        string only_g = Arg(args, "--generals");
+        var columns = only_g == null ? cat.Generals : cat.Generals.Where(g => only_g.Split(',').Contains(g.Id)).ToList();
         var baseGen = new Gen { Catalog = cat, AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
         var dir = Path.GetDirectoryName(FindBattle("cannae"));
-        var battles = new[] { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "austerlitz", "waterloo" };
+        // Every battle in index.json, in its order, so a new battle is swept without touching this tool.
+        var battles = BattleCatalog.FromJson(File.ReadAllText(Path.Combine(dir, "index.json"))).Select(e => e.Id).ToArray();
         string only = Arg(args, "--only");
         if (only != null) battles = battles.Where(x => x == only).ToArray();
         // --ai-delta N: the AI side's damage percent with a general is its Classic percent + N (tuning lever, generals.md 3.3).
@@ -191,9 +195,9 @@ static class Program
         Console.WriteLine("Rev " + cat.Rev + ", " + runs + " runs per cell, AI general " + baseGen.AiMode + ", ability " + baseGen.Ability + ". Cells are win% for the player; (+n) is the change against Classic.");
         Console.WriteLine();
         Console.Write("| Battle | Side | Style | Classic |");
-        foreach (var gn in cat.Generals) Console.Write(" " + gn.Id + " |");
+        foreach (var gn in columns) Console.Write(" " + gn.Id + " |");
         Console.WriteLine();
-        Console.WriteLine("|---|---|---|---|" + string.Concat(cat.Generals.Select(_ => "---|")));
+        Console.WriteLine("|---|---|---|---|" + string.Concat(columns.Select(_ => "---|")));
         int bad = 0;
         foreach (var b in battles)
         {
@@ -205,7 +209,7 @@ static class Program
                 {
                     int classic = RunProxy(def, side, style, runs, false, new Gen { Catalog = null }).won * 100 / runs;
                     var row = new StringBuilder($"| {b} | {side} | {style} | {classic}{(Bad(style, classic) ? "*" : "")} |");
-                    foreach (var gn in cat.Generals)
+                    foreach (var gn in columns)
                     {
                         int pct = RunProxy(def, side, style, runs, false, baseGen.With(gn)).won * 100 / runs;
                         int d = pct - classic;

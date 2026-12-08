@@ -14,6 +14,14 @@ Read with: `Core/Sim/Combat.cs`, `Morale.cs`, `TurnResolver.cs`, `Rules/UnitType
 5. Unity IAP recommendation: section 6.2.
 6. Mechanics first, monetization later: build steps 1-7 (section 8) need no store.
 
+### 0.1 Owner decisions of 2026-12-07 (answers to section 9)
+1. **Napoleon and Kutuzov are added** (era-neutral roster, same era-bonus cap, balanced with the existing method, not pay-to-win). Austerlitz and Waterloo offer them. Built: `generals.json` has five generals; numbers and the balance tables are in `generals-balance.md`; the claims are in `docs/battles/ledgers/generals-napoleon-kutuzov.md`.
+2. **Board classes: Classic and Commanders confirmed** (section 7).
+3. **The free three stay Hannibal, Suleiman, Wellington, but "who is free" is now data**: `Resources/Generals/offers.json` (section 3.4), with an optional rotating general of the week. Swapping or rotating needs no code and no roster revision.
+4. **The roster of 16 is approved, and adding a general is data only** (section 3.5 is the how-to; the validators catch mistakes). 5 of 16 are written so far.
+5. **"Era complete" bundle** (an era's battle pack plus that era's generals as one package): designed in 6.5. Whether generals may be sold before a battle of their era exists is **undecided**; both options are in 6.5 and the bundle is the recommended answer. No store code and no prices.
+6. **Family Sharing on** for Apple non-consumables. Asked for on Google too, but Google's own help page says Family Library does not share in-app purchases or free apps, so on Android this cannot take effect (6.4); the owner is asked to confirm.
+
 ## 1. Concept (unchanged from v1)
 Before a battle the player may pick a commander. A general is a style, not a stat stick: one **passive** (all battle), one **once-per-battle ability**, plus two small situational bonuses (era, home). Any general can lead either side in any battle. **Classic (no general) stays the default and keeps today's boards bit-identical.**
 
@@ -77,9 +85,9 @@ Cost: 16 generals x about 10 battle-sides x 4 styles x 200 runs is about 130,000
 | **Gustavus Adolphus** | earlymodern | paid | none yet | Firearm dealt 104, rally +3 | *Combined arms*: Guns and Firearm within 2 hexes of a chosen formation +15% this turn |
 | **Frederick II** | earlymodern | paid | none yet | Flank +10, start morale +3 | *Oblique attack*: one formation flank +40 and +1 move this turn |
 | **Jan III Sobieski** | earlymodern | paid | vienna s1 (planned) | Cavalry dealt 104, Cavalry charge +10 | *Winged hussars*: one Cavalry formation +25% dealt, charge +15 this turn |
-| **Napoleon** | napoleonic | paid (flagship) | austerlitz s0, waterloo s0 (planned) | All dealt 102, recovery +3 | *Seize the initiative*: your side acts first in every class this turn |
+| **Napoleon** | napoleonic | paid (flagship) | austerlitz s0, waterloo s0 | Cavalry cut-down of routers 105 | *Concentrate the blow*: one formation and friends within 2 hexes deal +6% this turn (rev 1 numbers after the 2026-12-07 sweep; the v2 values here were too strong, see `generals-balance.md`) |
 | **Wellington** | napoleonic | **free** | waterloo s1 (planned) | All taken 98, rout spread -3 | *Reverse slope*: one formation takes -20% this turn |
-| **Kutuzov** | napoleonic | paid | austerlitz s1 only after sign-off (section 4, row 7) | Recovery +3, cut-down of your routers 70, encirclement -3 | *Refuse battle*: all withdraw +1 and ignore ZoC this turn |
+| **Kutuzov** | napoleonic | paid | none (his command at Austerlitz is [DEBATED]; owner sign-off, section 4 row 7) | Your routers are cut down at 90% | *Refuse battle*: one formation and friends within 2 hexes withdraw 1 hex further and take -3% this turn (rev 1, balance-tuned) |
 | **Atatürk** | modern | paid | none | Start morale +3, rally +5, rout spread -1 | *Rally the line*: formations within 2 hexes of a chosen one gain +15 morale |
 | **Moltke the Elder** | modern | paid | none yet | Flank +10, Firearm dealt 103 | *Converging columns*: one formation +2 move and flank +30 this turn |
 
@@ -90,7 +98,7 @@ Ability names are plain descriptions of a tactic, never jokes.
 **Selling reality.** Only some eras have battles. Today: ancient (4 battles) and early modern (Mohács). Planned: Constantinople, Vienna, Austerlitz, Waterloo. Alexander, Caesar, Saladin, Genghis Khan, Gustavus, Frederick, Moltke and Atatürk have **no battle of their own era yet**, so their era bonus does nothing today. **Recommendation: do not sell a general before a battle of their era exists** (build step 9). Show them in the shop as "coming with the <era> pack".
 
 ### 3.2 Data rules
-- Ids are lowercase `[a-z_]+`. Each general has `era`, `free`, `product`, `home`, `passive`, `ability`, `aiUse`.
+- Ids are lowercase `[a-z_]+`. Each general has `era`, `home`, `passive`, `ability`, `aiUse`, and a store `product` that is always `com.refought.game.general.<id>` (written or implied). **`free` is no longer a field of a general**: every general has a product id, and free-ness lives in `offers.json` (3.4), so a general can move between free and paid without touching its record.
 - Old revisions are kept (`generals_rev<N>.json`); a shipped general's numbers never change in place. A replay carries `generalsRev`.
 
 ### 3.3 The AI side may use a general
@@ -115,6 +123,31 @@ Notes:
 - Validator: within ±15 of `aiDamagePercent`; and the AI side's worst case (`aiDamagePercent` times the all-scope dealt after the 2.3 cap) ≤ 200.
 - Cadet is applied first, as today. Cadet games never go online.
 
+### 3.4 Who is free: `offers.json` and the weekly rotation (data)
+`Assets/Game/Resources/Generals/offers.json`, strict like the roster (unknown key, wrong type or a bad date fails to load):
+```json
+{
+  "free": [ "hannibal", "suleiman", "wellington" ],
+  "weekly": { "start": "2026-12-01", "periodDays": 7, "list": [ "napoleon", "kutuzov" ] }
+}
+```
+- **`free`**: the permanently free generals. To swap one, change an id here. Nothing else changes: no number, no `rev`, no replay is affected (the file is not part of a battle).
+- **`weekly`** is optional (leave the whole block out for no rotation; the shipped file has none). The general of a day is `list[((day - start) / periodDays) % list.Count]`; the **week id is that index plus 1**, so 0 stays "no weekly general" in `ScoreSubmission.WeekId`. Before `start` there is no weekly general (week id 0). Day numbers are UTC calendar days since 1970-01-01; **Core never reads a clock**: the app passes `GeneralOffers.DayOf(DateTime.UtcNow)` and a server passes the day it verifies, and `ReplayVerifier.Matches(..., expectedWeekId: offers.WeekIdAt(day))` does the rest.
+- Rules enforced by `GeneralValidator.Validate(offers, roster)`: every id is in the roster; no id twice; a weekly general may not also be permanently free; `periodDays` 1-31; a weekly list is not empty. The unit tests in `OffersTests.cs` pin the boundaries (the first day, day 6 and day 7, the wrap, before the start).
+- A weekly general that is a paid general is free for everybody that period; games with it are ranked (6.3).
+- The weekly list may only name generals in `generals.json`, so it can only rotate what is written (today only paid Napoleon and Kutuzov). Whether to turn it on, and with whom, is the owner's call; nothing is on today.
+
+### 3.5 How to add a general (data only)
+No C# changes. Five steps:
+1. **Fact-check first.** Add a row per claim to a ledger (`docs/battles/ledgers/`, procedure in `.claude/skills/battle-fact-check/SKILL.md`): who commanded what, the era (rule in section 4, row 10), and each style the passive or ability is named after. Two independent sources per claim; tags `[ATTESTED]`, `[DEBATED]`, `[INFERENCE]`, `[SCENARIO]`, `[UNVERIFIED]`.
+2. **Append an object to `Resources/Generals/generals.json`** (copy Napoleon's):
+   `id` (lowercase letters and `_`), `name`, `era` (`ancient`, `medieval`, `earlymodern`, `napoleonic`, `modern`), optional `home` (`[{"battle": "<battle id>", "side": 0|1}]`; only battles that exist), `passive`, `ability`, `aiUse` (`firstContact`, `lowestMorale` or `{"trigger":"turn","turn":N}`). Do not write `free` or `product`; the product id is implied. Mod keys are in `GeneralLoader.ReadMods` (`dealt`, `taken`, `charge`, `flankAdd`, `rearAdd`, `startMorale`, `rally`, `recovery`, `routSpreadCut`, ... and, for abilities only, `moveAdd`, `withdrawAdd`, `seizeInitiative`, `ignoreZoc`, `moraleFloor`); a typo is an error, never a silent no-op.
+3. **If the general led a side in a battle that exists**, add `"general": "<id>"` to that side in the battle file and the same battle and side to the general's `home`. Both lines are required (`ValidateBattle`). Home bonuses are inert today (0), so this mainly fixes who the AI fields.
+4. **Balance it** (gate in 2.4): `dotnet run -c Release --project tools/dotnet/BalanceRunner -- --sweep --runs 400 --ai-general none --ability never --generals <id>` then the same without `--ai-general none --ability never`; the new general's change against Classic must sit inside the spread of the free three (see `generals-balance.md`). Re-run borderline cells at 1000 runs. 1% damage is about 4-6 win-rate points: start small.
+5. **Run the tests.** `GeneralValidator.Validate(roster)`, `Validate(offers, roster)` and `ValidateAgainstBattles(roster, battles)` run in `OffersTests` over the shipped files and fail on: a duplicate id, an unknown era, a passive over the caps (2.3), an ability over its caps, a product id off the convention, a home battle that does not exist, a home side not 0 or 1, a home battle of another era, a battle naming a general that does not list it, and an offers id that is not in the roster. Then decide whether it is free (offers file) or the weekly general.
+- **Picker side effects to expect.** Adding a general changes the AI's pick in battles where the pool changes (same-era pool, 3.3). The tests that pin picks (`G12_*`) must be re-pinned on purpose, with the reason written next to the new value. Classic is never affected.
+- **Revision.** `generals.json` is still `rev` 1 because nothing has shipped. Once a build with Commanders play is released, a change to an existing general's numbers, or to the roster the AI chooses from, needs a new revision, and an in-progress Commanders save made with the old one will not resume (it is discarded with a notice by the app).
+
 ## 4. History claims (for the owner's fact sign-off)
 
 **Method.** The skill needs a ledger row with two independent sources per claim. This session read **none** of them, so rows are tagged [UNVERIFIED] unless stated. The game never states a bonus as history: cards say "style inspired by ..." and bonuses are [SCENARIO].
@@ -127,9 +160,9 @@ Notes:
 | 2 | Leonidas commanded the Greek force at Thermopylae, 480 BC | [UNVERIFIED] | Herodotus book 7. The "300" figure and the allied contingents are a known simplification [DEBATED] |
 | 3 | Suleiman I commanded the Ottomans at Mohács, 1526 | [UNVERIFIED] | the Mohács ledger |
 | 4 | Mehmed II led the 1453 siege of Constantinople | [UNVERIFIED] | the 1453 sheet says "in person" |
-| 5 | Napoleon commanded the French at Austerlitz and Waterloo | [UNVERIFIED] | Ney led the main assault at Waterloo in practice, per the repo's sheet |
+| 5 | Napoleon commanded the French at Austerlitz and Waterloo | [ATTESTED] (ledger `generals-napoleon-kutuzov.md` rows 1-2, two independent secondary sources each; Ney's role at Waterloo [DEBATED]) | Ney led the main assault at Waterloo in practice, per the repo's sheet |
 | 6 | Wellington commanded the allied army at Waterloo | [UNVERIFIED] | his despatch of 19 June 1815 is the primary source; not read |
-| 7 | Kutuzov as Russian commander-in-chief at Austerlitz | [DEBATED] | the repo's sheet says the Tsar and the chief of staff held effective control; no home battle until signed off |
+| 7 | Kutuzov as Russian commander-in-chief at Austerlitz | [DEBATED] (ledger rows 3-7) | the repo's sheet says the Tsar and the chief of staff held effective control; no home battle until signed off |
 | 8 | Sobieski led the relief army at Vienna, 1683 | [DEBATED] | the sheet marks his overall role as nominal in places |
 | 9 | Alexander, Caesar, Saladin, Genghis Khan, Gustavus Adolphus, Frederick II, Moltke the Elder and Atatürk are known for field command in their eras | [UNVERIFIED] | No battle of theirs is in the game. When one is added (candidates: Gaugamela, Alesia, Hattin, Breitenfeld, Leuthen, Königgrätz, Gallipoli, Sakarya), fact-check that battle first |
 | 10 | Each general's era (table in 3.1) | [INFERENCE] | Rule: the era in which most of their well-known campaigns fall, against the boundaries 500, 1500, 1789, 1830. Suleiman 1526 is ≥ 1500 and < 1789; Napoleon's 1796-1815 is inside 1789-1830; Moltke's 1864-71 and Atatürk's 1915-22 are ≥ 1830; Mehmed II's 1453 is < 1500. Dates are from memory [UNVERIFIED] |
@@ -157,7 +190,7 @@ No consumables, currencies or random rewards. That means no loot-box disclosure 
 
 - Ids: `com.refought.game.general.<id>`, `.generals.<era>`, `.generals.all`, `.pack.<era>`. The app id `com.refought.game` stays.
 - The App Store has no automatic "pay the difference" bundle for owners of singles [UNVERIFIED for current features]. At launch show "you own 3 of 9" and keep the bundle fair.
-- Only generals whose era has a shipped battle are listed (3.1).
+- Whether a general may be listed before a battle of their era exists is **undecided**; see 6.5 (the Era complete bundle is the recommended answer).
 
 ### 6.2 Unity IAP: stay on 4.15.1 for the first release, plan 5.x
 Read today:
@@ -175,11 +208,21 @@ Read today:
 - Bundles and "you own N of M" counters (6.1).
 
 ### 6.4 Store rules and setup
-- **Family Sharing is ON for the non-consumables** (owner decision). Apple's help says that once it is turned on for an in-app purchase, you **cannot turn it off** [ATTESTED, App Store Connect Help and StoreKit docs]. So set it correctly when each product is created. If it is turned on after someone bought, family members get a *restored* transaction and must use Restore. Google Play: I did not verify that in-app items are shared through Family Library; treat Android as not shared [UNVERIFIED].
+- **Family Sharing is ON for the non-consumables** (owner decision). Apple's help says that once it is turned on for an in-app purchase, you **cannot turn it off** [ATTESTED, App Store Connect Help and StoreKit docs]. So set it correctly when each product is created. If it is turned on after someone bought, family members get a *restored* transaction and must use Restore. **Google Play (owner decision 2026-12-07: on for Google too).** Read on 2026-12-08: Google's Family Library help page (support.google.com/googleplay/answer/7007852) says family members **cannot share in-app purchases, and apps downloaded at no charge** [ATTESTED, one Google page read; a web-search summary of the same page agrees]. Tactia is a free download with in-app items, so **Family Library will not share these purchases on Android**: there is no per-product switch to turn on, and the owner's decision cannot be carried out there as stated. What a Play family does get is each member buying their own. Treat Android purchases as per-account, say so in the store text, and keep Restore working. The owner may want to reconsider (see OWNER-TODO); changing the app to a paid download would be the only route to Family Library and is not recommended. Apple's Family Sharing is unaffected.
 - **Apple first.** A Restore Purchases button is required (Settings and the general picker). The Paid Applications Agreement (banking, tax) must be active before any product works. App Privacy: add "Purchases" if linked to the player id. **Android also ships:** managed products through Unity IAP, same ids in Play Console.
 - **Steam** (later): Unity IAP does not support Steam; use DLC per general or era bundle, checked with Steamworks.NET (not in the project yet).
 - **Windows dev builds:** all generals unlocked behind a dev flag that never ships in store builds.
 - Owner-side setup: `docs/OWNER-TODO.md`.
+
+### 6.5 "Era complete" bundle and the selling rule (design only: no store code, no prices)
+**The bundle.** One product per era that grants **that era's battle pack and that era's generals together**: `com.refought.game.complete.<era>` (a new id family; the singles `.general.<id>`, `.generals.<era>` and `.pack.<era>` stay). Owning the bundle means owning every product it contains, including generals added to that era later (a general added to `generals.json` with that `era` joins the bundle with no store change; the bundle is defined as "all generals of the era", not as a fixed list). Napoleonic example: the Napoleonic battle pack (Austerlitz, Waterloo), Napoleon, Kutuzov; Wellington is already free and not part of what is sold. Ancient has a free pack tier already (Cannae free), so its bundle is the rest of ancient plus its paid generals.
+- **Fairness rules (no prices here).** The bundle price is below the sum of its parts; a player who owns some singles sees "you own 3 of 5" and the bundle is not blocked (Apple has no automatic pay-the-difference [UNVERIFIED for current features]; the owner may offer a smaller companion product for owners of the pack).
+- **Family Sharing:** each bundle is a non-consumable with Family Sharing on, set at creation because it cannot be turned off later (6.4).
+
+**The selling rule: undecided.** Eight of the 16 have no battle of their era yet (the era bonus does nothing for them).
+- **Option A, do not sell a general before a battle of their era exists.** Honest and simple: a buyer always gets the era bonus and a home battle somewhere. Costs: of the 16, only ancient, early modern and Napoleonic generals can be listed today, medieval and modern ones wait for battles, and revenue arrives later.
+- **Option B, sell any general at any time** (the era bonus is a small extra, the general works in every battle). More revenue earlier; risks buyers feeling the bonus is empty and weaker reviews.
+- **Recommended: Option A with the Era complete bundle as the way to sell.** A general reaches the shop together with an era that has a battle, inside a bundle that has something to play. Singles of a listed era remain available. This keeps the tasters (trial battle, general of the week) and the bundles consistent. Decision stays with the owner (OWNER-TODO).
 
 ## 7. Ranking and fairness (changed from v1)
 `ReplayVerifier` proves a replay is rule-legal; it cannot prove the player owns a paid general. v2 accepts that. The damage is bounded by the 2.3 cap, and paid generals are no stronger than free ones by design.
@@ -235,11 +278,10 @@ New namespace `BattleGame.Core.Generals`: `ModifierSet` (all-int; scopes Infantr
 Steps 1-7 deliver the three free generals end to end with no store work.
 
 ## 9. Open questions for the owner
-1. **Board classes** (section 7): Classic plus Commanders (recommended)?
-2. **Free three:** Hannibal, Suleiman, Wellington (recommended), or a swap?
-3. **Roster:** approve the 16, or swap any (for example Kutuzov, Moltke).
-4. **Prices and bundles** (6.1), and whether "Era complete" exists.
-5. **Fact sign-off** of section 4, and the **Atatürk / Turkish storefront review**.
-6. **Do not sell generals before a battle of their era exists** (recommended).
-7. **Unity IAP:** stay on 4.15.1 and spike 5.x before August 2027 (recommended).
-8. **Play Console** products, and whether Android shares in-app items with a family.
+Decided on 2026-12-07 (section 0.1): 1 board classes (Classic plus Commanders), 2 the free three (stay, now data-driven), 3 the roster of 16 (approved; Napoleon and Kutuzov built). Still open:
+1. **Prices and bundles** (6.1, 6.5). Nothing is priced.
+2. **Fact sign-off** of section 4 (Napoleon and Kutuzov have a ledger; the rest do not), and the **Atatürk / Turkish storefront review**.
+3. **The selling rule** (6.5): Option A (no general before a battle of their era exists) or Option B (any time). Recommended: the Era complete bundle under Option A.
+4. **Kutuzov's home battle** (ledger sign-off sheet).
+5. **Unity IAP:** stay on 4.15.1 and spike 5.x before August 2027 (recommended).
+6. **Google Play and Family Library:** Google says in-app purchases and free apps cannot be shared (6.4); the 2026-12-07 decision cannot take effect on Android. Accept?

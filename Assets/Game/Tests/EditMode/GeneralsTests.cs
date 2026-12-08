@@ -34,10 +34,22 @@ namespace BattleGame.Core.Tests
 
         static GeneralCatalog Shipped() => GeneralLoader.FromJson(ReadGeneralsJson());
 
+        static GeneralOffers ShippedOffers()
+        {
+            var candidates = new[]
+            {
+                Path.Combine(TestContext.CurrentContext.TestDirectory, "Generals", "offers.json"),
+                Path.Combine("Assets", "Game", "Resources", "Generals", "offers.json"),
+            };
+            foreach (var p in candidates) if (File.Exists(p)) return GeneralLoader.OffersFromJson(File.ReadAllText(p));
+            Assert.Fail("offers.json not found");
+            return null;
+        }
+
         /// <summary>A one-general catalog; the general's mods come from JSON so the loader is part of every test.</summary>
         static GeneralCatalog Cat(string id, string passive, string ability, string era = "modern", string extra = "")
         {
-            string json = "{ \"rev\": 1, \"generals\": [ { \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"era\": \"" + era + "\", \"free\": true," +
+            string json = "{ \"rev\": 1, \"generals\": [ { \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"era\": \"" + era + "\"," +
                           " \"passive\": " + passive + ", \"ability\": " + ability + extra + " } ] }";
             return GeneralLoader.FromJson(json);
         }
@@ -50,7 +62,7 @@ namespace BattleGame.Core.Tests
         /// <summary>Two identity generals: the player picks the first and the AI gets the second, so the AI-general paths run too.</summary>
         static GeneralCatalog TwoIdentityCatalog()
         {
-            string g(string id) => "{ \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"era\": \"modern\", \"free\": true, \"passive\": {}, \"ability\": " + NoAbility + " }";
+            string g(string id) => "{ \"id\": \"" + id + "\", \"name\": \"" + id + "\", \"era\": \"modern\", \"passive\": {}, \"ability\": " + NoAbility + " }";
             return GeneralLoader.FromJson("{ \"rev\": 1, \"generals\": [ " + g("ident_a") + ", " + g("ident_b") + " ] }");
         }
 
@@ -321,10 +333,12 @@ namespace BattleGame.Core.Tests
         public void G8_TheShippedGenerals_AreValid()
         {
             var cat = Shipped();
-            Assert.AreEqual(new[] { "hannibal", "suleiman", "wellington" }, cat.Generals.Select(g => g.Id).ToArray());
+            Assert.AreEqual(new[] { "hannibal", "suleiman", "wellington", "napoleon", "kutuzov" }, cat.Generals.Select(g => g.Id).ToArray());
             Assert.IsEmpty(GeneralValidator.Validate(cat));
-            Assert.IsTrue(cat.Generals.All(g => g.Free));
-            Assert.AreEqual(3, cat.Generals.Select(g => g.Era).Distinct().Count(), "the free three come from three eras");
+            var offers = ShippedOffers();
+            Assert.IsEmpty(GeneralValidator.Validate(offers, cat));
+            Assert.AreEqual(new[] { "hannibal", "suleiman", "wellington" }, offers.Free.ToArray(), "the free three");
+            Assert.AreEqual(3, offers.Free.Select(id => cat.Find(id).Era).Distinct().Count(), "the free three come from three eras");
         }
 
         static List<string> Check(string passive, string ability = "{ \"name\": \"A\", \"target\": \"none\" }", string era = "modern") =>
@@ -391,11 +405,11 @@ namespace BattleGame.Core.Tests
             Assert.IsTrue(Check("{}", era: "stone").Any(e => e.Contains("era")));
             foreach (var bad in new[] { "Hannibal", "han-ibal", "han1bal", "" }) Assert.IsFalse(GeneralValidator.IsValidId(bad), bad);
             Assert.IsTrue(GeneralValidator.IsValidId("jan_iii_sobieski"));
-            var paid = Cat("tester", "{}", NoAbility).Generals[0];
-            paid.Free = false;
-            Assert.IsNotEmpty(GeneralValidator.Validate(paid));
-            paid.Product = "com.refought.game.general.tester";
-            Assert.IsEmpty(GeneralValidator.Validate(paid));
+            var withProduct = Cat("tester", "{}", NoAbility).Generals[0];
+            Assert.AreEqual("com.refought.game.general.tester", withProduct.Product, "every general gets the conventional product id, free or paid");
+            Assert.IsEmpty(GeneralValidator.Validate(withProduct));
+            withProduct.Product = "com.example.other";
+            Assert.IsNotEmpty(GeneralValidator.Validate(withProduct), "a product id that breaks the convention is refused");
         }
 
         [Test]
@@ -845,7 +859,7 @@ namespace BattleGame.Core.Tests
 
         static void LoaderRejects(string json, string why) => Assert.Throws<BattleDataException>(() => GeneralLoader.FromJson(json), why);
 
-        const string Good = "{ \"id\": \"g\", \"name\": \"G\", \"era\": \"ancient\", \"free\": true, \"passive\": {}, \"ability\": { \"name\": \"A\", \"target\": \"none\" } }";
+        const string Good = "{ \"id\": \"g\", \"name\": \"G\", \"era\": \"ancient\", \"passive\": {}, \"ability\": { \"name\": \"A\", \"target\": \"none\" } }";
 
         static string One(string general) => "{ \"rev\": 1, \"generals\": [ " + general + " ] }";
 
@@ -874,7 +888,8 @@ namespace BattleGame.Core.Tests
         {
             Assert.DoesNotThrow(() => GeneralLoader.FromJson(One(Good)));
             LoaderRejects(One(Good).Replace("\"rev\": 1,", "\"rev\": 1, \"extra\": 1,"), "unknown file key");
-            LoaderRejects(One(Good.Replace("\"free\"", "\"frees\"")), "unknown general key (and missing free)");
+            LoaderRejects(One(Good.Replace("\"era\"", "\"free\": true, \"era\"")), "free now lives in offers.json, not in a general");
+            LoaderRejects(One(Good.Replace("\"era\"", "\"eras\"")), "unknown general key (and missing era)");
             LoaderRejects(One(Good.Replace("\"passive\": {}", "\"passive\": { \"flankAd\": 5 }")), "typo in a mod name");
             LoaderRejects(One(Good.Replace("\"passive\": {}", "\"passive\": { \"flankAdd\": 5.5 }")), "fraction");
             LoaderRejects(One(Good.Replace("\"passive\": {}", "\"passive\": { \"flankAdd\": 5.0 }")), "a double even when whole");
@@ -937,10 +952,48 @@ namespace BattleGame.Core.Tests
             var waterloo = TestBattles.Field();
             waterloo.Id = "waterloo";
             waterloo.Era = "napoleonic";
-            Assert.AreEqual("suleiman", GeneralPicker.PickAi(waterloo, 0, cat.Find("hannibal"), cat).Id);
-            Assert.AreEqual("wellington", GeneralPicker.PickAi(waterloo, 1, cat.Find("hannibal"), cat).Id, "same era as the battle");
+            // Re-pinned when Napoleon and Kutuzov joined the roster: Wellington is excluded (his home is the opposite side), so the
+            // napoleonic pool is now [kutuzov, napoleon] instead of empty (which used to fall back to the whole roster and give Suleiman).
+            // The synthetic battle names nobody, so the hash chooses; the real Waterloo names Napoleon (see G12_Picker_OffersNapoleonAndKutuzov).
+            Assert.AreEqual("napoleon", GeneralPicker.PickAi(waterloo, 0, cat.Find("hannibal"), cat).Id);
+            // Re-pinned with Napoleon and Kutuzov in the roster: the napoleonic pool for side 1 is [kutuzov, wellington] (Napoleon's home is
+            // side 0, so he is excluded) and the hash picks Kutuzov. The real Waterloo names Wellington for side 1, so rule 1 still gives him there.
+            Assert.AreEqual("kutuzov", GeneralPicker.PickAi(waterloo, 1, cat.Find("hannibal"), cat).Id, "same era as the battle, by hash");
+            Assert.AreEqual("wellington", GeneralPicker.PickAi(Load("waterloo"), 1, cat.Find("hannibal"), cat).Id, "rule 1 at the real Waterloo");
             var lone = IdentityCatalog();
             Assert.IsNull(GeneralPicker.PickAi(TestBattles.Field(), 1, lone.Generals[0], lone), "nobody left: null, no crash");
+        }
+
+        [Test]
+        public void G12_Picker_OffersNapoleonAndKutuzov_AtAusterlitzAndWaterloo()
+        {
+            var cat = Shipped();
+            var napoleon = cat.Find("napoleon"); var kutuzov = cat.Find("kutuzov"); var wellington = cat.Find("wellington");
+            var austerlitz = Load("austerlitz"); var waterloo = Load("waterloo");
+            Assert.AreEqual("napoleon", austerlitz.Sides[0].General);
+            Assert.AreEqual("napoleon", waterloo.Sides[0].General);
+            Assert.IsNull(austerlitz.Sides[1].General, "Kutuzov's command at Austerlitz is [DEBATED]: no home battle until the owner signs it off");
+
+            // The player may pick either of them in either battle on either side, and the AI answers with a different general.
+            foreach (var b in new[] { austerlitz, waterloo })
+                foreach (var pick in new[] { napoleon, kutuzov })
+                    for (int side = 0; side < 2; side++)
+                    {
+                        var s = BattleSession.Start(b, side, Difficulty.Normal, 1, pick, cat);
+                        Assert.AreEqual(pick, s.PlayerGeneral);
+                        Assert.AreNotEqual(pick.Id, s.AiGeneral.Id, b.Id + " " + pick.Id + " " + side);
+                    }
+
+            // The AI side named in the battle file takes the named general; against a player who picked him, the pool answers.
+            Assert.AreEqual("napoleon", GeneralPicker.PickAi(waterloo, 0, kutuzov, cat).Id);
+            Assert.AreEqual("wellington", GeneralPicker.PickAi(waterloo, 1, napoleon, cat).Id);
+            Assert.AreEqual("napoleon", GeneralPicker.PickAi(austerlitz, 0, kutuzov, cat).Id);
+            // Player is Napoleon (home: side 0): the Russian-side AI never gets him, and the same-era pool is Kutuzov and Wellington.
+            string[] russian = { "kutuzov", "wellington" };
+            Assert.Contains(GeneralPicker.PickAi(austerlitz, 1, napoleon, cat).Id, russian);
+            // Napoleon is never the AI's general on the side opposite his home (the Russian side, the Allied side).
+            Assert.AreNotEqual("napoleon", GeneralPicker.PickAi(austerlitz, 1, wellington, cat).Id);
+            Assert.AreNotEqual("napoleon", GeneralPicker.PickAi(waterloo, 1, kutuzov, cat).Id);
         }
 
         [Test]

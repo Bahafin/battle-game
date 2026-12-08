@@ -26,17 +26,51 @@ namespace BattleGame.Core.Generals
             return cat;
         }
 
+        /// <summary>Reads offers.json: {"free": [ids], "weekly": {"start": "YYYY-MM-DD", "periodDays": 7, "list": [ids]}}; "weekly" is optional. Strict like the generals file.</summary>
+        public static GeneralOffers OffersFromJson(string json)
+        {
+            object root;
+            try { root = MiniJson.Parse(json); }
+            catch (JsonException e) { throw new BattleDataException("Invalid offers JSON: " + e.Message); }
+            var o = Obj(root, "offers file");
+            CheckKeys(o, "offers file", "free", "weekly");
+            var offers = new GeneralOffers();
+            foreach (var v in Arr(Get(o, "free", "offers file"), "free"))
+                offers.Free.Add(v as string ?? throw new BattleDataException("free must list general ids (strings)"));
+            if (o.ContainsKey("weekly"))
+            {
+                const string wp = "weekly";
+                var w = Obj(o["weekly"], wp);
+                CheckKeys(w, wp, "start", "periodDays", "list");
+                var rule = new WeeklyRule { PeriodDays = w.ContainsKey("periodDays") ? Int(w, "periodDays", wp) : 7 };
+                rule.StartDay = ParseDay(Str(w, "start", wp), wp + ".start");
+                foreach (var v in Arr(Get(w, "list", wp), wp + ".list"))
+                    rule.List.Add(v as string ?? throw new BattleDataException(wp + ".list must list general ids (strings)"));
+                offers.Weekly = rule;
+            }
+            return offers;
+        }
+
+        static int ParseDay(string text, string path)
+        {
+            // Exactly YYYY-MM-DD, nothing else, so a date can never be read two ways.
+            bool ok = text.Length == 10 && text[4] == '-' && text[7] == '-';
+            for (int i = 0; ok && i < 10; i++) if (i != 4 && i != 7 && (text[i] < '0' || text[i] > '9')) ok = false;
+            if (!ok) throw new BattleDataException(path + " must be a date written YYYY-MM-DD");
+            try { return GeneralOffers.DayOf(int.Parse(text.Substring(0, 4)), int.Parse(text.Substring(5, 2)), int.Parse(text.Substring(8, 2))); }
+            catch (System.ArgumentOutOfRangeException) { throw new BattleDataException(path + " is not a real calendar date"); }
+        }
+
         static General ReadGeneral(Dictionary<string, object> o, string path)
         {
-            CheckKeys(o, path, "id", "name", "era", "free", "product", "home", "passive", "ability", "aiUse");
+            CheckKeys(o, path, "id", "name", "era", "product", "home", "passive", "ability", "aiUse");
             var g = new General
             {
                 Id = Str(o, "id", path),
                 Name = Str(o, "name", path),
                 Era = Str(o, "era", path),
-                Free = Bool(o, "free", path),
-                Product = o.ContainsKey("product") ? Str(o, "product", path) : null,
             };
+            g.Product = o.ContainsKey("product") ? Str(o, "product", path) : General.ProductPrefix + g.Id;
             if (o.ContainsKey("home"))
             {
                 var homes = Arr(o["home"], path + ".home");
