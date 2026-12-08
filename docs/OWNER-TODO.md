@@ -19,6 +19,13 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-08. T
 - **"Era complete" bundle** designed (generals.md 6.5), no store code and no prices. The selling rule stays undecided (below).
 - **Family Sharing on** for Apple non-consumables; see the Google note below.
 
+## 0b. Decisions made (2026-12-07)
+- **Vienna 1683:** all five proposal defaults accepted (scale 70,000 v about 61,000 units; playable Ottoman side with three ways to limit defeat; one neutral sentence naming both killings; earlier charge allowed, hussar bonus only on an engaged target; ten 90-minute turns, 04:00 to 19:00). Recorded as DECIDED in `docs/battles/ledgers/vienna-1683.md`.
+- **Scaled-for-play numbers:** the owner will decide after playing; no change to battle JSON numbers until then.
+- **Napoleon and Kutuzov** were added by another session; the generals files are not to be edited from the fact-check work.
+- **Fact sign-off:** assumed OK for now ("assume what we have is enough"). Sources will be supplied by the owner later; the Army Press (CSI) Cannae PDF is still missing, so the CSI column in `cannae.md` stays "pending CSI".
+- Round-2 fact check done for all ledgers; per-battle status, open rows and proposed changes (none applied) are in `docs/battles/ledgers/SUMMARY.md`.
+
 ## 1. Do these soon (they block or test finished work)
 - [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
 - [ ] **Create the Commanders leaderboards** (generals; same settings: sort descending, update type keep best). Ten boards, ready-made files in `ugs/leaderboards/*_cmd.lb`: `cannae_s0_cmd`, `cannae_s1_cmd`, `thermopylae_s0_cmd`, `thermopylae_s1_cmd`, `marathon_s0_cmd`, `marathon_s1_cmd`, `leuctra_s0_cmd`, `leuctra_s1_cmd`, `mohacs_s0_cmd`, `mohacs_s1_cmd`. Not needed until the generals UI ships; until then nothing is submitted to them. (Classic Mohács boards `mohacs_s0`/`mohacs_s1` are also not created yet.)
