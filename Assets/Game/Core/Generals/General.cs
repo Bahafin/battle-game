@@ -56,9 +56,12 @@ namespace BattleGame.Core.Generals
         public string Id;
         public string Name;
         public string Era;
-        public bool Free;
-        /// <summary>Store product id (com.refought.game.general.&lt;id&gt;); null for free generals.</summary>
+        /// <summary>
+        /// Store product id, always com.refought.game.general.&lt;id&gt; (every general has one, free or not, so a general can be
+        /// moved between free and paid without editing the record). Which generals are free lives in offers.json, not here.
+        /// </summary>
         public string Product;
+        public const string ProductPrefix = "com.refought.game.general.";
         public List<HomeRef> Home = new List<HomeRef>();
         public ModifierSet Passive = new ModifierSet();
         public GeneralAbility Ability;

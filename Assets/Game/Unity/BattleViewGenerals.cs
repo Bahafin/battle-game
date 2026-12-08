@@ -32,11 +32,19 @@ namespace BattleGame.UnityView
                     var asset = Resources.Load<TextAsset>("Generals/generals");
                     if (asset != null) _genCat = GeneralLoader.FromJson(asset.text);
                     string saved = PlayerPrefs.GetString("general", "");
-                    if (_genCat != null && saved.Length > 0) { var g = _genCat.Find(saved); if (g != null && g.Free) _general = g; }
+                    if (_genCat != null && saved.Length > 0) { var g = _genCat.Find(saved); if (g != null && Unlocked(g)) _general = g; }
                 }
                 catch (System.Exception e) { Debug.LogWarning("Generals not available: " + e.Message); _genCat = null; }
                 return _genCat;
             }
+        }
+
+        /// <summary>Free today (offers.json: the permanent set and this week's general), or, in the mock shop, bought.</summary>
+        static bool Unlocked(General g)
+        {
+            var offers = ShopMock.Offers;
+            if (offers != null && offers.IsFreeOn(g.Id, GeneralOffers.DayOf(System.DateTime.UtcNow))) return true;
+            return ShopMock.Enabled && ShopMock.IsOwned(g.Id);
         }
 
         void SetGeneral(General g)
@@ -119,13 +127,14 @@ namespace BattleGame.UnityView
             {
                 string home = HomeText(g, _defs);
                 bool sel = _general != null && _general.Id == g.Id;
-                string badge = g.Free ? S.T("gen.free") : S.T("gen.locked_soon");
+                bool unlocked = Unlocked(g);
+                string badge = unlocked ? S.T("gen.free") : S.T("gen.locked_soon");
                 string text = "<b>" + g.Name + "</b>  " + GeneralText.EraName(g.Era) + "   [" + badge + "]" + (sel ? "   " + S.T("gen.selected") : "") +
                               (home.Length > 0 ? "\n<i>" + home + "</i>" : "") +
                               "\n" + S.F("gen.always", GeneralText.Passive(g)) +
                               "\n" + S.F("gen.once", g.Ability != null ? g.Ability.Name : "", GeneralText.Ability(g));
                 bool old = GUI.enabled;
-                GUI.enabled = old && g.Free;
+                GUI.enabled = old && unlocked;
                 if (GUILayout.Button(text, _card, Opt.H(CardHeight(g.Id, text, cardW, btnH)))) { SetGeneral(g); _pickerOpen = false; }
                 GUI.enabled = old;
                 GUILayout.Space(pad);
