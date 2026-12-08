@@ -27,6 +27,9 @@ namespace BattleGame.UnityView
         static readonly Color Road = new Color(0.82f, 0.72f, 0.53f);
         static readonly Color Town = new Color(0.66f, 0.55f, 0.46f);    // roofs and walls: a warm grey-brown
         static readonly Color Works = new Color(0.55f, 0.48f, 0.30f);   // earthworks: packed earth
+        static readonly Color WallC = new Color(0.58f, 0.55f, 0.52f);   // stone curtain wall (placeholder colour; design lead owns the art)
+        static readonly Color GateC = new Color(0.45f, 0.36f, 0.28f);   // timber gate
+        static readonly Color BreachC = new Color(0.67f, 0.60f, 0.52f); // rubble
         static readonly Color SlopeC = new Color(0.64f, 0.66f, 0.38f);  // a steep grassy slope: lighter olive than a hill
 
         static Shader _shader;
@@ -89,6 +92,9 @@ namespace BattleGame.UnityView
                 case Terrain.Town: return Town;
                 case Terrain.Works: return Works;
                 case Terrain.Slope: return SlopeC;
+                case Terrain.Wall: return WallC;
+                case Terrain.Gate: return GateC;
+                case Terrain.Breach: return BreachC;
                 default: return Plain;
             }
         }

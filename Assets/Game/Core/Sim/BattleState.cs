@@ -73,6 +73,7 @@ namespace BattleGame.Core.Sim
                     State = u.Arrives != 0 ? FormationState.Reserve : FormationState.Ready,
                     ArrivesTurn = u.Arrives,
                     LockedUntil = u.LockedUntil,
+                    HoldsPosition = u.HoldsPosition,
                 });
             }
             // Hexes a side must hold start under its control; hexes to capture start neutral.
@@ -221,6 +222,7 @@ namespace BattleGame.Core.Sim
                   .Append((int)u.State).Append(';');
             for (int s = 0; s < 2; s++) sb.Append('|').Append(Stats[s].FlairPoints).Append(',').Append(Stats[s].CompletedTurn);
             sb.Append('|').Append(Rng.State);
+            sb.Append(Map.ChangeFingerprint());
             if (Gen != null)
             {
                 // Only when a general is present, so Classic fingerprints are unchanged.

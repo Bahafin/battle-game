@@ -33,6 +33,8 @@ namespace BattleGame.Core.Sim
         public int ArrivesTurn;
         /// <summary>The unit holds and takes no orders before this turn (0 = free).</summary>
         public int LockedUntil;
+        /// <summary>The computer never moves this unit (set from the battle file; read by EnemyAI, which also stands in for a player's auto orders).</summary>
+        public bool HoldsPosition;
 
         public UnitStats Stats => Profile.Stats;
 

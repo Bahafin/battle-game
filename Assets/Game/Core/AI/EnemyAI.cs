@@ -80,6 +80,7 @@ namespace BattleGame.Core.AI
             // Held back until a later turn: no orders, it just stands and fights.
             if (u.LockedUntil > s.Turn) return Order.Hold(u.Id);
 
+            bool holdsPosition = u.HoldsPosition;
             var adjacent = s.AdjacentEnemies(u);
             if (u.State == FormationState.Shaken && u.Morale < 35)
                 return adjacent.Count > 0 ? Order.Withdraw(u.Id) : Order.Rally(u.Id);
@@ -99,6 +100,8 @@ namespace BattleGame.Core.AI
                     if (!Tactics.BestAttackHex(s, u, enemy, reach, meleeOnly, out var hex)) continue;
 
                     bool moved = hex != u.Position;
+                    // A unit told to hold its ground only fights from where it stands.
+                    if (moved && holdsPosition) continue;
                     // Guns that move cannot fire this turn, so an attack that needs a move is worth nothing now.
                     if (moved && u.Profile.Guns) continue;
                     bool charge = moved && (meleeOnly || !Tactics.IsRanged(u));
@@ -124,7 +127,7 @@ namespace BattleGame.Core.AI
             if (best.Type == OrderType.Hold && bestScore <= 0)
             {
                 // Nothing to hit this turn: close in on the nearest active enemy.
-                var target = s.NearestEnemy(u);
+                var target = holdsPosition ? null : s.NearestEnemy(u);
                 if (target != null && u.Profile.Guns) return GunsAdvance(s, u, reach, target);
                 if (target != null) return Order.Move(u.Id, target.Position);
             }

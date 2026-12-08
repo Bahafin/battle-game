@@ -116,6 +116,8 @@ namespace BattleGame.Core.Data
         public int Arrives;
         /// <summary>The unit holds and takes no orders before this turn (0 = free).</summary>
         public int LockedUntil;
+        /// <summary>The computer never moves this unit (it still fights what is in reach). Computer orders only: a player's own orders can still move it.</summary>
+        public bool HoldsPosition;
 
         public UnitProfile ProfileOrClass => Profile ?? UnitRules.ClassProfile(Type);
     }
@@ -139,5 +141,7 @@ namespace BattleGame.Core.Data
         /// <summary>-1 for both sides.</summary>
         public int Side = -1;
         public int MoraleChange;
+        /// <summary>When not empty, the morale change applies only to these units (Giustiniani's wound).</summary>
+        public List<string> Units = new List<string>();
     }
 }
