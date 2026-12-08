@@ -54,12 +54,14 @@ The "Scenario decisions" section after the ledger has its own table of [SCENARIO
 - Treat the Wallachian bridge story and "ten mines" as unconfirmed or leave them out of the text.
 - Replace "Catholic officer" (EnWP wording) and "Turks" as a general term; use "Ottoman army" and name the contingents.
 
-**Owner decision needed:**
-1. **Scale and the Ottoman side's numbers (S1-S4).** The proposal fields 70,000 allied against about 61,000 Ottoman units on the map (field 40,000, siege force 12,000, Tatars 6,000, vassals 3,000). Accept or change.
-2. **Ottoman options and results (S20-S28).** The proposal makes the Ottoman side playable with three honest ways to "win" or limit the defeat: take a bastion, save the army and guns, or hold the line. These are all [SCENARIO]. The history stays as it happened; the game can score against it.
-3. **The two killings (rows 51-52).** The proposal puts both or neither in the history text. It recommends one neutral sentence naming both.
-4. **Charge rule (S14).** The proposal lets the player charge earlier than the historical hour, but the hussar bonus only applies to a target already engaged. Accept or make the timing fixed.
-5. **Turn clock (S2).** Ten turns of 90 minutes, 04:00 to 19:00. Alternatives: 12 turns of 75 minutes.
+**Owner decision: DECIDED 2026-12-07 (owner accepted all five proposal defaults).**
+1. **DECIDED - Scale and the Ottoman numbers (S1-S4):** 70,000 allied against about 61,000 Ottoman units on the map (field 40,000, siege force 12,000, Tatars 6,000, vassals 3,000), as proposed.
+2. **DECIDED - Ottoman options and results (S20-S28):** the Ottoman side is playable with three ways to limit the defeat (take a bastion, save the army and guns, hold the line), all [SCENARIO]; history text unchanged.
+3. **DECIDED - The two killings (rows 51-52):** one neutral sentence naming both.
+4. **DECIDED - Charge rule (S14):** the player may charge earlier than the historical hour; the hussar bonus applies only to a target already engaged.
+5. **DECIDED - Turn clock (S2):** ten turns of 90 minutes, 04:00 to 19:00.
+
+Note: these decisions settle design ([SCENARIO]) choices only. They do not change any [DEBATED] or [UNVERIFIED] fact rows.
 
 ## Source key
 
