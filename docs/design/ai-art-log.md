@@ -12,6 +12,7 @@ Authored by Claude as C# code in `Assets/Game/Unity/ArtKit.cs`, 2026-11-29. Proc
 - fonts: the operating system's serif (Georgia and similar fallbacks), not shipped with the game
 
 Although no image model was used, the code was written by an AI assistant, so it is listed here and should be mentioned in the Steam disclosure if the store form asks about AI-assisted content.
+- 2026-12-07 additions (same method, no image model): `tools/art/make_cards.py` draws era cards, battle thumbnails and four briefing illustrations as SVG (see `art-direction.md` section 7); `tools/art/make_hex_sprites.py` draws the hex-graphics sprite sheet. Procedural, deterministic, nothing downloaded. The code was written by an AI assistant, so mention it under AI-assisted content like the art kit.
 
 ## Image-model assets
 
