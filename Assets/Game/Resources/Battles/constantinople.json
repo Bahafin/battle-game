@@ -1,0 +1,517 @@
+{
+  "id": "constantinople",
+  "name": "Fall of Constantinople",
+  "year": "1453",
+  "era": "medieval",
+  "briefing": "Constantinople, 29 May 1453. After about seven weeks of siege, the Ottoman army under Sultan Mehmed II stands before the land walls of the city. The defenders, under Emperor Constantine XI Palaiologos, with Giovanni Giustiniani Longo's men and other Italian volunteers, are usually put at about 7,000 to 8,000; most modern estimates put the Ottoman army at about 50,000 to 120,000, while writers of the time gave far more. The walls are a double line with a ditch. In the valley of the Lycus stream the guns had damaged the outer wall, and according to some accounts the defenders replaced it with a stockade. In the small hours (most accounts say soon after midnight) the sultan sends his troops in successive waves: irregulars first, then Anatolian troops, then his Janissaries. You can take either side.",
+  "historySummary": "The assault began in the small hours with irregular troops, followed by Anatolian regulars and, toward dawn, the Janissaries. Giustiniani is reported to have been wounded and to have left his post; his going shook the defence, though accounts differ on where and how, and the charge of cowardice made by some writers is disputed. The Ottomans broke into the city; sources differ on where the walls first fell, and most accounts point to the Lycus valley sector. The story of a small gate left open, the Kerkoporta, is doubted by some historians because excavations found no matching inner gate. How Constantine XI died is unknown. Ottoman losses are unknown. The city was plundered; about 4,000 people are said to have been killed, and enslaved captives are counted at 30,000 to over 50,000. Mehmed II made Constantinople his capital, and Byzantine rule in the city ended.",
+  "sources": [
+    "Gibbon, Decline and Fall, chapter 68 (CCEL copy) and Edwin Pears, The Destruction of the Greek Empire (1903, Project Gutenberg 58119, chapters XI to XIX): two older secondary histories that rest on the same chroniclers (Phrantzes, Ducas, Chalcocondyles, Leonard of Chios, Barbaro, Kritovoulos), read through a summarising fetch. No primary text and no Ottoman-perspective source was read",
+    "English Wikipedia, 'Fall of Constantinople', 'Walls of Constantinople', 'Giovanni Giustiniani Longo' and 'Urban (engineer)', read as summaries of Runciman, Nicolle, Philippides and Hanak, Kaldellis and others, whom they cite and who were not opened; EBSCO Research Starters, 'Siege of Constantinople (1453)'",
+    "Fact-check ledger: docs/battles/ledgers/constantinople-1453.md (2026-12-07, adversarial review 2026-12-08); see also docs/battles/constantinople-1453-research.md. Army sizes, the bombardment, the stockade, where the walls fell, Giustiniani's wound, the Kerkoporta, Constantine's death and every loss figure are debated or rest on one source",
+    "Scenario choices, not historical claims: the map is a block of the land walls (one hex is about 50 m) with the Ottoman army on the north edge, an outer wall, a stockade in the middle columns for the Lycus valley, a terrace, an inner wall with a gate, and the city to the south. Army sizes are scaled for play: about 7,350 defenders (inside the sources' 7,000 to 8,000) against only about 10,000 Ottoman soldiers on the map, about 1.4 to 1 where the sources imply 6 to 1 or more (modern estimates 50,000 to 80,000 and up, writers of the time 160,000 to 300,000); the missing weight is carried by the three waves, the guns and Giustiniani's wound, and the ratio is a design choice, not an estimate. The Ottoman waves are a design choice: irregulars on the map from the start, Anatolian regulars on turn 3, Janissaries on turn 5; the sources give the order, not the turns. Janissaries are plain infantry of high quality because no source read shows them with handguns. Guns are three batteries (the validator cap) against 12 to 200 in the sources. A gun that hits a unit standing on a wall can open a breach; whether the guns ever breached the walls is debated. Giustiniani's wound is a morale event on turn 6; the Kerkoporta, the fleets, the chain across the Golden Horn and Galata are not modelled. The computer keeps the defenders on their wall hexes (a scenario default, not a limit on a player). Strengths, qualities and the computer's damage bonus are set for balance."
+  ],
+  "maxTurns": 10,
+  "breakThreshold": 700,
+  "historicalWinner": 1,
+  "map": {
+    "rows": [
+      "HH.......HH",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "####EEE####",
+      "...........",
+      "#####G#####",
+      "T..T...T..T",
+      "..T.....T..",
+      "T.........T"
+    ]
+  },
+  "sides": [
+    {
+      "name": "Defenders of the city",
+      "commander": "Constantine XI Palaiologos, with Giovanni Giustiniani Longo",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "south",
+      "aiDamagePercent": 85,
+      "weights": {
+        "objective": 35,
+        "casualties": 25,
+        "tempo": 10,
+        "survival": 20,
+        "flair": 10
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "description": "Hold the stockade in the Lycus valley"
+        },
+        {
+          "type": "hold",
+          "hexes": [
+            [
+              5,
+              7
+            ]
+          ],
+          "description": "Keep the inner gate shut"
+        },
+        {
+          "type": "breakEnemy",
+          "target": 450,
+          "description": "Break the assault"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 10,
+        "minRow": 5,
+        "maxRow": 10
+      },
+      "historical": {
+        "lossPermille": 500,
+        "objectivePermille": 100,
+        "completedTurn": 0,
+        "savedPermille": 300,
+        "turnsSurvived": 8,
+        "flairPoints": 3,
+        "note": "Scenario estimate (ledger S19, rows 29-30). No source gives fighting losses; about 4,000 killed in the city and 30,000 or more enslaved out of 7,000 to 8,000 defenders is read as most of the garrison lost, 500 per mille. The stockade fell in the morning, taken as turn 8 of 10."
+      }
+    },
+    {
+      "name": "Ottoman army",
+      "commander": "Mehmed II",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "north",
+      "aiDamagePercent": 110,
+      "weights": {
+        "objective": 35,
+        "casualties": 20,
+        "tempo": 15,
+        "survival": 15,
+        "flair": 15
+      },
+      "flairTarget": 15,
+      "objectives": [
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              5
+            ]
+          ],
+          "description": "Take the stockade in the Lycus valley"
+        },
+        {
+          "type": "capture",
+          "hexes": [
+            [
+              5,
+              7
+            ]
+          ],
+          "description": "Break through the inner gate"
+        },
+        {
+          "type": "breakEnemy",
+          "target": 450,
+          "description": "Break the defenders"
+        }
+      ],
+      "deployment": {
+        "minCol": 0,
+        "maxCol": 10,
+        "minRow": 0,
+        "maxRow": 4
+      },
+      "historical": {
+        "lossPermille": 150,
+        "objectivePermille": 1000,
+        "completedTurn": 8,
+        "savedPermille": 850,
+        "turnsSurvived": 10,
+        "flairPoints": 8,
+        "note": "Scenario estimate (ledger S19, row 29). Ottoman losses are unknown (sources: unknown, 'most historians believe severe'); 150 per mille is a guess, not a source figure. The Janissaries took the stockade in the morning, taken as turn 8 of 10."
+      }
+    }
+  ],
+  "units": [
+    {
+      "id": "d_gen1",
+      "name": "Giustiniani's Genoese and Chian men",
+      "side": 0,
+      "type": "heavy",
+      "at": [
+        5,
+        5
+      ],
+      "facing": "N",
+      "strength": 520,
+      "morale": 85,
+      "quality": 110,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_gen2",
+      "name": "Genoese and Chian foot",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        4,
+        5
+      ],
+      "facing": "N",
+      "strength": 440,
+      "morale": 80,
+      "quality": 100,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_guard",
+      "name": "Constantine's guard and Greek foot",
+      "side": 0,
+      "type": "heavy",
+      "at": [
+        6,
+        5
+      ],
+      "facing": "N",
+      "strength": 610,
+      "morale": 85,
+      "quality": 100,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_grk1",
+      "name": "Greek foot, western outer wall",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        3,
+        5
+      ],
+      "facing": "N",
+      "strength": 790,
+      "morale": 70,
+      "quality": 90,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_grk2",
+      "name": "Greek foot, eastern outer wall",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        7,
+        5
+      ],
+      "facing": "N",
+      "strength": 790,
+      "morale": 70,
+      "quality": 90,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_ven",
+      "name": "Venetian and Italian foot",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        8,
+        5
+      ],
+      "facing": "N",
+      "strength": 610,
+      "morale": 78,
+      "quality": 100,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_grk3",
+      "name": "Greek reserve",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        5,
+        6
+      ],
+      "facing": "N",
+      "strength": 1230,
+      "morale": 70,
+      "quality": 90
+    },
+    {
+      "id": "d_cret",
+      "name": "Cretan archers and crossbowmen",
+      "side": 0,
+      "type": "ranged",
+      "at": [
+        4,
+        6
+      ],
+      "facing": "N",
+      "strength": 440,
+      "morale": 75,
+      "quality": 100,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_gun",
+      "name": "Defenders' small guns",
+      "side": 0,
+      "type": "artillery",
+      "at": [
+        6,
+        6
+      ],
+      "facing": "N",
+      "strength": 260,
+      "morale": 70,
+      "quality": 80,
+      "holdsPosition": true
+    },
+    {
+      "id": "d_ita",
+      "name": "Italian, Catalan and Turkish-exile reserve",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        5,
+        8
+      ],
+      "facing": "N",
+      "strength": 960,
+      "morale": 72,
+      "quality": 100
+    },
+    {
+      "id": "d_mil",
+      "name": "Greek militia and monks of the city",
+      "side": 0,
+      "type": "infantry",
+      "at": [
+        7,
+        6
+      ],
+      "facing": "N",
+      "strength": 700,
+      "morale": 68,
+      "quality": 90
+    },
+    {
+      "id": "o_azap1",
+      "name": "Irregulars (bashi-bazouks), west",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        3,
+        3
+      ],
+      "facing": "S",
+      "strength": 1230,
+      "morale": 55,
+      "quality": 85
+    },
+    {
+      "id": "o_azap2",
+      "name": "Irregulars (azaps), centre",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        5,
+        3
+      ],
+      "facing": "S",
+      "strength": 1230,
+      "morale": 55,
+      "quality": 85
+    },
+    {
+      "id": "o_azap3",
+      "name": "Irregulars and Christian vassals, east",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        8,
+        3
+      ],
+      "facing": "S",
+      "strength": 1120,
+      "morale": 55,
+      "quality": 85
+    },
+    {
+      "id": "o_vassal",
+      "name": "Rumelian levies",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        6,
+        4
+      ],
+      "facing": "S",
+      "strength": 840,
+      "morale": 60,
+      "quality": 90
+    },
+    {
+      "id": "o_orban",
+      "name": "Great bombard of Urban",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        5,
+        2
+      ],
+      "facing": "S",
+      "strength": 220,
+      "morale": 75,
+      "quality": 125
+    },
+    {
+      "id": "o_lycus",
+      "name": "Lycus valley batteries",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        4,
+        2
+      ],
+      "facing": "S",
+      "strength": 280,
+      "morale": 75,
+      "quality": 100
+    },
+    {
+      "id": "o_gate3",
+      "name": "Batteries, Third Military Gate",
+      "side": 1,
+      "type": "artillery",
+      "at": [
+        8,
+        2
+      ],
+      "facing": "S",
+      "strength": 160,
+      "morale": 75,
+      "quality": 100
+    },
+    {
+      "id": "o_anat1",
+      "name": "Anatolian regulars, west",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        3,
+        0
+      ],
+      "facing": "S",
+      "strength": 1340,
+      "morale": 72,
+      "quality": 100,
+      "arrives": 3
+    },
+    {
+      "id": "o_anat2",
+      "name": "Anatolian regulars, east",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        7,
+        0
+      ],
+      "facing": "S",
+      "strength": 1340,
+      "morale": 72,
+      "quality": 100,
+      "arrives": 3
+    },
+    {
+      "id": "o_jan1",
+      "name": "Janissaries, first regiments",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        4,
+        0
+      ],
+      "facing": "S",
+      "strength": 1120,
+      "morale": 90,
+      "quality": 115,
+      "arrives": 5
+    },
+    {
+      "id": "o_jan2",
+      "name": "Janissaries, household regiments",
+      "side": 1,
+      "type": "infantry",
+      "at": [
+        6,
+        0
+      ],
+      "facing": "S",
+      "strength": 1120,
+      "morale": 90,
+      "quality": 115,
+      "arrives": 5
+    }
+  ],
+  "aiScript": [],
+  "events": [
+    {
+      "turn": 1,
+      "text": "In the small hours the Ottoman irregulars go forward against the walls; most accounts say soon after midnight."
+    },
+    {
+      "turn": 3,
+      "text": "Anatolian troops follow the first wave. One account says the Anatolians came about an hour before dawn."
+    },
+    {
+      "turn": 5,
+      "text": "The Janissaries, held back as a reserve, are sent in; accounts put this at first light."
+    },
+    {
+      "turn": 6,
+      "text": "Giustiniani is reported to have been wounded and to have left his post; his departure is said to have shaken the defence. Accounts differ on where and how, and the charge of cowardice made by some writers is disputed.",
+      "side": 0,
+      "morale": -40,
+      "units": [
+        "d_gen1",
+        "d_gen2"
+      ]
+    },
+    {
+      "turn": 8,
+      "text": "By the usual account the Ottomans now break into the city. Sources differ on where the walls first fell; one chronicler says a small gate, the Kerkoporta, was left open, which excavations do not support."
+    }
+  ]
+}

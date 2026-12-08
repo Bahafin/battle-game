@@ -124,10 +124,10 @@ Numbers are finalised after the balance sweeps; they are listed in the "Final sc
 
 | # | Decision | Reason |
 |---|---|---|
-| S1 | Ottoman strength on the map is about 3.5 times the defenders' (not the 6 to 11 times on paper) | A map of 11 columns and at most 12 units a side cannot show 6:1; the attacker's wave schedule adds the pressure instead. |
+| S1 | Ottoman strength on the map is about 10,000 against 7,350 defenders, about 1.4 to 1 (not the 6 to 11 to 1 on paper) | A map of 11 columns and at most 12 units a side cannot show 6:1; the wall hexes, three timed waves, the guns and Giustiniani's wound carry the pressure instead. The ratio is a balance result (sweeps below), not an estimate. |
 | S2 | Ten turns; the clock is not shown to the player | No source gives times for the stages of the assault (row 44). |
 | S3 | One hex is about 50 m; the map covers the Lycus valley and the sectors either side | RS §6.2; no source gives a hex scale. |
-| S4 | Defenders are scaled with the Ottomans by one factor so that ratios in the text stay true | |
+| S4 | Defender strength (7,350) is kept inside the sources' 7,000 to 8,000 (rows 8-9); only the Ottoman side is scaled down | The defenders' absolute size is the number readers can check. |
 | S5 | The map is a block of the land walls: an outer wall row, the Lycus valley stockade in the middle columns, a terrace, an inner wall row with a gate, the city behind. Wall hexes are climbable only by foot units, by a one-hex escalade | Rows 13-14, 19, 45. |
 | S6 | The sea, the boom, the fleets and Galata are off the map | RS §6.2 and the design doc: sea stays in the epilogue text. |
 | S7 | The Ottoman infantry waves are mapped to the `infantry` profile with quality and morale set by contingent; the Janissaries are `infantry` with quality 115 | The Janissaries of 1453 are not shown with handguns in any source read here, so they do not use the `musketeers` firearm profile. |
@@ -144,7 +144,27 @@ Numbers are finalised after the balance sweeps; they are listed in the "Final sc
 | S18 | History stays as it happened: the Ottoman side is `historicallyWon`, the defenders play "Hard" | |
 | S19 | Ottoman and defender "historical" loss rates are scenario values with no source | Row 29. |
 
-(S20-S30 are filled in with the final unit table below.)
+| S20 | Hex layout (11 columns, 11 rows): rows 0-4 Ottoman ground with two hill hexes at each corner; row 5 the outer line, wall hexes with the three middle hexes (4-6) stockade (Works); row 6 the terrace; row 7 the inner wall with the gate at column 5; rows 8-10 the city with a few town hexes | Rows 13-14, 19, 45 and S5; the Lycus valley as the weak point. |
+| S21 | Escalade: foot pays 99 to enter a wall or gate, so it can climb one hex only as the first step of a turn; horse and guns cannot enter | The walls are a barrier, not a road; no new order. |
+| S22 | Giustiniani: morale -40 on his two units on turn 6 (fixed turn, not strength-triggered) | Row 20; the size and turn are balance choices. A player can rally or refill the line. |
+| S23 | Gun breach rule: 6 gun hits on a unit standing on a wall hex, or 4 on a gate hex, leave rubble (Breach, defence 125); a stockade (Works) is never opened | Row 18: whether guns breached the walls is debated; the game lets a player try, it does not say they did. |
+| S24 | The computer holds the stockade, wall and gun units on their hexes (`holdsPosition`); the Greek reserve, the Italian and Catalan reserve and the militia may move | Without it the computer walks defenders off the walls; with only a mobile reserve, a player who refills the line beats one who sits still. |
+| S25 | Computer damage bonus: Ottoman 110 per cent, defenders 85 per cent when the computer commands them | Balance only (sweeps below). |
+| S26 | Unit qualities and morale: bashi-bazouks and azaps 85 quality, 55 morale; Rumelian levies 90 and 60; Anatolians 100 and 72; Janissaries 115 and 90; Greek foot 90 and 70; Genoese 100 to 110 and 80 to 85; Venetians 100 and 78 | Row 4-6: elite and expendable troops are named in the sources; the numbers are balance values. |
+| S27 | Objectives: Defenders hold the three stockade hexes and the gate hex and break 450 per mille of the Ottoman army; the Ottoman army captures the stockade and the gate and breaks the defenders. Both are alternatives to "do what happened" | S17. |
+| S28 | Historical block: defenders lose 500 per mille (no fighting-loss source; 4,000 killed and 30,000 or more enslaved read as most of 7,000 to 8,000), Ottoman 150 (no source at all), completed turn 8 | Rows 29-30. State this in the file's notes (done). |
+| S29 | Eras and pack: era "medieval", pack "medieval" | Owner decision 1. |
+| S30 | No online leaderboard until the owner creates one (`HasOnlineBoards` false) | |
+
+## Final scenario values (balance sweeps, 100 runs per cell, seeds 1-100)
+
+| Proxy | Defenders win | Ottoman win | Target |
+|---|---|---|---|
+| turtle (never gives an order) | 1 | 0 | at most 15 per cent |
+| counter (attacks what it can reach, never moves) | 27 | 0 | at most 35 per cent |
+| greedy (the AI's own scoring, no script) | 48 | 38 | 35 to 65 per cent |
+
+Each cell is the player-proxy's win rate on that side against the scripted computer (Defenders column: the proxy commands the defenders; Ottoman column: it commands the Ottoman army). `tools/dotnet/BalanceRunner --battle ... --human <style> --runs 100`.
 
 ## Proposed player-facing text
 
