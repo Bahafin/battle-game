@@ -269,8 +269,28 @@ namespace BattleGame.Core.Tests
             var save = SaveData.FromJson(s.ToSave().ToJson());
             var resumed = BattleSession.FromSave(Constantinople(), save);
             Assert.AreEqual(s.State.Fingerprint(), resumed.State.Fingerprint());
+            StringAssert.Contains("|M", s.State.Fingerprint(), "walls were hit in this run, so the save and replay really carry map changes");
             var r = s.GetResult();
             var claim = new ScoreSubmission { Board = new BoardKey("constantinople", r.PlayerSide), Score = r.Score.Total, Turns = r.TurnsPlayed, Seed = s.Seed };
+            Assert.IsTrue(ReplayVerifier.Matches(Constantinople(), save, claim, out var why), why);
+        }
+
+        [Test]
+        public void ABreachOpensInPlay_AndSurvivesSaveResumeAndReplay()
+        {
+            // Terrain 12 is Breach in the fingerprint's map part ("col,row:terrain/hits").
+            BattleSession found = null;
+            for (ulong seed = 1; seed <= 40 && found == null; seed++)
+            {
+                var s = PlayOut(1, seed);
+                if (s.State.Fingerprint().Contains(":" + (int)Terrain.Breach + "/")) found = s;
+            }
+            Assert.IsNotNull(found, "some run in seeds 1-40 opens a breach with the guns");
+            var save = SaveData.FromJson(found.ToSave().ToJson());
+            var resumed = BattleSession.FromSave(Constantinople(), save);
+            Assert.AreEqual(found.State.Fingerprint(), resumed.State.Fingerprint(), "the breach is rebuilt by replaying the orders");
+            var r = found.GetResult();
+            var claim = new ScoreSubmission { Board = new BoardKey("constantinople", r.PlayerSide), Score = r.Score.Total, Turns = r.TurnsPlayed, Seed = found.Seed };
             Assert.IsTrue(ReplayVerifier.Matches(Constantinople(), save, claim, out var why), why);
         }
 

@@ -2,9 +2,9 @@
 
 Status: built on branch `battle/constantinople`, 2026-12-08. Implements the Core part of Phase C of `era-engine-extensions.md` and the Constantinople battle. Unity: three terrain colours in `ArtKit` and one `EraCatalog` line, nothing else.
 
-## 1. Ancient, Mohács, Vienna, Austerlitz, Waterloo unchanged
+## 1. Ancient battles unchanged; the others unchanged by construction
 
-`GoldenTests` (576 seeded runs) pass bit-identical; no golden data was re-recorded. Every new rule is gated on a terrain no old battle has (`#`, `G`, `X`), a field they do not set (`holdsPosition`, event `units`), or a wall under gun fire. The fingerprint only grows (`|M...`) once a wall hex has been hit.
+`GoldenTests` (576 seeded runs, the four ancient battles) pass bit-identical; no golden data was re-recorded. Mohács, Vienna, Austerlitz and Waterloo have no golden test and were not re-run against main: they are unchanged by construction (no wall terrain, no `holdsPosition`, no event `units`). Every new rule is gated on a terrain no old battle has (`#`, `G`, `X`), a field they do not set (`holdsPosition`, event `units`), or a wall under gun fire. The fingerprint only grows (`|M...`) once a wall hex has been hit.
 
 ## 2. What was built, and what was left out
 
@@ -19,7 +19,7 @@ Status: built on branch `battle/constantinople`, 2026-12-08. Implements the Core
 | Manual | `RulesReference` says "Cannot enter wall." for horse and guns, adds the escalade and breach rules to the terrain table, `manual-tables.json` regenerated. |
 | Not built | `setTerrain` events, the Kerkoporta, naval and boom rules, a separate bombard profile (Urban's gun is an `artillery` unit with quality 125 and few men), a siege mini-system. |
 
-## 3. Balance (Constantinople, 100 runs per cell, seeds 1-100)
+## 3. Balance (Constantinople, 200 runs per cell, seeds 1-200)
 
 See the PR description for the table. Levers used, in order: strengths (defenders 7,350 kept inside the sources' range; Ottomans scaled down to 10,000), the mobile reserve (holding units are a stockade trio plus the wall and gun units; refilling needs Move orders, which turtle and counter never give), Giustiniani's morale event, `aiDamagePercent` (Ottoman 110, defenders 85). The window is narrow: a 2 per cent change in the defenders' strength moves the greedy defender result by about 10 points.
 
@@ -29,3 +29,9 @@ See the PR description for the table. Levers used, in order: strengths (defender
 2. The map texture is painted once from the definition. A breach changes terrain mid-battle, so the hex must be repainted (or an overlay drawn) when a `Message` event "opens a breach at <hex>" arrives; `state.Map.TerrainAt` has the live value.
 3. `holdsPosition` is not shown anywhere; a "holds its ground" badge on those tokens would help a player who takes the defenders and sees nothing march out.
 4. Strings: the briefing, history and event texts come from the battle file; side names are "Defenders of the city" and "Ottoman army".
+
+## 5. Open points for the owner
+
+- `holdsPosition` also applies to the balance proxies and to a human player's auto-orders (not to a player's own orders). Defender proxy numbers for Constantinople are measured with the held units pinned, which is not how Vienna and Waterloo were measured.
+- Any gun strike on a unit standing on a wall or gate hex counts as a breach hit, including the defenders' own guns shooting Ottomans who climbed a wall. Limiting it to the besiegers' guns is a one-line change.
+- Unity EditMode and UnityView tests were not run locally (only `dotnet test`); Phase B added terrain ids the same way and its UnityView tests passed.

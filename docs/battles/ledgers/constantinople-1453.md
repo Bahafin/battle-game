@@ -48,8 +48,10 @@ The research sheet read two Wikipedia pages through a summarising fetch and no p
 
 **Owner decisions needed:**
 1. **Era tag.** Proposed "medieval" (1453 is the conventional end of the Middle Ages and the Ottoman roster general Mehmed II is in the medieval era in `ShopMock`); the pack stays "medieval" like Mohács and Vienna. The alternative is "earlymodern".
-2. **Scale (S1-S4).** The scenario compresses a roughly 6:1 or 7:1 paper ratio to about 3.5:1 on the map. Accept or change.
-3. **Kerkoporta and the "history happens" events (S22-S24).** The default scripts the wound of Giustiniani (a morale event on a fixed turn) and no gate event. Make the Kerkoporta an optional variant?
+2. **Scale (S1-S4).** The scenario compresses a paper ratio of 6:1 or more (WF modern range 50,000 to 80,000 against 7,000 to 8,000) to about 1.4:1 on the map (10,000 against 7,350). Accept or change.
+3. **Kerkoporta and the "history happens" events (S15, S16, S22).** The default scripts the wound of Giustiniani (a fixed-turn morale event of -40 on his two units) and a turn-8 text-only note that the Ottomans break in (it fires whatever the board shows); no gate event. Make the Kerkoporta an optional variant?
+3b. **`holdsPosition` (S13, S24).** The computer, the proxies and auto-orders keep the stockade, wall and gun units on their hexes; a player's own orders still move them. Balance numbers for the defenders are measured that way, which is not how Vienna and Waterloo were measured. Accept, or limit it to computer-commanded sides.
+3c. **Breach rule (S23).** Any gun strike on a unit standing on a wall or gate hex counts, so the defenders' own gun can wear down a wall an Ottoman unit has climbed. Accept, or count only the besiegers' guns.
 4. **Ottoman fleet and the Golden Horn boom** stay off the map and in the epilogue text (S6). Accept, or ask for a naval side-scenario later.
 5. **Sensitivity framing** (era-engine-extensions §7.3): both sides playable, neutral names, no religious symbols on tokens, store-region check (Turkey, Greece) before release.
 6. **Online boards.** The battle is not on the leaderboards until the owner creates them (`EraCatalog.HasOnlineBoards` returns false).
@@ -78,10 +80,10 @@ Row tags are single per row. "Game" is where the claim is used. Numbers in angle
 | 4 | The assault went in successive waves: irregulars (bashi-bazouks, azaps, vassal troops) first, then Anatolian regular troops, then the Janissaries last | TXT, S10-S12 | three waves | [ATTESTED] | P ch. XVI heading and text: bashi-bazouks, then Anatolians, then Janissaries held back as reserve. G: irregulars first, then Anatolian and Rumelian troops, then fresh Janissaries. WF: Christian vassal troops first, then azaps and Anatolian Turkmen, Janissaries last. EB: first, second, third waves. | Four accounts; they differ on who was first (WF: Christian vassals; P: bashi-bazouks) but not on the order of types. |
 | 5 | The irregulars were a very large, expendable force used to wear down the defenders | S10 | about 50,000 (P) | [UNVERIFIED] | P ch. XVI: "about fifty thousand". Not in G, WF or EB. | Single lineage. The number is not used; "large and expendable" is P's judgement. WF: azaps "poorly trained and equipped". |
 | 6 | The Janissaries numbered about 5,000 to 10,000 | S12 | not used as a count | [DEBATED] | WF: 5,000 (infobox, Runciman and Kaldellis) or 5,000 to 10,000 (body, "recent studies and Ottoman archival data", Pertusi). P ch. XVI: twelve thousand Janissaries, with Barbaro's 10,000 quoted beside it; ch. XI: at least 12,000 of the best-trained troops. G: no figure. | Range 5,000 to 12,000. (Review: "about ten thousand" is Barbaro's figure as quoted by Pears.) |
-| 7 | Ottoman army size | S1 | 24,000 on the map (about 3.5:1) | [DEBATED] | WF: modern 50,000 to 80,000; infobox about 100,000 (75,000 regulars, 20,000 irregulars, 5,000 Janissaries; Runciman, Kaldellis); contemporaries 160,000 (Barbaro), 200,000 (Tedaldi, Sphrantzes), 300,000 (Isidore, Leonardo). G: about 80,000 regular (Philelphus), 300,000 to 400,000 (Ducas, Chalcocondyles, Leonard), 258,000 (Phranza, the one Gibbon prefers). P ch. XI: about 150,000, three divisions of about 50,000. EB: about 120,000 in the body, 160,000 in the header. | Seven different totals from 50,000 to 400,000. Ratio to defenders on paper: 50,000/8,000 = 6.3 to 80,000/7,000 = 11 [INFERENCE]. The scale is a game choice (S1). |
-| 8 | Defenders: about 7,000 to 8,000 in total, of whom about 2,000 foreigners | S2 | 7,200 on the map | [ATTESTED] | WF: about 7,000, 2,000 of them foreigners (body); 8,000 (infobox: 5,000 Byzantine, 2,000 Western, 600 Orhan's men, 200 Catalans, 200 Cretan archers). G: perhaps 7,000 to 8,000, of whom Giustiniani brought about 2,000 "strangers" (G's word; not necessarily Genoese). P ch. XI: about 8,000 fighting men. | Three lineages agree on 7,000 to 8,000. The breakdown is row 9. |
+| 7 | Ottoman army size | S1 | 10,000 on the map (about 1.4:1) | [DEBATED] | WF: modern 50,000 to 80,000; infobox about 100,000 (75,000 regulars, 20,000 irregulars, 5,000 Janissaries; Runciman, Kaldellis); contemporaries 160,000 (Barbaro), 200,000 (Tedaldi, Sphrantzes), 300,000 (Isidore, Leonardo). G: about 80,000 regular (Philelphus), 300,000 to 400,000 (Ducas, Chalcocondyles, Leonard), 258,000 (Phranza, the one Gibbon prefers). P ch. XI: about 150,000, three divisions of about 50,000. EB: about 120,000 in the body, 160,000 in the header. | Seven different totals from 50,000 to 400,000. Ratio to defenders on paper: 50,000/8,000 = 6.3 to 80,000/7,000 = 11 [INFERENCE]. The scale is a game choice (S1). |
+| 8 | Defenders: about 7,000 to 8,000 in total, of whom about 2,000 foreigners | S2 | 7,350 on the map | [ATTESTED] | WF: about 7,000, 2,000 of them foreigners (body); 8,000 (infobox: 5,000 Byzantine, 2,000 Western, 600 Orhan's men, 200 Catalans, 200 Cretan archers). G: perhaps 7,000 to 8,000, of whom Giustiniani brought about 2,000 "strangers" (G's word; not necessarily Genoese). P ch. XI: about 8,000 fighting men. | Three lineages agree on 7,000 to 8,000. The breakdown is row 9. |
 | 9 | Composition and census: Sphrantzes counted 4,773 (WF) or about 4,970 (G) or about 4,983 (P) Greeks fit to bear arms, 200 foreigners (WF) or fewer than 2,000 (P), plus volunteers | S2 | not used | [DEBATED] | WF (Sphrantzes: 4,773 Greeks, 200 foreigners, volunteers "hardly as many as three thousand", under 8,000 in all). G: 4,970 Romans. P: 4,983 Greeks, fewer than 2,000 foreigners; Tetaldi 6,000 to 7,000 combatants, Leonard 6,000 Greeks and 3,000 foreigners, Ducas no more than 8,000. | Three different Sphrantzes figures (4,773, 4,970, 4,983) are relayed; I did not see Sphrantzes. WF's own note lists Sphrantzes' census (4,983) in a note not read here. |
-| 10 | Giustiniani brought about 700 men (some say 2,000) | S2 | 1,100 in two units, scenario | [DEBATED] | GW: 700 men from Chios and Genoa (cited to a Turkish city-history site). P ch. XI: about 700 including crews and 400 armoured men; ch. XV: Giustiniani commanded the stockade with about 2,000 men including 400 Genoese cuirassiers. G: about 2,000 Genoese. | 700 (GW, P ch. XI), 2,000 (G, P ch. XV; this is the whole stockade garrison in P). The game puts Genoese professionals in two units totalling about 1,100 (scenario choice, S2). |
+| 10 | Giustiniani brought about 700 men (some say 2,000) | S2 | 960 in two units, scenario | [DEBATED] | GW: 700 men from Chios and Genoa (cited to a Turkish city-history site). P ch. XI: about 700 including crews and 400 armoured men; ch. XV: Giustiniani commanded the stockade with about 2,000 men including 400 Genoese cuirassiers. G: about 2,000 Genoese. | 700 (GW, P ch. XI), 2,000 (G, P ch. XV; this is the whole stockade garrison in P). The game puts Genoese professionals in two units totalling about 960 (scenario choice, S2). |
 | 11 | Constantine XI commanded in person and held the Mesoteichion (the middle wall section where the Lycus crosses) with Greek troops | S2, S8 | commander | [ATTESTED] | WF: Constantine and Greek troops at the Mesoteichion, the weakest spot. P ch. XV: his camp near the stockade; ch. XVI: he took over Giustiniani's position. G: fought among the defenders. | |
 | 12 | Giustiniani was posted in the Lycus valley at the most dangerous section (first at the Charisian Gate, later moved) | S8 | posting | [ATTESTED] | WF: first at the Charisian Gate (Myriandrion), later to the Mesoteichion; the Bocchiardi brothers took the Myriandrion. GW: "right of the most strategic and lowest lying section ... between St Romanos and Charisius". P ch. XI: moved to the Lycus valley, the most dangerous sector; ch. XV: commanded the stockade. | |
 | 13 | The land walls were a double line with a moat; the inner wall higher than the outer | S5 | wall rows | [ATTESTED] | WW: inner wall about 12 m high, 4.5 to 6 m thick, 96 towers; outer wall 8.5 to 9 m, about 2 m thick; moat over 20 m wide, up to 10 m deep, about 20 m before the outer wall. G: double walls with a ditch (G's "100 feet" depth is not credible against WW's 10 m [INFERENCE]). P ch. XI: outer wall, inner wall and foss, the "Enclosure" between. | WW dimensions are one lineage; the structure is three. |
@@ -136,7 +138,7 @@ Numbers are finalised after the balance sweeps; they are listed in the "Final sc
 | S10 | Wave 1 starts on the map in turn 1 (bashi-bazouks and azaps, low morale and quality) | Row 4. |
 | S11 | Wave 2 (Anatolian regulars) enters as a reinforcement on turn 3 | Row 4; `arrives` is 2 to MaxTurns-1. |
 | S12 | Wave 3 (Janissaries) enters on turn 5, a fixed design choice | Row 4, 6. |
-| S13 | The Ottoman computer holds and the defenders hold the line unless the player gives orders (a per-unit `holdsPosition` flag, the computer only) | Without it the computer walks defenders off the walls. |
+| S13 | The Ottoman computer holds and the defenders hold the line unless the player gives orders (a per-unit `holdsPosition` flag, read by the computer's AI, which also stands in for the balance proxies and auto-orders; a player's own orders still move the unit) | Without it the computer walks defenders off the walls. |
 | S14 | A gun strike on a unit standing on a wall or gate hex adds a hit to that hex; enough hits open a breach (rubble); the game never opens the stockade this way | Rows 18-19: whether guns breached is debated; the game lets a player try. |
 | S15 | Giustiniani's wound is a morale event on turn 6 on the Genoese units, not a trigger on strength | Row 20; the turn is chosen. |
 | S16 | The Kerkoporta is not scripted | Row 26. |
@@ -156,15 +158,15 @@ Numbers are finalised after the balance sweeps; they are listed in the "Final sc
 | S29 | Eras and pack: era "medieval", pack "medieval" | Owner decision 1. |
 | S30 | No online leaderboard until the owner creates one (`HasOnlineBoards` false) | |
 
-## Final scenario values (balance sweeps, 100 runs per cell, seeds 1-100)
+## Final scenario values (balance sweeps, 200 runs per cell, seeds 1-200)
 
 | Proxy | Defenders win | Ottoman win | Target |
 |---|---|---|---|
-| turtle (never gives an order) | 1 | 0 | at most 15 per cent |
-| counter (attacks what it can reach, never moves) | 27 | 0 | at most 35 per cent |
-| greedy (the AI's own scoring, no script) | 48 | 38 | 35 to 65 per cent |
+| turtle (never gives an order) | 0 | 0 | at most 15 per cent |
+| counter (attacks what it can reach, never moves) | 30 | 0 | at most 35 per cent |
+| greedy (the AI's own scoring, no script) | 46 | 41 | 35 to 65 per cent |
 
-Each cell is the player-proxy's win rate on that side against the scripted computer (Defenders column: the proxy commands the defenders; Ottoman column: it commands the Ottoman army). `tools/dotnet/BalanceRunner --battle ... --human <style> --runs 100`.
+Each cell is the player-proxy's win rate on that side against the scripted computer (Defenders column: the proxy commands the defenders; Ottoman column: it commands the Ottoman army). `tools/dotnet/BalanceRunner --battle ... --human <style> --runs 200`.
 
 ## Proposed player-facing text
 
@@ -177,7 +179,7 @@ Each cell is the player-proxy's win rate on that side against the scripted compu
 | Number | Sources and values | Game value | Why |
 |---|---|---|---|
 | Ottoman army | 50,000-80,000 (WF modern); 100,000 (WF infobox); 120,000 (EB); 150,000 (P); 160,000-300,000 (WF contemporaries); 258,000 (G, Phranza) | scaled, S1 | no count exists; ratio is a design choice |
-| Defenders | 7,000-8,000 (WF, G, P) | about 7,200 | middle of the range |
+| Defenders | 7,000-8,000 (WF, G, P) | 7,350 | inside the range |
 | Janissaries | 5,000-12,000 | two units, S12 | readability |
 | Guns | 12 to 200 | 3 | validator cap |
 
