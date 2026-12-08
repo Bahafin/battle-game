@@ -75,3 +75,11 @@ Known gaps: the IMGUI skin is a stopgap until the UI Toolkit rebuild; fonts are 
 3. Rebuild the HUD in UI Toolkit with the parchment skin.
 4. Generate textures and illustrations once the owner picks a generation route; log everything.
 5. Replace flat hexes and discs with textured terrain and block counters; the turn replay is unchanged.
+
+## 7. Update 2026-12-07: code-made art only, no cost
+
+Owner decision: "artwise you are in charge", with no paid and no AI-generated images from now on. This supersedes the Cloudflare FLUX route in section 4 for **new** art. The four existing AI briefing pictures (`cannae`, `thermopylae`, `marathon`, `leuctra`) and `title.jpg` stay in the game until the owner says to replace them; replacing them with code-made art is the owner's call (the code-made scenes below could do it, but they are flatter than the AI paintings).
+New art is drawn as SVG by Python scripts in `tools/art/` (standard library only, deterministic) and rendered with headless Edge or Chrome and ffmpeg:
+- `make_hex_sprites.py`: hex graphics prototype (`docs/design/hex-graphics.md`).
+- `make_cards.py`: era cards and battle illustrations (SVG sources in `tools/art/cards/`; rasters in `Assets/Game/Resources/Art/`): `era_ancient|medieval|earlymodern|napoleonic.png` (360x480), `thumb_<battle>.png` for all eight battles (512x240), and `<battle>.jpg` (1024x480) for the four battles that had no briefing picture (`mohacs`, `vienna`, `austerlitz`, `waterloo`). `BattleView` already loads `Art/<battle id>` on the briefing, so those four now show a picture with no code change. Era cards and thumbnails are not loaded by any code yet. Note: the pack called `medieval` contains Mohacs and Vienna, whose era in `index.json` is `earlymodern`; there is no battle with era `medieval`, so the Medieval card is the pack's card.
+No text is drawn in any image (rule 6 above).
