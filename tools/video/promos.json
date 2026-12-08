@@ -1,0 +1,91 @@
+{
+  "_note": "Promo scripts, one per battle. Every caption carries a 'src' tag naming the ledger file and row it rests on (docs/battles/ledgers/). Only ATTESTED rows, or DEBATED rows with the attribution in the caption, are used; none of the ledger's 'weakest claims' are used. Captions stay hedged. The hook must land in the first 2 seconds. No music, no copyrighted material: the audio is synthesised by make_promo.py.",
+  "end": { "line1": "Tactia", "line2": "Refight history your way" },
+  "battles": {
+    "cannae": {
+      "title": "Cannae", "seed": 12345, "side": 0,
+      "hook": "Could you beat Hannibal?",
+      "captions": [
+        { "text": "Apulia, summer 216 BC. Rome sends out the biggest army it had yet raised.", "src": "cannae.md rows 3, 7 (Polybius 3.107)" },
+        { "text": "Two consuls, Varro and Paullus, shared the command.", "src": "cannae.md rows 5, 6" },
+        { "text": "Carthage had Africans, Gauls, Spaniards and Numidians.", "src": "cannae.md row 4" },
+        { "text": "About 40,000 foot and 10,000 horse, by Polybius and Livy.", "src": "cannae.md row 9" },
+        { "text": "Now it is your plan against history's.", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "thermopylae": {
+      "title": "Thermopylae", "seed": 480, "side": 0,
+      "hook": "Three days in a narrow pass.",
+      "captions": [
+        { "text": "480 BC. Leonidas, king of Sparta, commands the Greeks.", "src": "thermopylae.md rows 1, 4" },
+        { "text": "Herodotus says the Greeks rebuilt an old wall across the pass.", "src": "thermopylae.md row 21" },
+        { "text": "The land fighting lasted three days.", "src": "thermopylae.md row 3" },
+        { "text": "Herodotus counts 300 Spartans among the defenders.", "src": "thermopylae.md row 5" },
+        { "text": "Can you hold longer?", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "marathon": {
+      "title": "Marathon", "seed": 490, "side": 0,
+      "hook": "Outnumbered on the plain.",
+      "captions": [
+        { "text": "The Persians land at Marathon from their ships.", "src": "marathon.md row 1" },
+        { "text": "Herodotus: Athens and Eretria were their targets.", "src": "marathon.md row 2" },
+        { "text": "About a thousand Plataeans march to join the Athenians.", "src": "marathon.md row 4" },
+        { "text": "Herodotus says the Athenian line matched the Persian length, centre thin, wings strong.", "src": "marathon.md row 9" },
+        { "text": "Will your line hold?", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "leuctra": {
+      "title": "Leuctra", "seed": 371, "side": 0,
+      "hook": "Break the best army in Greece.",
+      "captions": [
+        { "text": "Epaminondas leads Thebes. King Cleombrotus leads the Spartans.", "src": "leuctra.md rows 11, 12" },
+        { "text": "Xenophon says the Theban column was at least fifty shields deep.", "src": "leuctra.md row 6" },
+        { "text": "Pelopidas commands the Sacred Band, 300 picked men.", "src": "leuctra.md rows 9, 10" },
+        { "text": "Where do you put your strongest troops?", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "mohacs": {
+      "title": "Mohacs", "seed": 1526, "side": 0,
+      "hook": "One afternoon. A kingdom at stake.",
+      "captions": [
+        { "text": "29 August 1526, the plain of Mohacs by the Danube.", "src": "mohacs.md rows 1, 2" },
+        { "text": "Zapolya's Transylvanian force had not reached the field.", "src": "mohacs.md row 7" },
+        { "text": "The Ottomans brought janissaries with firearms and a large artillery train.", "src": "mohacs.md rows 11, 12" },
+        { "text": "Can cavalry beat guns?", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "vienna": {
+      "title": "Relief of Vienna", "seed": 1683, "side": 0,
+      "hook": "The city is nearly out of time.",
+      "captions": [
+        { "text": "Sunday 12 September 1683, above the walls of Vienna.", "src": "vienna-1683.md row 1" },
+        { "text": "The siege had begun in mid July.", "src": "vienna-1683.md row 2" },
+        { "text": "The relief army came down from the Kahlenberg ridge.", "src": "vienna-1683.md rows 3, 5" },
+        { "text": "Poles on the right, Imperial and German troops in the centre and left.", "src": "vienna-1683.md row 7" },
+        { "text": "Time your charge.", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "austerlitz": {
+      "title": "Austerlitz", "seed": 1805, "side": 0,
+      "hook": "Let them attack. Then strike.",
+      "captions": [
+        { "text": "2 December 1805. A French victory near Austerlitz.", "src": "austerlitz.md rows 1, 2, 3" },
+        { "text": "The Allied plan sent five columns across the Goldbach stream.", "src": "austerlitz.md row 20" },
+        { "text": "One account says the French Guard reserve did not fire a shot.", "src": "austerlitz.md row 18 (Stutterheim)" },
+        { "text": "Can you do it again, or better?", "src": "game pitch, no factual claim" }
+      ]
+    },
+    "waterloo": {
+      "title": "Waterloo", "seed": 1815, "side": 0,
+      "hook": "Hold the ridge until the Prussians come.",
+      "captions": [
+        { "text": "18 June 1815. Wellington holds the ridge south of Waterloo.", "src": "waterloo.md rows 1, 2" },
+        { "text": "Hougoumont farm stands in front of the right centre.", "src": "waterloo.md row 18" },
+        { "text": "Ney leads the assault while Napoleon watches the Prussians.", "src": "waterloo.md row 15" },
+        { "text": "Blucher's Prussians, with Bulow, Zieten and Pirch, are on the field.", "src": "waterloo.md row 16" },
+        { "text": "Will you hold?", "src": "game pitch, no factual claim" }
+      ]
+    }
+  }
+}
