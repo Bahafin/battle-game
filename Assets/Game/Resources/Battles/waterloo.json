@@ -36,6 +36,7 @@
     {
       "name": "French army",
       "commander": "Napoleon",
+      "general": "napoleon",
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",

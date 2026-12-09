@@ -50,8 +50,7 @@ namespace BattleGame.Core.Generals
             if (!IsValidId(g.Id)) Err("id must be lowercase letters and underscores");
             if (string.IsNullOrEmpty(g.Name)) Err("name is empty");
             if (!Eras.IsKnown(g.Era)) Err("unknown era '" + g.Era + "'");
-            if (g.Free && g.Product != null) Err("a free general has no product id");
-            if (!g.Free && string.IsNullOrEmpty(g.Product)) Err("a paid general needs a product id");
+            if (g.Product != General.ProductPrefix + g.Id) Err("product id must be " + General.ProductPrefix + g.Id + " (every general has one, free or paid)");
             foreach (var h in g.Home)
             {
                 if (string.IsNullOrEmpty(h.Battle)) Err("a home entry has no battle");
@@ -135,6 +134,55 @@ namespace BattleGame.Core.Generals
             if (m.StartMoraleAdd != 0) err("an ability cannot change start morale (use moraleInstant)");
             if (m.RallyAdd < 0 || m.RallyAdd > MaxRally || m.RecoveryAdd < 0 || m.RecoveryAdd > MaxRecovery) err("ability rally / recovery out of range");
             if (m.CutDownOwnPct < 50 || m.CutDownOwnPct > 100 || m.CutDownCavPct < 100 || m.CutDownCavPct > 150) err("ability cut-down percent out of range");
+        }
+
+        /// <summary>
+        /// The offers file against the roster: every id exists, none is listed twice, a weekly general is not also
+        /// permanently free, and the rotation is well formed. An empty list means valid.
+        /// </summary>
+        public static List<string> Validate(GeneralOffers offers, GeneralCatalog cat)
+        {
+            var errors = new List<string>();
+            var seen = new HashSet<string>();
+            foreach (var id in offers.Free)
+            {
+                if (cat.Find(id) == null) errors.Add("offers: free general '" + id + "' is not in the roster");
+                if (!seen.Add(id)) errors.Add("offers: '" + id + "' is listed twice in free");
+            }
+            var w = offers.Weekly;
+            if (w != null)
+            {
+                if (w.PeriodDays < 1 || w.PeriodDays > 31) errors.Add("offers: weekly periodDays must be 1-31");
+                if (w.List.Count == 0) errors.Add("offers: the weekly list is empty (leave the whole weekly rule out for no rotation)");
+                var inList = new HashSet<string>();
+                foreach (var id in w.List)
+                {
+                    if (cat.Find(id) == null) errors.Add("offers: weekly general '" + id + "' is not in the roster");
+                    if (!inList.Add(id)) errors.Add("offers: '" + id + "' is listed twice in the weekly list");
+                    if (offers.IsPermanentlyFree(id)) errors.Add("offers: '" + id + "' is permanently free, so it cannot be the weekly general");
+                }
+            }
+            return errors;
+        }
+
+        /// <summary>
+        /// Everything that ties the roster to the battle files, for adding a general by data alone: each home entry names a
+        /// battle that exists, a side of 0 or 1, and a battle of the general's own era; each side that names a general uses
+        /// one that lists the battle (see <see cref="ValidateBattle"/>).
+        /// </summary>
+        public static List<string> ValidateAgainstBattles(GeneralCatalog cat, IEnumerable<BattleDefinition> battles)
+        {
+            var errors = new List<string>();
+            var byId = new Dictionary<string, BattleDefinition>();
+            foreach (var b in battles) { byId[b.Id] = b; errors.AddRange(ValidateBattle(b, cat)); }
+            foreach (var g in cat.Generals)
+                foreach (var h in g.Home)
+                {
+                    if (!byId.TryGetValue(h.Battle ?? "", out var b)) { errors.Add("General " + g.Id + ": home battle '" + h.Battle + "' does not exist (list a home only once its battle is in the game)"); continue; }
+                    if (h.Side != 0 && h.Side != 1) continue; // reported by Validate(General)
+                    if (b.Era != null && b.Era != g.Era) errors.Add("General " + g.Id + ": home battle " + b.Id + " is era '" + b.Era + "', the general's era is '" + g.Era + "'");
+                }
+            return errors;
         }
 
         /// <summary>

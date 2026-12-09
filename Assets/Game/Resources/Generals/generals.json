@@ -5,7 +5,6 @@
       "id": "hannibal",
       "name": "Hannibal",
       "era": "ancient",
-      "free": true,
       "home": [ { "battle": "cannae", "side": 0 } ],
       "passive": { "flankAdd": 4, "rearAdd": 4 },
       "ability": {
@@ -20,7 +19,6 @@
       "id": "suleiman",
       "name": "Suleiman I",
       "era": "earlymodern",
-      "free": true,
       "home": [ { "battle": "mohacs", "side": 0 } ],
       "passive": { "dealt": { "firearm": 102 } },
       "ability": {
@@ -36,7 +34,6 @@
       "id": "wellington",
       "name": "Wellington",
       "era": "napoleonic",
-      "free": true,
       "home": [ { "battle": "waterloo", "side": 1 } ],
       "passive": { "taken": { "all": 99 } },
       "ability": {
@@ -44,6 +41,35 @@
         "target": "own",
         "turns": 1,
         "mods": { "taken": { "all": 90 } }
+      },
+      "aiUse": { "trigger": "lowestMorale" }
+    },
+    {
+      "id": "napoleon",
+      "name": "Napoleon",
+      "era": "napoleonic",
+      "home": [ { "battle": "austerlitz", "side": 0 }, { "battle": "waterloo", "side": 0 } ],
+      "passive": { "cutDownCav": 105 },
+      "ability": {
+        "name": "Concentrate the blow",
+        "target": "own",
+        "radius": 2,
+        "turns": 1,
+        "mods": { "dealt": { "all": 106 } }
+      },
+      "aiUse": { "trigger": "firstContact" }
+    },
+    {
+      "id": "kutuzov",
+      "name": "Kutuzov",
+      "era": "napoleonic",
+      "passive": { "cutDownOwn": 90 },
+      "ability": {
+        "name": "Refuse battle",
+        "target": "own",
+        "radius": 2,
+        "turns": 1,
+        "mods": { "withdrawAdd": 1, "taken": { "all": 97 } }
       },
       "aiUse": { "trigger": "lowestMorale" }
     }
