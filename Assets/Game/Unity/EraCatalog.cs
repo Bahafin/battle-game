@@ -32,7 +32,7 @@ namespace BattleGame.UnityView
         }
 
         /// <summary>Battles that have no online leaderboard yet; the leaderboard screen says so instead of asking the service.</summary>
-        public static bool HasOnlineBoards(string battleId) => battleId != "mohacs" && battleId != "waterloo" && battleId != "austerlitz" && battleId != "vienna";
+        public static bool HasOnlineBoards(string battleId) => battleId != "mohacs" && battleId != "waterloo" && battleId != "austerlitz" && battleId != "vienna" && battleId != "constantinople";
 
         /// <summary>Shows the "army sizes are scaled for play" line on a briefing. Pending the owner's confirmation; set false to hide it.</summary>
         public const bool ShowScenarioNote = true;

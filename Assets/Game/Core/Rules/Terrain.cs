@@ -1,6 +1,6 @@
 namespace BattleGame.Core.Rules
 {
-    public enum Terrain { Open, Forest, Hill, River, Marsh, Road, Water, Town, Works, Slope }
+    public enum Terrain { Open, Forest, Hill, River, Marsh, Road, Water, Town, Works, Slope, Wall, Gate, Breach }
 
     /// <summary>
     /// Movement costs are in movement points (open ground costs 2, so a unit with 4 MP walks 2 open hexes).
@@ -10,6 +10,15 @@ namespace BattleGame.Core.Rules
     {
         /// <summary>A move cost no unit can pay: the hex cannot be entered at all, not even as a first step.</summary>
         public const int Impassable = 1000;
+
+        /// <summary>
+        /// Foot pay to climb onto a wall or gate: more than any unit's movement points, so it can only be entered as the unit's one
+        /// free first step (an escalade) and never as part of a longer walk.
+        /// </summary>
+        public const int Escalade = 99;
+
+        /// <summary>Wall and Gate hexes: only foot can scale them (see Escalade); a breach is rubble anyone can cross.</summary>
+        public static bool IsWallLine(Terrain t) => t == Terrain.Wall || t == Terrain.Gate;
 
         public static int MoveCost(Terrain t, UnitType type) => MoveCost(t, UnitRules.ClassProfile(type));
 
@@ -30,6 +39,10 @@ namespace BattleGame.Core.Rules
                 case Terrain.Town: return mounted ? 6 : 3;
                 case Terrain.Works: return mounted ? 8 : profile.Guns ? 6 : 4;
                 case Terrain.Slope: return mounted ? 3 : profile.Guns ? 4 : 3;
+                // Phase C: walls. Foot scale them one hex at a time; horse and guns cannot at all. Rubble costs like works.
+                case Terrain.Wall:
+                case Terrain.Gate: return mounted || profile.Guns ? Impassable : Escalade;
+                case Terrain.Breach: return mounted ? 8 : profile.Guns ? 6 : 4;
                 default: return 2;
             }
         }
@@ -47,6 +60,9 @@ namespace BattleGame.Core.Rules
                 case Terrain.Town: return 140;
                 case Terrain.Works: return 135;
                 case Terrain.Slope: return 110;
+                case Terrain.Wall: return 200;
+                case Terrain.Gate: return 150;
+                case Terrain.Breach: return 125;
                 default: return 100;
             }
         }
@@ -59,6 +75,7 @@ namespace BattleGame.Core.Rules
                 case Terrain.Town: return 160;
                 case Terrain.Works: return 140;
                 case Terrain.Slope: return 150;
+                case Terrain.Wall: return 175;
                 default: return DefensePercent(t);
             }
         }
@@ -84,6 +101,9 @@ namespace BattleGame.Core.Rules
                 case Terrain.Town: return 'T';
                 case Terrain.Works: return 'E';
                 case Terrain.Slope: return 'S';
+                case Terrain.Wall: return '#';
+                case Terrain.Gate: return 'G';
+                case Terrain.Breach: return 'X';
                 default: return '.';
             }
         }
@@ -102,6 +122,9 @@ namespace BattleGame.Core.Rules
                 case 'T': t = Terrain.Town; return true;
                 case 'E': t = Terrain.Works; return true;
                 case 'S': t = Terrain.Slope; return true;
+                case '#': t = Terrain.Wall; return true;
+                case 'G': t = Terrain.Gate; return true;
+                case 'X': t = Terrain.Breach; return true;
                 default: t = Terrain.Open; return false;
             }
         }

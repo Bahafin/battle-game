@@ -93,6 +93,9 @@
         "Slowed more in marsh (8 points a hex, foot pay 5).",
         "Slowed more in town (6 points a hex, foot pay 3).",
         "Slowed more in works (8 points a hex, foot pay 4).",
+        "Cannot enter wall.",
+        "Cannot enter gate.",
+        "Slowed more in breach (8 points a hex, foot pay 4).",
         "Acts first in every turn."
       ],
       "profileId": "cavalry",
@@ -243,7 +246,10 @@
         "Shoots up to 3 hexes away; a target it shoots cannot strike back.",
         "Cannot charge. Holding, it fires at the weakest enemy in range.",
         "Slowed more in works (6 points a hex, foot pay 4).",
-        "Slowed more in slope (4 points a hex, foot pay 3)."
+        "Slowed more in slope (4 points a hex, foot pay 3).",
+        "Cannot enter wall.",
+        "Cannot enter gate.",
+        "Slowed more in breach (6 points a hex, foot pay 4)."
       ],
       "profileId": "artillery",
       "classId": "ranged",
@@ -303,6 +309,9 @@
         "Slowed more in marsh (8 points a hex, foot pay 5).",
         "Slowed more in town (6 points a hex, foot pay 3).",
         "Slowed more in works (8 points a hex, foot pay 4).",
+        "Cannot enter wall.",
+        "Cannot enter gate.",
+        "Slowed more in breach (8 points a hex, foot pay 4).",
         "Acts first in every turn."
       ],
       "profileId": "horse_archers",
@@ -707,6 +716,106 @@
       "specialRules": [
         "Defenders here take 10% less damage.",
         "Against arrows the change is 66% instead."
+      ]
+    },
+    "wall": {
+      "name": "Wall",
+      "symbol": "#",
+      "moveCost": {
+        "infantry": 99,
+        "heavy_infantry": 99,
+        "cavalry": 1000,
+        "ranged": 99,
+        "musketeers": 99,
+        "pike_shot": 99,
+        "artillery": 1000,
+        "horse_archers": 1000,
+        "line": 99
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 0,
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 0,
+        "horse_archers": 0,
+        "line": 1
+      },
+      "defensePercent": 200,
+      "damageTakenPercent": 50,
+      "meleeFromHerePercent": 100,
+      "specialRules": [
+        "Defenders here take 50% less damage.",
+        "Against arrows the change is 57% instead.",
+        "Foot can only climb onto it as a unit's one free first step; horse and guns cannot enter. Guns that hit a unit standing on it can open a breach."
+      ]
+    },
+    "gate": {
+      "name": "Gate",
+      "symbol": "G",
+      "moveCost": {
+        "infantry": 99,
+        "heavy_infantry": 99,
+        "cavalry": 1000,
+        "ranged": 99,
+        "musketeers": 99,
+        "pike_shot": 99,
+        "artillery": 1000,
+        "horse_archers": 1000,
+        "line": 99
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 0,
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 0,
+        "horse_archers": 0,
+        "line": 1
+      },
+      "defensePercent": 150,
+      "damageTakenPercent": 66,
+      "meleeFromHerePercent": 100,
+      "specialRules": [
+        "Defenders here take 34% less damage.",
+        "Foot can only climb onto it as a unit's one free first step; horse and guns cannot enter. Guns that hit a unit standing on it can open a breach."
+      ]
+    },
+    "breach": {
+      "name": "Breach",
+      "symbol": "X",
+      "moveCost": {
+        "infantry": 4,
+        "heavy_infantry": 4,
+        "cavalry": 8,
+        "ranged": 4,
+        "musketeers": 4,
+        "pike_shot": 4,
+        "artillery": 6,
+        "horse_archers": 8,
+        "line": 4
+      },
+      "hexesPerTurn": {
+        "infantry": 1,
+        "heavy_infantry": 1,
+        "cavalry": 1,
+        "ranged": 1,
+        "musketeers": 1,
+        "pike_shot": 1,
+        "artillery": 1,
+        "horse_archers": 1,
+        "line": 1
+      },
+      "defensePercent": 125,
+      "damageTakenPercent": 80,
+      "meleeFromHerePercent": 100,
+      "specialRules": [
+        "Defenders here take 20% less damage.",
+        "Rubble left where guns broke a wall or gate; everyone can cross it."
       ]
     }
   },

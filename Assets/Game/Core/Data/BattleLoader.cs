@@ -88,6 +88,7 @@ namespace BattleGame.Core.Data
                     Quality = OptInt(u, "quality", 100),
                     Arrives = OptInt(u, "arrives", 0),
                     LockedUntil = OptInt(u, "lockedUntil", 0),
+                    HoldsPosition = u.TryGetValue("holdsPosition", out var hp) && hp is bool hpb && hpb,
                 });
             }
 
@@ -110,13 +111,15 @@ namespace BattleGame.Core.Data
             {
                 string path = "events[" + i + "]";
                 var e = Obj(events[i], path);
-                def.Events.Add(new ScriptedEvent
+                var ev = new ScriptedEvent
                 {
                     Turn = Int(e, "turn", path),
                     Text = Str(e, "text", path),
                     Side = OptInt(e, "side", -1),
                     MoraleChange = OptInt(e, "morale", 0),
-                });
+                };
+                foreach (var uid in OptArr(e, "units")) ev.Units.Add(uid as string ?? "");
+                def.Events.Add(ev);
             }
             return def;
         }

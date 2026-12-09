@@ -46,7 +46,7 @@ namespace BattleGame.Core.Sim
             {
                 int d = h.DistanceTo(u.Position);
                 if (d > 2 || d >= bestDist) continue; // AllHexes runs row by row, so the first hit at a distance wins the tie
-                if (s.UnitAt(h) != null || !TerrainRules.IsPassable(s.Map.TerrainAt(h), u.Profile)) continue;
+                if (s.UnitAt(h) != null || !TerrainRules.IsPassable(s.Map.TerrainAt(h), u.Profile) || TerrainRules.IsWallLine(s.Map.TerrainAt(h))) continue;
                 best = h;
                 bestDist = d;
             }
@@ -63,6 +63,7 @@ namespace BattleGame.Core.Sim
                 foreach (var u in s.Units)
                 {
                     if (!u.IsActive || (e.Side >= 0 && u.Side != e.Side)) continue;
+                    if (e.Units.Count > 0 && !e.Units.Contains(u.Id)) continue;
                     u.Morale += e.MoraleChange;
                     Morale.Update(s, u, log);
                 }

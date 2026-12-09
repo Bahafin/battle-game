@@ -263,6 +263,9 @@ namespace BattleGame.Core.Sim
             att.Facing = dir >= 0 ? dir : att.Position.RoughDirectionTo(def.Position);
 
             def.Strength -= losses;
+            // Siege guns wear a wall down: each gun strike on a unit standing on a wall or gate hex is one hit on that hex.
+            if (att.Profile.Guns && ranged && s.Map.HitWall(def.Position))
+                log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = att.Id, OtherId = def.Id, From = att.Position, To = def.Position, Text = att.Name + " opens a breach at " + def.Position });
             int hit = pos == AttackPosition.Rear ? RearMoraleHit : pos == AttackPosition.Flank ? FlankMoraleHit : 0;
             var attMods = s.ModsOf(att);
             if (attMods != null) hit += pos == AttackPosition.Rear ? attMods.RearMoraleHitAdd : pos == AttackPosition.Flank ? attMods.FlankMoraleHitAdd : 0;

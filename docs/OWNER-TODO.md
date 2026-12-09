@@ -21,6 +21,7 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-08. T
 
 ## 0b. Decisions made (2026-12-07)
 - **Vienna 1683:** all five proposal defaults accepted (scale 70,000 v about 61,000 units; playable Ottoman side with three ways to limit defeat; one neutral sentence naming both killings; earlier charge allowed, hussar bonus only on an engaged target; ten 90-minute turns, 04:00 to 19:00). Recorded as DECIDED in `docs/battles/ledgers/vienna-1683.md`.
+- **Constantinople 1453 (PR #65, awaiting decisions):** ledger `docs/battles/ledgers/constantinople-1453.md`; owner decisions listed in the PR (era tag `medieval`, 1.4:1 scale and the -40 Giustiniani event, `holdsPosition` in the balance proxies, defenders' gun breaching walls, Kerkoporta variant, sensitivity and Turkey/Greece store check, online boards not created).
 - **Scaled-for-play numbers:** the owner will decide after playing; no change to battle JSON numbers until then.
 - **Napoleon and Kutuzov** were added by another session; the generals files are not to be edited from the fact-check work.
 - **Fact sign-off:** assumed OK for now ("assume what we have is enough"). Sources will be supplied by the owner later; the Army Press (CSI) Cannae PDF is still missing, so the CSI column in `cannae.md` stays "pending CSI".

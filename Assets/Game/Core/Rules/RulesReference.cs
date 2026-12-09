@@ -406,7 +406,8 @@ namespace BattleGame.Core.Rules
                 foreach (var t in TerrainTypes)
                 {
                     int foot = TerrainRules.MoveCost(t, UnitType.Infantry), mine = TerrainRules.MoveCost(t, u.Profile);
-                    if (mine > foot) u.SpecialRules.Add("Slowed more in " + IdOf(t) + " (" + mine + " points a hex, foot pay " + foot + ").");
+                    if (mine >= TerrainRules.Impassable && foot < TerrainRules.Impassable) u.SpecialRules.Add("Cannot enter " + IdOf(t) + ".");
+                    else if (mine > foot) u.SpecialRules.Add("Slowed more in " + IdOf(t) + " (" + mine + " points a hex, foot pay " + foot + ").");
                 }
                 if (u.ActsInGroup == 1) u.SpecialRules.Add("Acts first in every turn.");
 
@@ -481,6 +482,8 @@ namespace BattleGame.Core.Rules
                 }
                 if (info.MeleeFromHerePercent < 100) info.SpecialRules.Add("Units fighting out of here hit " + (100 - info.MeleeFromHerePercent) + "% softer.");
                 if (shotFrom == 100 && info.MeleeFromHerePercent != 100) info.SpecialRules.Add("Shooting from here is not affected.");
+                if (TerrainRules.IsWallLine(t)) info.SpecialRules.Add("Foot can only climb onto it as a unit's one free first step; horse and guns cannot enter. Guns that hit a unit standing on it can open a breach.");
+                if (t == Terrain.Breach) info.SpecialRules.Add("Rubble left where guns broke a wall or gate; everyone can cross it.");
                 list.Add(info);
             }
             return _terrains = list;

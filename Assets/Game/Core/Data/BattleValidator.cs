@@ -16,6 +16,18 @@ namespace BattleGame.Core.Data
         /// <summary>aiDamagePercentWithGeneral may differ from aiDamagePercent by this much; the AI side's worst case stays at or under MaxAiWorstCase.</summary>
         public const int MaxAiGeneralDelta = 15, MaxAiWorstCase = 200;
 
+        static List<Hex> NearHexes(BattleDefinition def, Hex c)
+        {
+            var list = new List<Hex>();
+            for (int row = 0; row < def.Height; row++)
+                for (int col = 0; col < def.Width; col++)
+                {
+                    var h = Hex.FromOffset(col, row);
+                    if (h.DistanceTo(c) <= 2) list.Add(h);
+                }
+            return list;
+        }
+
         public static List<string> Validate(BattleDefinition def)
         {
             var errors = new List<string>();
@@ -91,6 +103,9 @@ namespace BattleGame.Core.Data
                 if (def.Terrain != null && !TerrainRules.IsPassable(def.TerrainAt(u.Position.Col, u.Position.Row), u.ProfileOrClass))
                     Err(p + ": starts on terrain it cannot enter");
                 if (u.ProfileOrClass.Guns) guns[u.Side]++;
+                if (reserve)
+                    foreach (var h in def.Terrain != null ? NearHexes(def, u.Position) : new List<Hex>())
+                        if (TerrainRules.IsWallLine(def.TerrainAt(h.Col, h.Row))) { Err(p + ": a reinforcement's entry hex is within 2 of a wall or gate (it could be placed on the wall)"); break; }
             }
             for (int i = 0; i < 2; i++)
             {
@@ -116,7 +131,11 @@ namespace BattleGame.Core.Data
             }
 
             foreach (var e in def.Events)
+            {
                 if (e.Turn < 1 || e.Turn > def.MaxTurns) Err("Event on turn " + e.Turn + " is outside the battle");
+                foreach (var uid in e.Units) if (!ids.Contains(uid)) Err("Event on turn " + e.Turn + " names unknown unit '" + uid + "'");
+                if (e.Units.Count > 0 && e.MoraleChange == 0) Err("Event on turn " + e.Turn + " lists units but changes no morale");
+            }
 
             return errors;
         }
