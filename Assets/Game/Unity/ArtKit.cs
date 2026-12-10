@@ -27,9 +27,9 @@ namespace BattleGame.UnityView
         static readonly Color Road = new Color(0.82f, 0.72f, 0.53f);
         static readonly Color Town = new Color(0.66f, 0.55f, 0.46f);    // roofs and walls: a warm grey-brown
         static readonly Color Works = new Color(0.55f, 0.48f, 0.30f);   // earthworks: packed earth
-        static readonly Color WallC = new Color(0.58f, 0.55f, 0.52f);   // stone curtain wall (placeholder colour; design lead owns the art)
-        static readonly Color GateC = new Color(0.45f, 0.36f, 0.28f);   // timber gate
-        static readonly Color BreachC = new Color(0.67f, 0.60f, 0.52f); // rubble
+        static readonly Color WallC = new Color(0.66f, 0.62f, 0.54f);   // ground under a stone wall: pale sand-grey, so the stone bars and tower stand out
+        static readonly Color GateC = new Color(0.64f, 0.60f, 0.52f);   // ground under a gate (the timber door is drawn on top)
+        static readonly Color BreachC = new Color(0.68f, 0.61f, 0.50f); // ground under a breach: dustier than the wall
         static readonly Color SlopeC = new Color(0.64f, 0.66f, 0.38f);  // a steep grassy slope: lighter olive than a hill
 
         static Shader _shader;

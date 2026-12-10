@@ -22,6 +22,8 @@ namespace BattleGame.UnityView
         public static readonly int Super = 1;
         /// <summary>Overrides the points-to-pixels UI scale so a small window looks like a phone (above 0 to use).</summary>
         public static readonly float UiScale;
+        /// <summary>"select" saves the battle-select (era) screen at four scroll positions; "breach" saves a wall hex before and after a forced breach. Empty: the normal four shots.</summary>
+        public static readonly string Mode = "";
         public static bool Finished;
 
         static ShotOptions()
@@ -33,6 +35,7 @@ namespace BattleGame.UnityView
                 {
                     case "-shots": OutDir = a[i + 1]; Active = true; break;
                     case "-battle": Battle = a[i + 1]; break;
+                    case "-shot-mode": Mode = a[i + 1]; break;
                     case "-side": int.TryParse(a[i + 1], out Side); break;
                     case "-seed": ulong.TryParse(a[i + 1], out Seed); break;
                     case "-shot-turn": int.TryParse(a[i + 1], out Turn); break;

@@ -7,7 +7,7 @@ namespace BattleGame.UnityView
 {
     /// <summary>
     /// Phase B map badges (docs/design/era-phase-b-notes.md section 4): reinforcements are hidden until they arrive and marked "Arrives T4" at the hex
-    /// they will enter; a locked unit says "Held to T3"; a line unit that is, or would be, in square says "SQUARE". View only.
+    /// they will enter; a locked unit says "Held to T3"; a line unit that is, or would be, in square says "SQUARE"; a unit the computer never moves (holdsPosition) says "HOLDS". View only.
     /// </summary>
     public sealed partial class BattleView
     {
@@ -21,6 +21,7 @@ namespace BattleGame.UnityView
             _badgeFrame = Time.frameCount;
             var state = _session.State;
             bool planning = _mode == Mode.Command;
+            SyncBreaches();
             foreach (var f in state.Units)
             {
                 if (!_tokens.TryGetValue(f.Id, out var tok)) continue;
@@ -53,6 +54,7 @@ namespace BattleGame.UnityView
                     }
                     if (f.InSquare || (holding && Combat.WouldSquare(state, f))) badge = S.T("badge.square");
                 }
+                if (badge.Length == 0) badge = HoldsBadge(f, planning);
                 tok.SetBadge(badge);
             }
         }

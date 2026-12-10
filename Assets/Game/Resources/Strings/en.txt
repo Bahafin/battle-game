@@ -359,3 +359,5 @@ state.reserve = Reserve
 badge.square = SQUARE
 badge.held = Held to T{0}
 badge.arrives = Arrives T{0}
+badge.holds = HOLDS
+fx.breach = Breach!
