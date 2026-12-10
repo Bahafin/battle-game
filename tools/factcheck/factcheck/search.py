@@ -1,0 +1,180 @@
+"""Phrase search and quote verification over the local corpus."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .corpus import Corpus, Source, expand_locator, locator_matches, top_level
+from .textutil import TextIndex, norm_words, split_ellipsis
+
+NEAR_RATIO = 0.85
+
+
+@dataclass
+class Hit:
+    source_id: str
+    locator: str
+    context: str
+    score: float = 1.0  # 1.0 = exact (normalised)
+
+
+def search(corpus: Corpus, phrase: str, source_ids: list[str] | None = None, fuzzy: bool = False,
+           context_words: int = 12, limit: int = 20) -> list[Hit]:
+    qwords = norm_words(phrase)
+    if not qwords:
+        return []
+    hits: list[Hit] = []
+    for sid, src in corpus.sources.items():
+        if source_ids and sid not in source_ids:
+            continue
+        if not src.has_text:
+            continue
+        idx = src.index()
+        for p in idx.find_exact(qwords):
+            hits.append(Hit(sid, idx.segments[idx.segment_of(p)].locator,
+                            idx.context(p, len(qwords), context_words, context_words)))
+        if fuzzy:
+            exact_starts = set(idx.find_exact(qwords))
+            for ratio, start, length in idx.near_matches(qwords, min_ratio=0.6):
+                if start in exact_starts:
+                    continue
+                hits.append(Hit(sid, idx.segments[idx.segment_of(start)].locator,
+                                idx.context(start, length, context_words, context_words), ratio))
+    hits.sort(key=lambda h: -h.score)
+    return hits[:limit]
+
+
+def parse_locator_list(loc: str) -> list[str]:
+    """'3.107, 3.110-113' -> ['3.107', '3.110', '3.111', '3.112', '3.113']"""
+    out: list[str] = []
+    for part in loc.replace(";", ",").replace("/", ",").split(","):
+        part = part.strip()
+        if part:
+            out.extend(expand_locator(part))
+    return out
+
+
+def locator_status(src: Source, loc: str) -> str:
+    """'ok', 'missing' (inside the ingested range but no such section) or 'unchecked'."""
+    if not src.has_text:
+        return "unchecked"
+    pieces = parse_locator_list(loc)
+    if not pieces:
+        return "unchecked"
+    idx = src.index()
+    locs = [s.locator for s in idx.segments]
+    for piece in pieces:
+        if src.covers and top_level(piece) not in src.covers and "." in piece:
+            return "unchecked"
+        if not any(locator_matches(l, piece) for l in locs):
+            return "missing"
+    return "ok"
+
+
+def _runs(idx: TextIndex, pieces: list[str]) -> list[tuple[int, int]]:
+    """Word ranges [lo, hi) of contiguous runs of segments matching the locator pieces."""
+    flags = [any(locator_matches(s.locator, p) for p in pieces) for s in idx.segments]
+    runs = []
+    i = 0
+    while i < len(flags):
+        if flags[i]:
+            j = i
+            while j + 1 < len(flags) and flags[j + 1]:
+                j += 1
+            lo = idx.seg_starts[i]
+            hi = idx.seg_starts[j + 1] if j + 1 < len(idx.seg_starts) else len(idx.words)
+            runs.append((lo, hi))
+            i = j + 1
+        else:
+            i += 1
+    return runs
+
+
+def _find_fragments(idx: TextIndex, fragments: list[list[str]], lo: int, hi: int) -> int | None:
+    """Find all fragments in order inside [lo, hi); return first fragment's word offset."""
+    pos, first = lo, None
+    for f in fragments:
+        found = idx.find_exact(f, pos, hi)
+        if not found:
+            return None
+        if first is None:
+            first = found[0]
+        pos = found[0] + len(f)
+    return first
+
+
+@dataclass
+class Verification:
+    status: str  # verified | wrong-locator | wrong-source | near | not-found | locator-missing | no-text | unchecked
+    message: str
+    actual: list[tuple[str, str]] = field(default_factory=list)  # (source id, locator)
+    near: list[tuple[float, str, str, str]] = field(default_factory=list)  # (ratio, source, locator, context)
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "verified"
+
+    @property
+    def definite_failure(self) -> bool:
+        return self.status in ("wrong-locator", "wrong-source", "not-found", "locator-missing")
+
+
+def verify_quote(corpus: Corpus, source_id: str, locator: str, quote: str) -> Verification:
+    src = corpus.get(source_id)
+    if not src.has_text:
+        return Verification("no-text", f"{source_id} is a metadata-only stub (no text to check against)")
+    frags = [norm_words(f) for f in split_ellipsis(quote)]
+    frags = [f for f in frags if f]
+    if not frags:
+        return Verification("not-found", "quote is empty after normalisation")
+    if sum(len(f) for f in frags) < 3:
+        return Verification("unchecked", "quote is shorter than 3 words; too short to verify meaningfully")
+    idx = src.index()
+    pieces = parse_locator_list(locator)
+    st = locator_status(src, locator)
+    if st == "unchecked":
+        return Verification("unchecked", f"locator {locator!r} is outside the ingested part of {source_id} "
+                                         f"(covers: {', '.join(src.covers) or 'unknown'})")
+    if st == "missing":
+        return Verification("locator-missing", f"locator {locator!r} does not exist in {source_id}")
+    for lo, hi in _runs(idx, pieces):
+        if _find_fragments(idx, frags, lo, hi) is not None:
+            return Verification("verified", f"quote found at {source_id} {locator}")
+    # elsewhere in the same source?
+    where: list[tuple[str, str]] = []
+    start = _find_fragments(idx, frags, 0, len(idx.words))
+    if start is not None:
+        loc = idx.segments[idx.segment_of(start)].locator
+        return Verification("wrong-locator",
+                            f"quote is NOT at {source_id} {locator}; it appears at {source_id} {loc}",
+                            [(source_id, loc)])
+    # near match at the cited locator, then anywhere in the source
+    flat = [w for f in frags for w in f]
+    near_here = []
+    for lo, hi in _runs(idx, pieces):
+        for r, s, l in idx.near_matches(flat, 0.6, 3, lo, hi):
+            near_here.append((r, source_id, idx.segments[idx.segment_of(s)].locator, idx.context(s, l, 6, 6)))
+    near_here.sort(key=lambda t: -t[0])
+    if near_here and near_here[0][0] >= NEAR_RATIO:
+        return Verification("near", f"near match ({near_here[0][0]:.2f}) at {source_id} {near_here[0][2]}; "
+                                    "wording differs slightly (translation, ellipsis or punctuation?)",
+                            near=near_here[:3])
+    # a different source in the corpus?
+    for oid, other in corpus.sources.items():
+        if oid == source_id or not other.has_text:
+            continue
+        oidx = other.index()
+        p = _find_fragments(oidx, frags, 0, len(oidx.words))
+        if p is not None:
+            where.append((oid, oidx.segments[oidx.segment_of(p)].locator))
+    if where:
+        w = "; ".join(f"{a} {b}" for a, b in where)
+        return Verification("wrong-source", f"quote is NOT in {source_id}; found instead in: {w}", where)
+    near_any = [(r, source_id, idx.segments[idx.segment_of(s)].locator, idx.context(s, l, 6, 6))
+                for r, s, l in idx.near_matches(flat, 0.6, 3)]
+    near_any.sort(key=lambda t: -t[0])
+    if near_any and near_any[0][0] >= NEAR_RATIO:
+        return Verification("wrong-locator", f"no exact match; near match ({near_any[0][0]:.2f}) is at "
+                                             f"{source_id} {near_any[0][2]}, not {locator}",
+                            [(source_id, near_any[0][2])], near_any[:3])
+    return Verification("not-found", f"quote not found in {source_id} {locator} or anywhere else in the corpus",
+                        near=(near_here or near_any)[:3])

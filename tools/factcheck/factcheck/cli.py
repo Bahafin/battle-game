@@ -1,0 +1,217 @@
+"""Command line interface."""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__
+from .corpus import Corpus, CorpusError, Source, corpus_dir
+from .ingest import PROFILES, build_source, check_license, coverage, fetch_url, find_pdftotext, read_local, strip_gutenberg
+from .ledger import check_ledger, parse_ledger, render_report
+from .search import search as do_search
+from .search import verify_quote
+
+
+def _split(v: str | None) -> list[str]:
+    return [x.strip() for x in (v or "").split(",") if x.strip()]
+
+
+def _add_meta_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--id", required=True, help="source id: lowercase letters, digits, . _ -")
+    p.add_argument("--title", default="")
+    p.add_argument("--author", default="")
+    p.add_argument("--work", default="", help="the work this edition belongs to (lineage is per work)")
+    p.add_argument("--edition", default="")
+    p.add_argument("--language", default="")
+    p.add_argument("--translator", default="")
+    p.add_argument("--license", default="", help="public-domain, or a note such as 'copyright: private use'")
+    p.add_argument("--derives-from", default="", help="comma list of works/ids this text copies or derives from")
+    p.add_argument("--possibly-derives-from", default="", help="comma list of suspected (disputed) sources")
+    p.add_argument("--alias", action="append", default=[], help="name used to recognise citations in ledgers "
+                   "(repeatable), e.g. --alias Polybius")
+    p.add_argument("--notes", default="")
+
+
+def _add_locator_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--profile", choices=sorted(PROFILES), default="plain", help="locator profile for .txt/.html")
+    p.add_argument("--book-re", help="regex with one group capturing a book number (arabic or roman)")
+    p.add_argument("--section-re", help="regex with one group capturing a section number at line start")
+    p.add_argument("--only-books", help="comma list of book numbers to keep, e.g. 3 or 22")
+    p.add_argument("--book", help="fixed book number for a single-book text")
+
+
+def _meta(a, obtained: str, url: str = "") -> dict:
+    return dict(id=a.id, title=a.title, author=a.author, work=a.work, edition=a.edition, language=a.language,
+                translator=a.translator, license=a.license, derives_from=_split(a.derives_from),
+                possibly_derives_from=_split(a.possibly_derives_from), obtained=obtained, url=url,
+                aliases=a.alias or ([a.author.split()[-1]] if a.author else []), notes=a.notes)
+
+
+def _report_ingest(src, stats) -> None:
+    print(f"ingested {src.id}: covers {', '.join(src.covers) or '(no numbered sections)'}; sha256 {src.sha256[:12]}")
+    for head, c in sorted(stats.get("coverage", {}).items()):
+        miss = c["missing"]
+        print(f"  {head or '(top)'}: {c['sections']} sections, highest {c['max']}"
+              + (f", MISSING {miss[:20]}" if miss else ", no gaps"))
+    skipped = stats.get("skipped_numbered_lines")
+    if skipped:
+        print(f"  note: {len(skipped)} numbered lines were not sequential and were treated as text")
+
+
+def cmd_ingest_file(a) -> int:
+    corpus = Corpus()
+    path = Path(a.path)
+    for w in check_license(a.license, remote=False):
+        print("warning:", w)
+    text, marked = read_local(path)
+    only = {int(x) for x in _split(a.only_books)} or None
+    src, stats = build_source(corpus, _meta(a, f"local file {path.name}"), text, a.profile, a.book_re, a.section_re,
+                              only, a.book, pages=marked)
+    _report_ingest(src, stats)
+    return 0
+
+
+def cmd_ingest_url(a) -> int:
+    corpus = Corpus()
+    check_license(a.license, remote=True)
+    text, final = fetch_url(a.url)
+    if "gutenberg.org" in final:
+        text = strip_gutenberg(text)
+    only = {int(x) for x in _split(a.only_books)} or None
+    src, stats = build_source(corpus, _meta(a, "downloaded (public-domain text)", final), text, a.profile, a.book_re,
+                              a.section_re, only, a.book)
+    _report_ingest(src, stats)
+    return 0
+
+
+def cmd_add_stub(a) -> int:
+    corpus = Corpus()
+    corpus.save(Source(**_meta(a, "metadata only (text not in corpus)")))
+    print(f"stub {a.id} saved (no text; used for lineage and citation recognition only)")
+    return 0
+
+
+def cmd_list(a) -> int:
+    corpus = Corpus()
+    print(f"corpus: {corpus.root}")
+    for sid, s in corpus.sources.items():
+        kind = "text" if s.has_text else "stub"
+        print(f"  {sid} [{kind}] {s.author}: {s.title} | covers {','.join(s.covers) or '-'} | "
+              f"derives_from {','.join(s.derives_from) or '-'} | possibly {','.join(s.possibly_derives_from) or '-'}")
+    return 0
+
+
+def cmd_info(a) -> int:
+    corpus = Corpus()
+    s = corpus.get(a.id)
+    for k, v in s.to_json().items():
+        print(f"{k}: {v}")
+    if s.has_text:
+        cov = coverage((s.path / "text.txt").read_text(encoding="utf-8"))
+        for head, c in sorted(cov.items()):
+            print(f"sections[{head or '-'}]: {c['sections']} (max {c['max']}, missing {c['missing'][:20]})")
+    return 0
+
+
+def cmd_search(a) -> int:
+    corpus = Corpus()
+    hits = do_search(corpus, a.phrase, a.source, a.fuzzy, a.context, a.limit)
+    if not hits:
+        print("no matches" + ("" if a.fuzzy else " (try --fuzzy)"))
+        return 1
+    for h in hits:
+        tag = "" if h.score >= 1.0 else f" ~{h.score:.2f}"
+        print(f"[{h.source_id} {h.locator}]{tag} ...{h.context}...")
+    return 0
+
+
+def cmd_verify_quote(a) -> int:
+    corpus = Corpus()
+    v = verify_quote(corpus, a.source, a.locator, a.quote)
+    print(f"{v.status.upper()}: {v.message}")
+    for r, sid, loc, ctx in v.near:
+        print(f"  near {r:.2f} [{sid} {loc}] ...{ctx}...")
+    return 0 if v.ok else (1 if v.definite_failure else 3)
+
+
+def cmd_check_ledger(a) -> int:
+    corpus = Corpus()
+    ledger = parse_ledger(Path(a.ledger))
+    result = check_ledger(corpus, ledger, strict=a.strict)
+    print(render_report(corpus, ledger, result, verbose=a.verbose))
+    return 1 if result["counts"]["fail"] else 0
+
+
+def cmd_doctor(a) -> int:
+    import importlib.util
+    d = corpus_dir()
+    print(f"corpus dir: {d} ({'exists' if d.exists() else 'missing; created on first ingest'})")
+    print("override with env var FACTCHECK_CORPUS")
+    exe = find_pdftotext()
+    print(f"pdftotext: {exe or 'NOT FOUND'}")
+    print(f"PyMuPDF: {'installed' if importlib.util.find_spec('fitz') else 'not installed'}")
+    if not exe and not importlib.util.find_spec("fitz"):
+        print("PDF ingest unavailable: install poppler (pdftotext) or `pip install pymupdf`")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="factcheck", description="Offline fact-check support for battle ledgers.")
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("ingest-file", help="ingest a local .txt/.pdf/.epub/.html file")
+    s.add_argument("path")
+    _add_meta_args(s)
+    _add_locator_args(s)
+    s.set_defaults(fn=cmd_ingest_file)
+
+    s = sub.add_parser("ingest-url", help="fetch a public-domain plain-text source (allowlisted hosts only)")
+    s.add_argument("url")
+    _add_meta_args(s)
+    _add_locator_args(s)
+    s.set_defaults(fn=cmd_ingest_url)
+
+    s = sub.add_parser("add-stub", help="register a source without text (lineage and aliases only)")
+    _add_meta_args(s)
+    s.set_defaults(fn=cmd_add_stub)
+
+    s = sub.add_parser("list", help="list corpus sources")
+    s.set_defaults(fn=cmd_list)
+    s = sub.add_parser("info", help="show one source's metadata and coverage")
+    s.add_argument("id")
+    s.set_defaults(fn=cmd_info)
+
+    s = sub.add_parser("search", help="phrase search (normalised exact; --fuzzy for near matches)")
+    s.add_argument("phrase")
+    s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
+    s.add_argument("--fuzzy", action="store_true")
+    s.add_argument("--context", type=int, default=12, help="words of context each side")
+    s.add_argument("--limit", type=int, default=20)
+    s.set_defaults(fn=cmd_search)
+
+    s = sub.add_parser("verify-quote", help="check that a quote appears at source+locator")
+    s.add_argument("source")
+    s.add_argument("locator")
+    s.add_argument("quote")
+    s.set_defaults(fn=cmd_verify_quote)
+
+    s = sub.add_parser("check-ledger", help="lint a claim ledger against the corpus")
+    s.add_argument("ledger")
+    s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
+    s.add_argument("-v", "--verbose", action="store_true")
+    s.set_defaults(fn=cmd_check_ledger)
+
+    s = sub.add_parser("doctor", help="show corpus location and PDF tooling")
+    s.set_defaults(fn=cmd_doctor)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.fn(args)
+    except (CorpusError, FileNotFoundError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
