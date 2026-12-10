@@ -31,6 +31,9 @@ Goal: every historical claim the game makes (strengths, casualties, terrain, tim
 6. Produce the one-page sign-off sheet at the top of the ledger: counts of ATTESTED / DEBATED / INFERENCE / SCENARIO / UNVERIFIED, the five weakest claims, and a recommended wording change for anything the game states too confidently (e.g. 'about', 'according to Herodotus').
 7. Never edit the battle JSON during a fact-check; list proposed changes in the ledger. The owner (or the App dev session on the owner's instruction) applies them.
 
+## Optional tool support
+`tools/factcheck/` (see its README) keeps a local corpus of public-domain texts outside the repo and can search them, verify a quote against a source and locator, and lint a ledger (`python tools/factcheck/fc.py check-ledger docs/battles/ledgers/<id>.md`): it flags citations to sections that do not exist, quotes that are not where the row says, and ATTESTED rows whose sources share one lineage. It checks citations, not truth, and does not replace the adversarial review in step 5. Optional quote convention: `tools/factcheck/LEDGER-QUOTES.md`. First run on Cannae: `docs/battles/ledgers/TOOL-FINDINGS.md`.
+
 ## Output quality bar
 - Every ledger row has a tag and a source or an explicit 'none found'.
 - No row is [ATTESTED] on a single modern source.
