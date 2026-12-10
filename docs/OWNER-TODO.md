@@ -1,6 +1,6 @@
 # Waiting on the owner
 
-The one list of decisions and tasks only the owner can do. Updated 2026-12-08. Tick items off or tell the App dev session and it will update this file.
+The one list of decisions and tasks only the owner can do. Updated 2026-12-10. Tick items off or tell the App dev session and it will update this file.
 
 ## 0. Decisions made (2026-12-05)
 - **Name: Tactia** (approved). Owner-side still to do: run the USPTO and EUIPO searches (classes 9 and 41; links in `docs/marketing/naming-round3.md`), check Google Play and social handles, buy a domain (`.com` is registered; `.game` looked free), and rename the app in App Store Connect when ready (the bundle id `com.refought.game` stays).
@@ -27,6 +27,23 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-08. T
 - **Fact sign-off:** assumed OK for now ("assume what we have is enough"). Sources will be supplied by the owner later; the Army Press (CSI) Cannae PDF is still missing, so the CSI column in `cannae.md` stays "pending CSI".
 - Round-2 fact check done for all ledgers; per-battle status, open rows and proposed changes (none applied) are in `docs/battles/ledgers/SUMMARY.md`.
 
+## 0.2 Open decisions blocking work (2026-12-10)
+1. **Constantinople (merged, PR #65):** (a) era tag `medieval` (current) or `earlymodern`; (b) accept the 1.4:1 scale and the fixed -40 Giustiniani event; (c) `holdsPosition` only for computer-commanded sides, or as now also for proxies and auto-orders; (d) only besiegers' guns breach walls (now any gun hit counts); (e) Kerkoporta as an optional variant; (f) sensitivity framing, Turkey and Greece store-region check.
+2. **Generals:** selling rule (A: no general before a battle of their era exists; B: any time; recommendation: Era complete bundle under A); prices and bundle contents; whether Kutuzov is named as the Russian general at Austerlitz (two data lines); Napoleon's era dates rest on Wikipedia only (row 9 unverified); abilities for Napoleon and Kutuzov were changed from the approved table because the originals broke the balance gate (see PR #62); Google Play will not share in-app purchases through Family Library.
+3. **Vienna balance** sits at the band edges and every general loses 7 to 11 points on side 0; retune or accept.
+4. **Fact-check findings (SUMMARY.md):** Leuctra unit totals versus the sources (Plutarch's 10,000 hoplites), Thermopylae "at dawn", Marathon thin-centre wording and 7,000 versus 9,000, Cannae's hills (Polybius says flat). Say which to apply to the battle files.
+5. **Art:** replace the four AI briefing images and `title.jpg` with code-made art? The Medieval era card is really the pack's card (no battle has era `medieval` besides Constantinople).
+6. **Video hooks** read once for tone ("Let them attack. Then strike.").
+7. **Scaled-for-play note** stays on; decide after playing Waterloo, Austerlitz and Vienna.
+8. **Fact-check tool (tools/factcheck, in progress):** after the proof run on Cannae, decide whether to take it to the v2 ideas (MCP, embeddings).
+
+## 0.3 Owner tasks right now
+- Play the TestFlight build from 2026-12-09 (Napoleon, Kutuzov, Constantinople, Phase B) and report.
+- Create the Unity leaderboards (section 1; files in `ugs/leaderboards/`) or install the `ugs` CLI and sign in yourself.
+- Save the Army Press Cannae PDF to `docs/sources/cannae-csi.pdf`.
+- Connect the Android phone and tell the AI session; install steps follow.
+- Sources for the battles, when you find them (the fact-check tool will ingest public-domain ones; copyrighted books stay private and local).
+
 ## 1. Do these soon (they block or test finished work)
 - [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
 - [ ] **Create the Commanders leaderboards** (generals; same settings: sort descending, update type keep best). Ten boards, ready-made files in `ugs/leaderboards/*_cmd.lb`: `cannae_s0_cmd`, `cannae_s1_cmd`, `thermopylae_s0_cmd`, `thermopylae_s1_cmd`, `marathon_s0_cmd`, `marathon_s1_cmd`, `leuctra_s0_cmd`, `leuctra_s1_cmd`, `mohacs_s0_cmd`, `mohacs_s1_cmd`. Not needed until the generals UI ships; until then nothing is submitted to them. (Classic Mohács boards `mohacs_s0`/`mohacs_s1` are also not created yet.)
@@ -46,21 +63,21 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-08. T
 - [ ] **Published contact address** for support and reports (needed by the privacy policy and moderation).
 
 ## 3. Decisions
-- [ ] **Era scope (decided in chat 2026-12-04: not ancient-only).** Battles planned: Constantinople 1453, Mohács 1526, Vienna 1683, Austerlitz 1805, Waterloo 1815. This needs new unit types and terrain (musketeers, artillery, walls, squares): plan in `docs/design/era-engine-extensions.md` (being written). Approve the plan and the era packs before engine work starts.
+- [x] **Era scope (decided in chat 2026-12-04: not ancient-only).** Battles planned: Constantinople 1453, Mohács 1526, Vienna 1683, Austerlitz 1805, Waterloo 1815. This needs new unit types and terrain (musketeers, artillery, walls, squares): plan in `docs/design/era-engine-extensions.md` (being written). Approve the plan and the era packs before engine work starts. **Decided 2026-12-07:** done: Constantinople, Mohács, Vienna, Austerlitz and Waterloo are all built.
 - [ ] **Pick a NEW NAME (era-neutral).** Round 2 (`docs/marketing/naming-round2.md`) was ancient-leaning; round 3 is being written (`naming-round3.md`). Then pick an **app icon** from `docs/design/icon-concepts*` (era-neutral set coming). Run the USPTO/EUIPO searches for the finalists.
 - [ ] **Generals, still open** (`docs/design/generals.md` section 9; items 1-2 and the Napoleon and Kutuzov part were decided on 2026-12-07, see section 0.1 below): (a) **prices and bundles** (no prices are set anywhere); (b) **fact sign-off** on the general claims (section 4; Napoleon and Kutuzov now have a ledger, `docs/battles/ledgers/generals-napoleon-kutuzov.md`, the other three free generals and the 11 not yet written have none that is source-checked); (c) **Atatürk and Turkish storefront review** (Turkey has a law protecting his memory; also age-rating answers); (d) **the selling rule is UNDECIDED**: sell a general only once a battle of their era exists (Option A), or any time (Option B). Both are written up in `generals.md` 6.5; the recommendation is the **"Era complete" bundle** (an era's battle pack plus its generals as one product) under Option A.
 - [ ] **Kutuzov's home battle.** His command at Austerlitz is disputed (nominal commander-in-chief, the Tsar and Weyrother held control), so he is offered to the player in every battle but is **not** named as the Russian general in `austerlitz.json`. If you want him named after reading the ledger, it is two lines of data (see the ledger's sign-off sheet).
 - [ ] **Family Sharing is irreversible on Apple.** Apple does not let you turn it off once it is on for an in-app purchase. You decided ON for non-consumables, so double-check each product when you create it. **Google Play: your decision to switch it on cannot be carried out as stated.** Google's own Family Library help page (read 2026-12-08) says family members cannot share in-app purchases or apps downloaded at no charge; Tactia is a free download with in-app items, so every Android family member buys separately. Please confirm you accept this (making the app a paid download is the only way around it and is not recommended).
 - [ ] **Saved Commanders battles from an older TestFlight build.** Adding Napoleon and Kutuzov changes which general the AI picks in some battles (the roster is part of that choice). The roster is still revision 1 because nothing with generals has shipped to the store. If a TestFlight tester has a half-finished battle with a general, it will not resume: the app discards it with its usual "that saved battle could not be resumed" notice. Classic battles are unaffected. Tell me if any build with generals went to outside testers, and I will bump the revision instead.
 - [ ] **When store work starts:** accept the Paid Applications Agreement and enter banking and tax details; create the IAP products (ids in `generals.md` section 6.1) in App Store Connect and, for Android, in Play Console; Sandbox testers; update App Privacy ("Purchases"). Later: create the new `_cmd` leaderboards (two per battle side).
-- [ ] **New unit type for chariots/elephants?** Gaugamela and Zama need it. It is a non-MVP feature, so it needs your approval.
-- [ ] **Does Android ship?** It builds in CI but you cannot test it. If not, Google sign-in and Play Games stay out.
-- [ ] **Unity Leaderboards is "free for a limited time"** with no published end date. Accept the risk, or move to Cloudflare Workers + D1 (hard stops on the free plan, 3-5 extra days). No billing is attached today.
-- [ ] **Cheating and moderation:** scores are accepted from the device. A replay verifier exists (`ReplayVerifier`) but no server runs it. How much cheating is acceptable at launch, and who handles reports?
-- [ ] **Account deletion leaves leaderboard rows** (Unity removes the login only). Build a cleanup (needs Cloud Code or the admin API, which may add cost), or promise removal on request in the policy.
-- [ ] **Art:** the current look is painted board-game, code-drawn plus free assets. Any paid or AI-generated art needs your approval (policy: `docs/design/`). The AI image route hit "prepaid credits depleted" (HTTP 402).
+- [x] **New unit type for chariots/elephants?** Gaugamela and Zama need it. It is a non-MVP feature, so it needs your approval. **Decided 2026-12-07:** any new unit types are fine.
+- [x] **Does Android ship?** It builds in CI but you cannot test it. If not, Google sign-in and Play Games stay out. **Decided 2026-12-07:** yes, Android ships; the owner now has a used Android phone (tell the App dev session when it is connected for install steps).
+- [x] **Unity Leaderboards is "free for a limited time"** with no published end date. Accept the risk, or move to Cloudflare Workers + D1 (hard stops on the free plan, 3-5 extra days). No billing is attached today. **Decided 2026-12-07:** accepted. Boards still have to be created (section 1); an AI session cannot do it without the owner's Unity login.
+- [x] **Cheating and moderation:** scores are accepted from the device. A replay verifier exists (`ReplayVerifier`) but no server runs it. How much cheating is acceptable at launch, and who handles reports? **Decided 2026-12-07:** some shortcuts are fine; not close to launch. **Remind the owner again before launch.**
+- [ ] **Account deletion leaves leaderboard rows** (Unity removes the login only). Build a cleanup (needs Cloud Code or the admin API, which may add cost), or promise removal on request in the policy. **Decided 2026-12-07:** remove the rows so everyone below moves up. Needs Cloud Code or the admin API; cost check first, not built yet.
+- [x] **Art:** the current look is painted board-game, code-drawn plus free assets. Any paid or AI-generated art needs your approval (policy: `docs/design/`). The AI image route hit "prepaid credits depleted" (HTTP 402). **Decided 2026-12-07:** the AI session is in charge; art is made as code-drawn SVG/procedural, zero cost. PRs #60, #63 merged; replacing the four AI briefing images and title.jpg is still open (see 0.2).
 - [ ] **Steam model, prices, rank names** (open items from the plan doc).
-- [ ] **Videos:** OBS did not install (admin prompt was cancelled). Not needed now; the in-game recorder replaced it. Say if you want OBS anyway.
+- [x] **Videos:** OBS did not install (admin prompt was cancelled). Not needed now; the in-game recorder replaced it. Say if you want OBS anyway. **Decided 2026-12-07:** per-battle promo videos wanted, horizontal 16:9 and vertical 9:16 (tooling merged in PR #64, only Cannae rendered).
 
 ## 4. Where things are
 - Plan doc: https://claude.ai/artifact/EosYdfernKBohZfytyL4jR
