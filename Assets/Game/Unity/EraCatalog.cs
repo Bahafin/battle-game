@@ -23,6 +23,12 @@ namespace BattleGame.UnityView
         /// <summary>The ancient era is free (cannae is "free", the other three "ancient"); every other pack is its own era.</summary>
         public static string EraOf(string pack) => string.IsNullOrEmpty(pack) || pack == "free" || pack == "ancient" ? "ancient" : pack;
 
+        /// <summary>Resources/Art name of an era's card picture (era_ancient, era_medieval, ...). The view loads it if it exists and falls back to text if not.</summary>
+        public static string EraArtId(string era) => "era_" + era;
+
+        /// <summary>Resources/Art name of a battle's select-screen thumbnail (thumb_cannae, ...).</summary>
+        public static string ThumbArtId(string battleId) => "thumb_" + battleId;
+
         /// <summary>The section header above a run of battle cards.</summary>
         public static string Header(string era)
         {

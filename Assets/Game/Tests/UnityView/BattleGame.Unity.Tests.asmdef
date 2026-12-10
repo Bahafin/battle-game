@@ -3,6 +3,7 @@
     "rootNamespace": "BattleGame.UnityView.Tests",
     "references": [
         "BattleGame.Unity",
+        "BattleGame.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

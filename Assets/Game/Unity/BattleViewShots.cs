@@ -49,6 +49,9 @@ namespace BattleGame.UnityView
             _tutorialOn = false; // this run only; not saved
             _speedIdx = 2;
 
+            if (ShotOptions.Mode == "select") { yield return SelectShots(); yield break; }
+            if (ShotOptions.Mode == "breach") { yield return BreachShots(); yield break; }
+
             // 1. The briefing.
             _mode = Mode.SideSelect;
             yield return null;

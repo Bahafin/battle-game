@@ -230,6 +230,7 @@ namespace BattleGame.UnityView
             foreach (var m in _tiles.Values) Destroy(m);
             _tiles.Clear();
             _tileColors.Clear();
+            _breachMarks.Clear(); // their objects were children of the map root, destroyed just above
             BuildMap();
             return true;
         }
@@ -300,7 +301,7 @@ namespace BattleGame.UnityView
             _result = null;
             _newBest = false;
             _abilityOpen = _abilityTargeting = false;
-            ClearReserveMarks(); _badgeFrame = -100;
+            ClearReserveMarks(); ClearBreachMarks(); _badgeFrame = -100;
 
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
@@ -967,6 +968,7 @@ namespace BattleGame.UnityView
             _replay = null;
             ClearActing();
             _orderKey = -1;
+            _pendingBreach = null; _breachBusy = false; // SyncBreaches draws any breach the replay did not get to
             _paused = _next = _skipBeat = _skipAll = _beatLive = false;
         }
 
@@ -1117,7 +1119,16 @@ namespace BattleGame.UnityView
                 NoteActing(ev);
                 yield return HandleEvent(ev, turn);
                 BeatEnd();
+                // The log has "opens a breach" just before the shot that did it: the rubble appears once that shot has played.
+                if (_pendingBreach != null && ev.Kind == BattleEventKind.Attacked)
+                {
+                    var b = _pendingBreach; _pendingBreach = null;
+                    yield return BeatStart();
+                    yield return OpenBreach(b);
+                    BeatEnd();
+                }
             }
+            if (_pendingBreach != null) { var b = _pendingBreach; _pendingBreach = null; yield return BeatStart(); yield return OpenBreach(b); BeatEnd(); }
 
             _rig.RestoreView(viewBefore);
             FinishReplay(again);
@@ -1136,6 +1147,14 @@ namespace BattleGame.UnityView
                 ApplySnap(ev.UnitId, arriving);
                 _rig.Focus(HexLayout.ToWorld(ev.From));
                 yield return Tween(0.6f, _ => { });
+                yield break;
+            }
+
+            if (IsNewBreachEvent(ev))
+            {
+                // A gun opens a breach: the hex is repainted (with a dust puff) after the shot that did it, which is the next event.
+                _pendingBreach = ev;
+                yield return Tween(0.3f, _ => { });
                 yield break;
             }
 
@@ -1783,16 +1802,17 @@ namespace BattleGame.UnityView
             {
                 var def = _defs[entry.Id];
                 string era = EraCatalog.EraOf(entry.Pack);
-                if (era != lastEra) { lastEra = era; GUILayout.Label(EraCatalog.Header(era), _label); }
                 float cardWidth = panel.width - pad * 4 - 24f * _ui;
+                if (era != lastEra) { lastEra = era; DrawEraHeader(era, cardWidth, btnH); }
+                var thumb = BattleArt(EraCatalog.ThumbArtId(entry.Id));
                 if (!_battleCards.TryGetValue(entry.Id, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
                 {
                     string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
                               FirstSentences(def.Briefing, 170) + "\n<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
-                    card = new BattleCard { text = text, width = Mathf.RoundToInt(cardWidth), scale = _textScale, height = Mathf.Max(btnH * 2.0f, _card.CalcHeight(new GUIContent(text), cardWidth)) };
+                    card = MakeCard(text, thumb, cardWidth, btnH * 2.0f);
                     _battleCards[entry.Id] = card;
                 }
-                if (GUILayout.Button(card.text, _card, Opt.H(card.height)))
+                if (CardButton(card, thumb))
                 {
                     SelectBattle(entry.Id);
                     _mode = Mode.SideSelect;
@@ -1818,22 +1838,78 @@ namespace BattleGame.UnityView
                 GUILayout.Label(S.F("era.coming_soon_header", S.T(c.NameKey)), _label);
                 string key = "coming:" + c.Id;
                 string promo = EraCatalog.PromoBadge(c.Id);
+                var eraArt = BattleArt(EraCatalog.EraArtId(c.Id));
                 if (!_battleCards.TryGetValue(key, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
                 {
                     string text = "<b>" + S.T(c.NameKey) + "</b>  " + S.T(c.YearsKey) + "    [" + S.T("era.locked") + "]\n" + S.T(c.BlurbKey) + "\n<i>" + S.T("era.coming_soon") + "</i>";
-                    card = new BattleCard { text = text, width = Mathf.RoundToInt(cardWidth), scale = _textScale, height = Mathf.Max(btnH * 1.6f, _card.CalcHeight(new GUIContent(text), cardWidth)) };
+                    card = MakeCard(text, eraArt, cardWidth, btnH * 1.6f, portraitArt: true);
                     _battleCards[key] = card;
                 }
                 bool old = GUI.enabled;
                 GUI.enabled = false;
-                GUILayout.Button(card.text, _card, Opt.H(card.height));
+                CardButton(card, eraArt);
                 GUI.enabled = old;
                 if (promo != null) GUILayout.Label("<b>" + promo + "</b>", _small);
                 GUILayout.Space(pad);
             }
         }
 
-        sealed class BattleCard { public string text; public int width; public float scale, height; }
+        sealed class BattleCard { public string text; public int width; public float scale, height, artW, artH; public GUIStyle style; }
+
+        /// <summary>
+        /// A selectable card whose picture (a battle thumbnail or an era card) sits at the left, with the text indented past it.
+        /// With no picture (the image is missing from Resources/Art) it is the plain text card it always was.
+        /// </summary>
+        BattleCard MakeCard(string text, Texture2D art, float cardWidth, float minHeight, bool portraitArt = false)
+        {
+            var card = new BattleCard { text = text, width = Mathf.RoundToInt(cardWidth), scale = _textScale, style = _card };
+            if (art != null && art.width > 0)
+            {
+                // Landscape thumbnails take 30% of the card width; portrait era cards are drawn narrower, about the height of the text.
+                card.artW = Mathf.Min(cardWidth * (portraitArt ? 0.20f : 0.30f), (portraitArt ? 80f : 150f) * _ui);
+                card.artH = card.artW * art.height / art.width;
+                int gap = Mathf.RoundToInt(10 * _ui);
+                card.style = new GUIStyle(_card) { padding = new RectOffset(_card.padding.left + Mathf.RoundToInt(card.artW) + gap, _card.padding.right, _card.padding.top, _card.padding.bottom) };
+            }
+            card.height = Mathf.Max(minHeight, card.style.CalcHeight(new GUIContent(text), cardWidth), card.artH + 14f * _ui);
+            return card;
+        }
+
+        /// <summary>Draws the card as a button and its picture over the button's left edge. Returns true when pressed.</summary>
+        bool CardButton(BattleCard card, Texture2D art)
+        {
+            bool pressed = GUILayout.Button(card.text, card.style, Opt.H(card.height));
+            if (art != null && card.artW > 0f && Event.current.type == EventType.Repaint)
+            {
+                var r = GUILayoutUtility.GetLastRect();
+                var pic = new Rect(r.x + 8f * _ui, r.y + (r.height - card.artH) / 2f, card.artW, card.artH);
+                var old = GUI.color;
+                GUI.color = new Color(ArtKit.Ink.r, ArtKit.Ink.g, ArtKit.Ink.b, old.a);
+                GUI.DrawTexture(new Rect(pic.x - 2f, pic.y - 2f, pic.width + 4f, pic.height + 4f), Texture2D.whiteTexture);
+                GUI.color = old;
+                GUI.DrawTexture(pic, art, ScaleMode.ScaleToFit, false);
+            }
+            return pressed;
+        }
+
+        /// <summary>The label above a run of battle cards; with an era card in Resources/Art (era_ancient, era_medieval, ...) the card is shown beside it, without one it is the plain label.</summary>
+        void DrawEraHeader(string era, float width, float btnH)
+        {
+            var art = BattleArt(EraCatalog.EraArtId(era));
+            if (art == null || art.width <= 0) { GUILayout.Label(EraCatalog.Header(era), _label); return; }
+            float h = btnH * 1.5f, artW = h * art.width / art.height;
+            var row = GUILayoutUtility.GetRect(width, h);
+            if (Event.current.type == EventType.Repaint)
+            {
+                var pic = new Rect(row.x + 2f, row.y, artW, h);
+                var old = GUI.color;
+                GUI.color = ArtKit.Ink;
+                GUI.DrawTexture(new Rect(pic.x - 2f, pic.y - 2f, pic.width + 4f, pic.height + 4f), Texture2D.whiteTexture);
+                GUI.color = old;
+                GUI.DrawTexture(pic, art, ScaleMode.ScaleToFit, false);
+            }
+            GUI.Label(new Rect(row.x + artW + 14f * _ui, row.y, row.width - artW - 14f * _ui, h), EraCatalog.Header(era), _label);
+        }
         readonly Dictionary<string, BattleCard> _battleCards = new Dictionary<string, BattleCard>();
         readonly Dictionary<string, string[]> _sideCardCache = new Dictionary<string, string[]>();
         readonly Dictionary<string, string> _defTitleCache = new Dictionary<string, string>();

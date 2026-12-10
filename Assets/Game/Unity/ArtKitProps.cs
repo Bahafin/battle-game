@@ -177,14 +177,19 @@ namespace BattleGame.UnityView
                         }
                         case Terrain.Works:
                         {
-                            var a = new Vector2(cx - R * 0.5f, cy - R * 0.1f);
-                            var b = new Vector2(cx + R * 0.5f, cy + R * 0.1f);
-                            Stroke(px, w, h, a, b, 3.2f, new Color(0.34f, 0.27f, 0.15f), 0.9f);
-                            for (int i = 0; i < 6; i++)
-                            {
-                                var p0 = Vector2.Lerp(a, b, i / 5f);
-                                Stroke(px, w, h, p0, p0 + new Vector2(0, R * 0.16f), 1.8f, new Color(0.30f, 0.22f, 0.12f), 0.9f);
-                            }
+                            // A stockade: a low earth bank with two rows of pointed stakes. Brown and spiky, so it never reads as the grey stone wall.
+                            var a = new Vector2(cx - R * 0.55f, cy - R * 0.05f);
+                            var b = new Vector2(cx + R * 0.55f, cy - R * 0.05f);
+                            Stroke(px, w, h, a + new Vector2(0, -R * 0.16f), b + new Vector2(0, -R * 0.16f), R * 0.22f, new Color(0.40f, 0.31f, 0.18f), 0.85f);
+                            for (int row2 = 0; row2 < 2; row2++)
+                                for (int i = 0; i < 7; i++)
+                                {
+                                    var p0 = Vector2.Lerp(a, b, i / 6f) + new Vector2(row2 * R * 0.07f, -row2 * R * 0.20f);
+                                    var tip = p0 + new Vector2(0, R * 0.34f);
+                                    Stroke(px, w, h, p0, tip, 3.4f, new Color(0.18f, 0.12f, 0.06f), 1f);
+                                    Stroke(px, w, h, p0, tip, 2.0f, new Color(0.58f, 0.43f, 0.24f), 1f);
+                                    Stroke(px, w, h, tip, tip + new Vector2(0, R * 0.07f), 1.2f, new Color(0.80f, 0.66f, 0.42f), 1f);
+                                }
                             break;
                         }
                         case Terrain.Slope:
@@ -210,6 +215,7 @@ namespace BattleGame.UnityView
                         }
                     }
                 }
+            PaintWalls(px, w, h, world, ppu, def);
         }
     }
 }
