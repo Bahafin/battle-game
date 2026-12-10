@@ -3,8 +3,8 @@
   "model": "@cf/black-forest-labs/flux-1-schnell",
   "width": 1024,
   "height": 576,
-  "seed": 82782516,
+  "seed": 579932381,
   "steps": 6,
-  "prompt": "Hand-painted gouache and ink illustration, warm muted palette of olive green, ochre, grey and cream paper, visible brush strokes and paper grain, damp overcast light. A wide view of rolling Belgian farmland in June 1815: a low ridge with a country lane, fields of tall rye, a whitewashed farmhouse with a walled yard. In the foreground a square of British infantry in red coats with black shako hats, bayonets bristling, facing a wave of French cuirassier cavalry in steel breastplates and helmets with horsehair crests; white gun smoke drifting across the fields. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet grey sky. No text, no letters, no numbers, no gore.\n\nAvoid: text, letters, words, watermark, blood, corpses",
+  "prompt": "Hand-painted gouache and ink illustration, muted palette of olive green, ochre, grey and cream paper, visible brush strokes and paper grain, damp overcast light. Rolling Belgian farmland in June 1815 with a low ridge, tall rye and a whitewashed farmhouse. In the foreground a tight square of British infantry, all in red coats, black shako hats and white cross-belts, bayonets pointing outward on all four sides, firing. Charging at the square from the right, a group of French heavy cavalry, riders in dark blue coats wearing steel breastplates and steel helmets with dark horsehair crests, drawn sabres, on large dark horses. Drifting white gun smoke. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet grey sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses, red-coated cavalry",
   "date": "2026-12-10"
 }
