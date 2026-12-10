@@ -13,13 +13,13 @@ Both ingested with the tool's own `ingest-url` command from Project Gutenberg (p
 
 Anchor spot-checks passed: Polybius 3.113 "eighty thousand infantry and a little more than six thousand horse"; 3.114 foot "not more than forty thousand", horse ten thousand; 3.117 "seventy thousand" dead, "ten thousand" captured, "four thousand Celts, fifteen hundred Iberians and Libyans"; Livy 22.36 "eighty seven thousand two hundred"; 22.52 "eight thousand of his bravest men".
 
-Stubs (metadata only, text not in corpus), added only to test lineage. These lineage assumptions are mine and are the only copy outside the corpus folder; the owner or a historian should confirm them:
+Two metadata-only stubs (Macrobius, Gellius; no text in the corpus) were added only to test lineage. The corpus folder is outside the repo, so this table is the only reviewable copy of the lineage assumptions I encoded. They are my assumptions; the owner or a historian should confirm them. The 20-row Polybius plus Livy WARN count below is driven entirely by the first one.
 
-| id | Alias | Lineage encoded | Basis |
-|---|---|---|---|
-| `livy-22-spillan-edmonds` | Livy | `possibly_derives_from` Polybius (weak link) | Ledger row 9 itself says Livy "probably follows Polybius or a shared source"; scholarly opinion is divided |
-| `macrobius-saturnalia` | Macrobius | `derives_from` Claudius Quadrigarius, *Annals* | Cannae ledger row 1 says Macrobius cites Quadrigarius |
-| `gellius-attic-nights` | Gellius | `derives_from` Claudius Quadrigarius, *Annals* | Same row says Gellius cites him too |
+| id | Kind | Alias | Lineage encoded | Basis |
+|---|---|---|---|---|
+| `livy-22-spillan-edmonds` | ingested text | Livy | `possibly_derives_from` Polybius (weak link) | Ledger row 9 itself says Livy "probably follows Polybius or a shared source"; scholarly opinion is divided |
+| `macrobius-saturnalia` | stub | Macrobius | `derives_from` Claudius Quadrigarius, *Annals* | Cannae ledger row 1 says Macrobius cites Quadrigarius |
+| `gellius-attic-nights` | stub | Gellius | `derives_from` Claudius Quadrigarius, *Annals* | Same row says Gellius cites him too |
 
 Appian and Plutarch were not added as stubs, so rows that rest on them show as UNCHECKED.
 
@@ -40,7 +40,7 @@ Appian and Plutarch were not added as stubs, so rows that rest on them show as U
 
 - Ledgers quote Paton, Perrin and Latin Livy; the corpus holds Shuckburgh and Spillan. Inline quotes such as "as Hannibal had designed" are reported only as information ("different translation or language?"), never as a failure. Parallel editions are a v2 item.
 - Rows 21 and 46 (Livy or Polybius plus Plutarch), and rows 24 and 25 (which only say "see rows 10 and 11") are UNCHECKED; no Plutarch text was ingested and cross-references are not followed.
-- No FAIL was produced for a missing locator: every Polybius and Livy section the ledger cites in book 3 or book 22 exists. Citations to other books (for example Livy 15.1 inside a Plutarch citation was a parsing slip, fixed during the run) are UNCHECKED.
+- No FAIL was produced for a missing locator: every Polybius and Livy section the ledger cites in book 3 or book 22 exists. Citations to other books are UNCHECKED. (During the run the parser briefly credited a Plutarch locator, "Fabius 15.1", to Livy; that was a tool bug, fixed, and is not in the results above.)
 - No explicit quote conventions are used in the existing ledger, so quote verification was exercised only on the synthetic fixtures, the row 22 control, and ad-hoc `search` and `verify-quote` runs.
 
 ## Smoke test across all ledgers

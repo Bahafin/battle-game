@@ -11,7 +11,7 @@ It does not decide what is true. It checks that what a ledger says a source says
 
 ## Setup
 
-Requires Python 3.10 or newer. No installs. Run from `tools/factcheck/`:
+Python 3 (developed and tested on 3.15; the code avoids newer-only syntax but older versions are untested). No installs. Run from `tools/factcheck/`:
 
 ```
 python fc.py doctor              # shows corpus dir and PDF tooling

@@ -208,6 +208,15 @@ class LedgerTests(Base):
         check_ledger(self.corpus, led)
         self.assertEqual(led.rows[0].status, "warn")
 
+    def test_work_title_after_alias(self):
+        from factcheck.ledger import extract_cites
+        cites, _ = extract_cites(self.corpus, "Alpha *Fabius* 1.2; Gamma Hellenica 1.1-2")
+        self.assertEqual([(c.source_id, c.locators) for c in cites],
+                         [("chron-a", ["1.2"]), ("chron-b", ["1.1-2"])])
+        cites, unknown = extract_cites(self.corpus, "Alpha 1.1, Zeta *Fabius* 15.1 (x)")
+        self.assertEqual([(c.source_id, c.locators) for c in cites], [("chron-a", ["1.1"])])
+        self.assertEqual(unknown, ["Zeta"])
+
 
 class IngestSafetyTests(unittest.TestCase):
     def test_host_allowlist(self):

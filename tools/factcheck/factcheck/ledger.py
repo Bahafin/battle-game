@@ -186,6 +186,8 @@ def extract_cites(corpus: Corpus, cell: str) -> tuple[list[Cite], list[str]]:
             region = text[m.end():end]
             region = region.split(";")[0]
             region = _drop_parens(region)
+            # one capitalised work title right after the alias ("Plutarch Fabius 16.1") is part of the citation
+            region = re.sub(r"^\s*,?\s*[A-Z][a-z]{2,}\.?(?=\s+\d)", " ", region)
             other = re.search(r"[A-Z][a-z]{3,}", region)  # another (unrecognised) source name starts here
             if other:
                 region = region[: other.start()]
