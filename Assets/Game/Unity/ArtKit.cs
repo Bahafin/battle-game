@@ -383,6 +383,7 @@ namespace BattleGame.UnityView
 
         static Material _counterMat;
         static readonly Material[] _iconMats = new Material[9];
+        static readonly Material[] _iconMatsInk = new Material[9];   // dark ink version for the light plate on a counter
 
         /// <summary>Round wooden counter: soft radial shading, grain and an engraved inner ring. Tinted by the side colour.</summary>
         public static Material CounterMaterial()
@@ -418,28 +419,29 @@ namespace BattleGame.UnityView
 
         /// <summary>Vector icon for a unit type, white with a dark outline: shield, sword, horseshoe, arrow.</summary>
         /// <summary>The icon for a profile: the four gunpowder-era profiles have their own, every other profile uses its class icon.</summary>
-        public static Material IconMaterial(UnitProfile p)
+        public static Material IconMaterial(UnitProfile p, bool ink = false)
         {
             switch (p.Id)
             {
-                case "musketeers": return IconByIndex(4, p.Id);
-                case "pike_shot": return IconByIndex(5, p.Id);
-                case "artillery": return IconByIndex(6, p.Id);
-                case "horse_archers": return IconByIndex(7, p.Id);
-                case "line": return IconByIndex(8, p.Id);
-                default: return IconMaterial(p.Class);
+                case "musketeers": return IconByIndex(4, p.Id, ink);
+                case "pike_shot": return IconByIndex(5, p.Id, ink);
+                case "artillery": return IconByIndex(6, p.Id, ink);
+                case "horse_archers": return IconByIndex(7, p.Id, ink);
+                case "line": return IconByIndex(8, p.Id, ink);
+                default: return IconMaterial(p.Class, ink);
             }
         }
 
-        public static Material IconMaterial(UnitType type)
+        public static Material IconMaterial(UnitType type, bool ink = false)
         {
             int idx = type == UnitType.HeavyInfantry ? 0 : type == UnitType.Cavalry ? 1 : type == UnitType.Ranged ? 2 : 3;
-            return IconByIndex(idx, type.ToString());
+            return IconByIndex(idx, type.ToString(), ink);
         }
 
-        static Material IconByIndex(int idx, string name)
+        static Material IconByIndex(int idx, string name, bool ink = false)
         {
-            if (_iconMats[idx] != null) return _iconMats[idx];
+            var cache = ink ? _iconMatsInk : _iconMats;
+            if (cache[idx] != null) return cache[idx];
             int s = KeepReadable ? 512 : 96;
             var px = new Color32[s * s];
             for (int y = 0; y < s; y++)
@@ -507,12 +509,19 @@ namespace BattleGame.UnityView
                     float a = Mathf.Max(fill, body);
                     // white shape (with optional grey detail) over a dark outline
                     float lum = Mathf.Lerp(0.12f, detail, fill);
+                    if (ink)
+                    {
+                        // dark ink figure with no outline, for the light plate; grey detail becomes a lighter wash of the same ink
+                        float wash = Mathf.Lerp(0.55f, 0.08f, Mathf.InverseLerp(0.3f, 1f, detail));
+                        px[y * s + x] = new Color32((byte)((0.10f + wash * 0.18f) * 255), (byte)((0.065f + wash * 0.12f) * 255), (byte)((0.04f + wash * 0.08f) * 255), (byte)(fill * 255));
+                    }
+                    else
                     px[y * s + x] = new Color32((byte)(lum * 255), (byte)(lum * 255), (byte)(lum * 255), (byte)(a * 255));
                 }
             var tex = new Texture2D(s, s, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "Icon " + name };
             tex.SetPixels32(px);
             tex.Apply(true, !KeepReadable);
-            return _iconMats[idx] = TextureMaterial(tex);
+            return cache[idx] = TextureMaterial(tex);
         }
 
         static readonly Material[] _badgeMats = new Material[6];
