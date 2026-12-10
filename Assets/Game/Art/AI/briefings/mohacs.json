@@ -1,0 +1,10 @@
+{
+  "id": "mohacs",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 786595377,
+  "steps": 6,
+  "prompt": "Hand-painted gouache and ink illustration, warm muted palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. A wide view of a flat river plain in southern Hungary under a heavy late-summer sky, 1526. In the foreground a charging line of Hungarian heavy cavalry in steel plate armour with lances and small pennants; in the middle distance white smoke from a long row of Ottoman cannon, and behind them dense lines of Janissaries in blue coats and tall white felt caps with long guns, and Ottoman horsemen on the flanks. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no gore.\n\nAvoid: text, letters, words, watermark, blood, corpses",
+  "date": "2026-12-10"
+}
