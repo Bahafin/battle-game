@@ -44,7 +44,7 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-10 (e
 - Connect the Android phone and tell the AI session; install steps follow.
 - Sources for the battles, when you find them (the fact-check tool will ingest public-domain ones; copyrighted books stay private and local).
 
-- **Leaderboards, in progress (2026-12-10):** the Unity dashboard has no file upload (the `.lb` files are for the `ugs` CLI). One board was created by hand through Chrome, but with the wrong ID `cannae_s1cannae_s1` (the ID field fills itself from the Name; type only the Name). **Delete that board** (trash icon on its row) or tell the AI session to. Recipe per board: Name only; Highest to lowest; Best score; no scheduled resets, tiers or buckets. The dashboard stopped rendering in the automated Chrome tab, so about 17 boards are still missing (all in section 1).
+- **Leaderboards created (2026-12-10):** the owner installed the `ugs` CLI and deployed `ugs/leaderboards/` with a service account. Still to check in the dashboard: the stray board `cannae_s1cannae_s1` (made by hand by mistake) should be deleted, and every ID in `ugs/leaderboards/` should be listed. Sections 1's leaderboard items below are done once confirmed.
 
 ## 1. Do these soon (they block or test finished work)
 - [ ] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried.
