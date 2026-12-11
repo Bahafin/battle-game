@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from factcheck import cli, ingest  # noqa: E402
+from factcheck import search as search_mod  # noqa: E402
 from factcheck.corpus import Corpus, CorpusError, Source, expand_locator  # noqa: E402
 from factcheck.ledger import check_ledger, parse_ledger  # noqa: E402
 from factcheck.search import search, verify_quote  # noqa: E402
@@ -206,7 +207,11 @@ class LedgerTests(Base):
         p.write_text(text, encoding="utf-8")
         led = parse_ledger(p)
         check_ledger(self.corpus, led)
-        self.assertEqual(led.rows[0].status, "warn")
+        # the stub (no text) is reported as UNCHECKED, which outranks the lineage WARN in the row status;
+        # the WARN itself must still be present, and it must not be a FAIL
+        self.assertNotEqual(led.rows[0].status, "fail")
+        self.assertTrue(any(f.level == "warn" and "disputed derivation" in f.text for f in led.rows[0].findings))
+        self.assertTrue(any(f.level == "unchecked" and "stub" in f.text for f in led.rows[0].findings))
 
     def test_work_title_after_alias(self):
         from factcheck.ledger import extract_cites
@@ -216,6 +221,62 @@ class LedgerTests(Base):
         cites, unknown = extract_cites(self.corpus, "Alpha 1.1, Zeta *Fabius* 15.1 (x)")
         self.assertEqual([(c.source_id, c.locators) for c in cites], [("chron-a", ["1.1"])])
         self.assertEqual(unknown, ["Zeta"])
+
+    def test_shared_alias_resolves_each_cite_to_the_right_source(self):
+        from factcheck.ledger import extract_cites
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for sid, body in (("herod-a", "BOOK I.\n1. alpha words here.\nBOOK II.\n1. beta words.\n"),
+                              ("herod-b", "BOOK VI.\n1. gamma words here.\n")):
+                ingest.build_source(c, dict(id=sid, title="Histories", author="Herodotus", work="herod",
+                                            license="public-domain", aliases=["Herodotus"]), body,
+                                    "herodotus-rawlinson", None, None, None, None)
+            cites, unknown = extract_cites(c, "Herodotus 1.1; Herodotus 6.1")
+            self.assertEqual([(x.source_id, x.locators) for x in cites], [("herod-a", ["1.1"]), ("herod-b", ["6.1"])])
+            self.assertEqual(unknown, [])
+
+    def test_titled_cite_matching_no_whole_work_source_is_not_guessed(self):
+        from factcheck.ledger import extract_cites
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for title in ("Aardvark", "Fabius"):  # the cited Life sorts FIRST, so a "last wins" bug would miss it
+                ingest.build_source(c, dict(id="plut-" + title.lower(), title=title, author="Plutarch",
+                                            work="plut-" + title.lower(), license="public-domain",
+                                            aliases=["Plutarch"], granularity="whole"),
+                                    "LIFE\ntext of " + title + "\n", "plain", None, None, None, None)
+            cites, unknown = extract_cites(c, "Plutarch, Aardvark 3.1")
+            self.assertEqual([x.source_id for x in cites], ["plut-aardvark"])
+            cites, unknown = extract_cites(c, "Plutarch, Cimon 13.4")
+            self.assertEqual(cites, [])
+            self.assertTrue(any("ambiguous" in u for u in unknown))
+            cites, unknown = extract_cites(c, "Plutarch 13.4")  # no title, two Lives: still ambiguous
+            self.assertEqual(cites, [])
+
+    def test_cite_to_stub_is_unchecked_not_silent(self):
+        p = Path(self.tmp.name) / "stub.md"
+        p.write_text("| # | Claim | Tag | Sources |\n|---|---|---|---|\n| 1 | c | ATTESTED | Beta 1.1 |\n",
+                     encoding="utf-8")
+        led = parse_ledger(p)
+        check_ledger(self.corpus, led)
+        self.assertEqual(led.rows[0].status, "unchecked")
+        self.assertTrue(any("stub" in f.text for f in led.rows[0].findings))
+
+    def test_lost_chapter_number_becomes_a_known_gap_and_is_not_failed(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            raw3 = ("BOOK VII. THE SEVENTH BOOK\n1. one words.\n2. two words alpha beta gamma delta.\n"
+                    "4. four words epsilon zeta eta theta.\n5. five words.\n6. six words.\n9. nine words.\n")
+            src, _ = ingest.build_source(c, dict(id="h", title="H", author="Herodotus", work="h",
+                                                 license="public-domain", aliases=["Herodotus"]), raw3,
+                                         "herodotus-rawlinson", None, None, None, None)
+            self.assertEqual(src.known_gaps, ["7.3", "7.7", "7.8"])
+            self.assertEqual(search_mod.locator_status(src, "7.3"), "unchecked")
+            v = verify_quote(c, "h", "7.3", "four words epsilon zeta")
+            self.assertEqual(v.status, "unchecked")
+            self.assertIn("lost", v.message)
+            # quote really sits at 7.4, cited at the neighbouring 7.2: next to a gap, so not a hard failure
+            v = verify_quote(c, "h", "7.2", "four words epsilon zeta eta")
+            self.assertEqual(v.status, "unchecked")
 
 
 class IngestSafetyTests(unittest.TestCase):
@@ -259,6 +320,76 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(cli.main(["verify-quote", "chron-b", "1.1", "the hills of Tarn"]), 0)
                 self.assertEqual(cli.main(["verify-quote", "chron-b", "1.2", "the hills of Tarn"]), 1)
             self.assertIn("[chron-b 1.1]", out.getvalue())
+
+class ProfileTests(unittest.TestCase):
+    def _corpus(self, tmp):
+        return Corpus(Path(tmp) / "corpus")
+
+    def test_herodotus_heading_with_title_and_notes_cut(self):
+        raw = ("BOOK VI. THE SIXTH BOOK OF THE HISTORIES\n1. First chapter text here.\n2. Second chapter.\n"
+               "NOTES TO BOOK VI.\n3. a note that must not become chapter 3.\n"
+               "BOOK VII. THE SEVENTH BOOK\n1. Seventh first.\n")
+        prof = ingest.PROFILES["herodotus-rawlinson"]
+        text, _ = ingest.segment_text(raw, prof["book_re"], prof["section_re"], stop_re=prof["stop_re"])
+        self.assertIn("@@ 6.2", text)
+        self.assertNotIn("@@ 6.3", text)
+        self.assertNotIn("must not become", text)
+        self.assertIn("@@ 7.1", text)
+
+    def test_roman_chapters_under_book(self):
+        prof = ingest.PROFILES["xenophon-dakyns"]
+        raw = "preface\nBOOK VI\n\nI\nfirst chapter words\n\nII\nsecond chapter words\nBOOK VII\nI\nnext\n"
+        text, _ = ingest.segment_text(raw, prof["book_re"], prof["section_re"])
+        self.assertEqual(ingest.coverage(text)["6"]["sections"], 2)
+        self.assertIn("@@ 7.1", text)
+        prof = ingest.PROFILES["pausanias-chapters"]
+        text, _ = ingest.segment_text("BOOK I.--ATTICA.\nCHAPTER I.\nsome text\nCHAPTER II.\nmore\n",
+                                      prof["book_re"], prof["section_re"])
+        self.assertIn("@@ 1.2", text)
+
+    def test_slice_one_life_out_of_a_file(self):
+        raw = "CONTENTS\nFABIUS\nPELOPIDAS\nFABIUS\nlife text\nCOMPARISON OF X WITH FABIUS\nmore\n"
+        out = ingest.slice_text(raw, r"^FABIUS\s*$", r"^COMPARISON", skip=1)
+        self.assertIn("life text", out)
+        self.assertNotIn("PELOPIDAS", out)
+        self.assertNotIn("more", out)
+        with self.assertRaises(CorpusError):
+            ingest.slice_text(raw, r"^NOSUCH", None)
+
+    def test_citation_deeper_than_the_edition_is_checked_coarsely_not_failed(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = self._corpus(d)
+            raw = "BOOK VI\nI\nplain words about a battle at noon\nII\nother words\n"
+            ingest.build_source(c, dict(id="xen", title="Hellenica", author="Xenophon", work="xen-work",
+                                        license="public-domain", aliases=["Xenophon"]), raw, "xenophon-dakyns",
+                                None, None, None, None)
+            src = c.get("xen")
+            self.assertEqual(search_mod.locator_status(src, "6.1.8"), "ok")
+            self.assertEqual(search_mod.locator_status(src, "6.3.1"), "missing")
+            v = verify_quote(c, "xen", "6.1.8", "words about a battle at noon")
+            self.assertTrue(v.ok)
+            self.assertIn("checked only to the level", v.message)
+            self.assertEqual(verify_quote(c, "xen", "6.2.1", "words about a battle at noon").status, "wrong-locator")
+
+    def test_whole_work_source_and_title_pick(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = self._corpus(d)
+            for sid, title, body in (("plut-fab", "Fabius", "the dictator delayed and wore Hannibal down"),
+                                     ("plut-pel", "Pelopidas", "the sacred band stood at Thebes")):
+                ingest.build_source(c, dict(id=sid, title=title, author="Plutarch", work="plut-" + title.lower(),
+                                            license="public-domain", aliases=["Plutarch"], granularity="whole"),
+                                    "LIFE\n" + body + "\n", "plain", None, None, None, None)
+            self.assertTrue(verify_quote(c, "plut-fab", "16.1", "dictator delayed and wore hannibal").ok)
+            self.assertEqual(verify_quote(c, "plut-fab", "16.1", "sacred band stood at thebes").status,
+                             "wrong-source")
+            p = Path(d) / "l.md"
+            p.write_text("| # | Claim | Tag | Sources |\n|---|---|---|---|\n"
+                         "| 1 | x | ATTESTED | Plutarch, Pelopidas 20.1 |\n", encoding="utf-8")
+            led = parse_ledger(p)
+            result = check_ledger(c, led)
+            texts = " ".join(f.text for f in led.rows[0].findings)
+            self.assertNotIn("no such section", texts)
+            self.assertEqual(result["counts"]["fail"], 0)
 
 
 if __name__ == "__main__":

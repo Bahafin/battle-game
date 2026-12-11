@@ -6,6 +6,7 @@ import difflib
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 # A word: letters/digits, joined by apostrophes, thousands commas (70,000), or a
 # hyphen that sits at a line break (hyphenation).  Ordinary hyphens split words.
@@ -16,6 +17,7 @@ _WORD = re.compile(
 _QUOTE_CHARS = "’'`"
 
 
+@lru_cache(maxsize=400_000)  # a corpus repeats a small vocabulary; this makes loading a large corpus fast
 def norm_word(raw: str) -> str:
     """Normalise one raw word token: case, accents, hyphenation, apostrophes, digit commas."""
     w = re.sub(r"-[ \t]*\r?\n[ \t]*", "", raw)

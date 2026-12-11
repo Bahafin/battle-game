@@ -31,6 +31,8 @@ def _add_meta_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--alias", action="append", default=[], help="name used to recognise citations in ledgers "
                    "(repeatable), e.g. --alias Polybius")
     p.add_argument("--notes", default="")
+    p.add_argument("--granularity", default="", choices=["", "whole"],
+                   help="'whole' for an edition with no usable numbering (any locator inside the work is accepted)")
 
 
 def _add_locator_args(p: argparse.ArgumentParser) -> None:
@@ -39,13 +41,22 @@ def _add_locator_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--section-re", help="regex with one group capturing a section number at line start")
     p.add_argument("--only-books", help="comma list of book numbers to keep, e.g. 3 or 22")
     p.add_argument("--book", help="fixed book number for a single-book text")
+    p.add_argument("--slice-start", help="regex: keep the text from the line this matches (cut one work out of a file)")
+    p.add_argument("--slice-end", help="regex: stop before the first line this matches after the start")
+    p.add_argument("--slice-skip", type=int, default=0, help="ignore this many earlier matches of --slice-start "
+                   "(for example 1 to pass a table of contents)")
 
 
 def _meta(a, obtained: str, url: str = "") -> dict:
     return dict(id=a.id, title=a.title, author=a.author, work=a.work, edition=a.edition, language=a.language,
                 translator=a.translator, license=a.license, derives_from=_split(a.derives_from),
                 possibly_derives_from=_split(a.possibly_derives_from), obtained=obtained, url=url,
-                aliases=a.alias or ([a.author.split()[-1]] if a.author else []), notes=a.notes)
+                aliases=a.alias or ([a.author.split()[-1]] if a.author else []), notes=a.notes,
+                granularity=a.granularity)
+
+
+def _slice(a):
+    return (a.slice_start, a.slice_end, a.slice_skip)
 
 
 def _report_ingest(src, stats) -> None:
@@ -67,7 +78,7 @@ def cmd_ingest_file(a) -> int:
     text, marked = read_local(path)
     only = {int(x) for x in _split(a.only_books)} or None
     src, stats = build_source(corpus, _meta(a, f"local file {path.name}"), text, a.profile, a.book_re, a.section_re,
-                              only, a.book, pages=marked)
+                              only, a.book, pages=marked, slice_args=_slice(a))
     _report_ingest(src, stats)
     return 0
 
@@ -80,7 +91,7 @@ def cmd_ingest_url(a) -> int:
         text = strip_gutenberg(text)
     only = {int(x) for x in _split(a.only_books)} or None
     src, stats = build_source(corpus, _meta(a, "downloaded (public-domain text)", final), text, a.profile, a.book_re,
-                              a.section_re, only, a.book)
+                              a.section_re, only, a.book, slice_args=_slice(a))
     _report_ingest(src, stats)
     return 0
 

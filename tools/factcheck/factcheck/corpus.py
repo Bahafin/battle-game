@@ -55,6 +55,13 @@ class Source:
     sha256: str = ""
     ingested_at: str = ""
     notes: str = ""
+    # "whole": the edition has no usable internal numbering (for example one Life of Plutarch in a translation
+    # without chapter numbers), so any locator inside the work is accepted and quotes are checked against the
+    # whole text.  Empty means normal locators.
+    granularity: str = ""
+    # sections the ingest could not find (lost numbering in the source typing); a citation to one of these is
+    # UNCHECKED rather than a failure, because the text exists inside the neighbouring section
+    known_gaps: list[str] = field(default_factory=list)
     path: Path | None = None
     _index: TextIndex | None = None
 

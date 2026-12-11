@@ -47,16 +47,69 @@ PROFILES = {
     "livy-gutenberg": {"book_re": r"^BOOK ([IVXLC]+)\.?\s*$", "section_re": r"^\s*(\d+)\.\s+(?=\S)",
                        "inline_re": r"(?<=[.;:!?\"”])(\d{1,3})\.\s+(?=[A-Z“\"])"},
     "numbered-sections": {"book_re": None, "section_re": r"^\s*(\d+)\.\s+(?=\S)"},
+    # Gutenberg Herodotus (Rawlinson): "BOOK VI. THE SIXTH BOOK ..." then chapters "111. text"; the
+    # "NOTES TO BOOK VI" block that follows each book is cut out.  Chapter numbers are the standard ones (6.111).
+    # (The Gutenberg typing has a few chapter numbers followed by a comma, "36, and as ...", and some glued
+    # to the end of the previous paragraph, so both are accepted; ingest prints any chapter still missing.)
+    "herodotus-rawlinson": {"book_re": r"^BOOK ([IVXLC]+)\.", "section_re": r"^\s*(\d+)[.,]?(?:\s+|[—-]|$)",
+                            "inline_re": r"(?<=[.;:!?\"”])(\d{1,3})\.\s+(?=[A-Z“\"])",
+                            "stop_re": r"^NOTES TO BOOK", "max_skip": 2},
+    # Gutenberg Xenophon Hellenica (Dakyns): "BOOK VI" then a lone Roman numeral per chapter.  No section
+    # numbers, so a ledger citation such as 6.4.8 can only be checked to chapter 6.4.
+    "xenophon-dakyns": {"book_re": r"^BOOK ([IVXLC]+)\s*$", "section_re": r"^\s*([IVXLC]+)\s*$"},
+    # Gutenberg Pausanias (Shilleto): "BOOK I.--ATTICA." then "CHAPTER XXXII." (chapters only, no sections)
+    "pausanias-chapters": {"book_re": r"^BOOK ([IVXLC]+)\.", "section_re": r"^CHAPTER ([IVXLC]+)\.?\s*$"},
+    # Generic: "BOOK II" or "BOOK II." headings and "CHAPTER IV." headings (Roman or Arabic).
+    "book-chapter": {"book_re": r"^BOOK ([IVXLC]+|\d+)\b", "section_re": r"^CHAPTER ([IVXLC]+|\d+)\b"},
+    # Chapters only (no books): "CHAPTER IV" headings.
+    "chapters": {"book_re": None, "section_re": r"^CHAPTER ([IVXLC]+|\d+)\b"},
 }
 
 
+def slice_text(raw: str, start_re: str | None, end_re: str | None, skip: int = 0) -> str:
+    """Keep the lines from the (skip+1)-th match of start_re up to (not including) the first match of end_re
+    after it.  Used to cut one Life out of a multi-work file (a table of contents repeats the headings,
+    so --slice-skip 1 passes over it)."""
+    lines = raw.splitlines()
+    sre = re.compile(start_re) if start_re else None
+    ere = re.compile(end_re) if end_re else None
+    begin = 0
+    if sre:
+        seen = 0
+        begin = None
+        for i, line in enumerate(lines):
+            if sre.match(line):
+                if seen == skip:
+                    begin = i
+                    break
+                seen += 1
+        if begin is None:
+            raise CorpusError(f"slice start pattern {start_re!r} not found (skipping {skip})")
+    end = len(lines)
+    if ere:
+        for i in range(begin + 1, len(lines)):
+            if ere.match(lines[i]):
+                end = i
+                break
+        else:
+            raise CorpusError(f"slice end pattern {end_re!r} not found after the start")
+    return "\n".join(lines[begin:end]) + "\n"
+
+
+def _num(s: str) -> int:
+    return int(s) if s.isdigit() else roman_to_int(s)
+
+
 def segment_text(raw: str, book_re: str | None, section_re: str | None, only_books: set[int] | None = None,
-                 fixed_book: str | None = None, inline_re: str | None = None) -> tuple[str, dict]:
+                 fixed_book: str | None = None, inline_re: str | None = None,
+                 stop_re: str | None = None, max_skip: int = 0) -> tuple[str, dict]:
     """Insert '@@ <locator>' markers.  Section numbers must run sequentially (1, 2, 3 ...) within a
     book so that stray numbered lines cannot create false markers.  Returns (text, stats)."""
     bre = re.compile(book_re) if book_re else None
     sre = re.compile(section_re) if section_re else None
     ire = re.compile(inline_re) if inline_re else None
+    tre = re.compile(stop_re) if stop_re else None
+    paused = False
     out: list[str] = []
     book = fixed_book
     last = 0
@@ -73,18 +126,28 @@ def segment_text(raw: str, book_re: str | None, section_re: str | None, only_boo
                 book = str(roman_to_int(m.group(1)))
                 last = 0
                 started = True
+                paused = False
                 if only_books is None or int(book) in only_books:
                     out.append(f"{MARKER}{book}.0")
                 continue
         if not started:
+            continue
+        if tre and tre.match(line):
+            paused = True  # e.g. "NOTES TO BOOK VI": ignore until the next book heading
+        if paused:
             continue
         if only_books is not None and (book is None or int(book) not in only_books):
             continue
         if sre:
             m = sre.match(line)
             if m:
-                n = int(m.group(1))
-                if n == last + 1:
+                try:
+                    n = _num(m.group(1))
+                except KeyError:
+                    n = -1
+                if last + 1 <= n <= last + 1 + max_skip:
+                    # max_skip > 0 tolerates a chapter number that the source typing lost; the gap shows up
+                    # in the ingest report as MISSING so it is never silent
                     last = n
                     out.append(f"{MARKER}{book + '.' if book else ''}{n}")
                     line = line[m.end():]
@@ -262,18 +325,23 @@ def strip_gutenberg(text: str) -> str:
 
 # ---------------- driver ----------------
 def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: str | None, section_re: str | None,
-                 only_books: set[int] | None, fixed_book: str | None, pages: bool = False) -> tuple[Source, dict]:
+                 only_books: set[int] | None, fixed_book: str | None, pages: bool = False,
+                 slice_args: tuple | None = None) -> tuple[Source, dict]:
     if pages:
         body = text  # already marked
         stats: dict = {}
     else:
         prof = PROFILES[profile]
+        if slice_args and (slice_args[0] or slice_args[1]):
+            text = slice_text(text, *slice_args)
         body, stats = segment_text(text, book_re or prof["book_re"], section_re or prof["section_re"], only_books,
-                                   fixed_book, prof.get("inline_re"))
+                                   fixed_book, prof.get("inline_re"), prof.get("stop_re"), prof.get("max_skip", 0))
     cov = coverage(body)
     covers = sorted({h.split(".")[0] for h in cov if h})
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    src = Source(sha256=hashlib.sha256(body.encode("utf-8")).hexdigest(), ingested_at=now, covers=covers, **meta)
+    gaps = [f"{h + '.' if h else ''}{n}" for h, c in sorted(cov.items()) for n in c["missing"]]
+    src = Source(sha256=hashlib.sha256(body.encode("utf-8")).hexdigest(), ingested_at=now, covers=covers,
+                 known_gaps=gaps, **meta)
     corpus.save(src, body)
     stats["coverage"] = cov
     return src, stats
