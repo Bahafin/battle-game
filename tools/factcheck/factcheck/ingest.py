@@ -337,7 +337,7 @@ def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: s
         body, stats = segment_text(text, book_re or prof["book_re"], section_re or prof["section_re"], only_books,
                                    fixed_book, prof.get("inline_re"), prof.get("stop_re"), prof.get("max_skip", 0))
     cov = coverage(body)
-    covers = sorted({h.split(".")[0] for h in cov if h})
+    covers = sorted({h.split(".")[0] for h in cov if h and h.split(".")[0].isdigit()})  # page/chapter-style locators (p.12, ch.3) are not restricted by book
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     gaps = [f"{h + '.' if h else ''}{n}" for h, c in sorted(cov.items()) for n in c["missing"]]
     src = Source(sha256=hashlib.sha256(body.encode("utf-8")).hexdigest(), ingested_at=now, covers=covers,
@@ -376,9 +376,50 @@ def epub_to_marked(path: Path) -> str:
     return "\n".join(out) + "\n"
 
 
+_PB = re.compile(r"<pb\b([^>]*?)/?>", re.I)
+_PB_N = re.compile(r"""\bn\s*=\s*["']([^"']*)["']""")
+_TEI_HEADER = re.compile(r"<teiHeader\b.*?</teiHeader>", re.I | re.S)
+
+
+def tei_to_marked(path: Path) -> str:
+    """EEBO-TCP / TEI XML: one segment per printed page, locator p.N from the <pb n="N"> attribute.
+    Pages without a printed number (title page, front matter) are labelled img.K by their page-image
+    number.  Plain regex and text extraction only: nothing in the file is parsed as code or fetched."""
+    raw = decode_bytes(path.read_bytes())
+    raw = _TEI_HEADER.sub(" ", raw)
+    parts = _PB.split(raw)
+    out: list[str] = []
+    # split() with one group gives [text0, attrs1, text1, attrs2, text2, ...]
+    last_label = None
+    img = 0
+    chunks = [("", parts[0])]
+    for k in range(1, len(parts), 2):
+        attrs, text = parts[k], parts[k + 1]
+        m = _PB_N.search(attrs)
+        img += 1
+        label = f"p.{m.group(1).strip()}" if m and m.group(1).strip() else f"img.{img}"
+        chunks.append((label, text))
+    for label, text in chunks:
+        body = html_to_text(text).strip()
+        body = "\n".join(" " + l if l.startswith(MARKER) else l for l in body.splitlines())  # forged markers
+        if not label:
+            label = "front"
+        if not body:
+            continue
+        if label == last_label:  # TCP often repeats a <pb> for the same page: keep one segment
+            out.append(body)
+        else:
+            out.append(f"{MARKER}{label}")
+            out.append(body)
+        last_label = label
+    return "\n".join(out) + "\n"
+
+
 def read_local(path: Path) -> tuple[str, bool]:
     """Returns (text, already_marked)."""
     suffix = path.suffix.lower()
+    if suffix == ".xml":
+        return tei_to_marked(path), True
     if suffix == ".pdf":
         return pdf_to_marked(path), True
     if suffix == ".epub":

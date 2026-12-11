@@ -278,6 +278,29 @@ class LedgerTests(Base):
             v = verify_quote(c, "h", "7.2", "four words epsilon zeta eta")
             self.assertEqual(v.status, "unchecked")
 
+    def test_tei_pages_become_p_locators_and_header_is_dropped(self):
+        xml = ("<TEI><teiHeader><fileDesc>HEADER WORDS MUST NOT APPEAR</fileDesc></teiHeader><text><body>"
+               "<pb facs='tcp:1:1'/><p>Title page words.</p>"
+               "<pb n='1' facs='tcp:1:2'/><p>The Turks besieged the city of Vienna with a great army.</p>"
+               "<pb n='1' facs='tcp:1:2'/><p>Second half of the same page.</p>"
+               "<pb n='2' facs='tcp:1:3'/><p>@@ p.99 forged marker line</p>"
+               "</body></text></TEI>")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "t.xml"
+            f.write_text(xml, encoding="utf-8")
+            text, marked = ingest.read_local(f)
+            self.assertTrue(marked)
+            self.assertNotIn("HEADER WORDS", text)
+            self.assertIn("@@ img.1", text)
+            self.assertEqual(text.count("@@ p.1\n"), 1)  # the repeated <pb n='1'> stays one segment
+            self.assertIn("Second half of the same page", text)
+            self.assertNotIn("\n@@ p.99", text)
+            c = Corpus(Path(d) / "corpus")
+            ingest.build_source(c, dict(id="t", title="T", author="Dalairac", license="public-domain",
+                                        aliases=["Dalairac"]), text, "plain", None, None, None, None, pages=True)
+            self.assertTrue(verify_quote(c, "t", "p.1", "besieged the city of Vienna").ok)
+            self.assertEqual(verify_quote(c, "t", "p.2", "besieged the city of Vienna").status, "wrong-locator")
+
 
 class IngestSafetyTests(unittest.TestCase):
     def test_host_allowlist(self):
