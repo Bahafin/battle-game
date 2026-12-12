@@ -454,10 +454,83 @@ def tei_to_marked(path: Path) -> str:
     return "\n".join(out) + "\n"
 
 
+_STRUCT = re.compile(r"(<div[123]\b[^>]*>|<milestone\b[^>]*\bunit\s*=\s*[\"'](?:book|chapter|section)[\"'][^>]*>)", re.I)
+_ATTR_N = re.compile(r"""\bn\s*=\s*["']([^"']*)["']""")
+_ATTR_TYPE = re.compile(r"""\btype\s*=\s*["']([^"']*)["']""")
+_ATTR_UNIT = re.compile(r"""\bunit\s*=\s*["']([^"']*)["']""")
+_NOTE = re.compile(r"<note\b.*?</note>", re.I | re.S)
+_HEAD = re.compile(r"<head\b.*?</head>", re.I | re.S)
+
+
+def is_perseus_tei(raw: str) -> bool:
+    return bool(re.search(r"""<milestone\b[^>]*\bunit\s*=\s*["'](?:chapter|section)["']|<div2\b[^>]*\btype\s*=\s*["']chapter["']""",
+                          raw[:3_500_000], re.I))
+
+
+def perseus_tei_to_marked(path: Path) -> str:
+    """Perseus Digital Library TEI (dltext): locators book.chapter.section from the <div1> book and the
+    <milestone unit="chapter"/"section"> elements.  Translator notes and editorial headings are dropped.
+    Perseus texts are free for non-commercial use with credit (not public domain): keep them private."""
+    raw = decode_bytes(path.read_bytes())
+    raw = _TEI_HEADER.sub(" ", raw)
+    raw = _NOTE.sub(" ", raw)
+    raw = _HEAD.sub(" ", raw)
+    parts = _STRUCT.split(raw)
+    book = chap = sec = None
+    out: list[str] = []
+    last = None
+
+    def locator() -> str:
+        return ".".join(x for x in (book, chap, sec) if x)
+
+    def emit(chunk: str) -> None:
+        nonlocal last
+        body = html_to_text(chunk).strip()
+        if not body:
+            return
+        body = "\n".join(" " + l if l.startswith(MARKER) else l for l in body.splitlines())
+        loc = locator() or "front"
+        if loc != last:
+            out.append(f"{MARKER}{loc}")
+            last = loc
+        out.append(body)
+
+    emit(parts[0])
+    for k in range(1, len(parts), 2):
+        tag, chunk = parts[k], parts[k + 1]
+        n_m = _ATTR_N.search(tag)
+        n = n_m.group(1).strip() if n_m else None
+        if tag.lower().startswith("<div"):
+            t = (_ATTR_TYPE.search(tag).group(1).lower() if _ATTR_TYPE.search(tag) else "")
+            idm = re.search(r"""\bid\s*=\s*["']b(\w+?)c(\w+)["']""", tag)
+            if tag.lower().startswith("<div1") and t == "chapter" and idm and n:
+                # Appian: the divisions carry the war (book) in their id (b7c3); the standard cite is the
+                # running section number, "Hannibalic War 17" = 7.17, so the division number is not a locator part
+                book, chap, sec = idm.group(1), None, None
+            elif tag.lower().startswith("<div1") and t in ("book", "work", "") and n:
+                book, chap, sec = n, None, None
+            elif tag.lower().startswith("<div2") and t in ("chapter", "section") and n:
+                chap, sec = n, None
+            elif tag.lower().startswith("<div3") and t == "section" and n:
+                sec = n
+        else:
+            unit = _ATTR_UNIT.search(tag).group(1).lower()
+            if unit == "book" and n:
+                book, chap, sec = n, None, None
+            elif unit == "chapter" and n:
+                chap, sec = n, None
+            elif unit == "section" and n:
+                sec = n
+        emit(chunk)
+    return "\n".join(out) + "\n"
+
+
 def read_local(path: Path) -> tuple[str, bool]:
     """Returns (text, already_marked)."""
     suffix = path.suffix.lower()
     if suffix == ".xml":
+        if is_perseus_tei(decode_bytes(path.read_bytes())):
+            return perseus_tei_to_marked(path), True
         return tei_to_marked(path), True
     if suffix == ".pdf":
         return pdf_to_marked(path), True

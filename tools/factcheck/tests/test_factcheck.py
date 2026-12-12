@@ -301,6 +301,30 @@ class LedgerTests(Base):
             self.assertTrue(verify_quote(c, "t", "p.1", "besieged the city of Vienna").ok)
             self.assertEqual(verify_quote(c, "t", "p.2", "besieged the city of Vienna").status, "wrong-locator")
 
+    def test_single_witness_marker_accepts_one_source_and_is_listed(self):
+        from factcheck.ledger import render_report
+        head = "| # | Claim | Tag | Sources | Notes |\n|---|---|---|---|---|\n"
+        rows = ("| 1 | one source | ATTESTED | Alpha 1.1 | [single-witness: only annalist alive] |\n"
+                "| 2 | one source, no marker | ATTESTED | Alpha 1.1 | none |\n"
+                "| 3 | marker, no reason | ATTESTED | Alpha 1.1 | [single-witness] |\n"
+                "| 4 | transmitters of one witness | ATTESTED | Alpha 1.1; Beta 1.1 | [single-witness: both copy one source] |\n"
+                "| 5 | two independent, marker unneeded | ATTESTED | Alpha 1.1; Gamma 1.1 | [single-witness: odd] |\n")
+        p = Path(self.tmp.name) / "sw.md"
+        p.write_text(head + rows, encoding="utf-8")
+        led = parse_ledger(p)
+        res = check_ledger(self.corpus, led)
+        by = {r.rid: r for r in led.rows}
+        self.assertTrue(any("single witness accepted" in f.text for f in by["1"].findings))
+        self.assertEqual(by["1"].status, "ok")
+        self.assertEqual(by["2"].status, "warn")
+        self.assertEqual(by["3"].status, "warn")  # marker without a reason is itself a warning
+        self.assertTrue(any("no reason" in f.text for f in by["3"].findings))
+        self.assertFalse(any(f.level == "fail" for f in by["4"].findings))  # the NOT-independent FAIL is accepted
+        self.assertTrue(any("single witness accepted" in f.text for f in by["4"].findings))
+        self.assertEqual(by["5"].status, "ok")  # genuinely independent: nothing to accept
+        self.assertEqual(res["single_witness"], ["1", "4"])
+        self.assertIn("Single-witness rows accepted", render_report(self.corpus, led, res))
+
     def test_two_translations_of_one_life_prefer_the_chapter_numbered_one(self):
         from factcheck.ledger import extract_cites
         with tempfile.TemporaryDirectory() as d:
@@ -449,6 +473,77 @@ class ProfileTests(unittest.TestCase):
             texts = " ".join(f.text for f in led.rows[0].findings)
             self.assertNotIn("no such section", texts)
             self.assertEqual(result["counts"]["fail"], 0)
+
+
+class EvalTests(Base):
+    def test_cases_pass_fail_and_skip(self):
+        from factcheck import evals
+        cases = [
+            {"id": "good", "source": "chron-b", "locator": "1.1", "quote": "the hills of Tarn", "expect": "verified"},
+            {"id": "wrong-loc", "source": "chron-b", "locator": "1.2", "quote": "the hills of Tarn",
+             "expect": "wrong-locator", "expect_in_message": "1.1"},
+            {"id": "wrong-expectation", "source": "chron-b", "locator": "1.2", "quote": "the hills of Tarn",
+             "expect": "verified"},
+            {"id": "needs-missing", "source": "chron-b", "locator": "1.1", "quote": "the hills of Tarn",
+             "needs": ["not-in-corpus"], "expect": "verified"},
+        ]
+        res = {r.case_id: r.outcome for r in evals.run_all(self.corpus, cases)}
+        self.assertEqual(res, {"good": "pass", "wrong-loc": "pass", "wrong-expectation": "fail",
+                               "needs-missing": "skipped"})
+        self.assertIn("2 of 3 runnable", evals.render(evals.run_all(self.corpus, cases)))
+
+    def test_shipped_cases_file_is_well_formed(self):
+        from factcheck import evals
+        cases = evals.load_cases()
+        self.assertGreaterEqual(len(cases), 10)
+        for c in cases:
+            for key in ("id", "source", "locator", "quote", "expect"):
+                self.assertIn(key, c)
+            self.assertLessEqual(len(c["quote"].split()), 15)  # quotes stay short, as the ledgers require
+
+
+class McpTests(Base):
+    def rpc(self, method, params=None, mid=1):
+        from factcheck import mcp_server
+        return mcp_server.handle({"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}}, self.corpus)
+
+    def test_handshake_and_tool_list(self):
+        r = self.rpc("initialize", {"protocolVersion": "2025-06-18"})
+        self.assertEqual(r["result"]["serverInfo"]["name"], "factcheck")
+        self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")
+        names = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
+        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger"})
+        from factcheck import mcp_server
+        self.assertIsNone(mcp_server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}, self.corpus))
+        self.assertEqual(self.rpc("nope")["error"]["code"], -32601)
+
+    def test_tools_are_read_only_checks(self):
+        def call(name, **args):
+            return self.rpc("tools/call", {"name": name, "arguments": args})["result"]
+        out = call("list_sources")
+        self.assertIn("chron-a", out["content"][0]["text"])
+        out = call("search", phrase="cold wind came down")
+        self.assertIn("chron-b", out["content"][0]["text"])
+        ok = call("verify_quote", source="chron-b", locator="1.1", quote="the hills of Tarn")
+        self.assertIn("VERIFIED", ok["content"][0]["text"])
+        bad = call("verify_quote", source="chron-b", locator="1.2", quote="the hills of Tarn")
+        self.assertIn("WRONG-LOCATOR", bad["content"][0]["text"])
+        self.assertTrue(call("verify_quote", source="chron-b")["isError"])  # missing arguments
+        self.assertTrue(call("check_ledger", path=str(self.root / "meta.json"))["isError"])  # not a .md ledger
+        led = call("check_ledger", path=str(FIX / "ledger.md"))
+        self.assertIn("Ledger check", led["content"][0]["text"])
+        self.assertTrue(call("no_such_tool")["isError"])
+
+    def test_stdio_loop_survives_garbage(self):
+        import json as _json
+        from factcheck import mcp_server
+        src = io.StringIO('not json\n' + _json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}) + "\n")
+        dst = io.StringIO()
+        with mock.patch.dict(os.environ, {"FACTCHECK_CORPUS": str(self.root)}):
+            mcp_server.serve(src, dst)
+        lines = [_json.loads(l) for l in dst.getvalue().splitlines()]
+        self.assertEqual(lines[0]["error"]["code"], -32700)
+        self.assertEqual(lines[1]["id"], 7)
 
 
 if __name__ == "__main__":

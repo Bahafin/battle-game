@@ -66,7 +66,15 @@ def _slice(a):
 
 def _report_ingest(src, stats) -> None:
     print(f"ingested {src.id}: covers {', '.join(src.covers) or '(no numbered sections)'}; sha256 {src.sha256[:12]}")
-    for head, c in sorted(stats.get("coverage", {}).items()):
+    cov = sorted(stats.get("coverage", {}).items())
+    if len(cov) > 30:  # section-level texts have hundreds of chapters: summarise, list only the ones with gaps
+        gaps = [(h, c) for h, c in cov if c["missing"]]
+        print(f"  {len(cov)} divisions, {sum(c['sections'] for _, c in cov)} sections; "
+              f"{len(gaps)} divisions with missing numbers")
+        for head, c in gaps[:40]:
+            print(f"  {head or '(top)'}: MISSING {c['missing'][:20]}")
+        cov = []
+    for head, c in cov:
         miss = c["missing"]
         print(f"  {head or '(top)'}: {c['sections']} sections, highest {c['max']}"
               + (f", MISSING {miss[:20]}" if miss else ", no gaps"))
@@ -159,6 +167,18 @@ def cmd_check_ledger(a) -> int:
     return 1 if result["counts"]["fail"] else 0
 
 
+def cmd_eval(a) -> int:
+    from .evals import load_cases, render, run_all
+    results = run_all(Corpus(), load_cases(Path(a.cases) if a.cases else None))
+    print(render(results))
+    return 1 if any(r.outcome == "fail" for r in results) else 0
+
+
+def cmd_mcp(a) -> int:
+    from .mcp_server import serve
+    return serve()
+
+
 def cmd_doctor(a) -> int:
     import importlib.util
     d = corpus_dir()
@@ -218,6 +238,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
     s.add_argument("-v", "--verbose", action="store_true")
     s.set_defaults(fn=cmd_check_ledger)
+
+    s = sub.add_parser("eval", help="run the known-error benchmark (evals/known_errors.json) against this corpus")
+    s.add_argument("--cases", help="a different cases file")
+    s.set_defaults(fn=cmd_eval)
+
+    s = sub.add_parser("mcp", help="run a read-only MCP server on stdio (search, verify_quote, check_ledger)")
+    s.set_defaults(fn=cmd_mcp)
 
     s = sub.add_parser("doctor", help="show corpus location and PDF tooling")
     s.set_defaults(fn=cmd_doctor)

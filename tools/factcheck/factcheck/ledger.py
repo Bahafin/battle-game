@@ -18,6 +18,9 @@ _INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{12,}?)[\"”]")
 _UNKNOWN_MENTION = re.compile(r"\b([A-Z][a-z]{3,})\s*(?:\([^)]*\)\s*)?,?\s*(?:[A-Z][a-z.]*\s*)?\d{1,3}\.\d{1,3}")
 _NOT_SOURCES = {"Row", "Round", "Rows", "Section", "Sections", "Chapter", "Wikipedia"}
 
+# [single-witness: reason]: the ledger itself says only one witness survives (common for ancient events)
+_SINGLE_WITNESS = re.compile(r"\[\s*single[- ]witness\s*(?::\s*([^\]]*))?\]", re.I)
+
 FAMILIES = {"claude": "claude", "sonnet": "claude", "opus": "claude", "haiku": "claude", "anthropic": "claude",
             "gpt": "openai", "openai": "openai", "chatgpt": "openai", "gemini": "google", "llama": "meta",
             "mistral": "mistral"}
@@ -45,6 +48,7 @@ class Row:
     claim: str = ""
     quotes: list[tuple[str, str, str]] = field(default_factory=list)  # (quote, source id, locator)
     findings: list[Finding] = field(default_factory=list)
+    single_witness: str | None = None  # None: no marker; "": marker without a reason; else the reason
 
     @property
     def status(self) -> str:
@@ -117,6 +121,9 @@ def parse_ledger(path: Path) -> Ledger:
                     if quote_i is not None and quote_i < len(cells):
                         for q, sid, loc in _QUOTE.findall(cells[quote_i]):
                             row.quotes.append((q, sid, loc))
+                    sw = _SINGLE_WITNESS.search(lines[i])
+                    if sw:
+                        row.single_witness = (sw.group(1) or "").strip()
                     rows.append(row)
                     by_id.setdefault(row.rid, row)
                 i += 1
@@ -250,6 +257,14 @@ def _pick(corpus: Corpus, cands: list[str], loc: str, title: str = "") -> str | 
                 named = finer
         if len(named) == 1:
             return named[0]
+    # several editions of the SAME work (for example Shilleto, Jones and Perseus Pausanias): any of them can
+    # answer "does this section exist", so take the one that numbers the cited locator exactly.  Different
+    # works that share an alias are never guessed between.
+    if ok and len({corpus.sources[sid].work or sid for sid in ok}) == 1:
+        from .search import is_coarse, locator_status
+        exact = [sid for sid in ok if locator_status(corpus.sources[sid], loc) == "ok"
+                 and not is_coarse(corpus.sources[sid], loc)]
+        return sorted(exact or ok)[0]
     return None
 
 
@@ -332,20 +347,31 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
         else:
             groups = corpus.lineage_groups(known)
             weak = corpus.lineage_groups(known, weak=True)
+            ind: Finding | None = None  # the independence verdict, which a single-witness marker may accept
             if len(groups) >= 2:
                 if len(weak) < 2:
-                    F.append(Finding("warn", "ATTESTED: " + ", ".join(known) + " are independent only if the "
-                                     "disputed derivation is rejected (possibly_derives_from links them)"))
+                    ind = Finding("warn", "ATTESTED: " + ", ".join(known) + " are independent only if the "
+                                  "disputed derivation is rejected (possibly_derives_from links them)")
             elif len(known) >= 2:
-                F.append(Finding("fail", "ATTESTED but NOT independent: " + ", ".join(known) +
-                                         " share one lineage, so they count once"))
+                ind = Finding("fail", "ATTESTED but NOT independent: " + ", ".join(known) +
+                              " share one lineage, so they count once")
             elif unknown:
                 F.append(Finding("unchecked", f"ATTESTED: only {known[0]} is in the corpus; also cited but not in "
                                               f"corpus: {', '.join(unknown)}"))
             else:
-                F.append(Finding("fail" if strict else "warn",
-                                 f"ATTESTED: only one source recognised ({known[0]}); a second independent source "
-                                 "is required (or the row cites it without a parsable locator)"))
+                ind = Finding("fail" if strict else "warn",
+                              f"ATTESTED: only one source recognised ({known[0]}); a second independent source "
+                              "is required (or the row cites it without a parsable locator)")
+            if ind is not None:
+                if row.single_witness is None:
+                    F.append(ind)
+                elif row.single_witness == "":
+                    F.append(Finding("warn", "single-witness marker has no reason: write "
+                                             "[single-witness: why only one witness survives]"))
+                    F.append(ind)
+                else:
+                    F.append(Finding("info", f"single witness accepted by the ledger ({row.single_witness}); "
+                                             f"the tool would otherwise report: {ind.text}"))
     return None
 
 
@@ -379,7 +405,8 @@ def check_ledger(corpus: Corpus, ledger: Ledger, strict: bool = False) -> dict:
     for r in ledger.rows:
         counts[r.status] += 1
     counts["fail"] += sum(1 for _, f in free_findings if f.level == "fail")
-    return {"counts": counts, "free": free_findings, "notes": notes}
+    single = [r.rid for r in ledger.rows if any(f.text.startswith("single witness accepted") for f in r.findings)]
+    return {"counts": counts, "free": free_findings, "notes": notes, "single_witness": single}
 
 
 def render_report(corpus: Corpus, ledger: Ledger, result: dict, verbose: bool = False) -> str:
@@ -401,6 +428,8 @@ def render_report(corpus: Corpus, ledger: Ledger, result: dict, verbose: bool = 
         if f.level != "info" or verbose:
             out.append(f"Note: {mark[f.level]}: {f.text}")
     c = result["counts"]
+    if result.get("single_witness"):
+        out += ["", "Single-witness rows accepted by the ledger (not hidden): " + ", ".join(result["single_witness"])]
     out += ["", f"Rows checked: {len(ledger.rows)}  FAIL: {c['fail']}  UNCHECKED: {c['unchecked']}  "
                 f"WARN: {c['warn']}  nothing flagged: {c['ok']}",
             "Exit code is nonzero only for FAIL (definite failures)."]

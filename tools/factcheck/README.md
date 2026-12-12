@@ -31,6 +31,16 @@ Default `~/.refought/corpus`; override with the environment variable `FACTCHECK_
 
 A source with only `meta.json` is a **stub**. Stubs carry lineage and aliases for works you have not got the text of, so "cited but unreadable" is visible instead of silently ignored.
 
+### Three licence tiers
+
+| Tier | Examples | Rule |
+|---|---|---|
+| Public domain / CC0 | Gutenberg, pre-1929 Loeb scans on archive.org, EEBO-TCP Phase I | may be fetched with `ingest-url` (public-domain check) and could one day be served from a hosted product |
+| Non-commercial with credit | Perseus Digital Library texts (including 20th-century Loeb translations) | free for non-commercial use with credit; ingest with `ingest-file`, set a license note that is not `public-domain`; private and local only, never committed, never redistributed, never part of a paid or hosted offer |
+| Copyrighted books you own | modern histories, PDFs | `ingest-file`, private and local only |
+
+The tool prints a warning for anything that is not `public-domain`. `ingest-file` does not verify a licence; whoever runs it is asserting it.
+
 ### Public-domain and copyright rules
 
 - `ingest-url` is for public-domain sources only. It requires `--license public-domain` (assert only after checking the *edition and translation*, not just the author's death date), accepts only `https` URLs on gutenberg.org, perseus.tufts.edu, wikisource.org and archive.org, re-checks every redirect, caps size at 40 MB, and refuses PDFs.
@@ -88,10 +98,38 @@ Honest limits: it cannot tell that a claim is true, only that the cited place ex
 
 ## v2 ideas (not built)
 
-- MCP wrapper so a session can call search / verify-quote / check-ledger directly.
+- (built: the MCP wrapper, see "MCP server" below.)
 - Embedding or semantic search over the corpus (paraphrase, translation variants, number words).
 - Claim extraction from briefing and history text, so claims with no ledger row are found automatically.
 - Contradiction detection across sources (conflicting numbers for the same event), and automatic number matching (`70,000` v `seventy thousand`) per row.
 - Parallel-edition support (Latin/Greek original, several translations) so a Latin quote verifies against the right text.
 - A hosted version with a shared, access-controlled corpus (only for sources whose licenses allow it).
 - Ledger template and linter integration in CI (needs a shared corpus).
+
+## Newer commands and readers
+
+```
+python fc.py eval                       # the known-error benchmark (evals/known_errors.json) on this corpus
+python fc.py mcp                        # a read-only MCP server on stdio (search, verify_quote, check_ledger, list_sources)
+python fc.py ingest-file perseus.xml ...   # Perseus TEI: book.chapter.section locators (see licence tiers)
+python fc.py ingest-file eebo.xml ...      # EEBO-TCP / TEI pages: p.N locators
+python fc.py ingest-url <archive.org/..._djvu.txt> --english-filter stopwords --profile loeb-chapters ...   # Loeb facing-page scan
+```
+
+### The benchmark is a regression baseline, not an accuracy score
+
+`evals/known_errors.json` holds citation errors found in the real ledgers (wrong locator, wrong source, an invented quote) and the matching good citations. Each expected answer was written **after** looking at what the corpus holds, so "13 of 13" means "the errors we already know about are still caught on this corpus", not "the tool is 100% accurate". A real accuracy figure needs cases written beforehand, ideally by someone who has not seen the tool's output. Cases whose source is not in your corpus are skipped, not failed.
+
+### MCP server
+
+`python fc.py mcp` speaks newline-delimited JSON-RPC (MCP) on stdin/stdout, standard library only. Tools: `list_sources`, `search`, `verify_quote`, `check_ledger`. It is read-only (it cannot ingest, fetch, write or delete), returns data from the local corpus, and caps output at 20,000 characters. To use it from a client, register `python <path>/fc.py mcp` as a stdio server (set `FACTCHECK_CORPUS` in its environment if your corpus is not in `~/.refought/corpus`).
+
+### Single-witness rows
+
+The tool keeps the two-independent-sources rule for ATTESTED. For events with one surviving witness (common in ancient history) a row may say so: add `[single-witness: Polybius is the only full account]` anywhere in the row. The tool then reports the row as accepted (not a warning or failure), lists it under "Single-witness rows accepted", and still shows what it would otherwise have said. A marker with no reason still warns.
+
+### Limits you should know about
+
+- Ledgers that cite sources by short keys with no dotted locator (`Sib`, `Ropes`, `Marbot`, `EnWP`) cannot be linked to the corpus by `check-ledger`; for those, use `search`, `verify-quote` and the optional Quote column.
+- Scan texts (archive.org OCR) can misread words and numbers; figures should be checked against the page image.
+- Printed section numbers are missing from the OCR of most Loeb scans; Perseus texts carry them.
