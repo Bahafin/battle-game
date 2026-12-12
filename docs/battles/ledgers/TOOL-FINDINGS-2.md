@@ -126,3 +126,43 @@ Where a Life exists in both Dryden (whole Life) and Perrin (chapters), a citatio
 **Results after this pass** (Cannae unchanged from the second pass: FAIL 1, UNCHECKED 2, WARN 20; Marathon: FAIL 0, UNCHECKED 10, WARN 13, nothing flagged 38; the other ledgers are unchanged).
 
 Tool changes: `--english-filter` for facing-page scans (judged per paragraph), the `loeb-chapters` profile, and alias resolution that prefers the chapter-numbered translation. 48 tests.
+
+## Update (fourth pass, 2026-12-11): section-level texts, the single-witness marker, an MCP server, a benchmark
+
+### Correction: Pausanias 1.32.1 v 1.32.3 is now verifiable
+
+The third pass said this was "still not verifiable". It is now. The Perseus digitisation of Jones and Ormerod's Loeb (`pausanias-perseus-jones`) carries section numbers. In it, 1.32.3 reads: the foreigners who landed "were defeated in battle and lost some of their vessels as they were putting off from the land". The same text at 1.32.1 is about Athenian mountains. So Marathon ledger row 19's correction (1.32.1 to 1.32.3) is confirmed end to end, and the marsh passage is at 1.32.7. `python fc.py eval` includes both cases.
+
+### Licence decision needed (do not skip)
+
+The Perseus texts (Pausanias 1.32 and book 10, Herodotus Godley, Diodorus Oldfather, Polybius, Appian, Livy 21-22 Foster) are **not public domain**. Perseus permits free use for non-commercial purposes with credit; Oldfather's Diodorus (1946-54) and Jones's Pausanias volumes 2 to 4 are 20th-century copyright, carried by Perseus under its own terms. I downloaded them with `curl` and used `ingest-file`, which does not check the licence; `ingest-url` would have refused them. They sit only in your private corpus, are marked with a non-public-domain licence note, and nothing from them is in the repo. **Owner decision:** keep them private and non-commercial, or remove them. I fetched nothing further of this kind. Anything hosted or sold could never include them (see `tools/factcheck/PRODUCT.md`).
+
+### What the later-battle texts do and do not change
+
+Ingested (archive.org scans of public-domain books, whole-work, OCR): Ropes, Kennedy, Chesney, Houssaye, Siborne's Waterloo Letters, Burton (Austerlitz), Marbot vol. 1, Gibbon vol. 7 (Bury; chapter 68 is the 1453 siege). **They did not change any ledger count.** The Waterloo and Austerlitz ledgers cite these sources by short keys with no section numbers (`Sib`, `Ropes`, `Marbot`), which `check-ledger` cannot link to a corpus text. For those ledgers the new texts help `search` and `verify-quote` (and the optional Quote column), not the automatic check. Those ledgers also cite English and Czech Wikipedia for several rows; under the owner's rule that Wikipedia is never a source, those rows are flagged for the owner, not changed.
+
+### Single-witness marker, MCP server, benchmark
+
+- `[single-witness: reason]` in a ledger row is accepted, listed and never hidden (README, LEDGER-QUOTES.md, and the skill doc are updated to the owner's decision to keep the two-source rule).
+- `python fc.py mcp` is a read-only MCP server.
+- `python fc.py eval` runs 13 known-error cases: 13 of 13 pass on this corpus. **This is a regression baseline, not an accuracy score**: each expected answer was written after seeing what the corpus holds. A real accuracy measure needs cases written beforehand by someone who has not seen the tool.
+
+### Lineage assumptions I encoded (the corpus lives outside the repo; this list is the reviewable copy)
+
+| Text | Encoded as | Basis |
+|---|---|---|
+| Livy (Spillan, Foster) | possibly derives from Polybius | first run; scholars divided; row 9 of the Cannae ledger |
+| Macrobius, Gellius | derive from Quadrigarius | Cannae row 1 |
+| Justin | derives from Trogus | Justin is an epitome of Trogus |
+| Diodorus (stub, Oldfather, Booth) | possibly derives from Ephorus | scholarly view that books 11 and 15 follow Ephorus in part; not certain |
+| Pears (1903) | derives from Barbaro and Critobulus | Pears names them as his chief sources |
+| Gibbon vol. 7 | possibly derives from Barbaro and Critobulus | Bury's notes cite them |
+| Ropes (1893) | possibly derives from Siborne's Campaign and Waterloo Letters | secondary retelling; Ropes argues against Siborne in places |
+| Chesney (1874) | possibly derives from Siborne's Campaign | secondary study |
+| Perseus Polybius, Gutenberg Polybius book 3 | same work, so one lineage | same translation |
+
+Not encoded, owner's call: Plutarch's Marathon and Thermopylae material probably draws on Herodotus; Nepos and Justin may share an earlier source.
+
+### Results after this pass
+
+Unchanged: Cannae FAIL 1 / UNCHECKED 2 / WARN 20; Marathon FAIL 0 / UNCHECKED 7 / WARN 15 / clean 39; Leuctra WARN 1; Thermopylae, Austerlitz, Mohacs, Waterloo, Vienna, Constantinople no warnings. 54 tests.

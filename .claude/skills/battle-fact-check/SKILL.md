@@ -16,7 +16,7 @@ Goal: every historical claim the game makes (strengths, casualties, terrain, tim
 - Do not copy long passages. Summarise in your own words; quotations under 15 words.
 
 ## Confidence tags (use exactly these)
-- [ATTESTED]: stated by a primary source you read, or by two independent modern secondary sources you read.
+- [ATTESTED]: stated by two independent sources you read (independent means one does not copy the other: later authors who retell an earlier one, or two transmitters of one lost source, count once). Owner decision, 2026-12-11: the two-source rule stays; where only one witness survives (common for ancient events) the row says so with `[single-witness: reason]`, which the tool accepts and lists but does not hide. A marker without a reason still warns.
 - [DEBATED]: sources you read disagree. List the range and who says what.
 - [INFERENCE]: derived by you from attested facts (show the arithmetic).
 - [SCENARIO]: a game design choice, not history (strengths scaled for balance, map layout, scripted events, loss permille targets).
@@ -36,5 +36,5 @@ Goal: every historical claim the game makes (strengths, casualties, terrain, tim
 
 ## Output quality bar
 - Every ledger row has a tag and a source or an explicit 'none found'.
-- No row is [ATTESTED] on a single modern source.
+- No row is [ATTESTED] on a single modern source, and none on one witness unless it carries the single-witness marker and its reason.
 - The sign-off sheet says in plain words what was NOT verified.

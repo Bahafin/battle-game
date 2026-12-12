@@ -1,0 +1,77 @@
+[
+  {
+    "id": "polybius-3.108-vs-3.109",
+    "source": "polybius-3-shuckburgh", "locator": "3.108", "quote": "nearly double of the enemy in number",
+    "expect": "wrong-locator", "expect_in_message": "3.109",
+    "note": "Cannae ledger row 22, corrected from 3.108 to 3.109 in round 2"
+  },
+  {
+    "id": "polybius-3.109-good",
+    "source": "polybius-3-shuckburgh", "locator": "3.109", "quote": "nearly double of the enemy in number",
+    "expect": "verified", "note": "the corrected citation"
+  },
+  {
+    "id": "marathon-10000-credited-to-herodotus",
+    "source": "herodotus-5-9-rawlinson", "locator": "6.109", "quote": "mustered ten thousand of their own citizens",
+    "needs": ["justin-1-10-watson"],
+    "expect": "wrong-source", "expect_in_message": "justin",
+    "note": "the 10,000 Athenians is Justin (and Nepos), not Herodotus; Marathon ledger finding"
+  },
+  {
+    "id": "marathon-10000-in-justin",
+    "source": "justin-1-10-watson", "locator": "2.9.9", "quote": "mustered ten thousand of their own citizens",
+    "expect": "verified", "note": "Justin book 2; edition has no chapter numbers, so checked at book level"
+  },
+  {
+    "id": "marathon-10000-in-nepos",
+    "source": "nepos-lives-watson", "locator": "5.1", "quote": "the number of ten thousand armed men",
+    "expect": "verified", "note": "Nepos, Miltiades; whole-work source"
+  },
+  {
+    "id": "pausanias-1.32.1-vs-1.32.3",
+    "source": "pausanias-perseus-jones", "locator": "1.32.1",
+    "quote": "defeated in battle and lost some of their vessels",
+    "expect": "wrong-locator", "expect_in_message": "1.32.3",
+    "note": "Marathon ledger row 19: cited as 1.32.1, corrected to 1.32.3; needs a section-level text (Perseus, Jones)"
+  },
+  {
+    "id": "pausanias-1.32.3-good",
+    "source": "pausanias-perseus-jones", "locator": "1.32.3",
+    "quote": "defeated in battle and lost some of their vessels",
+    "expect": "verified", "note": "the corrected citation"
+  },
+  {
+    "id": "leuctra-xenophon-fifty-deep",
+    "source": "xenophon-hellenica-dakyns", "locator": "6.4.12", "quote": "not less than fifty shields deep",
+    "expect": "verified", "note": "Dakyns has chapters only; checked at 6.4"
+  },
+  {
+    "id": "leuctra-plutarch-not-xenophon",
+    "source": "xenophon-hellenica-dakyns", "locator": "6.4", "quote": "ten thousand foot and one thousand horse",
+    "needs": ["plutarch-pelopidas-dryden"],
+    "expect": "wrong-source", "expect_in_message": "plutarch",
+    "note": "the Spartan total is Plutarch's, not Xenophon's (Leuctra ledger finding)"
+  },
+  {
+    "id": "cannae-fiery-hurricane",
+    "source": "plutarch-fabius-perrin", "locator": "16.1", "quote": "came down like a fiery hurricane",
+    "expect": "verified", "note": "Cannae ledger row 21, Perrin"
+  },
+  {
+    "id": "cannae-fiery-hurricane-not-dryden",
+    "source": "plutarch-fabius-dryden", "locator": "16.1", "quote": "came down like a fiery hurricane",
+    "needs": ["plutarch-fabius-perrin"],
+    "expect": "wrong-source", "expect_in_message": "perrin",
+    "note": "a quote is tied to its edition: the wording is Perrin's, not Dryden's"
+  },
+  {
+    "id": "invented-quote",
+    "source": "polybius-3-shuckburgh", "locator": "3.115", "quote": "Hannibal laughed at the Romans from the hill",
+    "expect": "not-found", "note": "a plausible but invented sentence must not verify"
+  },
+  {
+    "id": "appian-cannae-village",
+    "source": "appian-foreign-wars-white-perseus", "locator": "7.17", "quote": "they encamped near a village called",
+    "expect": "verified", "note": "Appian, Hannibalic War 17"
+  }
+]

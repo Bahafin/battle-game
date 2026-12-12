@@ -42,3 +42,13 @@ One quote per line. `[row N]` uses the first column of the table.
 ## Source citations in the Sources cell
 
 Without a Quote, the tool recognises `Alias locator` patterns, where the alias comes from the corpus metadata (`--alias Livy`): `Livy 22.43`, `Livy (Latin) 22.54`, `Polybius 3.107, 3.110-113`, `Livy 22.43/22.46`. Write the locator immediately after the author's name and put free text in parentheses or after a semicolon, so "Livy 22.46 (dust wind); Appian 22" reads cleanly. Text such as "Polybius gives no end time" is read as a mention, not as support. A single capitalised work title right after the author name is allowed (`Plutarch *Fabius* 16.1`, `Xenophon Hellenica 6.4.8`). For an author with several ingested works, register work-specific aliases (`--alias "Plutarch"` on one, and distinct locator coverage via `--only-books`); the tool picks the source whose ingested books cover the locator.
+
+## Single-witness marker
+
+The tool requires two independent source lineages for an ATTESTED row. When only one witness survives, say so in the row (any column):
+
+```
+| 1 | The battle was on 2 August | ... | ATTESTED | Macrobius 1.16.26; Gellius 5.17.5 | Both transmit one lost annalist. [single-witness: Quadrigarius is the only source] |
+```
+
+The row is then reported as "single witness accepted by the ledger", is listed in the report summary, and is not a warning or failure. A marker without a reason (`[single-witness]`) still warns. The marker does not make a claim true; it records that the lack of a second witness was seen and accepted.
