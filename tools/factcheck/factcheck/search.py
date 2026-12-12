@@ -1,6 +1,7 @@
 """Phrase search and quote verification over the local corpus."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .corpus import Corpus, Source, expand_locator, locator_matches, top_level
@@ -53,6 +54,44 @@ def parse_locator_list(loc: str) -> list[str]:
     return out
 
 
+def _book_only(src: Source) -> set[str]:
+    """Books whose only segment is the bare book marker 'N.0' (the edition has no numbered chapters in it)."""
+    cached = getattr(src, "_book_only", None)
+    if cached is None:
+        count: dict[str, int] = {}
+        for sg in src.index().segments:
+            head = sg.locator.rsplit(".", 1)[0] if "." in sg.locator else ""
+            count[head] = count.get(head, 0) + 1
+        cached = {h for h, n in count.items() if n == 1 and h}
+        src._book_only = cached
+    return cached
+
+
+def seg_matches(src: Source, segment_locator: str, wanted: str) -> bool:
+    """A segment satisfies a wanted locator if it equals it, is a sub-section of it, or is a coarser ancestor of it
+    (the edition numbers chapters but the ledger cites a section, e.g. cites 6.4.8 and the text stops at 6.4).
+    A 'whole' source has a single unnumbered text and matches every locator."""
+    if src.granularity == "whole":
+        return True
+    if locator_matches(segment_locator, wanted):
+        return True
+    if segment_locator.endswith(".0") and segment_locator[:-2] in _book_only(src):
+        # a book-level segment ("2.0": the edition has books but no chapter numbers) holds everything in book 2
+        base = segment_locator[:-2]
+        return wanted == base or wanted.startswith(base + ".")
+    return segment_locator != "0" and wanted.startswith(segment_locator + ".")
+
+
+def is_coarse(src: Source, wanted: str) -> bool:
+    """True if the cited locator is finer than anything the stored edition numbers."""
+    if src.granularity == "whole":
+        return True
+    locs = [s.locator for s in src.index().segments]
+    if any(locator_matches(l, wanted) and not l.endswith(".0") for l in locs):
+        return False
+    return any(seg_matches(src, l, wanted) for l in locs)
+
+
 def locator_status(src: Source, loc: str) -> str:
     """'ok', 'missing' (inside the ingested range but no such section) or 'unchecked'."""
     if not src.has_text:
@@ -65,14 +104,37 @@ def locator_status(src: Source, loc: str) -> str:
     for piece in pieces:
         if src.covers and top_level(piece) not in src.covers and "." in piece:
             return "unchecked"
-        if not any(locator_matches(l, piece) for l in locs):
+        if piece in src.known_gaps:
+            return "unchecked"
+        if not any(seg_matches(src, l, piece) for l in locs):
             return "missing"
     return "ok"
 
 
-def _runs(idx: TextIndex, pieces: list[str]) -> list[tuple[int, int]]:
+def _parts(loc: str) -> tuple[str, int] | None:
+    m = re.match(r"^((?:[A-Za-z]+\.?)?(?:\d+\.)*)(\d+)(?:\.\d+)*$", loc.strip())
+    return (m.group(1), int(m.group(2))) if m else None
+
+
+def near_gap(src: Source, loc: str, reach: int = 2) -> bool:
+    """True if loc is within `reach` sections of a chapter the ingest could not delimit.  Next to such a gap the
+    stored section boundaries may be shifted by one paragraph, so a wrong-locator verdict is not reliable."""
+    a = _parts(loc)
+    if not a or not src.known_gaps:
+        return False
+    for g in src.known_gaps:
+        b = _parts(g)
+        if b and b[0] == a[0] and abs(b[1] - a[1]) <= reach:
+            return True
+    return False
+
+
+def _runs(idx: TextIndex, pieces: list[str], src: Source | None = None) -> list[tuple[int, int]]:
     """Word ranges [lo, hi) of contiguous runs of segments matching the locator pieces."""
-    flags = [any(locator_matches(s.locator, p) for p in pieces) for s in idx.segments]
+    if src is not None:
+        flags = [any(seg_matches(src, s.locator, p) for p in pieces) for s in idx.segments]
+    else:
+        flags = [any(locator_matches(s.locator, p) for p in pieces) for s in idx.segments]
     runs = []
     i = 0
     while i < len(flags):
@@ -131,26 +193,36 @@ def verify_quote(corpus: Corpus, source_id: str, locator: str, quote: str) -> Ve
     idx = src.index()
     pieces = parse_locator_list(locator)
     st = locator_status(src, locator)
+    if st == "unchecked" and any(piece in src.known_gaps for piece in pieces):
+        return Verification("unchecked", f"locator {locator!r} names a chapter this edition's typing lost (known "
+                                         "gap); its text sits in a neighbouring section, so it cannot be checked")
     if st == "unchecked":
         return Verification("unchecked", f"locator {locator!r} is outside the ingested part of {source_id} "
                                          f"(covers: {', '.join(src.covers) or 'unknown'})")
     if st == "missing":
         return Verification("locator-missing", f"locator {locator!r} does not exist in {source_id}")
-    for lo, hi in _runs(idx, pieces):
+    for lo, hi in _runs(idx, pieces, src):
         if _find_fragments(idx, frags, lo, hi) is not None:
-            return Verification("verified", f"quote found at {source_id} {locator}")
+            coarse = [p for p in pieces if is_coarse(src, p)]
+            note = (" (checked only to the level this edition numbers; it has no finer sections: "
+                    + ", ".join(coarse) + ")") if coarse else ""
+            return Verification("verified", f"quote found at {source_id} {locator}{note}")
     # elsewhere in the same source?
     where: list[tuple[str, str]] = []
     start = _find_fragments(idx, frags, 0, len(idx.words))
     if start is not None:
         loc = idx.segments[idx.segment_of(start)].locator
+        if any(near_gap(src, p) for p in pieces) and near_gap(src, loc, 4):
+            return Verification("unchecked", f"quote is not in {source_id} {locator} but is at {loc}, next to a "
+                                             "chapter this edition's typing lost (known gap); the section "
+                                             "boundary may be shifted, so this is not reported as a failure")
         return Verification("wrong-locator",
                             f"quote is NOT at {source_id} {locator}; it appears at {source_id} {loc}",
                             [(source_id, loc)])
     # near match at the cited locator, then anywhere in the source
     flat = [w for f in frags for w in f]
     near_here = []
-    for lo, hi in _runs(idx, pieces):
+    for lo, hi in _runs(idx, pieces, src):
         for r, s, l in idx.near_matches(flat, 0.6, 3, lo, hi):
             near_here.append((r, source_id, idx.segments[idx.segment_of(s)].locator, idx.context(s, l, 6, 6)))
     near_here.sort(key=lambda t: -t[0])

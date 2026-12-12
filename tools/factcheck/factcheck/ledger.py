@@ -163,10 +163,10 @@ def _drop_parens(s: str) -> str:
 
 
 def alias_pattern(corpus: Corpus):
-    names: dict[str, str] = {}
+    names: dict[str, list[str]] = {}  # alias -> every source that uses it (several editions share "Herodotus")
     for sid, src in corpus.sources.items():
         for a in src.aliases:
-            names[a.lower()] = sid
+            names.setdefault(a.lower(), []).append(sid)
     if not names:
         return None, names
     pat = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")\b", re.I)
@@ -179,6 +179,7 @@ def extract_cites(corpus: Corpus, cell: str) -> tuple[list[Cite], list[str]]:
     pat, names = alias_pattern(corpus)
     cites: list[Cite] = []
     mentions: list[str] = []
+    unresolved: set[str] = set()
     if pat:
         ms = list(pat.finditer(text))
         for k, m in enumerate(ms):
@@ -187,6 +188,8 @@ def extract_cites(corpus: Corpus, cell: str) -> tuple[list[Cite], list[str]]:
             region = region.split(";")[0]
             region = _drop_parens(region)
             # one capitalised work title right after the alias ("Plutarch Fabius 16.1") is part of the citation
+            tm = re.match(r"^\s*,?\s*([A-Z][a-z]{2,})\.?(?=\s+\d)", region)
+            work_title = tm.group(1) if tm else ""
             region = re.sub(r"^\s*,?\s*[A-Z][a-z]{2,}\.?(?=\s+\d)", " ", region)
             other = re.search(r"[A-Z][a-z]{3,}", region)  # another (unrecognised) source name starts here
             if other:
@@ -197,33 +200,60 @@ def extract_cites(corpus: Corpus, cell: str) -> tuple[list[Cite], list[str]]:
                 loc = re.sub(r"-(\d+)\.(\d+)$", lambda x: "-" + x.group(2), loc)
                 if not loc.startswith("0."):
                     locs.append(loc)
-            sid = names[m.group(1).lower()]
+            cands = names[m.group(1).lower()]
             # choose the corpus source that covers this locator when several share an alias
             if locs:
-                cands = [s for a, s in names.items() if a == m.group(1).lower()]
-                sid = _pick(corpus, cands, locs[0]) or sid
-                cites.append(Cite(sid, locs))
+                sid = _pick(corpus, cands, locs[0], work_title)
+                if sid is None:
+                    # several sources share the alias and the citation does not say which: never guess
+                    unresolved.add(f"{m.group(1)} {work_title}".strip() + f" {locs[0]}")
+                else:
+                    cites.append(Cite(sid, locs))
             else:
-                mentions.append(sid)
+                mentions.append(cands[0])
     unknown = set()
     for m in _UNKNOWN_MENTION.finditer(text):
         name = m.group(1)
         if name in _NOT_SOURCES or (pat and pat.fullmatch(name)):
             continue
         unknown.add(name)
+    unknown |= {f"{u} (ambiguous: which edition or Life?)" for u in unresolved}
     return cites, sorted(unknown)
 
 
-def _pick(corpus: Corpus, cands: list[str], loc: str) -> str | None:
+def _pick(corpus: Corpus, cands: list[str], loc: str, title: str = "") -> str | None:
+    """Among sources sharing an alias, take the one that covers the locator; if the citation names a work
+    ("Plutarch, Fabius 16.1") prefer the source whose id, title or aliases mention that work."""
     from .corpus import top_level
+    ok = []
     for sid in cands:
         s = corpus.sources[sid]
         if not s.covers or top_level(loc) in s.covers:
-            return sid
+            ok.append(sid)
+    with_text = [sid for sid in ok if corpus.sources[sid].has_text]
+    if with_text:  # a source we can read beats a metadata-only stub that shares its alias
+        ok = with_text
+    if len(ok) == 1:
+        return ok[0]
+    # two translations of one work share the alias (Dryden whole-Life v Perrin with chapters): the one with
+    # chapter numbers is the more precise check
+    finer = [sid for sid in ok if corpus.sources[sid].granularity != "whole"]
+    if len(finer) == 1 and len(finer) < len(ok):
+        return finer[0]
+    if title:
+        t = title.lower()
+        named = [sid for sid in ok if t in " ".join([sid, corpus.sources[sid].title, corpus.sources[sid].work,
+                                                      *corpus.sources[sid].aliases]).lower()]
+        if len(named) > 1:  # two translations of the same Life: the one with chapter numbers is the more precise check
+            finer = [sid for sid in named if corpus.sources[sid].granularity != "whole"]
+            if len(finer) == 1:
+                named = finer
+        if len(named) == 1:
+            return named[0]
     return None
 
 
-def check_row(corpus: Corpus, row: Row, strict: bool = False) -> None:
+def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: set[str] | None = None) -> None:
     F = row.findings
     cites, unknown = extract_cites(corpus, row.sources_cell)
     # explicit quotes
@@ -248,6 +278,10 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False) -> None:
         if c.origin != "cell" or c.source_id not in corpus.sources:
             continue
         src = corpus.sources[c.source_id]
+        if not src.has_text:
+            F.append(Finding("unchecked", f"cites {c.source_id} {', '.join(c.locators)}: metadata-only stub, "
+                                          "the text is not in the corpus"))
+            continue
         for loc in c.locators:
             st = locator_status(src, loc)
             if st == "missing":
@@ -274,7 +308,13 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False) -> None:
             F.append(Finding("info", f'inline quote "{q[:50]}" found in {hit}'))
             continue
         other = None
+        # a short generic phrase ("in full force") turns up by chance in a large corpus, so the
+        # "found in a different source" warning needs at least 5 words
         for oid, o in corpus.sources.items():
+            if sum(len(f) for f in frags) < 5:
+                break
+            if ledger_sources is not None and oid not in ledger_sources:
+                continue  # only sources this ledger cites somewhere can be a plausible misattribution
             if o.has_text and oid not in text_ids and all(o.index().find_exact(f) for f in frags if f):
                 other = oid
                 break
@@ -310,8 +350,13 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False) -> None:
 
 
 def check_ledger(corpus: Corpus, ledger: Ledger, strict: bool = False) -> dict:
+    cited: set[str] = set()
     for row in ledger.rows:
-        check_row(corpus, row, strict)
+        cs, _ = extract_cites(corpus, row.sources_cell)
+        cited.update(c.source_id for c in cs)
+        cited.update(sid for _, sid, _ in row.quotes)
+    for row in ledger.rows:
+        check_row(corpus, row, strict, cited)
     free_findings: list[tuple[int, Finding]] = []
     for ln, q, sid, loc in ledger.free_quotes:
         if sid not in corpus.sources:
