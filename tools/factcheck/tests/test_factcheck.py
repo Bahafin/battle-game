@@ -301,6 +301,23 @@ class LedgerTests(Base):
             self.assertTrue(verify_quote(c, "t", "p.1", "besieged the city of Vienna").ok)
             self.assertEqual(verify_quote(c, "t", "p.2", "besieged the city of Vienna").status, "wrong-locator")
 
+    def test_two_translations_of_one_life_prefer_the_chapter_numbered_one(self):
+        from factcheck.ledger import extract_cites
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            ingest.build_source(c, dict(id="fab-dryden", title="Fabius", author="Plutarch", work="plut-fabius",
+                                        license="public-domain", aliases=["Plutarch", "Plutarch Fabius"],
+                                        granularity="whole"), "LIFE\nwhole life words\n", "plain",
+                                None, None, None, None)
+            ingest.build_source(c, dict(id="fab-perrin", title="Fabius", author="Plutarch", work="plut-fabius",
+                                        license="public-domain", aliases=["Plutarch", "Plutarch Fabius"]),
+                                "XV. chapter fifteen words here.\nXVI. chapter sixteen words here.\n",
+                                "loeb-chapters", None, None, None, None)
+            for cell in ("Plutarch, Fabius 16.1", "Plutarch *Fabius* 16.1"):
+                cites, unknown = extract_cites(c, cell)
+                self.assertEqual([x.source_id for x in cites], ["fab-perrin"], cell)
+                self.assertEqual(unknown, [], cell)
+
     def test_book_level_only_edition_and_stub_preference(self):
         from factcheck.ledger import extract_cites
         raw = "BOOK I.\nfirst book words about marathon and ten thousand citizens\nBOOK II.\nsecond book words\n"

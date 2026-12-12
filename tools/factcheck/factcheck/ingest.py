@@ -63,6 +63,9 @@ PROFILES = {
     "book-chapter": {"book_re": r"^BOOK ([IVXLC]+|\d+)\b", "section_re": r"^CHAPTER ([IVXLC]+|\d+)\b"},
     # Chapters only (no books): "CHAPTER IV" headings.
     "chapters": {"book_re": None, "section_re": r"^CHAPTER ([IVXLC]+|\d+)\b"},
+    # Loeb scans: a chapter starts a line with its Roman number then text ("XVI. In the battle Hannibal ...").
+    # Section numbers inside a chapter are not in the OCR, so cites are checked to chapter level.
+    "loeb-chapters": {"book_re": None, "section_re": r"^\s*([IVXLC]+)\.\s+(?=\S)", "max_skip": 6},
 }
 
 
@@ -94,6 +97,38 @@ def slice_text(raw: str, start_re: str | None, end_re: str | None, skip: int = 0
         else:
             raise CorpusError(f"slice end pattern {end_re!r} not found after the start")
     return "\n".join(lines[begin:end]) + "\n"
+
+
+_ENGLISH_WORDS = {"the", "and", "of", "to", "in", "he", "his", "was", "that", "which", "for", "with", "as", "by",
+                  "on", "were", "had", "but", "they", "their", "is", "it", "not", "this", "from", "at", "be", "who",
+                  "them", "when", "are", "have", "or", "an", "him", "so", "all", "there", "then", "said", "has", "a"}
+
+
+def filter_english(text: str, mode: str) -> str:
+    """Drop the Greek facing page of a Loeb scan.  'greek-script': drop lines with Greek letters (the OCR kept the
+    script).  'stopwords': the OCR turned Greek into Latin-letter noise, so keep only lines that contain at least
+    two common English words, plus bare chapter-number lines."""
+    out = []
+    for line in text.splitlines():
+        if mode == "greek-script":
+            greek = sum(1 for ch in line if "Ͱ" <= ch <= "Ͽ" or "ἀ" <= ch <= "῿")
+            if greek > 2:
+                continue
+            out.append(line)
+        elif mode == "stopwords":
+            pass  # handled per paragraph below
+        else:
+            raise CorpusError(f"unknown english filter {mode!r}")
+    if mode == "stopwords":
+        # Greek OCR'd as Latin-letter noise has almost no English function words; an English paragraph has many.
+        # Judge whole paragraphs (blank-line separated), not single lines, so a short English line survives.
+        for block in re.split(r"\n\s*\n", text):
+            words = re.findall(r"[A-Za-z']+", block.lower())
+            hits = sum(1 for w in words if w in _ENGLISH_WORDS)
+            if (len(words) >= 5 and hits / len(words) >= 0.25) or re.match(r"^\s*[IVXLC]+\.\s*$", block):
+                out.append(block)
+                out.append("")
+    return "\n".join(out) + "\n"
 
 
 def _num(s: str) -> int:
@@ -326,7 +361,8 @@ def strip_gutenberg(text: str) -> str:
 # ---------------- driver ----------------
 def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: str | None, section_re: str | None,
                  only_books: set[int] | None, fixed_book: str | None, pages: bool = False,
-                 slice_args: tuple | None = None, max_skip: int | None = None) -> tuple[Source, dict]:
+                 slice_args: tuple | None = None, max_skip: int | None = None,
+                 english_filter: str | None = None) -> tuple[Source, dict]:
     if pages:
         body = text  # already marked
         stats: dict = {}
@@ -334,6 +370,8 @@ def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: s
         prof = PROFILES[profile]
         if slice_args and (slice_args[0] or slice_args[1]):
             text = slice_text(text, *slice_args)
+        if english_filter:
+            text = filter_english(text, english_filter)
         body, stats = segment_text(text, book_re or prof["book_re"], section_re or prof["section_re"], only_books,
                                    fixed_book, prof.get("inline_re"), prof.get("stop_re"),
                                    prof.get("max_skip", 0) if max_skip is None else max_skip)

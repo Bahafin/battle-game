@@ -235,10 +235,19 @@ def _pick(corpus: Corpus, cands: list[str], loc: str, title: str = "") -> str | 
         ok = with_text
     if len(ok) == 1:
         return ok[0]
+    # two translations of one work share the alias (Dryden whole-Life v Perrin with chapters): the one with
+    # chapter numbers is the more precise check
+    finer = [sid for sid in ok if corpus.sources[sid].granularity != "whole"]
+    if len(finer) == 1 and len(finer) < len(ok):
+        return finer[0]
     if title:
         t = title.lower()
         named = [sid for sid in ok if t in " ".join([sid, corpus.sources[sid].title, corpus.sources[sid].work,
                                                       *corpus.sources[sid].aliases]).lower()]
+        if len(named) > 1:  # two translations of the same Life: the one with chapter numbers is the more precise check
+            finer = [sid for sid in named if corpus.sources[sid].granularity != "whole"]
+            if len(finer) == 1:
+                named = finer
         if len(named) == 1:
             return named[0]
     return None

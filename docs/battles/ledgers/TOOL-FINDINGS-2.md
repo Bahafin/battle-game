@@ -103,3 +103,26 @@ Marathon after this pass: FAIL 0, UNCHECKED 7, WARN 15 (all 15 are ATTESTED rows
 Still open: Pausanias at section level (Jones, Loeb 1918 on archive.org is a scan with Greek facing pages; not yet processed), Perrin's Plutarch (Loeb volumes 1914 to 1917 on archive.org, same issue), Diodorus book 11, Nepos and Justin at chapter level, the later Justin books.
 
 Tool changes in this pass: a TEI/EEBO-TCP XML reader; page-style locators (`p.12`, `ch.3`) are no longer blocked by a `covers` list (before, `verify-quote` on any PDF or EPUB page returned UNCHECKED); book-level-only editions; a readable source now beats a metadata-only stub that shares its alias; `--max-skip`. 47 tests.
+
+## Update (third pass): Perrin's Plutarch and Jones's Pausanias
+
+Added from archive.org scans of Loeb volumes published before 1929 (US public domain), OCR text, Greek facing pages dropped by the tool:
+
+| id | Text | Edition | Locator depth |
+|---|---|---|---|
+| `plutarch-fabius-perrin` | Plutarch, Fabius Maximus | Perrin, Loeb vol. 3 (1916) | chapters (27); lost: 3 |
+| `plutarch-themistocles-perrin`, `plutarch-aristides-perrin` | Themistocles, Aristides | Perrin, Loeb vol. 2 (1914) | chapters; Themistocles lost 13, 14, 15, 27, 31; Aristides lost 1, 17, 23, 25 |
+| `plutarch-pelopidas-perrin`, `plutarch-marcellus-perrin`, `plutarch-agesilaus-perrin` | Pelopidas, Marcellus, Agesilaus | Perrin, Loeb vol. 5 (1917) | chapters; lost: Pelopidas 12, 33; Marcellus 27; Agesilaus 7 |
+| `pausanias-book1-jones` | Pausanias book 1 (Attica) | Jones, Loeb vol. 1 (1918) | chapters 1 to 44; lost 3, 6, 9, 18, 21, 23, 26, 35, 43 |
+
+Where a Life exists in both Dryden (whole Life) and Perrin (chapters), a citation resolves to Perrin. The Dryden Lives and Shilleto Pausanias stay in the corpus as a second translation.
+
+**Still not section level.** The printed section numbers (16.1, 32.3) are not in the OCR of any Loeb scan, so Plutarch and Pausanias are checked to the chapter. The Pausanias 1.32.1 v 1.32.3 error is therefore **still not verifiable** by this tool; both fall in chapter 32. Pausanias book 10 (Thermopylae-related cites such as 10.20.2) is Loeb vol. 4 (1935), not clearly public domain, so only the Shilleto translation is available there.
+
+**New results from the Perrin text**
+- The ledger quote "like a fiery hurricane" (Cannae row 21, Plutarch Fabius 16.1, Perrin) is verified word for word in chapter 16. Dryden does not have it.
+- Leuctra: Perrin's English at Pelopidas 20 reads "a force of two thousand men-at-arms and a thousand horse", the figure the earlier review called a misprint of the Greek 10,000. Dryden's translation reads "ten thousand foot and one thousand horse". So the 2,000 is in the standard Loeb English and the 10,000 in the older translation; the two ancient-text readings now both sit in the corpus for a human to compare with the Greek.
+
+**Results after this pass** (Cannae unchanged from the second pass: FAIL 1, UNCHECKED 2, WARN 20; Marathon: FAIL 0, UNCHECKED 10, WARN 13, nothing flagged 38; the other ledgers are unchanged).
+
+Tool changes: `--english-filter` for facing-page scans (judged per paragraph), the `loeb-chapters` profile, and alias resolution that prefers the chapter-numbered translation. 49 tests.
