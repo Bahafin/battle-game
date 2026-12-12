@@ -25,6 +25,7 @@ Add one row per asset (or per batch of near-identical assets).
 | 2026-12-01 | `Assets/Game/Resources/Art/thermopylae.jpg` | Briefing illustration: Thermopylae | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/thermopylae.json` | cropped to 1024x480 to remove stray lettering at the edge |
 | 2026-12-01 | `Assets/Game/Resources/Art/marathon.jpg` | Briefing illustration: Marathon | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/marathon.json` | cropped to 1024x480 to remove stray lettering at the edge |
 | 2026-12-01 | `Assets/Game/Resources/Art/leuctra.jpg` | Briefing illustration: Leuctra | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; Cloudflare's own terms still to confirm (2026-12-02) | `Assets/Game/Art/AI/briefings/leuctra.json` | cropped to 1024x480 to remove stray lettering at the edge |
+| 2026-12-12 | `Assets/Game/Resources/Generals/Portraits/<id>.jpg` (16 generals) | Portraits in the general picker | Cloudflare Workers AI | @cf/black-forest-labs/flux-1-schnell (6 steps) | Apache 2.0 weights per BFL model card; owner confirmed Cloudflare's terms are acceptable (2026-12-12) | `tools/art/manifest-portraits.json`; per-image prompt, seed and variant in `Assets/Game/Art/AI/portraits/<id>.json` | cropped and downscaled to 256 px to remove stray signatures and text. Prompts describe dress and role only, never a name or a likeness, so faces are invented. Dress NOT yet reviewed per general; stray digits remain on Moltke's helmet; Caesar and several others are bearded or clean-shaven against the record: review before store use |
 
 ## Cloudflare Workers AI (FLUX) notes, 2026-12-02
 - Route chosen by the owner after the Gemini route was cancelled (see `art-direction.md`). Tool: `tools/art/generate_cf.py`; credentials in `~/.refought/` (outside the repo); the API token was pasted in chat and should be rotated by the owner.
@@ -34,6 +35,8 @@ Add one row per asset (or per batch of near-identical assets).
 - Still to do before release: read Cloudflare's current Workers AI terms for commercial use of outputs, and fill in the licence column properly.
 
 - 2026-12-04: four more images generated for the era-neutral title (two prompts, two each; one used). Three of the four had made-up map lettering and were rejected. All inside the free daily allowance.
+
+- 2026-12-12: 30 portrait images (two per general, 16 chosen); two requests failed and were not retried. Many carried small signatures or fake lettering at the edges and were cropped.
 
 ## Owner action: rotate credentials
 - The Cloudflare Workers AI API token was pasted in chat and stored in `~/.refought/cloudflare_token`. **The owner must rotate it** (Cloudflare dashboard, API tokens, roll or delete), then replace the file. The earlier Gemini key must also be revoked if not already.

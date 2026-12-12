@@ -434,3 +434,6 @@ Every counter now carries a light painted plate with an ink rim under a dark ink
 
 ## 18. Cavalry dust (PR design/dust, 2026-12-10)
 Mounted units kick up a small tan dust cloud behind them while they move in the replay (same pooled puffs as the gunsmoke, at most 12 live, off under Reduce motion). Built on counters v2. Compiled and tests pass; not seen live in a replay frame, and not on a phone.
+
+## 21. General portraits (PR design/portraits, 2026-12-12)
+Sixteen painted bust portraits (generals.md v2 roster, era-neutral) in `Resources/Generals/Portraits`, shown in the general picker beside each general (72 pt, ink border). Style: hand-painted gouache bust on parchment, invented faces, period dress only. The shop mock and the ability panel do not show them yet. Not seen on a phone; dress and accuracy review pending (see ai-art-log.md).
