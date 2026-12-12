@@ -1,0 +1,10 @@
+{
+  "id": "plain",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1642410288,
+  "steps": 6,
+  "prompt": "Dry grassland on a battlefield plain: layered washes of ochre, straw yellow and olive green with faint brush streaks and tiny grass flecks. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.\n\nAvoid: text, letters, signature, people, objects, horizon, border, frame",
+  "date": "2026-12-12"
+}

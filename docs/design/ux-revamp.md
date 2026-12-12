@@ -431,3 +431,6 @@ Manual: the matchup tables now include the line profile (9 x 9; narrow screens s
 
 ## 17. Counters v2 (PR design/counters-v2, 2026-12-10)
 Every counter now carries a light painted plate with an ink rim under a dark ink unit icon (no white glyph), so the icon reads on any side colour and in colour-blind mode. The turn-order strip keeps the white icons on side-coloured chips. Screenshot: `screens/counters-v2-mohacs.png`. Not done from the plan: class stripe, bevel and shadow depth, terrain silhouettes, motion. Not seen on a phone.
+
+## 19. Painted ground (PR design/terrain-paint, 2026-12-12)
+The battle map keeps its code-made colours but now takes its brush texture from six FLUX-painted gouache textures (plain, forest, hill, water, marsh, parchment), seamless by mirroring, luminance only, strengths in `ArtKitPaint.cs`. Checked on Windows at 932x430 (Mohacs, Austerlitz, Cannae). Not checked: low-end phone memory (6 x 256 KB), phone.

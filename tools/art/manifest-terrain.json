@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "id": "plain",
+      "use": "Terrain paint texture: plain",
+      "out": "Assets/Game/Art/AI/terrain/plain.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Dry grassland on a battlefield plain: layered washes of ochre, straw yellow and olive green with faint brush streaks and tiny grass flecks. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    },
+    {
+      "id": "forest",
+      "use": "Terrain paint texture: forest",
+      "out": "Assets/Game/Art/AI/terrain/forest.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Dense forest canopy: clumps of dark olive and deep green tree crowns with soft shadows between, painted in dabs. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    },
+    {
+      "id": "hill",
+      "use": "Terrain paint texture: hill",
+      "out": "Assets/Game/Art/AI/terrain/hill.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Rolling hill ground: warm ochre and sienna washes with soft ridge shading and sparse dry grass hatching. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    },
+    {
+      "id": "water",
+      "use": "Terrain paint texture: water",
+      "out": "Assets/Game/Art/AI/terrain/water.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Deep blue-grey water: broad calm washes with long soft horizontal ripple strokes and a few paler highlights. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    },
+    {
+      "id": "marsh",
+      "use": "Terrain paint texture: marsh",
+      "out": "Assets/Game/Art/AI/terrain/marsh.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Marshland: patchy green and brown washes with dark reed flecks and small pale-blue puddles. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    },
+    {
+      "id": "parchment",
+      "use": "Terrain paint texture: parchment",
+      "out": "Assets/Game/Art/AI/terrain/parchment.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Aged cream parchment paper with soft tan stains, faint fibres and gentle uneven edges of colour. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.",
+      "negative": "text, letters, signature, people, objects, horizon, border, frame"
+    }
+  ]
+}
