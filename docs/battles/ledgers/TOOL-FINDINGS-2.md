@@ -125,4 +125,4 @@ Where a Life exists in both Dryden (whole Life) and Perrin (chapters), a citatio
 
 **Results after this pass** (Cannae unchanged from the second pass: FAIL 1, UNCHECKED 2, WARN 20; Marathon: FAIL 0, UNCHECKED 10, WARN 13, nothing flagged 38; the other ledgers are unchanged).
 
-Tool changes: `--english-filter` for facing-page scans (judged per paragraph), the `loeb-chapters` profile, and alias resolution that prefers the chapter-numbered translation. 49 tests.
+Tool changes: `--english-filter` for facing-page scans (judged per paragraph), the `loeb-chapters` profile, and alias resolution that prefers the chapter-numbered translation. 48 tests.
