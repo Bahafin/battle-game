@@ -301,6 +301,27 @@ class LedgerTests(Base):
             self.assertTrue(verify_quote(c, "t", "p.1", "besieged the city of Vienna").ok)
             self.assertEqual(verify_quote(c, "t", "p.2", "besieged the city of Vienna").status, "wrong-locator")
 
+    def test_section_level_text_has_no_invented_chapter_gaps(self):
+        xml = ("<TEI.2><text><body><div1 type='Book' n='1'>"
+               "<milestone n='1' unit='chapter'/><milestone n='1' unit='section'/><p>one one</p>"
+               "<milestone n='2' unit='section'/><p>one two</p>"
+               "<milestone n='2' unit='chapter'/><milestone n='1' unit='section'/><p>two one</p>"
+               "<milestone n='4' unit='chapter'/><milestone n='1' unit='section'/><p>four one</p>"
+               "</div1><div1 type='Book' n='3'><milestone n='1' unit='chapter'/><p>book three</p></div1>"
+               "</body></text></TEI.2>")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "p.xml"
+            f.write_text(xml, encoding="utf-8")
+            text, marked = ingest.read_local(f)
+            c = Corpus(Path(d) / "corpus")
+            src, stats = ingest.build_source(c, dict(id="p", title="P", author="A", license="x", aliases=["A"]), text,
+                                             "plain", None, None, None, None, pages=True)
+            # chapter 3 of book 1 is genuinely absent; books 2 (absent) must not count as a gap
+            self.assertEqual(src.known_gaps, ["1.3"])
+            self.assertEqual(search_mod.locator_status(src, "1.2"), "ok")   # chapter-level cite of a section-only text
+            self.assertEqual(search_mod.locator_status(src, "1.2.1"), "ok")
+            self.assertEqual(search_mod.locator_status(src, "1.3"), "unchecked")
+
     def test_single_witness_marker_accepts_one_source_and_is_listed(self):
         from factcheck.ledger import render_report
         head = "| # | Claim | Tag | Sources | Notes |\n|---|---|---|---|---|\n"

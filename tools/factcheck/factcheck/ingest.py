@@ -204,15 +204,25 @@ def coverage(text: str) -> dict[str, dict]:
     """Per top-level part: number of sections, highest number, and missing numbers."""
     locs = [l[len(MARKER):].strip() for l in text.splitlines() if l.startswith(MARKER)]
     parts: dict[str, set[int]] = {}
+    multi_level = False
     for loc in locs:
-        if loc.split(".")[-1].isdigit():
-            head, num = (loc.rsplit(".", 1) if "." in loc else ("", loc))
-            parts.setdefault(head, set()).add(int(num))
+        pieces = loc.split(".")
+        if sum(1 for p in pieces if p.isdigit()) >= 2:
+            multi_level = True
+        # a locator 21.37.3 shows that chapter 37 of book 21 exists, so register every numbered level:
+        # book 21 under the top, chapter 37 under "21", section 3 under "21.37".  (Chapters of a section-level
+        # text have no text of their own, so judging "present" by chapter-level markers alone invents gaps.)
+        for i, piece in enumerate(pieces):
+            if piece.isdigit():
+                parts.setdefault(".".join(pieces[:i]), set()).add(int(piece))
     res = {}
     for head, nums in parts.items():
         real = {n for n in nums if n > 0}
         top = max(real) if real else 0
-        res[head] = {"sections": len(real), "max": top, "missing": [n for n in range(1, top + 1) if n not in real]}
+        missing = [n for n in range(1, top + 1) if n not in real]
+        if head == "" and multi_level:
+            missing = []  # books may be partial (volume 2 of Herodotus holds books 5 to 9): not a gap
+        res[head] = {"sections": len(real), "max": top, "missing": missing}
     return res
 
 

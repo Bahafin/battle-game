@@ -302,6 +302,9 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
             if st == "missing":
                 F.append(Finding("fail", f"cites {c.source_id} {loc}: no such section in the ingested text "
                                          f"(misattributed or mistyped locator)"))
+            elif st == "unchecked" and src.has_text and any(p in src.known_gaps for p in parse_locator_list(loc)):
+                F.append(Finding("unchecked", f"cites {c.source_id} {loc}: a section this edition's typing lost "
+                                              "(known gap); its text sits in a neighbouring section"))
             elif st == "unchecked" and src.has_text:
                 F.append(Finding("unchecked", f"cites {c.source_id} {loc}: outside ingested range "
                                               f"({', '.join(src.covers) or '?'})"))
