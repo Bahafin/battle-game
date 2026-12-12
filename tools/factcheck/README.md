@@ -133,3 +133,4 @@ The tool keeps the two-independent-sources rule for ATTESTED. For events with on
 - Ledgers that cite sources by short keys with no dotted locator (`Sib`, `Ropes`, `Marbot`, `EnWP`) cannot be linked to the corpus by `check-ledger`; for those, use `search`, `verify-quote` and the optional Quote column.
 - Scan texts (archive.org OCR) can misread words and numbers; figures should be checked against the page image.
 - Printed section numbers are missing from the OCR of most Loeb scans; Perseus texts carry them.
+- PDF locators are PDF page numbers (`p.181`), not the printed page numbers of a book or journal; when a source has front matter these differ (a ledger that mixes them will mis-cite). State which one you mean.
