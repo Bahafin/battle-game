@@ -301,6 +301,25 @@ class LedgerTests(Base):
             self.assertTrue(verify_quote(c, "t", "p.1", "besieged the city of Vienna").ok)
             self.assertEqual(verify_quote(c, "t", "p.2", "besieged the city of Vienna").status, "wrong-locator")
 
+    def test_book_level_only_edition_and_stub_preference(self):
+        from factcheck.ledger import extract_cites
+        raw = "BOOK I.\nfirst book words about marathon and ten thousand citizens\nBOOK II.\nsecond book words\n"
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            ingest.build_source(c, dict(id="jus", title="Epitome", author="Justin", work="jus",
+                                        license="public-domain", aliases=["Justin"]), raw, "plain",
+                                r"^BOOK ([IVXLC]+)\.", None, None, None)
+            c.save(Source(id="jus-stub", title="Epitome stub", author="Justin", work="jus-stub", aliases=["Justin"]))
+            src = c.get("jus")
+            self.assertEqual(search_mod.locator_status(src, "1.9.9"), "ok")   # deeper than book level: fine
+            self.assertEqual(search_mod.locator_status(src, "3.1"), "unchecked")  # book 3 not ingested
+            v = verify_quote(c, "jus", "1.9.9", "ten thousand citizens")
+            self.assertTrue(v.ok)
+            self.assertEqual(verify_quote(c, "jus", "2.1", "ten thousand citizens").status, "wrong-locator")
+            cites, unknown = extract_cites(c, "Justin 1.9.9")  # the readable source beats the stub with the same alias
+            self.assertEqual([x.source_id for x in cites], ["jus"])
+            self.assertEqual(unknown, [])
+
 
 class IngestSafetyTests(unittest.TestCase):
     def test_host_allowlist(self):

@@ -230,6 +230,9 @@ def _pick(corpus: Corpus, cands: list[str], loc: str, title: str = "") -> str | 
         s = corpus.sources[sid]
         if not s.covers or top_level(loc) in s.covers:
             ok.append(sid)
+    with_text = [sid for sid in ok if corpus.sources[sid].has_text]
+    if with_text:  # a source we can read beats a metadata-only stub that shares its alias
+        ok = with_text
     if len(ok) == 1:
         return ok[0]
     if title:

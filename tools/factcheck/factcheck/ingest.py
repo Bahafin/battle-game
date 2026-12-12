@@ -326,7 +326,7 @@ def strip_gutenberg(text: str) -> str:
 # ---------------- driver ----------------
 def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: str | None, section_re: str | None,
                  only_books: set[int] | None, fixed_book: str | None, pages: bool = False,
-                 slice_args: tuple | None = None) -> tuple[Source, dict]:
+                 slice_args: tuple | None = None, max_skip: int | None = None) -> tuple[Source, dict]:
     if pages:
         body = text  # already marked
         stats: dict = {}
@@ -335,7 +335,8 @@ def build_source(corpus: Corpus, meta: dict, text: str, profile: str, book_re: s
         if slice_args and (slice_args[0] or slice_args[1]):
             text = slice_text(text, *slice_args)
         body, stats = segment_text(text, book_re or prof["book_re"], section_re or prof["section_re"], only_books,
-                                   fixed_book, prof.get("inline_re"), prof.get("stop_re"), prof.get("max_skip", 0))
+                                   fixed_book, prof.get("inline_re"), prof.get("stop_re"),
+                                   prof.get("max_skip", 0) if max_skip is None else max_skip)
     cov = coverage(body)
     covers = sorted({h.split(".")[0] for h in cov if h and h.split(".")[0].isdigit()})  # page/chapter-style locators (p.12, ch.3) are not restricted by book
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

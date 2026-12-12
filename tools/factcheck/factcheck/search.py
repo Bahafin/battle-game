@@ -54,13 +54,32 @@ def parse_locator_list(loc: str) -> list[str]:
     return out
 
 
+def _book_only(src: Source) -> set[str]:
+    """Books whose only segment is the bare book marker 'N.0' (the edition has no numbered chapters in it)."""
+    cached = getattr(src, "_book_only", None)
+    if cached is None:
+        count: dict[str, int] = {}
+        for sg in src.index().segments:
+            head = sg.locator.rsplit(".", 1)[0] if "." in sg.locator else ""
+            count[head] = count.get(head, 0) + 1
+        cached = {h for h, n in count.items() if n == 1 and h}
+        src._book_only = cached
+    return cached
+
+
 def seg_matches(src: Source, segment_locator: str, wanted: str) -> bool:
     """A segment satisfies a wanted locator if it equals it, is a sub-section of it, or is a coarser ancestor of it
     (the edition numbers chapters but the ledger cites a section, e.g. cites 6.4.8 and the text stops at 6.4).
     A 'whole' source has a single unnumbered text and matches every locator."""
     if src.granularity == "whole":
         return True
-    return locator_matches(segment_locator, wanted) or (segment_locator != "0" and wanted.startswith(segment_locator + "."))
+    if locator_matches(segment_locator, wanted):
+        return True
+    if segment_locator.endswith(".0") and segment_locator[:-2] in _book_only(src):
+        # a book-level segment ("2.0": the edition has books but no chapter numbers) holds everything in book 2
+        base = segment_locator[:-2]
+        return wanted == base or wanted.startswith(base + ".")
+    return segment_locator != "0" and wanted.startswith(segment_locator + ".")
 
 
 def is_coarse(src: Source, wanted: str) -> bool:
@@ -68,8 +87,9 @@ def is_coarse(src: Source, wanted: str) -> bool:
     if src.granularity == "whole":
         return True
     locs = [s.locator for s in src.index().segments]
-    return not any(locator_matches(l, wanted) for l in locs) and any(
-        wanted.startswith(l + ".") for l in locs if l != "0")
+    if any(locator_matches(l, wanted) and not l.endswith(".0") for l in locs):
+        return False
+    return any(seg_matches(src, l, wanted) for l in locs)
 
 
 def locator_status(src: Source, loc: str) -> str:

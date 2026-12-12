@@ -43,7 +43,7 @@ Already there from the first run: Polybius 3 (Shuckburgh), Livy 22 (Spillan and 
 | Ledger | Rows | FAIL | UNCHECKED | WARN | nothing flagged |
 |---|---|---|---|---|---|
 | Cannae | 46 | 1 | 2 | 20 | 23 |
-| Marathon | 61 | 0 | 32 | 9 | 20 |
+| Marathon | 61 | 0 | 7 | 15 | 39 |
 | Leuctra | 61 | 0 | 34 | 1 | 26 |
 | Thermopylae | 68 | 0 | 31 | 0 | 37 |
 | Austerlitz | 77 | 0 | 32 | 0 | 45 |
@@ -83,3 +83,23 @@ A lineage assumption that is **not** encoded and is the owner's to decide: Pluta
 - **Hosts that block automated access:** HathiTrust (bot check), Gallica and Europeana (403). A person can download full-view public-domain books there in a browser (no account), then `ingest-file`.
 - **Paid or login only:** Loeb digital library (later volumes), Brill's New Jacoby, EEBO, JSTOR beyond the free tier.
 - **Open access, for the owner to pick:** *Marathon, 2,500 Years* (OAPEN, CC BY-NC-ND), US Army Combat Studies Institute items on DTIC. Private local use only; never committed.
+
+## Update (second pass, same day): more texts and the Marathon 10,000 closed
+
+Added from archive.org scans of public-domain translations (OCR text, flagged in each source's notes) and from the EEBO-TCP corpus (CC0):
+
+| id | Text | Edition | Locator depth |
+|---|---|---|---|
+| `justin-1-10-watson` | Justin (epitome of Trogus), books 1 to 10 | Watson, Bohn 1853 | book only (the translation has no numbered chapters in the text); books 11 and later are not ingested because the OCR mangles their headings |
+| `nepos-lives-watson` | Cornelius Nepos, Lives | Watson, Bohn 1853 | whole work; the slice also holds Watson's notes and the start of the Eutropius preface |
+| `appian-hannibalic-white-1899` | Appian, Hannibalic War (book 7) | White, Macmillan 1899 | chapters (locator 7.N); lost numbers 9, 32, 33, 44, 52, 55, 56, 58 are known gaps |
+| `diodorus-15-booth` | Diodorus, book 15 only | Booth, 1700 translation (1814 reprint) | book only; Booth does not use the modern 15.52.2 numbering. Book 11 (Thermopylae) is in another volume, not ingested |
+| `dalerac-polish-manuscripts-1700` | Dalerac (Dalairac), Polish Manuscripts (English translation of *Anecdotes de Pologne*) | EEBO-TCP A35840, CC0 | printed page, p.N; pages 233 to 252 carry no printed number in the source and are known gaps |
+
+Marathon 10,000 attribution, now checked from text: Justin 2 (Watson): "having mustered ten thousand of their own citizens, and a thousand auxiliaries from Plataeas". Nepos, Miltiades (Watson): "the number of ten thousand armed men was made up". Searched Herodotus 6.105 to 6.119 for "ten thousand", "10,000" and "myriad": nothing. So the figure comes from Nepos and Justin, not Herodotus, which confirms the earlier review. Both are late authors; whether they draw on one lineage (Ephorus or Trogus) is not encoded and is for the owner to decide.
+
+Marathon after this pass: FAIL 0, UNCHECKED 7, WARN 15 (all 15 are ATTESTED rows resting on one recognised source), nothing flagged 39. Other ledgers are unchanged from the table above. Cannae still FAIL 1 (row 1).
+
+Still open: Pausanias at section level (Jones, Loeb 1918 on archive.org is a scan with Greek facing pages; not yet processed), Perrin's Plutarch (Loeb volumes 1914 to 1917 on archive.org, same issue), Diodorus book 11, Nepos and Justin at chapter level, the later Justin books.
+
+Tool changes in this pass: a TEI/EEBO-TCP XML reader; page-style locators (`p.12`, `ch.3`) are no longer blocked by a `covers` list (before, `verify-quote` on any PDF or EPUB page returned UNCHECKED); book-level-only editions; a readable source now beats a metadata-only stub that shares its alias; `--max-skip`. 47 tests.

@@ -41,6 +41,8 @@ def _add_locator_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--section-re", help="regex with one group capturing a section number at line start")
     p.add_argument("--only-books", help="comma list of book numbers to keep, e.g. 3 or 22")
     p.add_argument("--book", help="fixed book number for a single-book text")
+    p.add_argument("--max-skip", type=int, default=None, help="tolerate up to N lost section numbers in a row "
+                   "(a gap is reported as MISSING and its citations are UNCHECKED)")
     p.add_argument("--slice-start", help="regex: keep the text from the line this matches (cut one work out of a file)")
     p.add_argument("--slice-end", help="regex: stop before the first line this matches after the start")
     p.add_argument("--slice-skip", type=int, default=0, help="ignore this many earlier matches of --slice-start "
@@ -78,7 +80,7 @@ def cmd_ingest_file(a) -> int:
     text, marked = read_local(path)
     only = {int(x) for x in _split(a.only_books)} or None
     src, stats = build_source(corpus, _meta(a, f"local file {path.name}"), text, a.profile, a.book_re, a.section_re,
-                              only, a.book, pages=marked, slice_args=_slice(a))
+                              only, a.book, pages=marked, slice_args=_slice(a), max_skip=a.max_skip)
     _report_ingest(src, stats)
     return 0
 
@@ -91,7 +93,7 @@ def cmd_ingest_url(a) -> int:
         text = strip_gutenberg(text)
     only = {int(x) for x in _split(a.only_books)} or None
     src, stats = build_source(corpus, _meta(a, "downloaded (public-domain text)", final), text, a.profile, a.book_re,
-                              a.section_re, only, a.book, slice_args=_slice(a))
+                              a.section_re, only, a.book, slice_args=_slice(a), max_skip=a.max_skip)
     _report_ingest(src, stats)
     return 0
 
