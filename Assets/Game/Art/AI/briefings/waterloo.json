@@ -1,0 +1,10 @@
+{
+  "id": "waterloo",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 579932381,
+  "steps": 6,
+  "prompt": "Hand-painted gouache and ink illustration, muted palette of olive green, ochre, grey and cream paper, visible brush strokes and paper grain, damp overcast light. Rolling Belgian farmland in June 1815 with a low ridge, tall rye and a whitewashed farmhouse. In the foreground a tight square of British infantry, all in red coats, black shako hats and white cross-belts, bayonets pointing outward on all four sides, firing. Charging at the square from the right, a group of French heavy cavalry, riders in dark blue coats wearing steel breastplates and steel helmets with dark horsehair crests, drawn sabres, on large dark horses. Drifting white gun smoke. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet grey sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses, red-coated cavalry",
+  "date": "2026-12-10"
+}
