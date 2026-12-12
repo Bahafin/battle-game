@@ -80,7 +80,10 @@ namespace BattleGame.UnityView
             _labelGroup.SetParent(_body, false);
 
             // Vector unit icon (shield, sword, horseshoe, arrow); the "!" label shows instead while routing.
-            _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.4f, -0.4f, 0.4f, 0.4f), Color.white), ArtKit.IconMaterial(f.Profile), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
+            // A light painted plate under the icon, rimmed in ink, so the dark icon reads on any side colour and in colour-blind mode.
+            MeshFactory.Create("Plate rim", _labelGroup, MeshFactory.Circle(0.455f, new Color(0.17f, 0.11f, 0.07f)), mat, new Vector3(0, 0.06f, -0.005f));
+            MeshFactory.Create("Plate", _labelGroup, MeshFactory.Circle(0.425f, new Color(0.93f, 0.88f, 0.75f)), mat, new Vector3(0, 0.06f, -0.01f));
+            _iconRenderer = MeshFactory.Create("Icon", _labelGroup, ArtKit.QuadMesh(Rect.MinMaxRect(-0.52f, -0.52f, 0.52f, 0.52f), Color.white), ArtKit.IconMaterial(f.Profile, true), new Vector3(0, 0.06f, -0.02f)).GetComponent<MeshRenderer>();
             // Act-order number, top left (docs/design/turn-order.md); a dark copy behind keeps it readable on any side colour.
             _orderShadow = MapFx.MakeText(_labelGroup, font, "", 0.085f, new Color(0.05f, 0.03f, 0.02f, 0.95f), new Vector3(-0.5f, 0.5f, -0.05f));
             _orderText = MapFx.MakeText(_labelGroup, font, "", 0.085f, Color.white, new Vector3(-0.52f, 0.52f, -0.06f));
