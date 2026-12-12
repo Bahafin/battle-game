@@ -134,3 +134,7 @@ The tool keeps the two-independent-sources rule for ATTESTED. For events with on
 - Scan texts (archive.org OCR) can misread words and numbers; figures should be checked against the page image.
 - Printed section numbers are missing from the OCR of most Loeb scans; Perseus texts carry them.
 - PDF locators are PDF page numbers (`p.181`), not the printed page numbers of a book or journal; when a source has front matter these differ (a ledger that mixes them will mis-cite). State which one you mean.
+
+### Independent review by another model family (opt-in, outside the core tool)
+
+`python extras/independent_review.py <ledger.md> <out.md> [model]` sends a ledger (not corpus text) to a model on NVIDIA's API catalog, using the key in the environment variable `NVIDIA_API_KEY`, and writes its review. A model from another family than the ledger's author is the independent reviewer the ledgers lack. Its remarks are leads: it cannot see the sources and can state history wrongly with confidence, so every point is checked with the tool or a person first. See `docs/battles/ledgers/experiments/INDEPENDENT-REVIEW.md`.
