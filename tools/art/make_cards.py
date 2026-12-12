@@ -255,8 +255,36 @@ def waterloo():
     return frame("".join(o))
 
 
+def constantinople():
+    o = [sky("#8F9CA8", "#E1CFA6", "#EFDFB6", .58), sun(180, 110, 26, "#FBEFC4", "#FFF3C9"), cloud(560, 64, 240, "#FFF3D8", .5),
+         '<path d="M-10,190 Q260,176 520,188 T1040,182 V222 Q700,230 400,224 T-10,226 Z" fill="#7FA1B4" opacity=".85"/>',   # the Golden Horn and the sea behind the city
+         ridge(236, 16, "#9B9F78", 111, 1.0, wiggle=.7), ground(272, "#B7B073", "#8D8A56", 112, 4)]
+    # the double land wall: outer low wall, inner high wall with towers, a gate, and a breach where the guns have worked
+    o.append('<g stroke="#2B1C12" stroke-width="2.2">'
+             + '<rect x="-10" y="296" width="1050" height="26" fill="#B9AB8C"/>'
+             + ''.join('<rect x="%d" y="288" width="9" height="10" fill="#A99B7C"/>' % x for x in range(-6, 1030, 20))
+             + '<rect x="-10" y="226" width="1050" height="62" fill="#D2C6A6"/>'
+             + ''.join('<rect x="%d" y="218" width="10" height="12" fill="#BFB292"/>' % x for x in range(-6, 1030, 22))
+             + ''.join('<rect x="%d" y="190" width="40" height="98" fill="#DCD0B0"/><rect x="%d" y="182" width="12" height="12" fill="#C4B796"/><rect x="%d" y="182" width="12" height="12" fill="#C4B796"/><rect x="%d" y="182" width="12" height="12" fill="#C4B796"/>' % (x, x, x + 14, x + 28) for x in range(40, 1000, 150))
+             + '<rect x="468" y="236" width="52" height="86" fill="#5C3F2A"/><path d="M468,236 Q494,206 520,236 Z" fill="#5C3F2A"/>'
+             + '<path d="M690,226 L706,248 L720,236 L736,262 L748,246 L762,288 L690,288 Z" fill="#8B7A5E"/>'   # the breach: broken stone and rubble
+             + '<path d="M670,296 l14,-8 l10,10 l18,-12 l12,12 l22,-6 l8,14 H670 Z" fill="#9C8B6C"/></g>')
+    o.append('<g fill="#2B1C12"><path d="M700,190 V150" stroke="#2B1C12" stroke-width="2"/><path d="M700,150 H724 L716,160 L724,170 H700 Z" fill="#8E2A22"/></g>')   # a defender's banner above the breach
+    o.append(smoke(716, 250, 14, 113, "#B9B2A0", .75, 90, 70))
+    o.append(rows("foot", 700, 300, 5, 14, "#5C3A8A", 1, 0, .6, False, 114))   # defenders in the gap
+    # the Ottoman camp and the great bombard in front of the wall
+    o.append(rows("tent", 80, 372, 6, 60, "#C9B889", 2, 22, .95, False, 115, 4))
+    o.append(rows("horsetail", 330, 386, 2, 200, "#6B2A22", 1, 0, .95, False, 116))
+    o.append(rows("gun", 560, 392, 2, 90, "#2E2823", 1, 0, 1.5, False, 117, 1))
+    o.append(rows("gun", 770, 408, 2, 80, "#2E2823", 1, 0, 1.0, True, 118, 1))
+    o.append(rows("foot", 520, 430, 14, 16, "#7A2C22", 2, 12, .9, True, 119))
+    o.append(rows("foot", 860, 440, 10, 17, "#7A2C22", 1, 0, 1.0, True, 120))
+    o.append(smoke(600, 385, 12, 121, "#D5CDB6", .6, 180, 40))
+    return frame("".join(o))
+
+
 BATTLES = {"cannae": cannae, "thermopylae": thermopylae, "marathon": marathon, "leuctra": leuctra,
-           "mohacs": mohacs, "vienna": vienna, "austerlitz": austerlitz, "waterloo": waterloo}
+           "mohacs": mohacs, "vienna": vienna, "austerlitz": austerlitz, "waterloo": waterloo, "constantinople": constantinople}
 HAS_AI_BRIEFING = {"cannae", "thermopylae", "marathon", "leuctra"}   # keep the existing AI briefing JPGs
 
 # ------------------------------------------------------------------ era cards (portrait 360x480): one emblem each, no text
