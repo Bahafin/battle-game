@@ -31,10 +31,10 @@ namespace BattleGame.UnityView
         readonly List<Marker> _markers = new List<Marker>();
 
         // Gunpowder smoke: a few pooled discs that swell and shrink away. No particles, no allocation per shot (budget: era-packs-ui.md section 4).
-        sealed class Puff { public Transform Tf; public Vector3 From, To; public float Age, Life, Size; public bool Live; }
+        sealed class Puff { public MeshFilter Mf; public Transform Tf; public Vector3 From, To; public float Age, Life, Size; public bool Live; }
         const int MaxPuffs = 12;
         readonly List<Puff> _puffs = new List<Puff>();
-        Mesh _puffMesh;
+        Mesh _puffMesh, _dustMesh;
 
         /// <summary>A small smoke puff at the muzzle drifting along dir; guns make a bigger one, plus a flash of fire in front. Does nothing under Reduce motion (callers check).</summary>
         public void Smoke(Vector3 at, Vector3 dir, bool gun)
@@ -49,13 +49,38 @@ namespace BattleGame.UnityView
                 {
                     if (_puffs.Count >= MaxPuffs) return;
                     var go = MeshFactory.Create("Smoke", _root, _puffMesh, _mat, Vector3.zero);
-                    p = new Puff { Tf = go.transform };
+                    p = new Puff { Tf = go.transform, Mf = go.GetComponent<MeshFilter>() };
                     _puffs.Add(p);
                 }
                 var side = new Vector3(-dir.y, dir.x, 0f) * (i - (n - 1) / 2f) * 0.18f;
                 p.From = new Vector3(at.x, at.y, -1.2f) + dir * 0.35f * i * 0.5f + side;
                 p.To = p.From + dir * (gun ? 0.9f : 0.6f) + side * 1.5f;
+                p.Mf.sharedMesh = _puffMesh;
                 p.Age = 0f; p.Life = gun ? 0.9f : 0.65f; p.Size = gun ? 0.75f : 0.45f; p.Live = true;
+                p.Tf.gameObject.SetActive(true);
+            }
+        }
+
+        /// <summary>A low tan dust cloud kicked up behind a moving horseman, drifting back along -dir. Uses the same pool as the smoke (at most 12 live).</summary>
+        public void Dust(Vector3 at, Vector3 dir)
+        {
+            if (_dustMesh == null) _dustMesh = MeshFactory.Circle(0.5f, new Color(0.80f, 0.68f, 0.46f));
+            for (int i = 0; i < 2; i++)
+            {
+                Puff p = null;
+                foreach (var q in _puffs) if (!q.Live) { p = q; break; }
+                if (p == null)
+                {
+                    if (_puffs.Count >= MaxPuffs) return;
+                    var go = MeshFactory.Create("Smoke", _root, _dustMesh, _mat, Vector3.zero);
+                    p = new Puff { Tf = go.transform, Mf = go.GetComponent<MeshFilter>() };
+                    _puffs.Add(p);
+                }
+                var side = new Vector3(-dir.y, dir.x, 0f) * (i == 0 ? -0.12f : 0.12f);
+                p.Mf.sharedMesh = _dustMesh;
+                p.From = new Vector3(at.x, at.y, -0.9f) - dir * 0.2f + side;
+                p.To = p.From - dir * 0.5f + side * 1.5f;
+                p.Age = 0f; p.Life = 0.7f; p.Size = 0.38f; p.Live = true;
                 p.Tf.gameObject.SetActive(true);
             }
         }
