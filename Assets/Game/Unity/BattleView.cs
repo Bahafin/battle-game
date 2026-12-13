@@ -1171,7 +1171,13 @@ namespace BattleGame.UnityView
                     _rig.Focus(b);
                     GameAudio.Play(SoundCue.Move);
                     float dur = Mathf.Clamp(0.28f * ev.From.DistanceTo(ev.To), 0.3f, 0.9f);
-                    yield return Tween(dur, p => tok.Position = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, p)));
+                    bool horse = !_reduceMotion && _session.State.Find(ev.UnitId) is Formation mover && mover.Profile.Mounted;
+                    float nextDust = 0f;
+                    yield return Tween(dur, p =>
+                    {
+                        tok.Position = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, p));
+                        if (horse && p >= nextDust) { nextDust = p + 0.35f; var d = b - a; d.z = 0; if (d.sqrMagnitude > 0.0001f) _fx.Dust(tok.Position, d.normalized); }
+                    });
                     run.Pos = ev.To;
                     _run[ev.UnitId] = run;
                     yield return Tween(0.12f, _ => { });
@@ -1572,6 +1578,7 @@ namespace BattleGame.UnityView
             _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(15 * _ui * _textScale), alignment = TextAnchor.MiddleLeft };
             _box = new GUIStyle(GUI.skin.box);
             ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2, _info);
+            _title.font = ArtKit.TitleFont;
             _card = new GUIStyle(_button) { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true, fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(14 * _ui * _textScale), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(6 * _ui), Mathf.RoundToInt(6 * _ui)) };
             _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui * Mathf.Min(_textScale, 1.1f)), wordWrap = false, clipping = TextClipping.Clip };
         }

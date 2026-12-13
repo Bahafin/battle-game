@@ -648,11 +648,17 @@ namespace BattleGame.UnityView
         {
             get
             {
+                if (_serif == null) _serif = Resources.Load<Font>("Fonts/EBGaramond"); // bundled (SIL OFL): the body serif
                 if (_serif == null)
                     _serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Palatino Linotype", "Book Antiqua", "Cambria", "Times New Roman", "Serif" }, 18);
                 return _serif;
             }
         }
+
+        static Font _titleFont;
+
+        /// <summary>The carved-feel title face (Cinzel, SIL OFL), or the body serif when the file is missing.</summary>
+        public static Font TitleFont => _titleFont != null ? _titleFont : (_titleFont = Resources.Load<Font>("Fonts/Cinzel") ?? Serif);
 
         public static void ApplySkin(GUIStyle box, GUIStyle button, params GUIStyle[] labels)
         {

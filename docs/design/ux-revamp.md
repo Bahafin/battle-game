@@ -432,5 +432,11 @@ Manual: the matchup tables now include the line profile (9 x 9; narrow screens s
 ## 17. Counters v2 (PR design/counters-v2, 2026-12-10)
 Every counter now carries a light painted plate with an ink rim under a dark ink unit icon (no white glyph), so the icon reads on any side colour and in colour-blind mode. The turn-order strip keeps the white icons on side-coloured chips. Screenshot: `screens/counters-v2-mohacs.png`. Not done from the plan: class stripe, bevel and shadow depth, terrain silhouettes, motion. Not seen on a phone.
 
+## 18. Cavalry dust (PR design/dust, 2026-12-10)
+Mounted units kick up a small tan dust cloud behind them while they move in the replay (same pooled puffs as the gunsmoke, at most 12 live, off under Reduce motion). Built on counters v2. Compiled and tests pass; not seen live in a replay frame, and not on a phone.
+
+## 20. Bundled fonts (PR design/fonts, 2026-12-12)
+Cinzel (titles) and EB Garamond (body), both SIL Open Font License 1.1, from the Google Fonts repository, in `Assets/Game/Resources/Fonts` with their licence texts (`OFL-*.txt.bytes`). Variable fonts at their default weight (Unity does not use the weight axis), bold is synthesised. If a file is missing the old operating-system serif is used. Credits text names both fonts. Garamond has a smaller x-height than Georgia, so body text looks about a tenth smaller at the same size; revisit sizes if it reads small on a phone. Not seen on a phone or on Android/iOS (the fonts are bundled, so they should match).
+
 ## 19. Painted ground (PR design/terrain-paint, 2026-12-12)
 The battle map keeps its code-made colours but now takes its brush texture from six FLUX-painted gouache textures (plain, forest, hill, water, marsh, parchment), seamless by mirroring, luminance only, strengths in `ArtKitPaint.cs`. Checked on Windows at 932x430 (Mohacs, Austerlitz, Cannae). Not checked: low-end phone memory (6 x 256 KB), phone.

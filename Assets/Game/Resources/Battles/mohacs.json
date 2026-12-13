@@ -38,7 +38,7 @@
       "historicallyWon": true,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 92,
+      "aiDamagePercent": 90,
       "weights": { "objective": 35, "casualties": 25, "tempo": 15, "survival": 10, "flair": 15 },
       "flairTarget": 15,
       "objectives": [
@@ -91,11 +91,7 @@
   ],
   "aiScript": [
     { "turn": 1, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
-    { "turn": 2, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
-    { "turn": 1, "unit": "o_jan1", "order": "hold" },
-    { "turn": 1, "unit": "o_jan2", "order": "hold" },
-    { "turn": 2, "unit": "o_jan1", "order": "hold" },
-    { "turn": 2, "unit": "o_jan2", "order": "hold" }
+    { "turn": 2, "unit": "h_knights1", "order": "charge", "target": "o_rum1" }
   ],
   "events": [
     { "turn": 1, "text": "Afternoon on the plain of Mohács. The Hungarians have stood in formation since the morning. The Ottoman army is still coming down from the higher ground and taking up position; Ottoman accounts say the Hungarian guns fired first." },
