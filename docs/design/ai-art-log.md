@@ -37,6 +37,8 @@ Add one row per asset (or per batch of near-identical assets).
 
 - 2026-12-04: four more images generated for the era-neutral title (two prompts, two each; one used). Three of the four had made-up map lettering and were rejected. All inside the free daily allowance.
 
+- 2026-12-10: six more images for the new battles (two per battle, three used); the other three rejected for a signature, wrong dress or a mosque in the field. Still inside the free allowance.
+
 ## Owner action: rotate credentials
 - The Cloudflare Workers AI API token was pasted in chat and stored in `~/.refought/cloudflare_token`. **The owner must rotate it** (Cloudflare dashboard, API tokens, roll or delete), then replace the file. The earlier Gemini key must also be revoked if not already.
 

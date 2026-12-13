@@ -1,0 +1,10 @@
+{
+  "id": "austerlitz",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 305749852,
+  "steps": 6,
+  "prompt": "Hand-painted gouache and ink illustration, warm muted palette with cold winter blues, ochre and cream paper, visible brush strokes and paper grain. A wide view at dawn in December 1805: low fog in a Moravian valley with frozen ponds, the low winter sun breaking over gentle hills, long lines of French infantry in dark blue coats with white cross-belts and bicorne hats advancing in columns, a battery of cannon, cuirassiers in the middle distance, and distant lines of Russian and Austrian infantry in green and white coats on the hills. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet pale sky. No text, no letters, no numbers, no gore.\n\nAvoid: text, letters, words, watermark, blood, corpses",
+  "date": "2026-12-10"
+}
