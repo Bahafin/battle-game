@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "id": "vienna",
+      "use": "Briefing illustration: Vienna 1683",
+      "out": "Assets/Game/Art/AI/briefings/vienna.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A wide view of the slopes above Vienna on a September morning, 1683: a long line of Polish winged hussars charging downhill with long lances, each rider wearing a frame of eagle feathers on his back, leopard-skin cloaks and steel helmets; below them the white tents and camp of the Ottoman besiegers, and in the far distance the walled city with a tall Gothic cathedral spire. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "constantinople",
+      "use": "Briefing illustration: Constantinople 1453",
+      "out": "Assets/Game/Art/AI/briefings/constantinople.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A wide view of the great land walls of Constantinople in spring 1453: tall pale stone walls with square towers and banners, defenders in steel helmets on the battlements, a huge bronze siege cannon in the foreground firing with a cloud of white smoke and a broken section of wall, Ottoman soldiers with white felt caps and red and green banners gathering in the foreground, the sea and a distant shore in the background. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "id": "frederick",
+      "use": "General portrait: frederick",
+      "out": "Assets/Game/Art/AI/portraits/frederick.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An 18th-century Prussian officer in a dark blue coat with a silver star and a black tricorn hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "napoleon",
+      "use": "General portrait: napoleon",
+      "out": "Assets/Game/Art/AI/portraits/napoleon.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A French officer of 1805 in a dark green coat over a white waistcoat and a black bicorne hat worn sideways. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "kutuzov",
+      "use": "General portrait: kutuzov",
+      "out": "Assets/Game/Art/AI/portraits/kutuzov.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An older Russian officer of 1805 in a dark green coat with gold epaulettes and a black bicorne hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    }
+  ]
+}

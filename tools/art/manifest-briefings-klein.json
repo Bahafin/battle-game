@@ -1,0 +1,85 @@
+{
+  "assets": [
+    {
+      "id": "cannae",
+      "use": "Briefing illustration: Cannae",
+      "out": "Assets/Game/Art/AI/briefings/cannae.png",
+      "aspect": "16:9",
+      "prompt": "A painted view from above and behind of the Battle of Cannae, 216 BC: on a dry Apulian plain beside a winding river, a dense Roman army of legionaries with oval shields advances toward a thin curved line of Gauls and Spaniards bulging toward them, while heavy African infantry wait unseen on both wings and cavalry gather on the flanks. Golden dust blowing across the field, small stylised figures in rows like a painted battle atlas, evening light, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "use_style": false,
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "thermopylae",
+      "use": "Briefing illustration: Thermopylae",
+      "out": "Assets/Game/Art/AI/briefings/thermopylae.png",
+      "aspect": "16:9",
+      "prompt": "A painted scene of the pass of Thermopylae, 480 BC: a narrow coastal road between a steep rocky mountain on one side and the sea on the other, a low rebuilt stone wall across the road defended by a tight shield wall of Greek hoplites with round bronze shields, long spears and Corinthian helmets, a vast Persian army with wicker shields and tall tunics massing beyond the wall. Pale morning light on the sea, small stylised figures, painted atlas style, no foreground heroes. Absolutely no writing, lettering, captions or signature anywhere in the image; the whole picture is just the painted scene, composed so the wall and the soldiers are in the middle of the frame. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "use_style": false,
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "marathon",
+      "use": "Briefing illustration: Marathon",
+      "out": "Assets/Game/Art/AI/briefings/marathon.png",
+      "aspect": "16:9",
+      "prompt": "A painted view from a low hill of the plain of Marathon, 490 BC: a long line of Athenian hoplites with round bronze shields, spears and crested helmets advancing across a flat dry plain toward a Persian army of archers in patterned trousers and soft caps behind wicker shields, marsh and a row of beached wooden ships by the sea in the distance, hills behind the Athenians, golden light. Many small stylised figures in blocks like a painted battle atlas, no foreground heroes, no modern objects, no smoke. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "use_style": false,
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "leuctra",
+      "use": "Briefing illustration: Leuctra",
+      "out": "Assets/Game/Art/AI/briefings/leuctra.png",
+      "aspect": "16:9",
+      "prompt": "A painted scene of the battle of Leuctra, 371 BC, in Boeotia: a very deep, heavy column of Theban hoplites, fifty ranks deep, advancing on the left toward a long thinner Spartan line in crimson cloaks with round bronze shields, cavalry clashing in front, an open green plain with low hills, dust in the air. Small stylised figures in blocks seen from above and behind, painted battle atlas style, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "use_style": false,
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "mohacs",
+      "use": "Briefing illustration: Mohacs",
+      "out": "Assets/Game/Art/AI/briefings/mohacs.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. A wide view of a flat river plain in southern Hungary under a heavy late-summer sky, 1526. In the foreground a charging line of Hungarian heavy cavalry in steel plate armour with lances and small pennants; in the middle distance white smoke from a long row of Ottoman cannon, and behind them dense lines of Janissaries in blue coats and tall white felt caps with long guns, and Ottoman horsemen on the flanks. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no gore.",
+      "negative": "text, letters, words, watermark, blood, corpses"
+    },
+    {
+      "id": "austerlitz",
+      "use": "Briefing illustration: Austerlitz",
+      "out": "Assets/Game/Art/AI/briefings/austerlitz.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette with cold winter blues, ochre and cream paper, visible brush strokes and paper grain. A wide view at dawn in December 1805: low fog in a Moravian valley with frozen ponds, the low winter sun breaking over gentle hills, long lines of French infantry in dark blue coats with white cross-belts and bicorne hats advancing in columns, a battery of cannon, cuirassiers in the middle distance, and distant lines of Russian and Austrian infantry in green and white coats on the hills. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet pale sky. No text, no letters, no numbers, no gore.",
+      "negative": "text, letters, words, watermark, blood, corpses"
+    },
+    {
+      "id": "waterloo",
+      "use": "Briefing illustration: Waterloo",
+      "out": "Assets/Game/Art/AI/briefings/waterloo.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, muted palette of olive green, ochre, grey and cream paper, visible brush strokes and paper grain, damp overcast light. Rolling Belgian farmland in June 1815 with a low ridge, tall rye and a whitewashed farmhouse. In the foreground a tight square of British infantry, all in red coats, black shako hats and white cross-belts, bayonets pointing outward on all four sides, firing. Charging at the square from the right, a group of French heavy cavalry, riders in dark blue coats wearing steel breastplates and steel helmets with dark horsehair crests, drawn sabres, on large dark horses. Drifting white gun smoke. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet grey sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses, red-coated cavalry"
+    },
+    {
+      "id": "vienna",
+      "use": "Briefing illustration: Vienna 1683",
+      "out": "Assets/Game/Art/AI/briefings/vienna.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A wide view of the slopes above Vienna on a September morning, 1683: a long line of Polish winged hussars charging downhill with long lances, each rider wearing a frame of eagle feathers on his back, leopard-skin cloaks and steel helmets; below them the white tents and camp of the Ottoman besiegers, and in the far distance the walled city with a tall Gothic cathedral spire. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "constantinople",
+      "use": "Briefing illustration: Constantinople 1453",
+      "out": "Assets/Game/Art/AI/briefings/constantinople.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A wide view of the great land walls of Constantinople in spring 1453: tall pale stone walls with square towers and banners, defenders in steel helmets on the battlements, a huge bronze siege cannon in the foreground firing with a cloud of white smoke and a broken section of wall, Ottoman soldiers with white felt caps and red and green banners gathering in the foreground, the sea and a distant shore in the background. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    }
+  ]
+}

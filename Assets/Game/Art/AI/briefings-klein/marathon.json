@@ -1,0 +1,10 @@
+{
+  "id": "marathon",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 2007735517,
+  "steps": 6,
+  "prompt": "A painted view from a low hill of the plain of Marathon, 490 BC: a long line of Athenian hoplites with round bronze shields, spears and crested helmets advancing across a flat dry plain toward a Persian army of archers in patterned trousers and soft caps behind wicker shields, marsh and a row of beached wooden ships by the sea in the distance, hills behind the Athenians, golden light. Many small stylised figures in blocks like a painted battle atlas, no foreground heroes, no modern objects, no smoke. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-13"
+}
