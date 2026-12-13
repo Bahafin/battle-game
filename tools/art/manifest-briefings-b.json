@@ -1,0 +1,19 @@
+{
+  "assets": [
+    {
+      "id": "mohacs", "use": "Briefing illustration: Mohacs", "out": "Assets/Game/Art/AI/briefings/mohacs.png", "aspect": "16:9", "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. A wide view of a flat river plain in southern Hungary under a heavy late-summer sky, 1526. In the foreground a charging line of Hungarian heavy cavalry in steel plate armour with lances and small pennants; in the middle distance white smoke from a long row of Ottoman cannon, and behind them dense lines of Janissaries in blue coats and tall white felt caps with long guns, and Ottoman horsemen on the flanks. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no gore.",
+      "negative": "text, letters, words, watermark, blood, corpses"
+    },
+    {
+      "id": "austerlitz", "use": "Briefing illustration: Austerlitz", "out": "Assets/Game/Art/AI/briefings/austerlitz.png", "aspect": "16:9", "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette with cold winter blues, ochre and cream paper, visible brush strokes and paper grain. A wide view at dawn in December 1805: low fog in a Moravian valley with frozen ponds, the low winter sun breaking over gentle hills, long lines of French infantry in dark blue coats with white cross-belts and bicorne hats advancing in columns, a battery of cannon, cuirassiers in the middle distance, and distant lines of Russian and Austrian infantry in green and white coats on the hills. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet pale sky. No text, no letters, no numbers, no gore.",
+      "negative": "text, letters, words, watermark, blood, corpses"
+    },
+    {
+      "id": "waterloo", "use": "Briefing illustration: Waterloo", "out": "Assets/Game/Art/AI/briefings/waterloo.png", "aspect": "16:9", "use_style": false,
+      "prompt": "Hand-painted gouache and ink illustration, warm muted palette of olive green, ochre, grey and cream paper, visible brush strokes and paper grain, damp overcast light. A wide view of rolling Belgian farmland in June 1815: a low ridge with a country lane, fields of tall rye, a whitewashed farmhouse with a walled yard. In the foreground a square of British infantry in red coats with black shako hats, bayonets bristling, facing a wave of French cuirassier cavalry in steel breastplates and helmets with horsehair crests; white gun smoke drifting across the fields. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet grey sky. No text, no letters, no numbers, no gore.",
+      "negative": "text, letters, words, watermark, blood, corpses"
+    }
+  ]
+}
