@@ -1,0 +1,10 @@
+{
+  "id": "frederick",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1622820798,
+  "steps": 6,
+  "prompt": "A Prussian king of the 18th century in a dark blue coat with a silver star, a powdered wig and a black tricorn hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore",
+  "date": "2026-12-12"
+}

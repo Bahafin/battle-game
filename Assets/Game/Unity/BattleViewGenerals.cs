@@ -135,7 +135,25 @@ namespace BattleGame.UnityView
                               "\n" + S.F("gen.once", g.Ability != null ? g.Ability.Name : "", GeneralText.Ability(g));
                 bool old = GUI.enabled;
                 GUI.enabled = old && unlocked;
-                if (GUILayout.Button(text, _card, Opt.H(CardHeight(g.Id, text, cardW, btnH)))) { SetGeneral(g); _pickerOpen = false; }
+                var portrait = Portrait(g.Id);
+                float psz = 72f * _ui;
+                var style = portrait != null ? PortraitCard(psz + pad) : _card;
+                float ch = Mathf.Max(portrait != null ? psz + pad * 2 : 0f, CardHeight(g.Id, text, cardW - (portrait != null ? psz + pad : 0f), btnH, style));
+                bool pressed = GUILayout.Button(text, style, Opt.H(ch));
+                if (portrait != null && Event.current.type == EventType.Repaint)
+                {
+                    var lr = GUILayoutUtility.GetLastRect();
+                    var pr = new Rect(lr.x + pad, lr.y + (lr.height - psz) / 2f, psz, psz);
+                    GUI.DrawTexture(pr, portrait, ScaleMode.ScaleAndCrop);
+                    var oldC = GUI.color; GUI.color = new Color(0.17f, 0.11f, 0.07f);
+                    float b = 2f * _ui;
+                    GUI.DrawTexture(new Rect(pr.x - b, pr.y - b, pr.width + 2 * b, b), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(pr.x - b, pr.yMax, pr.width + 2 * b, b), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(pr.x - b, pr.y, b, pr.height), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(pr.xMax, pr.y, b, pr.height), Texture2D.whiteTexture);
+                    GUI.color = oldC;
+                }
+                if (pressed) { SetGeneral(g); _pickerOpen = false; }
                 GUI.enabled = old;
                 GUILayout.Space(pad);
             }
@@ -147,12 +165,34 @@ namespace BattleGame.UnityView
             GUILayout.EndArea();
         }
 
-        float CardHeight(string key, string text, float width, float btnH)
+        float CardHeight(string key, string text, float width, float btnH, GUIStyle style = null)
         {
             string k = key + "|" + Mathf.RoundToInt(width) + "|" + _textScale;
             if (!_genCardH.TryGetValue(k, out float hgt))
-                _genCardH[k] = hgt = Mathf.Max(btnH * 1.6f, _card.CalcHeight(new GUIContent(text), width));
+                _genCardH[k] = hgt = Mathf.Max(btnH * 1.6f, (style ?? _card).CalcHeight(new GUIContent(text), width));
             return hgt;
+        }
+
+        // Portraits (AI-painted busts, docs/design/ai-art-log.md) in Resources/Generals/Portraits/<id>.jpg; a general without one just has no picture.
+        readonly Dictionary<string, Texture2D> _portraits = new Dictionary<string, Texture2D>();
+        Texture2D Portrait(string id)
+        {
+            if (!_portraits.TryGetValue(id, out var t)) _portraits[id] = t = Resources.Load<Texture2D>("Generals/Portraits/" + id);
+            return t;
+        }
+
+        GUIStyle _cardPortrait;
+        float _cardPortraitKey;
+        GUIStyle PortraitCard(float leftPad)
+        {
+            float key = leftPad + _textScale * 1000f;
+            if (_cardPortrait == null || _cardPortraitKey != key)
+            {
+                _cardPortrait = new GUIStyle(_card);
+                _cardPortrait.padding = new RectOffset(_card.padding.left + Mathf.RoundToInt(leftPad), _card.padding.right, _card.padding.top, _card.padding.bottom);
+                _cardPortraitKey = key;
+            }
+            return _cardPortrait;
         }
 
         // ---------------------------------------------------------------- ability (during planning)
