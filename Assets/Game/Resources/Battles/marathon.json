@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 95,
+      "aiDamagePercent": 110,
       "weights": { "objective": 35, "casualties": 25, "tempo": 20, "survival": 10, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -54,7 +54,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 125,
+      "aiDamagePercent": 122,
       "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -74,14 +74,14 @@
     { "id": "a_c3", "name": "Athenian centre (Themistocles and Aristides)", "side": 0, "type": "heavy", "at": [6, 7], "facing": "N", "strength": 800, "morale": 70 },
     { "id": "a_r1", "name": "Athenian right wing", "side": 0, "type": "heavy", "at": [7, 7], "facing": "N", "strength": 1500, "morale": 88 },
     { "id": "a_r2", "name": "Callimachus and the right wing", "side": 0, "type": "heavy", "at": [8, 7], "facing": "N", "strength": 1500, "morale": 90 },
-    { "id": "p_sacae", "name": "Sacae", "side": 1, "type": "infantry", "at": [5, 4], "facing": "S", "strength": 1750, "morale": 74 },
-    { "id": "p_persians", "name": "Persian infantry", "side": 1, "type": "infantry", "at": [6, 4], "facing": "S", "strength": 2000, "morale": 78 },
-    { "id": "p_persians2", "name": "Persian infantry (second line)", "side": 1, "type": "infantry", "at": [7, 4], "facing": "S", "strength": 1750, "morale": 75 },
-    { "id": "p_flankl", "name": "Left flank levies", "side": 1, "type": "infantry", "at": [4, 4], "facing": "S", "strength": 1500, "morale": 62 },
-    { "id": "p_flankr", "name": "Right flank levies", "side": 1, "type": "infantry", "at": [8, 4], "facing": "S", "strength": 1500, "morale": 62 },
-    { "id": "p_archers", "name": "Persian archers", "side": 1, "type": "ranged", "at": [6, 3], "facing": "S", "strength": 1500, "morale": 70 },
-    { "id": "p_light", "name": "Persian skirmishers", "side": 1, "type": "ranged", "at": [5, 3], "facing": "S", "strength": 750, "morale": 60 },
-    { "id": "p_light2", "name": "Persian skirmishers (right)", "side": 1, "type": "ranged", "at": [7, 3], "facing": "S", "strength": 750, "morale": 60 }
+    { "id": "p_sacae", "name": "Sacae", "side": 1, "type": "infantry", "at": [5, 4], "facing": "S", "strength": 1750, "morale": 74, "quality": 106 },
+    { "id": "p_persians", "name": "Persian infantry", "side": 1, "type": "infantry", "at": [6, 4], "facing": "S", "strength": 2000, "morale": 78, "quality": 106 },
+    { "id": "p_persians2", "name": "Persian infantry (second line)", "side": 1, "type": "infantry", "at": [7, 4], "facing": "S", "strength": 1750, "morale": 75, "quality": 106 },
+    { "id": "p_flankl", "name": "Left flank levies", "side": 1, "type": "infantry", "at": [4, 4], "facing": "S", "strength": 1500, "morale": 62, "quality": 112 },
+    { "id": "p_flankr", "name": "Right flank levies", "side": 1, "type": "infantry", "at": [8, 4], "facing": "S", "strength": 1500, "morale": 62, "quality": 106 },
+    { "id": "p_archers", "name": "Persian archers", "side": 1, "type": "ranged", "at": [6, 3], "facing": "S", "strength": 1500, "morale": 70, "quality": 112 },
+    { "id": "p_light", "name": "Persian skirmishers", "side": 1, "type": "ranged", "at": [5, 3], "facing": "S", "strength": 750, "morale": 60, "quality": 106 },
+    { "id": "p_light2", "name": "Persian skirmishers (right)", "side": 1, "type": "ranged", "at": [7, 3], "facing": "S", "strength": 750, "morale": 60, "quality": 106 }
   ],
   "aiScript": [
     { "turn": 1, "unit": "p_archers", "order": "hold" },

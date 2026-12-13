@@ -1578,6 +1578,7 @@ namespace BattleGame.UnityView
             _info = new GUIStyle(_label) { fontSize = Mathf.RoundToInt(15 * _ui * _textScale), alignment = TextAnchor.MiddleLeft };
             _box = new GUIStyle(GUI.skin.box);
             ArtKit.ApplySkin(_box, _button, _label, _small, _title, _banner2, _info);
+            _title.font = ArtKit.TitleFont;
             _card = new GUIStyle(_button) { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true, fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(14 * _ui * _textScale), padding = new RectOffset(Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(12 * _ui), Mathf.RoundToInt(6 * _ui), Mathf.RoundToInt(6 * _ui)) };
             _btnSmall = new GUIStyle(_button) { fontSize = Mathf.RoundToInt(14 * _ui * Mathf.Min(_textScale, 1.1f)), wordWrap = false, clipping = TextClipping.Clip };
         }
