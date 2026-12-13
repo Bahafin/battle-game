@@ -38,7 +38,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 180,
+      "aiDamagePercent": 170,
       "weights": { "objective": 30, "casualties": 25, "tempo": 5, "survival": 30, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -104,7 +104,6 @@
     { "turn": 3, "unit": "g_spartans", "order": "hold" },
     { "turn": 3, "unit": "g_phocians", "order": "hold" },
     { "turn": 4, "unit": "g_spartans", "order": "hold" },
-    { "turn": 4, "unit": "g_phocians", "order": "hold" },
     { "turn": 5, "unit": "g_spartans", "order": "hold" },
     { "turn": 5, "unit": "g_phocians", "order": "hold" },
     { "turn": 6, "unit": "g_spartans", "order": "hold" },
