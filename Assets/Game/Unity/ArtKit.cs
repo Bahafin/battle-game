@@ -151,6 +151,7 @@ namespace BattleGame.UnityView
                 BoxBlur(b, w, h, 11); yield return null;
             }
 
+            LoadPaint();
             var px = new Color32[n];
             for (int y = 0; y < h; y++)
             {
@@ -253,6 +254,7 @@ namespace BattleGame.UnityView
                         }
                     }
 
+                    k *= PaintMod(t, x, y); // brush texture from the painted ground
                     // Aged, darker paper toward the sheet edge.
                     float ex = Mathf.Min(x, w - 1 - x) / (float)w, ey = Mathf.Min(y, h - 1 - y) / (float)h;
                     float edge = Mathf.Min(ex, ey);

@@ -440,3 +440,6 @@ Cinzel (titles) and EB Garamond (body), both SIL Open Font License 1.1, from the
 
 ## 21. General portraits (PR design/portraits, 2026-12-12)
 Sixteen painted bust portraits (generals.md v2 roster, era-neutral) in `Resources/Generals/Portraits`, shown in the general picker beside each general (72 pt, ink border). Style: hand-painted gouache bust on parchment, invented faces, period dress only. The shop mock and the ability panel do not show them yet. Not seen on a phone; dress and accuracy review pending (see ai-art-log.md).
+
+## 19. Painted ground (PR design/terrain-paint, 2026-12-12)
+The battle map keeps its code-made colours but now takes its brush texture from six FLUX-painted gouache textures (plain, forest, hill, water, marsh, parchment), seamless by mirroring, luminance only, strengths in `ArtKitPaint.cs`. Checked on Windows at 932x430 (Mohacs, Austerlitz, Cannae). Not checked: low-end phone memory (6 x 256 KB), phone.
