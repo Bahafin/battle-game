@@ -1,0 +1,10 @@
+{
+  "id": "leuctra",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 1701555389,
+  "steps": 6,
+  "prompt": "A painted scene of the battle of Leuctra, 371 BC, in Boeotia: a very deep, heavy column of Theban hoplites, fifty ranks deep, advancing on the left toward a long thinner Spartan line in crimson cloaks with round bronze shields, cavalry clashing in front, an open green plain with low hills, dust in the air. Small stylised figures in blocks seen from above and behind, painted battle atlas style, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-13"
+}

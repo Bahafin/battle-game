@@ -1,0 +1,10 @@
+{
+  "id": "cannae",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 1256191946,
+  "steps": 6,
+  "prompt": "A painted view from above and behind of the Battle of Cannae, 216 BC: on a dry Apulian plain beside a winding river, a dense Roman army of legionaries with oval shields advances toward a thin curved line of Gauls and Spaniards bulging toward them, while heavy African infantry wait unseen on both wings and cavalry gather on the flanks. Golden dust blowing across the field, small stylised figures in rows like a painted battle atlas, evening light, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-13"
+}

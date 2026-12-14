@@ -1,0 +1,148 @@
+{
+  "assets": [
+    {
+      "id": "hannibal",
+      "use": "General portrait: hannibal",
+      "out": "Assets/Game/Art/AI/portraits/hannibal.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Carthaginian general, bearded, in a bronze helmet and a dark purple cloak over a linen cuirass. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "alexander",
+      "use": "General portrait: alexander",
+      "out": "Assets/Game/Art/AI/portraits/alexander.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A young Macedonian king-general, clean-shaven, in a crested bronze helmet, scale cuirass and a red cloak. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "caesar",
+      "use": "General portrait: caesar",
+      "out": "Assets/Game/Art/AI/portraits/caesar.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Roman general in his fifties, lean, short cropped hair, in a bronze muscle cuirass and a red general's cloak. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "leonidas",
+      "use": "General portrait: leonidas",
+      "out": "Assets/Game/Art/AI/portraits/leonidas.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Spartan king, bearded, in a bronze Corinthian helmet pushed up on his head with a red horsehair crest, and a red cloak. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "saladin",
+      "use": "General portrait: saladin",
+      "out": "Assets/Game/Art/AI/portraits/saladin.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A medieval Muslim sultan-general, short beard, in a turban over a steel cap with a mail coif and a lamellar coat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "genghis",
+      "use": "General portrait: genghis",
+      "out": "Assets/Game/Art/AI/portraits/genghis.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Mongol khan with a long thin beard and braids, in a fur-trimmed felt hat and a silk robe over lamellar armour. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "mehmed",
+      "use": "General portrait: mehmed",
+      "out": "Assets/Game/Art/AI/portraits/mehmed.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A young Ottoman sultan of the 15th century in a large white turban and a rich red and gold kaftan. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "suleiman",
+      "use": "General portrait: suleiman",
+      "out": "Assets/Game/Art/AI/portraits/suleiman.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An Ottoman sultan of the 16th century with a beard, in a tall white turban and a fur-lined crimson caftan. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "gustavus",
+      "use": "General portrait: gustavus",
+      "out": "Assets/Game/Art/AI/portraits/gustavus.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Swedish king of the 17th century with a blond moustache and pointed beard, in blackened steel half-armour with a white lace collar and a plumed hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "frederick",
+      "use": "General portrait: frederick",
+      "out": "Assets/Game/Art/AI/portraits/frederick.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Prussian king of the 18th century in a dark blue coat with a silver star, a powdered wig and a black tricorn hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "sobieski",
+      "use": "General portrait: sobieski",
+      "out": "Assets/Game/Art/AI/portraits/sobieski.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Polish king of the 17th century with a long moustache, in a fur-trimmed kontusz coat and a plumed steel cap. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "napoleon",
+      "use": "General portrait: napoleon",
+      "out": "Assets/Game/Art/AI/portraits/napoleon.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A French army commander of 1805 in a dark green colonel's coat over a white waistcoat and a black bicorne hat worn sideways. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "wellington",
+      "use": "General portrait: wellington",
+      "out": "Assets/Game/Art/AI/portraits/wellington.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A British general of 1815 with a hooked nose, in a scarlet coat with gold braid and a black bicorne hat with a cockade. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "kutuzov",
+      "use": "General portrait: kutuzov",
+      "out": "Assets/Game/Art/AI/portraits/kutuzov.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An elderly Russian field marshal of 1805, grey-haired, in a dark green coat with gold epaulettes and a plumed bicorne hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "ataturk",
+      "use": "General portrait: ataturk",
+      "out": "Assets/Game/Art/AI/portraits/ataturk.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An early 20th-century Turkish army officer in a military greatcoat with a high collar and a tall fur kalpak cap. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "moltke",
+      "use": "General portrait: moltke",
+      "out": "Assets/Game/Art/AI/portraits/moltke.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An elderly Prussian chief of staff of 1870 with a white moustache, in a dark blue tunic with a high collar and a spiked leather helmet. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    }
+  ]
+}
