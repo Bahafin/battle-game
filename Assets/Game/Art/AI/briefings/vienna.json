@@ -1,0 +1,10 @@
+{
+  "id": "vienna",
+  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "width": 1024,
+  "height": 576,
+  "seed": 646479973,
+  "steps": 6,
+  "prompt": "A wide view of the slopes above Vienna on a September morning, 1683: a long line of Polish winged hussars charging downhill with long lances, each rider wearing a frame of eagle feathers on his back, leopard-skin cloaks and steel helmets; below them the white tents and camp of the Ottoman besiegers, and in the far distance the walled city with a tall Gothic cathedral spire. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-12"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "thermopylae",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 1668264125,
+  "steps": 6,
+  "prompt": "A painted scene of the pass of Thermopylae, 480 BC: a narrow coastal road between a steep rocky mountain on one side and the sea on the other, a low rebuilt stone wall across the road defended by a tight shield wall of Greek hoplites with round bronze shields, long spears and Corinthian helmets, a vast Persian army with wicker shields and tall tunics massing beyond the wall. Pale morning light on the sea, small stylised figures, painted atlas style, no foreground heroes. Absolutely no writing, lettering, captions or signature anywhere in the image; the whole picture is just the painted scene, composed so the wall and the soldiers are in the middle of the frame. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-13"
+}

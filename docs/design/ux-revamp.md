@@ -438,5 +438,8 @@ Mounted units kick up a small tan dust cloud behind them while they move in the 
 ## 20. Bundled fonts (PR design/fonts, 2026-12-12)
 Cinzel (titles) and EB Garamond (body), both SIL Open Font License 1.1, from the Google Fonts repository, in `Assets/Game/Resources/Fonts` with their licence texts (`OFL-*.txt.bytes`). Variable fonts at their default weight (Unity does not use the weight axis), bold is synthesised. If a file is missing the old operating-system serif is used. Credits text names both fonts. Garamond has a smaller x-height than Georgia, so body text looks about a tenth smaller at the same size; revisit sizes if it reads small on a phone. Not seen on a phone or on Android/iOS (the fonts are bundled, so they should match).
 
+## 21. General portraits (PR design/portraits, 2026-12-12)
+Sixteen painted bust portraits (generals.md v2 roster, era-neutral) in `Resources/Generals/Portraits`, shown in the general picker beside each general (72 pt, ink border). Style: hand-painted gouache bust on parchment, invented faces, period dress only. The shop mock and the ability panel do not show them yet. Not seen on a phone; dress and accuracy review pending (see ai-art-log.md).
+
 ## 19. Painted ground (PR design/terrain-paint, 2026-12-12)
 The battle map keeps its code-made colours but now takes its brush texture from six FLUX-painted gouache textures (plain, forest, hill, water, marsh, parchment), seamless by mirroring, luminance only, strengths in `ArtKitPaint.cs`. Checked on Windows at 932x430 (Mohacs, Austerlitz, Cannae). Not checked: low-end phone memory (6 x 256 KB), phone.
