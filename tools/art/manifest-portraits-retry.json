@@ -1,30 +1,57 @@
 {
   "assets": [
     {
-      "id": "frederick",
-      "use": "General portrait: frederick",
-      "out": "Assets/Game/Art/AI/portraits/frederick.png",
+      "id": "frederick_1",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_1.png",
       "aspect": "1:1",
       "use_style": false,
-      "prompt": "An 18th-century Prussian officer in a dark blue coat with a silver star and a black tricorn hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "prompt": "An 18th-century European king in a blue military coat with a silver breast star, white wig and a black three-cornered hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
       "negative": "text, letters, signature, photo, modern clothing, gore"
     },
     {
-      "id": "napoleon",
-      "use": "General portrait: napoleon",
-      "out": "Assets/Game/Art/AI/portraits/napoleon.png",
+      "id": "frederick_2",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_2.png",
       "aspect": "1:1",
       "use_style": false,
-      "prompt": "A French officer of 1805 in a dark green coat over a white waistcoat and a black bicorne hat worn sideways. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "prompt": "A middle-aged man in a dark blue 1750s military coat with silver embroidery, grey hair tied back, and a black tricorn hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
       "negative": "text, letters, signature, photo, modern clothing, gore"
     },
     {
-      "id": "kutuzov",
-      "use": "General portrait: kutuzov",
-      "out": "Assets/Game/Art/AI/portraits/kutuzov.png",
+      "id": "frederick_3",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_3.png",
       "aspect": "1:1",
       "use_style": false,
-      "prompt": "An older Russian officer of 1805 in a dark green coat with gold epaulettes and a black bicorne hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "prompt": "A Prussian army commander of the 1750s in a dark blue uniform with red facings and a silver order star. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "kutuzov_1",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/kutuzov_1.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A grey-haired man in a dark green 1805 military coat with gold epaulettes and a plumed black hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "kutuzov_2",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/kutuzov_2.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An elderly general of the Russian army in a green uniform with gold epaulettes, a white cross-belt and a black bicorne hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore"
+    },
+    {
+      "id": "kutuzov_3",
+      "use": "General portrait retry",
+      "out": "Assets/Game/Art/AI/portraits-klein/kutuzov_3.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A heavyset older officer in an early 1800s green coat with gold epaulettes and a tall plumed hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
       "negative": "text, letters, signature, photo, modern clothing, gore"
     }
   ]
