@@ -105,7 +105,7 @@
       "out": "Assets/Game/Art/AI/portraits/napoleon.png",
       "aspect": "1:1",
       "use_style": false,
-      "prompt": "A French general-emperor of 1805 in a dark green colonel's coat over a white waistcoat and a black bicorne hat worn sideways. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "prompt": "A French army commander of 1805 in a dark green colonel's coat over a white waistcoat and a black bicorne hat worn sideways. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
       "negative": "text, letters, signature, photo, modern clothing, gore"
     },
     {
