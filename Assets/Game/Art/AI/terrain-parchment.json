@@ -1,10 +1,10 @@
 {
   "id": "parchment",
-  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
   "width": 1024,
   "height": 1024,
-  "seed": 1336720580,
+  "seed": 1804399460,
   "steps": 6,
   "prompt": "Aged cream parchment paper with soft tan stains, faint fibres and gentle uneven edges of colour. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.\n\nAvoid: text, letters, signature, people, objects, horizon, border, frame",
-  "date": "2026-12-12"
+  "date": "2026-12-13"
 }

@@ -1,0 +1,10 @@
+{
+  "id": "title_a",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 1145889361,
+  "steps": 6,
+  "prompt": "Hand-painted gouache and ink illustration, warm muted palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and fine paper grain, soft light from the top left. A wide view of a war-room table seen from slightly above: a large hex-gridded campaign map of rolling land with a river, scattered small wooden miniature standards and pennants of many different periods, a brass compass, rolled maps, a pair of dividers and a candle at the edges, dark wooden table around the map. Calm, serious, museum-atlas and vintage war-game box-art feeling. The upper third is quiet and dark so a title can be placed there. No people, no soldiers, no text, no letters, no numbers, no logos, no borders.\n\nAvoid: text, letters, words, watermark, people, gore",
+  "date": "2026-12-13"
+}
