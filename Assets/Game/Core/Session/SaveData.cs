@@ -15,7 +15,7 @@ namespace BattleGame.Core.Session
     public sealed class SaveData
     {
         /// <summary>Highest version this code reads. Version 2 added the general fields; a save without a general is still written as version 1, so Classic saves are unchanged.</summary>
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public sealed class AbilityUse
         {
@@ -33,7 +33,23 @@ namespace BattleGame.Core.Session
             public bool FacingOnly;
         }
 
+        /// <summary>One player activation in a unit-turn battle: round (the battle turn), slot in that round's queue, and the order played.</summary>
+        public sealed class Activation
+        {
+            public int Round, Index;
+            public Order Order;
+        }
+
         public int Version = 1;
+        /// <summary>The battle's turn mode when the save was made (the mode field of the replay record). Classic saves keep "simultaneous" and do not write it.</summary>
+        public string TurnMode = Data.TurnModes.Simultaneous;
+        public bool IsUnitTurn => TurnMode == Data.TurnModes.UnitTurn;
+        /// <summary>Unit-turn only: the player's activations in play order (the AI's are recomputed, like the AI's orders in Classic).</summary>
+        public readonly List<Activation> Activations = new List<Activation>();
+        /// <summary>Unit-turn only: how many rounds were closed with EndRound.</summary>
+        public int RoundsEnded;
+        /// <summary>Unit-turn only: a round was open (started, not yet ended) when the save was made.</summary>
+        public bool RoundOpen;
         public string BattleId;
         public int PlayerSide;
         public Difficulty Difficulty;
@@ -45,6 +61,35 @@ namespace BattleGame.Core.Session
         public AbilityUse Ability;
         public readonly List<Deployment> Deployments = new List<Deployment>();
         public readonly List<List<Order>> Turns = new List<List<Order>>();
+
+        static Dictionary<string, object> OrderToJson(Order order)
+        {
+            var o = new Dictionary<string, object> { { "unit", order.UnitId }, { "order", order.Type.ToString().ToLowerInvariant() } };
+            if (order.TargetId != null) o["target"] = order.TargetId;
+            if (order.AttackHex.HasValue) o["from"] = new List<object> { order.AttackHex.Value.Col, order.AttackHex.Value.Row };
+            if (order.Type == OrderType.Move) o["to"] = new List<object> { order.Destination.Col, order.Destination.Row };
+            if (order.Stance != OrderStance.None) o["stance"] = order.Stance.ToString().ToLowerInvariant();
+            return o;
+        }
+
+        static Order OrderFromJson(Dictionary<string, object> o)
+        {
+            if (!Order.TryParseType(o["order"] as string, out var type)) throw new JsonException("Unknown order in save");
+            var order = new Order { UnitId = (string)o["unit"], Type = type };
+            if (o.TryGetValue("target", out var t)) order.TargetId = t as string;
+            if (o.TryGetValue("to", out var to) && to is List<object> hex) order.Destination = Hex.FromOffset((int)(long)hex[0], (int)(long)hex[1]);
+            if (o.TryGetValue("from", out var af) && af is List<object> ah) order.AttackHex = Hex.FromOffset((int)(long)ah[0], (int)(long)ah[1]);
+            if (o.TryGetValue("stance", out var st))
+            {
+                switch (st as string)
+                {
+                    case "wait": order.Stance = OrderStance.Wait; break;
+                    case "defend": order.Stance = OrderStance.Defend; break;
+                    default: throw new JsonException("Unknown stance in save");
+                }
+            }
+            return order;
+        }
 
         public string ToJson()
         {
@@ -59,19 +104,12 @@ namespace BattleGame.Core.Session
             foreach (var t in Turns)
             {
                 var orders = new List<object>();
-                foreach (var order in t)
-                {
-                    var o = new Dictionary<string, object> { { "unit", order.UnitId }, { "order", order.Type.ToString().ToLowerInvariant() } };
-                    if (order.TargetId != null) o["target"] = order.TargetId;
-                    if (order.AttackHex.HasValue) o["from"] = new List<object> { order.AttackHex.Value.Col, order.AttackHex.Value.Row };
-                    if (order.Type == OrderType.Move) o["to"] = new List<object> { order.Destination.Col, order.Destination.Row };
-                    orders.Add(o);
-                }
+                foreach (var order in t) orders.Add(OrderToJson(order));
                 turns.Add(orders);
             }
             var root = new Dictionary<string, object>
             {
-                { "version", General != null ? 2 : 1 },
+                { "version", IsUnitTurn ? 3 : General != null ? 2 : 1 },
                 { "battle", BattleId },
                 { "side", PlayerSide },
                 { "difficulty", Difficulty.ToString().ToLowerInvariant() },
@@ -81,6 +119,21 @@ namespace BattleGame.Core.Session
                 { "deployments", deployments },
                 { "turns", turns },
             };
+            if (IsUnitTurn)
+            {
+                root["turnMode"] = TurnMode;
+                root["roundsEnded"] = RoundsEnded;
+                root["roundOpen"] = RoundOpen;
+                var acts = new List<object>();
+                foreach (var a in Activations)
+                {
+                    var o = OrderToJson(a.Order);
+                    o["round"] = a.Round;
+                    o["index"] = a.Index;
+                    acts.Add(o);
+                }
+                root["activations"] = acts;
+            }
             if (General != null)
             {
                 root["general"] = General;
@@ -119,6 +172,24 @@ namespace BattleGame.Core.Session
                 if (root.TryGetValue("ability", out var abv) && abv is Dictionary<string, object> abo)
                     save.Ability = new AbilityUse { Turn = (int)(long)abo["turn"], UnitId = abo.TryGetValue("unit", out var au) ? au as string : null };
             }
+            if (version >= 3 && root.TryGetValue("turnMode", out var tm) && tm is string tms)
+            {
+                if (!Data.TurnModes.IsKnown(tms)) throw new JsonException("Unknown turnMode '" + tms + "' in save");
+                save.TurnMode = tms;
+            }
+            // Version 3 exists only for unit-turn battles; a v3 file that is not one is not a save this code wrote.
+            if (version == 3 && !save.IsUnitTurn) throw new JsonException("Save version 3 needs turnMode unit-turn");
+            if (save.IsUnitTurn)
+            {
+                save.RoundsEnded = root.TryGetValue("roundsEnded", out var re) && re is long rel ? (int)rel : 0;
+                save.RoundOpen = root.TryGetValue("roundOpen", out var ro) && ro is bool rob && rob;
+                if (root.TryGetValue("activations", out var av) && av is List<object> al)
+                    foreach (var item in al)
+                    {
+                        var o = (Dictionary<string, object>)item;
+                        save.Activations.Add(new Activation { Round = (int)(long)o["round"], Index = (int)(long)o["index"], Order = OrderFromJson(o) });
+                    }
+            }
             foreach (var item in (List<object>)root["deployments"])
             {
                 var o = (Dictionary<string, object>)item;
@@ -136,13 +207,7 @@ namespace BattleGame.Core.Session
                 var orders = new List<Order>();
                 foreach (var item in (List<object>)turn)
                 {
-                    var o = (Dictionary<string, object>)item;
-                    if (!Order.TryParseType(o["order"] as string, out var type)) throw new JsonException("Unknown order in save");
-                    var order = new Order { UnitId = (string)o["unit"], Type = type };
-                    if (o.TryGetValue("target", out var t)) order.TargetId = t as string;
-                    if (o.TryGetValue("to", out var to) && to is List<object> hex) order.Destination = Hex.FromOffset((int)(long)hex[0], (int)(long)hex[1]);
-                    if (o.TryGetValue("from", out var af) && af is List<object> ah) order.AttackHex = Hex.FromOffset((int)(long)ah[0], (int)(long)ah[1]);
-                    orders.Add(order);
+                    orders.Add(OrderFromJson((Dictionary<string, object>)item));
                 }
                 save.Turns.Add(orders);
             }

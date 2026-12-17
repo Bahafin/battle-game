@@ -136,6 +136,129 @@ namespace BattleGame.Core.Sim
             return report;
         }
 
+        // ------------------------------------------------------------------------------------------------------------
+        // Unit-turn mode (docs/design/unit-turn-plan.md). One formation acts at a time; Resolve above is not used.
+        // BeginTurn (arrivals, scripted events) is still called first, once per round, exactly as in Classic.
+        // ------------------------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Opens a round: general abilities fire (so a "1 turn" ability lasts exactly this round), then the queue is built from
+        /// <see cref="InitiativeOrder"/> (cavalry, ranged, infantry, heavy; sides alternate inside a class; the leader swaps each round).
+        /// </summary>
+        public static void BeginRound(BattleState s, List<BattleEvent> log = null)
+        {
+            RequireUnitTurn(s);
+            if (s.Ended) throw new InvalidOperationException("The battle has ended");
+            if (s.RoundOpen) throw new InvalidOperationException("A round is already open");
+            log = log ?? new List<BattleEvent>();
+            int stamped = log.Count;
+            s.RoundQueue.Clear(); s.Waited.Clear(); s.Confused.Clear();
+            s.RoundPos = 0;
+            // The ability fires before anyone acts. An ability that drops an enemy order (DropOrder) marks that formation: it holds in its slot.
+            var dropped = new Dictionary<string, Order>();
+            Generals.AbilityRules.FireAll(s, dropped, log);
+            foreach (var id in dropped.Keys) s.Confused.Add(id);
+            foreach (var u in InitiativeOrder(s)) s.RoundQueue.Add(u.Id);
+            s.RoundOpen = true;
+            Stamp(s, log, ref stamped);
+        }
+
+        /// <summary>The formation whose slot is next, or null when every slot has been played (call <see cref="EndRound"/>). Skips formations that left the field. Does not advance.</summary>
+        public static Formation NextActor(BattleState s)
+        {
+            RequireUnitTurn(s);
+            if (!s.RoundOpen) return null;
+            while (s.RoundPos < s.RoundQueue.Count)
+            {
+                var u = s.Find(s.RoundQueue[s.RoundPos]);
+                if (u != null && u.OnField) return u;
+                s.RoundPos++;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Plays the next formation's activation and returns what happened. <paramref name="formation"/> must be <see cref="NextActor"/>.
+        /// A null order, or one for another formation, is a Hold. Rules per order:
+        /// Hold/Defend: the formation holds (frontal defence) and fights what is in its front arc now; Defend adds Combat.DefendExtraPercent.
+        /// Wait: moves the formation to the end of the queue once per round (a second Wait is a Hold); nothing else happens.
+        /// A routing formation can only rally; a held-back (LockedUntil) formation holds; a formation confused by an enemy ability holds.
+        /// Holding and Defending last until the formation next acts, so an enemy that acts before it meets the defence.
+        /// </summary>
+        public static ActivationReport ResolveActivation(BattleState s, Formation formation, Order order)
+        {
+            RequireUnitTurn(s);
+            if (s.Ended) throw new InvalidOperationException("The battle has ended");
+            var actor = NextActor(s);
+            if (actor == null || actor != formation) throw new InvalidOperationException("It is not " + (formation?.Id ?? "that formation") + "'s turn to act");
+            var report = new ActivationReport { Turn = s.Turn, Index = s.RoundPos, UnitId = formation.Id };
+            var log = report.Events;
+            int stamped = 0;
+            s.RoundPos++;
+
+            if (order == null || order.UnitId != formation.Id) order = Order.Hold(formation.Id);
+            if (s.Confused.Remove(formation.Id)) { order = Order.Hold(formation.Id); log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = formation.Id, Text = formation.Name + " is thrown into confusion" }); }
+            if (formation.LockedUntil > s.Turn && formation.IsActive) order = Order.Hold(formation.Id);
+            report.Order = order;
+
+            var u = formation;
+            u.Holding = false; u.Defending = false; u.InSquare = false;
+            if (u.State == FormationState.Routing)
+            {
+                if (order.Type == OrderType.Rally) Morale.Rally(s, u, log);
+            }
+            else if (order.Stance == OrderStance.Wait && !s.Waited.Contains(u.Id))
+            {
+                s.Waited.Add(u.Id);
+                s.RoundQueue.Add(u.Id);
+                log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = u.Id, Text = u.Name + " waits" });
+            }
+            else
+            {
+                bool hold = order.Type == OrderType.Hold; // Hold, Defend and a repeated Wait
+                if (hold)
+                {
+                    u.Holding = true;
+                    u.Defending = order.Stance == OrderStance.Defend;
+                }
+                RefreshSquares(s);
+                Execute(s, u, order, log);
+            }
+            Stamp(s, log, ref stamped);
+            return report;
+        }
+
+        /// <summary>A holding Square unit with enemy horse close forms square. Recomputed before every activation because the board changes between them.</summary>
+        static void RefreshSquares(BattleState s)
+        {
+            foreach (var u in s.Units) u.InSquare = u.Holding && u.Profile.Square && Combat.WouldSquare(s, u);
+        }
+
+        /// <summary>Closes the round once every slot has played: the same morale phase, end-of-turn checks and turn counter as Classic.</summary>
+        public static TurnReport EndRound(BattleState s)
+        {
+            RequireUnitTurn(s);
+            if (!s.RoundOpen) throw new InvalidOperationException("No round is open");
+            if (NextActor(s) != null) throw new InvalidOperationException("The round is not finished: " + NextActor(s).Id + " has not acted");
+            var report = new TurnReport { Turn = s.Turn };
+            var log = report.Events;
+            int stamped = 0;
+            RefreshSquares(s);
+            MoralePhase(s, log);
+            Stamp(s, log, ref stamped);
+            EndOfTurn(s, report);
+            Stamp(s, log, ref stamped);
+            s.RoundOpen = false;
+            s.RoundQueue.Clear(); s.Waited.Clear(); s.Confused.Clear();
+            s.RoundPos = 0;
+            return report;
+        }
+
+        static void RequireUnitTurn(BattleState s)
+        {
+            if (!s.UnitTurn) throw new InvalidOperationException("This battle uses simultaneous turns (turnMode is not unit-turn)");
+        }
+
         /// <summary>Records the formations' state on every event logged since the last stamp.</summary>
         public static void Stamp(BattleState s, List<BattleEvent> log, ref int from)
         {

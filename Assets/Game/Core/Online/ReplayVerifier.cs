@@ -53,6 +53,16 @@ namespace BattleGame.Core.Online
                     else if (!s.TryDeploy(d.UnitId, Hex.FromOffset(d.Col, d.Row), out var err)) return Fail("Illegal deployment: " + err);
                 }
                 s.BeginBattle();
+                if (save.TurnMode != def.TurnMode) return Fail("The save's turn mode '" + save.TurnMode + "' differs from the battle's '" + def.TurnMode + "'.");
+                if (def.TurnMode == TurnModes.UnitTurn)
+                {
+                    if (save.Turns.Count > 0) return Fail("A unit-turn save has no per-turn orders.");
+                    if (!s.TryReplayUnitTurn(save, out var uerr)) return Fail("Illegal unit-turn replay: " + uerr);
+                    if (s.Phase != BattlePhase.Ended) return Fail("The battle was not finished.");
+                    var ur = s.GetResult();
+                    return new VerifyResult { Valid = true, Score = ur.Score.Total, Turns = ur.TurnsPlayed, Winner = ur.Winner };
+                }
+                if (save.Activations.Count > 0) return Fail("A Classic save has no activations.");
                 int turn = 0;
                 bool abilityFired = false;
                 foreach (var orders in save.Turns)

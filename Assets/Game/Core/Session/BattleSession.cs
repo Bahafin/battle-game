@@ -125,6 +125,8 @@ namespace BattleGame.Core.Session
         public bool TryIssueOrder(Order order, out string error)
         {
             error = null;
+            if (State.UnitTurn) { error = "This battle uses unit turns: use TryIssueActivation"; return false; }
+            if (order.Stance != OrderStance.None) { error = "Wait and Defend exist only in unit-turn battles"; return false; }
             if (Phase != BattlePhase.Command) { error = "Not in the command phase"; return false; }
             var unit = State.Find(order.UnitId);
             if (unit == null || unit.Side != PlayerSide) { error = "Not your formation"; return false; }
@@ -152,6 +154,7 @@ namespace BattleGame.Core.Session
         /// <summary>Fills the player's unassigned formations with the AI's choice (autoplay and balance testing).</summary>
         public void AutoOrderPlayer()
         {
+            if (State.UnitTurn) return; // unit-turn battles: AutoPlayRound
             foreach (var o in EnemyAI.Decide(State, PlayerSide))
             {
                 // A held (locked) unit takes no orders, so none may be recorded: the verifier rejects any order to one.
@@ -172,6 +175,7 @@ namespace BattleGame.Core.Session
             error = null;
             if (Phase != BattlePhase.Command) { error = "Not in the command phase"; return false; }
             if (PlayerGeneral == null) { error = "You have no general"; return false; }
+            if (State.RoundOpen) { error = "The round has begun: choose the ability before it starts"; return false; }
             if (!AbilityRules.CanUse(State, PlayerSide, targetUnitId, out error)) return false;
             State.Pending[PlayerSide] = new PendingAbility { TargetId = targetUnitId };
             _ability = new SaveData.AbilityUse { Turn = State.Turn, UnitId = targetUnitId };
@@ -195,6 +199,7 @@ namespace BattleGame.Core.Session
         public TurnReport EndTurn()
         {
             if (Phase != BattlePhase.Command) throw new InvalidOperationException("Not in the command phase");
+            if (State.UnitTurn) throw new InvalidOperationException("This battle uses unit turns: use EndRound");
             // The AI general's ability is a pure function of the state, so a replay recomputes it.
             if (State.Gen != null)
             {
@@ -219,6 +224,170 @@ namespace BattleGame.Core.Session
                 report.Events.AddRange(TurnStartEvents);
             }
             return report;
+        }
+
+        // ---------------- Unit turns (turnMode "unit-turn") ----------------
+        // Loop: StartRound (optional; choose the general's ability before it) -> GetActor -> TryIssueActivation -> GetActor ... -> null -> EndRound.
+        // Classic TryIssueOrder / EndTurn are not used in this mode (they refuse), and Classic battles refuse these.
+
+        /// <summary>Every activation played this round, the AI's and the player's, in order (cleared when the next round starts). The UI plays these back.</summary>
+        public readonly List<ActivationReport> RoundReports = new List<ActivationReport>();
+        /// <summary>Events from the start of the round (the general's ability).</summary>
+        public readonly List<BattleEvent> RoundStartEvents = new List<BattleEvent>();
+        /// <summary>The last activation played (the player's or the AI's), or null.</summary>
+        public ActivationReport LastActivation { get; private set; }
+
+        readonly List<SaveData.Activation> _activations = new List<SaveData.Activation>();
+        int _roundsEnded;
+
+        public bool RoundStarted => State.RoundOpen;
+
+        void RequireUnitTurn()
+        {
+            if (!State.UnitTurn) throw new InvalidOperationException("This battle uses simultaneous turns: use TryIssueOrder and EndTurn");
+        }
+
+        /// <summary>Opens the round (idempotent). The general's ability fires now, so choose it with TryUseAbility first. GetActor calls this itself.</summary>
+        public void StartRound()
+        {
+            RequireUnitTurn();
+            if (Phase != BattlePhase.Command || State.RoundOpen) return;
+            RoundReports.Clear();
+            RoundStartEvents.Clear();
+            if (State.Gen != null)
+            {
+                // The AI general's ability is a pure function of the state, so a replay recomputes it.
+                var aiAbility = EnemyAI.DecideAbility(State, 1 - PlayerSide);
+                if (aiAbility != null) State.Pending[1 - PlayerSide] = aiAbility;
+            }
+            TurnResolver.BeginRound(State, RoundStartEvents);
+        }
+
+        /// <summary>
+        /// The player's formation whose slot is next, or null when the round is over (call EndRound) or the battle ended. Opens the round if needed and
+        /// first plays every AI activation (and every held-back player formation, which just holds) that comes before the player's next slot, so repeated calls are safe.
+        /// </summary>
+        public Formation GetActor()
+        {
+            RequireUnitTurn();
+            if (Phase != BattlePhase.Command) return null;
+            StartRound();
+            while (true)
+            {
+                var u = TurnResolver.NextActor(State);
+                if (u == null) return null;
+                bool held = u.LockedUntil > State.Turn && u.IsActive;
+                if (u.Side == PlayerSide && !held) return u;
+                Play(u, u.Side == PlayerSide ? Order.Hold(u.Id) : EnemyAI.DecideOne(State, u));
+            }
+        }
+
+        ActivationReport Play(Formation u, Order order)
+        {
+            var report = TurnResolver.ResolveActivation(State, u, order);
+            RoundReports.Add(report);
+            LastActivation = report;
+            return report;
+        }
+
+        /// <summary>Plays the current actor's order: Hold, Defend, Wait, Move, Attack, Charge, Withdraw or Rally (a routing formation can only rally). The AI's following activations are played by the next GetActor.</summary>
+        public bool TryIssueActivation(Order order, out string error)
+        {
+            error = null;
+            RequireUnitTurn();
+            if (Phase != BattlePhase.Command) { error = "Not in the command phase"; return false; }
+            var unit = GetActor();
+            if (unit == null) { error = "The round is over: call EndRound"; return false; }
+            if (order.UnitId == null) order.UnitId = unit.Id;
+            if (order.UnitId != unit.Id) { error = "It is " + unit.Name + "'s turn"; return false; }
+            if (unit.State == FormationState.Routing && (order.Type != OrderType.Rally || order.Stance != OrderStance.None)) { error = unit.Name + " is routing and can only rally"; return false; }
+            if (order.Stance != OrderStance.None && order.Type != OrderType.Hold) { error = "Wait and Defend are hold orders"; return false; }
+            if (order.Stance == OrderStance.Wait && State.Waited.Contains(unit.Id)) { error = unit.Name + " has already waited this round"; return false; }
+            if (order.Type == OrderType.Attack || order.Type == OrderType.Charge)
+            {
+                var target = State.Find(order.TargetId);
+                if (target == null || target.Side == PlayerSide || !target.OnField) { error = "Pick an enemy formation"; return false; }
+            }
+            if (order.AttackHex.HasValue && order.Type != OrderType.Attack && order.Type != OrderType.Charge) order.AttackHex = null;
+            if (order.AttackHex.HasValue && !State.Map.Contains(order.AttackHex.Value)) { error = "Off the map"; return false; }
+            if (order.Type == OrderType.Move && !State.Map.Contains(order.Destination)) { error = "Off the map"; return false; }
+            int index = State.RoundPos;
+            Play(unit, order);
+            _activations.Add(new SaveData.Activation { Round = State.Turn, Index = index, Order = order });
+            return true;
+        }
+
+        /// <summary>Closes the round (morale phase, objectives, turn counter) and opens the next turn's scripted events. Valid once GetActor returns null.</summary>
+        public TurnReport EndRound()
+        {
+            RequireUnitTurn();
+            if (Phase != BattlePhase.Command) throw new InvalidOperationException("Not in the command phase");
+            if (GetActor() != null) throw new InvalidOperationException("The round is not finished");
+            var report = TurnResolver.EndRound(State);
+            _roundsEnded++;
+            TurnStartEvents.Clear();
+            if (State.Ended) Phase = BattlePhase.Ended;
+            else
+            {
+                TurnResolver.BeginTurn(State, TurnStartEvents);
+                report.Events.AddRange(TurnStartEvents);
+            }
+            return report;
+        }
+
+        /// <summary>Autoplay and balance testing: the AI decides for every remaining player formation this round, then the round ends.</summary>
+        public TurnReport AutoPlayRound()
+        {
+            RequireUnitTurn();
+            for (var u = GetActor(); u != null; u = GetActor())
+            {
+                var order = EnemyAI.DecideOne(State, u);
+                if (!TryIssueActivation(order, out _) && !TryIssueActivation(u.State == FormationState.Routing ? Order.Rally(u.Id) : Order.Hold(u.Id), out var err))
+                    throw new InvalidOperationException(err);
+            }
+            return EndRound();
+        }
+
+        /// <summary>
+        /// Plays a unit-turn save's activations on this session (deployment already done, battle begun). Strict: the round, slot and formation of every saved
+        /// activation must be exactly the next one, or it fails with a reason. Shared by FromSave and ReplayVerifier.
+        /// </summary>
+        public bool TryReplayUnitTurn(SaveData save, out string error)
+        {
+            error = null;
+            if (!State.UnitTurn) { error = "The battle is not a unit-turn battle"; return false; }
+            bool AbilityDue() => save.Ability != null && save.Ability.Turn == State.Turn && !State.RoundOpen && !AbilityUsed;
+            foreach (var a in save.Activations)
+            {
+                while (State.Turn < a.Round)
+                {
+                    if (Phase != BattlePhase.Command) { error = "Activations continue after the battle ended"; return false; }
+                    if (_roundsEnded >= save.RoundsEnded) { error = "Round " + State.Turn + " was not ended"; return false; }
+                    if (AbilityDue() && !TryUseAbility(save.Ability.UnitId, out var e0)) { error = "Illegal ability on round " + State.Turn + ": " + e0; return false; }
+                    if (GetActor() != null) { error = "Round " + State.Turn + " ended before every formation acted"; return false; }
+                    EndRound();
+                }
+                if (Phase != BattlePhase.Command) { error = "Activations continue after the battle ended"; return false; }
+                if (State.Turn != a.Round) { error = "Activation for round " + a.Round + " is out of order"; return false; }
+                if (AbilityDue() && !TryUseAbility(save.Ability.UnitId, out var e1)) { error = "Illegal ability on round " + State.Turn + ": " + e1; return false; }
+                var actor = GetActor();
+                if (actor == null || actor.Id != a.Order.UnitId || State.RoundPos != a.Index) { error = "Activation " + a.Index + " of round " + a.Round + " (" + a.Order.UnitId + ") is not the formation to act"; return false; }
+                if (!TryIssueActivation(a.Order, out var e2)) { error = "Illegal order in round " + a.Round + ": " + e2; return false; }
+            }
+            while (_roundsEnded < save.RoundsEnded)
+            {
+                if (Phase != BattlePhase.Command) { error = "Rounds end after the battle ended"; return false; }
+                if (AbilityDue() && !TryUseAbility(save.Ability.UnitId, out var e3)) { error = "Illegal ability on round " + State.Turn + ": " + e3; return false; }
+                if (GetActor() != null) { error = "Round " + State.Turn + " was ended before every formation acted"; return false; }
+                EndRound();
+            }
+            if (save.RoundOpen && Phase == BattlePhase.Command)
+            {
+                if (AbilityDue() && !TryUseAbility(save.Ability.UnitId, out var e4)) { error = "Illegal ability on round " + State.Turn + ": " + e4; return false; }
+                GetActor();
+            }
+            if (save.Ability != null && !AbilityUsed && save.Ability.Turn < State.Turn) { error = "The ability turn " + save.Ability.Turn + " was never reached"; return false; }
+            return true;
         }
 
         // ---------------- Result ----------------
@@ -260,9 +429,18 @@ namespace BattleGame.Core.Session
                 save.AiGeneral = AiGeneral?.Id;
                 save.GeneralsRev = Catalog.Rev;
                 // An ability chosen on a turn that has not resolved yet is not saved, like the orders of that turn.
-                if (_ability != null && _ability.Turn < State.Turn) save.Ability = new SaveData.AbilityUse { Turn = _ability.Turn, UnitId = _ability.UnitId };
+                // (Unit-turn: the ability fires when the round opens, so it is saved from then on.)
+                if (_ability != null && (_ability.Turn < State.Turn || (State.UnitTurn && State.RoundOpen))) save.Ability = new SaveData.AbilityUse { Turn = _ability.Turn, UnitId = _ability.UnitId };
             }
             save.Deployments.AddRange(_deployLog);
+            if (State.UnitTurn)
+            {
+                save.TurnMode = TurnModes.UnitTurn;
+                save.RoundsEnded = _roundsEnded;
+                save.RoundOpen = State.RoundOpen;
+                save.Activations.AddRange(_activations);
+                return save;
+            }
             foreach (var turn in _turnLog) save.Turns.Add(new List<Order>(turn));
             return save;
         }
@@ -289,6 +467,12 @@ namespace BattleGame.Core.Session
             }
             if (!save.Started) return session;
             session.BeginBattle();
+            if (save.TurnMode != def.TurnMode) throw new ArgumentException("The save's turn mode '" + save.TurnMode + "' differs from the battle's '" + def.TurnMode + "'");
+            if (def.TurnMode == TurnModes.UnitTurn)
+            {
+                if (!session.TryReplayUnitTurn(save, out var replayError)) throw new ArgumentException("The save does not replay: " + replayError);
+                return session;
+            }
             foreach (var turn in save.Turns)
             {
                 if (session.Phase != BattlePhase.Command) break;

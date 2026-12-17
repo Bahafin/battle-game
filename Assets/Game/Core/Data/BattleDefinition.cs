@@ -16,6 +16,9 @@ namespace BattleGame.Core.Data
         public string HistorySummary;
         public List<string> Sources = new List<string>();
 
+        /// <summary>"simultaneous" (default, absent in JSON: plan every formation, then resolve) or "unit-turn" (one formation acts at a time). See <see cref="TurnModes"/>.</summary>
+        public string TurnMode = TurnModes.Simultaneous;
+
         public int MaxTurns;
         /// <summary>A side is broken once this share (per mille) of its starting strength is routed, fled or lost.</summary>
         public int BreakThreshold = 700;
@@ -32,6 +35,13 @@ namespace BattleGame.Core.Data
         public List<ScriptedEvent> Events = new List<ScriptedEvent>();
 
         public Terrain TerrainAt(int col, int row) => Terrain[row * Width + col];
+    }
+
+    public static class TurnModes
+    {
+        public const string Simultaneous = "simultaneous";
+        public const string UnitTurn = "unit-turn";
+        public static bool IsKnown(string m) => m == Simultaneous || m == UnitTurn;
     }
 
     public sealed class SideDefinition
