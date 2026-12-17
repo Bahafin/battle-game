@@ -27,6 +27,8 @@ namespace BattleGame.Core.Sim
         public FormationState State;
         /// <summary>Set for the current turn when the unit holds its ground.</summary>
         public bool Holding;
+        /// <summary>Unit-turn mode: the formation chose Defend and keeps the extra defence until it next acts. Never set in a Classic battle.</summary>
+        public bool Defending;
         /// <summary>Set for the current turn when a holding Square unit has enemy horse close (recomputed every turn, not saved).</summary>
         public bool InSquare;
         /// <summary>Turn a Reserve unit arrives (0 = starts on the map).</summary>

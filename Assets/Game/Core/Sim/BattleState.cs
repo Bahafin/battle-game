@@ -39,6 +39,21 @@ namespace BattleGame.Core.Sim
         public bool Ended;
         public int Winner = -1;
 
+        /// <summary>True when the battle uses unit turns (BattleDefinition.TurnMode). Every unit-turn hook tests this first.</summary>
+        public bool UnitTurn => Def.TurnMode == TurnModes.UnitTurn;
+
+        // ---- Unit-turn round state (empty and ignored in a Classic battle; never part of a Classic fingerprint) ----
+        /// <summary>True between BeginRound and EndRound.</summary>
+        public bool RoundOpen;
+        /// <summary>Formation ids in act order for this round. Wait appends the waiting formation again at the end.</summary>
+        public readonly List<string> RoundQueue = new List<string>();
+        /// <summary>Index of the next slot in RoundQueue.</summary>
+        public int RoundPos;
+        /// <summary>Formations that already used Wait this round (a formation may wait once).</summary>
+        public readonly List<string> Waited = new List<string>();
+        /// <summary>Formations whose order this round was dropped by an enemy general ability: they hold when their slot comes.</summary>
+        public readonly List<string> Confused = new List<string>();
+
         /// <summary>The generals in this battle, or null for a Classic battle (no general on either side). Every general hook tests this first.</summary>
         public readonly BattleGenerals Gen;
         public readonly bool[] AbilityUsed = new bool[2];
@@ -230,6 +245,13 @@ namespace BattleGame.Core.Sim
                 for (int s = 0; s < 2; s++)
                     sb.Append(',').Append(Gen.Leader[s]?.Id ?? "-").Append(AbilityUsed[s] ? "u" : "").Append(Pending[s] != null ? "p" : "");
                 foreach (var a in Active) sb.Append(';').Append(a.Side).Append(a.TurnsLeft);
+            }
+            if (UnitTurn)
+            {
+                // Only in unit-turn mode, so Classic and ancient fingerprints are unchanged.
+                sb.Append("|R").Append(RoundOpen ? 1 : 0).Append(',').Append(RoundPos).Append(':').Append(string.Join(",", RoundQueue));
+                sb.Append("|W").Append(string.Join(",", Waited)).Append("|C").Append(string.Join(",", Confused)).Append("|H");
+                foreach (var u in Units) sb.Append(u.Defending ? 'd' : u.Holding ? 'h' : '-');
             }
             return sb.ToString();
         }

@@ -38,6 +38,7 @@ namespace BattleGame.Core.Data
             if (def.Sources.Count == 0) Err("No sources listed: every battle must record where its facts come from");
             if (string.IsNullOrEmpty(def.HistorySummary)) Err("historySummary is empty (needed for the \"what actually happened\" screen)");
             if (def.Era != null && !Generals.Eras.IsKnown(def.Era)) Err("era '" + def.Era + "' is unknown (use " + string.Join(", ", Generals.Eras.All) + ")");
+            if (!TurnModes.IsKnown(def.TurnMode)) Err("turnMode '" + def.TurnMode + "' is unknown (use " + TurnModes.Simultaneous + " or " + TurnModes.UnitTurn + ")");
             if (def.MaxTurns < MinTurns || def.MaxTurns > MaxTurns) Err("maxTurns is " + def.MaxTurns + ", must be " + MinTurns + "-" + MaxTurns + " to fit a 10-15 minute session");
             if (def.BreakThreshold < 100 || def.BreakThreshold > 1000) Err("breakThreshold must be 100-1000 (per mille)");
             if (def.HistoricalWinner != 0 && def.HistoricalWinner != 1) Err("historicalWinner must be 0 or 1");
