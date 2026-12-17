@@ -24,6 +24,7 @@ namespace BattleGame.UnityView
         /// <summary>Recompute the nominal order at the start of each planning turn; replay keeps the order of the turn being played.</summary>
         void UpdateTurnOrder()
         {
+            if (UnitTurn && _mode != Mode.Deploy) { if (_mode == Mode.Command || _mode == Mode.Replay) UtUpdateQueue(); return; } // the live queue
             if (_mode != Mode.Command && _mode != Mode.Deploy) return;
             var state = _session.State;
             int key = state.Turn * 8 + (int)_mode;
@@ -66,7 +67,7 @@ namespace BattleGame.UnityView
         /// <summary>Pulse the acting token's number once a frame.</summary>
         void TickActingPulse()
         {
-            if (_actingId != null && _tokens.TryGetValue(_actingId, out var t)) t.SetActing(true, Time.unscaledTime);
+            if (_actingId != null && _tokens.TryGetValue(_actingId, out var t)) t.SetActing(true, UnitTurn && _reduceMotion ? 0f : Time.unscaledTime);
         }
 
         void DrawTurnStrip(Rect strip, float pad)
@@ -108,7 +109,9 @@ namespace BattleGame.UnityView
             int player = _session.PlayerSide;
             // Who leads: the first slot's side.
             bool youLead = _orderSlots[0].Side == player;
-            GUI.Label(new Rect(-_stripScroll, 0, labelW, strip.height), youLead ? S.T("turnorder.you_lead") : S.T("turnorder.foe_leads"), _small);
+            var chips = UnitTurn && _mode != Mode.Deploy && _chips != null && _chips.Count == _orderSlots.Count ? _chips : null;
+            GUI.Label(new Rect(-_stripScroll, 0, labelW, strip.height), chips != null ? S.F("ut.queue_label", Mathf.Min(_mode == Mode.Replay ? _utRound : _session.State.Turn, _def.MaxTurns))
+                                                                                          : youLead ? S.T("turnorder.you_lead") : S.T("turnorder.foe_leads"), _small);
             float x = labelW - _stripScroll;
             lastClass = -1;
             for (int i = 0; i < _orderSlots.Count; i++)
@@ -118,7 +121,8 @@ namespace BattleGame.UnityView
                 lastClass = s.InitiativeClass;
                 var f = _session.State.Find(s.UnitId);
                 bool routing = f != null && f.State == FormationState.Routing;
-                bool acting = s.UnitId == _actingId, done = _acted.Contains(s.UnitId);
+                var qc = chips != null ? chips[i] : null;
+                bool acting = qc != null ? qc.Current : s.UnitId == _actingId, done = qc != null ? qc.Done : _acted.Contains(s.UnitId);
                 float size = acting ? chip : chip * 0.9f;
                 var r = new Rect(x, (strip.height - size) / 2f, size, size);
                 if (r.xMax >= 0 && r.x <= strip.width)
@@ -136,7 +140,7 @@ namespace BattleGame.UnityView
                     GUI.DrawTexture(new Rect(r.xMax - bw, r.y, bw, r.height), Texture2D.whiteTexture);
                     if (acting)
                     {
-                        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
+                        float pulse = qc != null && _reduceMotion ? 1f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
                         GUI.color = new Color(1f, 0.95f, 0.4f, 0.5f + 0.5f * pulse);
                         float w2 = 4f * _ui;
                         GUI.DrawTexture(new Rect(r.x - w2, r.y - w2, r.width + w2 * 2, w2), Texture2D.whiteTexture);
@@ -153,6 +157,16 @@ namespace BattleGame.UnityView
                     }
                     GUI.color = new Color(1f, 1f, 1f, a);
                     GUI.Label(new Rect(r.x + bw + 1f * _ui, r.y + bw * 0.5f, r.width, r.height * 0.6f), "<b>" + (i + 1) + "</b>", NumStyle(chip));
+                    // Live queue marks, drawn in code and never colour alone: a tick for finished, two bars for "waited", a wider frame for the one to act.
+                    if (qc != null && qc.Done) DrawTick(r, new Color(1f, 1f, 1f, 1f));
+                    else if (qc != null && qc.Waited) DrawWaitMark(r, 1f);
+                    if (qc != null && qc.Current)
+                    {
+                        GUI.color = new Color(1f, 1f, 1f, 1f);
+                        float cw = 2f * _ui;
+                        GUI.DrawTexture(new Rect(r.x - cw - 4f * _ui, r.y - cw - 4f * _ui, r.width + 2 * (cw + 4f * _ui), cw), Texture2D.whiteTexture);
+                        GUI.DrawTexture(new Rect(r.x - cw - 4f * _ui, r.yMax + 4f * _ui, r.width + 2 * (cw + 4f * _ui), cw), Texture2D.whiteTexture);
+                    }
                 }
                 x += chip + gap;
             }
@@ -184,6 +198,7 @@ namespace BattleGame.UnityView
                 {
                     var f = _session.State.Find(_orderSlots[i].UnitId);
                     if (f == null || !f.OnField) return;
+                    if (UnitTurn) { _rig.Focus(HexLayout.ToWorld(f.Position), 0.25f); return; } // unit-turn: only the formation to act is selected; a chip just shows where a formation is
                     if (_mode == Mode.Command && f.Side == _session.PlayerSide) Select(f);
                     else { _rig.Focus(HexLayout.ToWorld(f.Position), 0.25f); if (_mode == Mode.Command) { _inspected = f; _selected = null; RefreshHighlights(); } }
                     return;

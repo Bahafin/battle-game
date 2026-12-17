@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using BattleGame.Core.Data;
 using BattleGame.Core.Session;
 using BattleGame.Core.Sim;
 using UnityEngine;
@@ -29,7 +30,7 @@ namespace BattleGame.UnityView
         {
             Directory.CreateDirectory(ShotOptions.OutDir);
             yield return new WaitForEndOfFrame();
-            string file = Path.Combine(ShotOptions.OutDir, (ShotOptions.Battle ?? "cannae") + "-s" + ShotOptions.Side + "-" + name + ".png");
+            string file = Path.Combine(ShotOptions.OutDir, (_shotPrefix ?? (ShotOptions.Battle ?? "cannae") + "-s" + ShotOptions.Side) + "-" + name + ".png");
             ScreenCapture.CaptureScreenshot(file, ShotOptions.Super);
             yield return null;
             yield return null;
@@ -44,6 +45,15 @@ namespace BattleGame.UnityView
         IEnumerator ShotRoutine()
         {
             string id = ShotOptions.Battle ?? "cannae";
+            if (ShotOptions.Mode == "unit-turn")
+            {
+                // The unit-turn demo battle is built in code (UnitTurnUi.DemoBattle): no shipped battle sets the mode yet.
+                var demo = UnitTurnUi.DemoBattle();
+                var problems = BattleValidator.Validate(demo);
+                if (problems.Count > 0) { Debug.LogError("Shots: the demo battle is invalid: " + string.Join("; ", problems)); Application.Quit(); yield break; }
+                _defs[demo.Id] = demo;
+                id = demo.Id;
+            }
             yield return new WaitForSeconds(2f);
             if (_loadError != null || !SelectBattle(id)) { Debug.LogError("Shots: cannot load battle " + id); Application.Quit(); yield break; }
             _tutorialOn = false; // this run only; not saved
@@ -51,6 +61,7 @@ namespace BattleGame.UnityView
 
             if (ShotOptions.Mode == "select") { yield return SelectShots(); yield break; }
             if (ShotOptions.Mode == "breach") { yield return BreachShots(); yield break; }
+            if (ShotOptions.Mode == "unit-turn") { yield return UnitTurnShots(); yield break; }
 
             // 1. The briefing.
             _mode = Mode.SideSelect;

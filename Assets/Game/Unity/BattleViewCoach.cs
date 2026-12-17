@@ -37,7 +37,7 @@ namespace BattleGame.UnityView
         /// <summary>The tip for what is happening now, or null when there is none (tips off, recording, or past turn 3).</summary>
         string CoachTip()
         {
-            if (!_tutorialOn || RecordingOptions.Active || _session == null) return null;
+            if (!_tutorialOn || RecordingOptions.Active || _session == null || UnitTurn) return null; // the first-battle tips teach Classic planning
             if (_mode == Mode.Deploy)
                 return S.T("coach.your_formations_start_at_the");
             if (_mode == Mode.Replay)
@@ -63,7 +63,7 @@ namespace BattleGame.UnityView
         /// <summary>Called every frame: tips end themselves once the player is past turn 3.</summary>
         void UpdateTutorial()
         {
-            if (_tutorialOn && _session != null && _mode == Mode.Command && _session.State.Turn >= 4) SetTutorial(false);
+            if (_tutorialOn && _session != null && !UnitTurn && _mode == Mode.Command && _session.State.Turn >= 4) SetTutorial(false);
         }
 
         void DrawCoachStrip(Rect strip, float pad, float btnH, string tip)

@@ -28,6 +28,19 @@ Test switches for layouts (no clicking through Settings): launch with `-text-sca
 | Haptics and sound | There is no sound yet, so nothing to caption; a sound placeholder setting is planned. | n/a |
 | Small windows | Layouts checked at 932x430 and 1280x720. Portrait and tablets not checked. | OPEN |
 
+## Unit-turn mode (added with the one-formation command screen, 2026-12-17)
+
+Checked in a Windows build at 932x430 with `-text-scale=1.25` and `-reduce-motion` (new test switch, same as the Settings option). Not tested on a device or with a screen reader (the gap above is unchanged).
+
+| Area | What the screen does | Status |
+|---|---|---|
+| Colour alone | The queue strip never relies on colour: finished = a drawn tick, waited = a drawn pause mark at its new place, the one to act = a white bracket above and below its chip plus the frame, and a number on every chip and token. The formation to act is also named in the status line ("Round 2 of 8: S Guard to act") and ringed on the map. "Fast ON" says its state in words. | done |
+| Reduce motion | The ring on the formation to act, the strip frame and the token number do not pulse; shaking, lunging and dust are off as in Classic. The camera still eases when it re-centres on the next formation. | done (camera eases) |
+| Large text | Order buttons use the small button style (clipped), the info line is two lines, the bands grow as in Classic. Checked at 1.25 on the screenshots `unit-turn-large-text-*`. | done at 932x430 |
+| Tap targets | Every control is a 44 pt button (order row, Start round, Auto the rest, Fast, Confirm, Cancel). A friendly formation that is not up cannot be selected, so a stray tap never changes who acts. | done |
+| Mistakes | An order happens at once, so it is always previewed first (Confirm, or tap the same spot again); Cancel, Esc and Ctrl+Z clear the preview. "Auto the rest" asks first. | done |
+| Keyboard / controller | Enter confirms a preview, Esc and Ctrl+Z cancel it, Space / N / Enter drive the playback as in Classic; gamepad: A selects, B cancels, Y = Skip (hold), Start = Start round or Auto the rest. | partly |
+
 ## Known gaps to decide with the owner
 
 1. Screen reader support is the biggest gap and an App Store accessibility-nutrition-label question: the store form asks which features are supported, and the honest answer today is "none for VoiceOver".
