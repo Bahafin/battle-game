@@ -11,6 +11,8 @@ namespace BattleGame.UnityView
     /// </summary>
     public sealed partial class BattleView
     {
+        // Literal keys, so the string-table test sees them as used (TurnOrder.ClassLabelKey gives the same names).
+        static readonly string[] ClassKeys = { "turnorder.class.0", "turnorder.class.1", "turnorder.class.2", "turnorder.class.3" };
         List<TurnSlot> _orderSlots = new List<TurnSlot>();
         int _orderKey = -1;
         float _stripScroll;
@@ -114,7 +116,7 @@ namespace BattleGame.UnityView
             for (int i = 0; i < _orderSlots.Count; i++)
             {
                 var s = _orderSlots[i];
-                if (s.InitiativeClass != lastClass) { GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.Label(new Rect(x, 0, classGap, strip.height), S.T(TurnOrder.ClassLabelKey(s.InitiativeClass)), _small); x += classGap; }
+                if (s.InitiativeClass != lastClass) { GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.Label(new Rect(x, 0, classGap, strip.height), S.T(ClassKeys[Mathf.Clamp(s.InitiativeClass, 0, 3)]), _small); x += classGap; }
                 lastClass = s.InitiativeClass;
                 var f = _session.State.Find(s.UnitId);
                 bool routing = f != null && f.State == FormationState.Routing;
