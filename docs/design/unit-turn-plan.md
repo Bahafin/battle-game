@@ -27,6 +27,7 @@ Heroes of Might and Magic style: **one formation acts at a time, sides interleav
 ## 3. Plan, in stages (each stage is its own PR, flag off by default)
 
 ### Stage 0: show the order (3 to 4 days, no rules change)
+**Update 2026-12-17:** most of this was already on main (strip, token numbers, acting highlight, tap-to-centre, manual line; `ux-revamp.md` section 10). PR 87 adds class dividers, side-by-pattern chips, a selection outline and Reduce-motion handling.
 `turn-order.md` section 4.1: initiative strip, number badges, "next to act" ring. Needed by both modes, and it is the cheapest check of whether players mostly want clarity. Do this first.
 
 ### Stage 1: core rules (about 1 week)
