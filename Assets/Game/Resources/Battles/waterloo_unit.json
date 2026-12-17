@@ -39,7 +39,7 @@
       "commander": "Napoleon",
       "general": "napoleon",
       "historicallyWon": false,
-      "difficultyTag": "Normal",
+      "difficultyTag": "Hard",
       "homeEdge": "south",
       "aiDamagePercent": 60,
       "weights": {
@@ -106,7 +106,7 @@
       "commander": "Wellington",
       "general": "wellington",
       "historicallyWon": true,
-      "difficultyTag": "Hard",
+      "difficultyTag": "Normal",
       "homeEdge": "north",
       "aiDamagePercent": 140,
       "weights": {

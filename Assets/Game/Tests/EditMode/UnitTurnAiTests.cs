@@ -192,6 +192,12 @@ namespace BattleGame.Core.Tests
             }
             Assert.AreEqual(1, remote.Submitted.Count, "nothing unit-turn reached the shared boards");
             Assert.AreEqual(0, local.Pending.Count);
+            // The Classic personal best is still the Classic result: a unit-turn 99 named on the Classic board was dropped, not recorded.
+            Assert.IsTrue(local.TryBest(new BoardKey("vienna", 0), out var best));
+            Assert.AreEqual(ScoreSubmission.ToRankValue(60, 8), best);
+            // On its own board the variant keeps a personal best (device only).
+            Assert.IsTrue(local.TryBest(new BoardKey("vienna_unit", 0), out var unitBest));
+            Assert.AreEqual(ScoreSubmission.ToRankValue(99, 5), unitBest);
         }
 
         sealed class CountingRemote : IScoreService

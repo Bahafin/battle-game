@@ -9,6 +9,8 @@ namespace BattleGame.Core.Online
     /// <summary>Which board a result belongs to: one board per battle, side and class.</summary>
     public readonly struct BoardKey : IEquatable<BoardKey>
     {
+        /// <summary>Battle ids of the unit-turn variants end with this (vienna_unit); they have boards of their own, on the device only.</summary>
+        public const string UnitTurnSuffix = "_unit";
         public readonly string BattleId;
         public readonly int Side;
         public readonly BoardClass Class;
