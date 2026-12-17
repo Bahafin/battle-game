@@ -38,6 +38,8 @@ namespace BattleGame.Core.Online
         public bool Report(ScoreSubmission s)
         {
             bool best = _local.Record(s);
+            // A unit-turn result stays on this device: it is never queued or sent, so it cannot reach a Classic board.
+            if (!s.CanPostOnline(out _)) return best;
             _local.Enqueue(s);
             Flush();
             return best;

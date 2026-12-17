@@ -38,6 +38,18 @@ namespace BattleGame.Core.Online
         public string AiGeneralId;
         /// <summary>The "general of the week" this game used, or 0 for none.</summary>
         public int WeekId;
+        /// <summary>The battle's turn mode ("simultaneous" for every Classic result, "unit-turn" for a unit-turn variant). Set it from the battle definition.</summary>
+        public string TurnMode = Data.TurnModes.Simultaneous;
+
+        /// <summary>
+        /// Unit-turn results have no online board yet and must never reach a Classic one (their scores are not comparable). Returns false with the reason
+        /// when this result may not be posted to the shared boards; the personal board on the device still keeps it.
+        /// </summary>
+        public bool CanPostOnline(out string reason)
+        {
+            reason = TurnMode == Data.TurnModes.UnitTurn ? "Unit-turn results have no online board." : null;
+            return reason == null;
+        }
 
         int _gameVersion;
         /// <summary>Format version: 1 for Classic submissions (unchanged), 2 once a general is involved.</summary>
