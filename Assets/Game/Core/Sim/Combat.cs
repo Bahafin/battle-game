@@ -33,6 +33,8 @@ namespace BattleGame.Core.Sim
         public const int ClosingVolleyPercent = 50;
         /// <summary>Extra morale lost by a unit hit by guns.</summary>
         public const int GunMoraleHit = 3;
+        /// <summary>Damage guns take from arrows and javelins (not from guns or firearms): crews work behind mantlets and gabions.</summary>
+        public const int GunsVsArrowsPercent = 85;
         /// <summary>Strength of fire at will by a holding firearm or gun unit (melee holders use HoldAttackPercent).</summary>
         public const int HoldFirePercent = 60;
 
@@ -146,6 +148,7 @@ namespace BattleGame.Core.Sim
             if (ap.Guns && fire) v = Pct(v, GunRangePercent(dist));
             v = v * a.Attack / d.Defense;
             v = Pct(v, UnitRules.CounterPercent(striker.Type, target.Type));
+            if (fire && target.Profile.Guns && !ap.Guns && !ap.Firearm) v = Pct(v, GunsVsArrowsPercent);
             if (striker.Quality != 100) v = Pct(v, striker.Quality);
             var sm = s.ModsOf(striker);
             var tm = s.ModsOf(target);
