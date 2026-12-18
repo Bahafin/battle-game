@@ -43,7 +43,7 @@ namespace BattleGame.UnityView
 
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 1.5f, panel.width - pad * 4, panel.height - pad * 3));
             int n = ManualContent.Count;
-            GUILayout.Label(S.F("manual.header", _manualPage + 1, n, ManualContent.Title(_manualPage)), _title);
+            GUILayout.Label(S.F("manual.header", _manualPage + 1, n, ManualContent.Title(_manualPage)), w < h ? SmallTitle() : _title);
 
             _manualScroll = TouchScroll(_manualScroll, "manual", Opt.ExpandH);
             if (_manualContents)
@@ -65,17 +65,29 @@ namespace BattleGame.UnityView
                     float first = cols > 3 ? inner * 0.22f : inner * 0.34f;
                     float other = (inner - first) / Mathf.Max(1, cols - 1);
                     // A wide rating table on a narrow screen: 3-letter column heads and one letter per rating, with a key underneath.
-                    bool compact = block.CompactHeader != null && other < 60f * _ui;
+                    bool compact = false;
+                    if (block.CompactHeader != null)
+                    {
+                        // Compact when any heading or rating word is wider than its column (measured, so it holds at any text size and screen).
+                        for (int c = 1; c < cols && !compact; c++)
+                        {
+                            if (_small.CalcSize(new GUIContent("<b>" + block.Rows[0][c] + "</b>")).x > other - 4f * _ui) compact = true;
+                            for (int r = 1; r < block.Rows.Count && !compact; r++)
+                                if (c < block.Rows[r].Length && _small.CalcSize(new GUIContent(block.Rows[r][c])).x > other - 4f * _ui) compact = true;
+                        }
+                    }
+                    int fitSize = _small.fontSize;
                     if (compact) { first = inner * (cols > 8 ? 0.27f : 0.28f); other = (inner - first - 24f * _ui) / (cols - 1); }
                     for (int r = 0; r < block.Rows.Count; r++)
                     {
                         GUILayout.BeginHorizontal();
                         for (int c = 0; c < cols; c++)
                         {
+                            if (compact && r == 0 && c == 0) fitSize = FitFont(block, first, other);
                             string cell = c < block.Rows[r].Length ? block.Rows[r][c] : "";
                             if (compact) cell = r == 0 ? block.CompactHeader[c] : c == 0 ? cell : (cell.Length > 0 ? cell.Substring(0, 1) : cell);
                             if (r == 0 || c == 0) cell = "<b>" + cell + "</b>";
-                            GUILayout.Label(cell, compact ? NoWrapCell() : _small, Opt.W(c == 0 ? first : other));
+                            GUILayout.Label(cell, compact ? NoWrapCell(fitSize) : _small, Opt.W(c == 0 ? first : other));
                         }
                         GUILayout.EndHorizontal();
                     }
@@ -98,11 +110,28 @@ namespace BattleGame.UnityView
         }
 
         GUIStyle _noWrapCell;
-        GUIStyle NoWrapCell()
+        GUIStyle NoWrapCell(int size)
         {
-            if (_noWrapCell == null || _noWrapCell.fontSize != _small.fontSize)
-                _noWrapCell = new GUIStyle(_small) { wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, _small.padding.top, _small.padding.bottom) };
+            if (_noWrapCell == null || _noWrapCell.fontSize != size)
+                _noWrapCell = new GUIStyle(_small) { fontSize = size, wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, _small.padding.top, _small.padding.bottom) };
             return _noWrapCell;
+        }
+
+        /// <summary>The largest font (down to 9) at which every compact heading and the longest row label fit their columns.</summary>
+        int FitFont(ManualBlock block, float first, float other)
+        {
+            var probe = new GUIStyle(_small) { wordWrap = false };
+            for (int size = _small.fontSize; size > 9; size--)
+            {
+                probe.fontSize = size;
+                bool ok = true;
+                for (int c = 1; c < block.CompactHeader.Length && ok; c++)
+                    if (probe.CalcSize(new GUIContent("<b>" + block.CompactHeader[c] + "</b>")).x > other) ok = false;
+                for (int r = 1; r < block.Rows.Count && ok; r++)
+                    if (probe.CalcSize(new GUIContent("<b>" + block.Rows[r][0] + "</b>")).x > first) ok = false;
+                if (ok) return size;
+            }
+            return 9;
         }
 
         /// <summary>A row of equal buttons where some can be greyed out; returns the index pressed, or -1.</summary>

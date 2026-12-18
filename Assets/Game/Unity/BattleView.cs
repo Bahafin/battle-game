@@ -1811,11 +1811,11 @@ namespace BattleGame.UnityView
                 string era = EraCatalog.EraOf(entry.Pack);
                 float cardWidth = panel.width - pad * 4 - 24f * _ui;
                 if (era != lastEra) { lastEra = era; DrawEraHeader(era, cardWidth, btnH); }
-                var thumb = BattleArt(EraCatalog.ThumbArtId(entry.Id));
+                var thumb = BattleArt(entry.Id) ?? BattleArt(EraCatalog.ThumbArtId(entry.Id)); // the briefing painting, wide; the code-drawn thumb is the fallback
                 if (!_battleCards.TryGetValue(entry.Id, out var card) || card.width != Mathf.RoundToInt(cardWidth) || card.scale != _textScale)
                 {
-                    string text = "<b>" + def.Name + "</b>  " + def.Year + "    [" + PackLabel(entry.Pack) + "]\n" +
-                              FirstSentences(def.Briefing, 170) + "\n<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
+                    string text = "<size=" + Mathf.RoundToInt(19 * _ui * _textScale) + "><b>" + def.Name + "</b></size>\n" + def.Year + "   <b>[" + PackLabel(entry.Pack) + "]</b>\n" +
+                              FirstSentences(def.Briefing, 120) + "\n<i>" + def.Sides[0].Name + " (" + def.Sides[0].DifficultyTag + ") against " + def.Sides[1].Name + " (" + def.Sides[1].DifficultyTag + "), " + def.MaxTurns + " turns</i>";
                     card = MakeCard(text, thumb, cardWidth, btnH * 2.0f);
                     _battleCards[entry.Id] = card;
                 }
@@ -1861,7 +1861,7 @@ namespace BattleGame.UnityView
             }
         }
 
-        sealed class BattleCard { public string text; public int width; public float scale, height, artW, artH; public GUIStyle style; }
+        sealed class BattleCard { public string text; public int width; public float scale, height, artW, artH; public bool stacked; public GUIStyle style; }
 
         /// <summary>
         /// A selectable card whose picture (a battle thumbnail or an era card) sits at the left, with the text indented past it.
@@ -1873,10 +1873,21 @@ namespace BattleGame.UnityView
             if (art != null && art.width > 0)
             {
                 // Landscape thumbnails take 30% of the card width; portrait era cards are drawn narrower, about the height of the text.
-                card.artW = Mathf.Min(cardWidth * (portraitArt ? 0.20f : 0.30f), (portraitArt ? 80f : 150f) * _ui);
-                card.artH = card.artW * art.height / art.width;
                 int gap = Mathf.RoundToInt(10 * _ui);
-                card.style = new GUIStyle(_card) { padding = new RectOffset(_card.padding.left + Mathf.RoundToInt(card.artW) + gap, _card.padding.right, _card.padding.top, _card.padding.bottom) };
+                if (cardWidth < 520f * _ui && !portraitArt)
+                {
+                    // Narrow screen: the picture sits above the text, full width, so the title is not squeezed into a thin column.
+                    card.stacked = true;
+                    card.artW = cardWidth - 28f * _ui;
+                    card.artH = card.artW * art.height / art.width;
+                    card.style = new GUIStyle(_card) { padding = new RectOffset(_card.padding.left, _card.padding.right, _card.padding.top + Mathf.RoundToInt(card.artH) + gap, _card.padding.bottom) };
+                }
+                else
+                {
+                    card.artW = Mathf.Min(cardWidth * (portraitArt ? 0.20f : 0.36f), (portraitArt ? 80f : 190f) * _ui);
+                    card.artH = card.artW * art.height / art.width;
+                    card.style = new GUIStyle(_card) { padding = new RectOffset(_card.padding.left + Mathf.RoundToInt(card.artW) + gap, _card.padding.right, _card.padding.top, _card.padding.bottom) };
+                }
             }
             card.height = Mathf.Max(minHeight, card.style.CalcHeight(new GUIContent(text), cardWidth), card.artH + 14f * _ui);
             return card;
@@ -1889,7 +1900,7 @@ namespace BattleGame.UnityView
             if (art != null && card.artW > 0f && Event.current.type == EventType.Repaint)
             {
                 var r = GUILayoutUtility.GetLastRect();
-                var pic = new Rect(r.x + 8f * _ui, r.y + (r.height - card.artH) / 2f, card.artW, card.artH);
+                var pic = card.stacked ? new Rect(r.x + 14f * _ui, r.y + 8f * _ui, card.artW, card.artH) : new Rect(r.x + 8f * _ui, r.y + (r.height - card.artH) / 2f, card.artW, card.artH);
                 var old = GUI.color;
                 GUI.color = new Color(ArtKit.Ink.r, ArtKit.Ink.g, ArtKit.Ink.b, old.a);
                 GUI.DrawTexture(new Rect(pic.x - 2f, pic.y - 2f, pic.width + 4f, pic.height + 4f), Texture2D.whiteTexture);
@@ -1902,20 +1913,17 @@ namespace BattleGame.UnityView
         /// <summary>The label above a run of battle cards; with an era card in Resources/Art (era_ancient, era_medieval, ...) the card is shown beside it, without one it is the plain label.</summary>
         void DrawEraHeader(string era, float width, float btnH)
         {
-            var art = BattleArt(EraCatalog.EraArtId(era));
-            if (art == null || art.width <= 0) { GUILayout.Label(EraCatalog.Header(era), _label); return; }
-            float h = btnH * 1.5f, artW = h * art.width / art.height;
-            var row = GUILayoutUtility.GetRect(width, h);
+            var row = GUILayoutUtility.GetRect(width, btnH * 0.8f);
             if (Event.current.type == EventType.Repaint)
             {
-                var pic = new Rect(row.x + 2f, row.y, artW, h);
                 var old = GUI.color;
-                GUI.color = ArtKit.Ink;
-                GUI.DrawTexture(new Rect(pic.x - 2f, pic.y - 2f, pic.width + 4f, pic.height + 4f), Texture2D.whiteTexture);
+                GUI.color = new Color(ArtKit.Ink.r, ArtKit.Ink.g, ArtKit.Ink.b, 0.85f);
+                GUI.DrawTexture(row, Texture2D.whiteTexture);
                 GUI.color = old;
-                GUI.DrawTexture(pic, art, ScaleMode.ScaleToFit, false);
             }
-            GUI.Label(new Rect(row.x + artW + 14f * _ui, row.y, row.width - artW - 14f * _ui, h), EraCatalog.Header(era), _label);
+            var st = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft };
+            st.normal.textColor = new Color(0.96f, 0.90f, 0.72f);
+            GUI.Label(new Rect(row.x + 10f * _ui, row.y, row.width - 20f * _ui, row.height), "<b>" + EraCatalog.Header(era) + "</b>", st);
         }
         readonly Dictionary<string, BattleCard> _battleCards = new Dictionary<string, BattleCard>();
         readonly Dictionary<string, string[]> _sideCardCache = new Dictionary<string, string[]>();
@@ -1946,49 +1954,100 @@ namespace BattleGame.UnityView
 
         void DrawSideSelect(float w, float h, float pad, float btnH)
         {
-            var panel = new Rect(w * 0.06f, h * 0.03f, w * 0.88f, h * 0.94f);
+            var panel = new Rect(w * 0.04f, h * 0.03f, w * 0.92f, h * 0.94f);
             Panel(panel);
-            var inner = new Rect(panel.x + pad * 2, panel.y + pad * 2, panel.width - pad * 4, panel.height - pad * 4);
+            var inner = new Rect(panel.x + pad * 2, panel.y + pad * 1.5f, panel.width - pad * 4, panel.height - pad * 3);
             GUILayout.BeginArea(inner);
-            GUILayout.Label(DefTitle(), _title);
-            bool portrait = w < h;   // a phone held upright: one column, the briefing above the side cards
-            float colW = portrait ? inner.width : inner.width * 0.46f;
-            if (portrait) GUILayout.BeginVertical(Opt.ExpandH); else GUILayout.BeginHorizontal(Opt.ExpandH);
-            GUILayout.BeginVertical(portrait ? Opt.W(colW) : Opt.W(colW));
+            bool portrait = w < h;   // a phone held upright: one column
+            GUILayout.Label(DefTitle(), portrait ? SmallTitle() : _title);
+            float colW = portrait ? inner.width - 22f * _ui : inner.width * 0.46f;
+
+            // Everything scrolls; the buttons at the bottom are pinned and always visible.
+            if (portrait)
+            {
+                _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
+                DrawBriefingColumn(colW, pad, portrait);
+                GUILayout.Space(pad);
+                DrawSideColumn(pad, portrait);
+                EndTouchScroll("briefing");
+            }
+            else
+            {
+                GUILayout.BeginHorizontal(Opt.ExpandH);
+                GUILayout.BeginVertical(Opt.W(colW));
+                _scroll = TouchScroll(_scroll, "briefing", Opt.ExpandH);
+                DrawBriefingColumn(colW - 22f * _ui, pad, portrait);
+                EndTouchScroll("briefing");
+                GUILayout.EndVertical();
+                GUILayout.Space(pad);
+                GUILayout.BeginVertical();
+                _sideScroll = TouchScroll(_sideScroll, "sides", Opt.ExpandH);
+                DrawSideColumn(pad, portrait);
+                EndTouchScroll("sides");
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.Space(pad / 2);
+            // Pinned controls. Narrow screen: General and Back on one row, difficulty on its own row, so nothing is cut off at large text.
+            if (portrait)
+            {
+                GUILayout.BeginHorizontal();
+                GeneralButton(btnH);
+                if (GUILayout.Button(S.T("view.back_2"), _btnSmall, Opt.H(btnH))) BackFromBriefing();
+                GUILayout.EndHorizontal();
+                bool cp = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), _btnSmall, Opt.H(btnH));
+                if (cp != _cadet) { _cadet = cp; SavePref("cadetDefault", _cadet ? 1 : 0); }
+            }
+            else
+            {
+                GUILayout.BeginHorizontal();
+                GeneralButton(btnH);
+                bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), _btnSmall, Opt.H(btnH));
+                if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
+                if (GUILayout.Button(S.T("view.back_2"), _btnSmall, Opt.WH(btnH * 2.2f, btnH))) BackFromBriefing();
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndArea();
+        }
+
+        void BackFromBriefing()
+        {
+            if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
+        }
+
+        Vector2 _sideScroll;
+        GUIStyle _smallTitle;
+        /// <summary>The title at about three quarters size, for narrow screens where a long battle name would take three lines.</summary>
+        GUIStyle SmallTitle()
+        {
+            int size = Mathf.RoundToInt(_title.fontSize * 0.72f);
+            if (_smallTitle == null || _smallTitle.fontSize != size) _smallTitle = new GUIStyle(_title) { fontSize = size };
+            return _smallTitle;
+        }
+
+        void DrawBriefingColumn(float width, float pad, bool portrait)
+        {
             var art = BattleArt(_def.Id);
             if (art != null)
             {
-                float artW = portrait ? colW * 0.42f : colW;
+                float artW = portrait ? Mathf.Min(width, width * 0.7f) : width;
                 var ar = GUILayoutUtility.GetRect(artW, artW * art.height / art.width, GUILayout.ExpandWidth(false));
                 GUI.DrawTexture(ar, art, ScaleMode.ScaleToFit, false);
                 GUILayout.Space(pad / 2);
             }
-            _scroll = TouchScroll(_scroll, "briefing", portrait ? Opt.H(inner.height * 0.1f) : Opt.ExpandH);
             GUILayout.Label(_def.Briefing, _label);
             if (EraCatalog.ShowScenarioNote) GUILayout.Label("<i>" + S.T("briefing.scenario_note") + "</i>", _small);
-            EndTouchScroll("briefing");
-            GUILayout.EndVertical();
-            GUILayout.Space(pad);
-            GUILayout.BeginVertical();
+        }
+
+        void DrawSideColumn(float pad, bool portrait)
+        {
             for (int s = 0; s < 2; s++)
             {
-                if (portrait ? GUILayout.Button(SideCardText(s), _card) : GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
+                if (GUILayout.Button(SideCardText(s), _card)) StartBattle(s);
                 GUILayout.Space(pad);
             }
-            DrawGeneralRow(btnH, pad);
-            if (portrait) GeneralButton(btnH);
-            GUILayout.BeginHorizontal();
-            if (!portrait) GeneralButton(btnH);
-            bool cadetPick = GUILayout.Toggle(_cadet, _cadet ? S.T("view.cadet_easier") : S.T("view.normal_difficulty"), portrait ? _btnSmall : _button, Opt.H(btnH));
-            if (cadetPick != _cadet) { _cadet = cadetPick; SavePref("cadetDefault", _cadet ? 1 : 0); }
-            if (GUILayout.Button(S.T("view.back_2"), portrait ? _btnSmall : _button, Opt.WH(btnH * 2.2f, btnH)))
-            {
-                if (_catalog.Count > 1) _mode = Mode.BattleSelect; else { _mode = Mode.Title; _page = MenuPage.Main; }
-            }
-            GUILayout.EndHorizontal();
-            GUILayout.EndVertical();
-            if (portrait) GUILayout.EndVertical(); else GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            DrawGeneralRow(0f, pad);
         }
 
         static string ObjectivesText(SideDefinition side)
