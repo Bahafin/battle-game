@@ -1,0 +1,49 @@
+{
+  "assets": [
+    {
+      "id": "musketeers",
+      "use": "Unit art: musketeers",
+      "out": "Assets/Game/Art/AI/units/musketeers.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 16th-century musketeers in helmets and plain coats, one aiming a long matchlock musket, one reloading, one standing with a musket on his shoulder. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "pike_shot",
+      "use": "Unit art: pike_shot",
+      "out": "Assets/Game/Art/AI/units/pike_shot.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A 16th-century pike and shot formation: two pikemen with very long pikes and steel helmets, and one arquebusier in front, seen from the front. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "artillery",
+      "use": "Unit art: artillery",
+      "out": "Assets/Game/Art/AI/units/artillery.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A 17th-century field cannon with a wooden carriage and bronze barrel, two crewmen in plain coats standing beside it with a ramrod and a barrel of powder. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "horse_archers",
+      "use": "Unit art: horse_archers",
+      "out": "Assets/Game/Art/AI/units/horse_archers.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Two Central Asian horse archers on galloping horses, each turning in the saddle to shoot a short bow, wearing caps and padded coats. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "line",
+      "use": "Unit art: line",
+      "out": "Assets/Game/Art/AI/units/line.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three Napoleonic line infantrymen in dark blue coats with white cross-belts and tall shako hats, shouldering muskets with bayonets, in a tight rank. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    }
+  ]
+}

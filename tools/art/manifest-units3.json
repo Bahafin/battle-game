@@ -1,0 +1,13 @@
+{
+  "assets": [
+    {
+      "id": "musketeers",
+      "use": "Unit art: musketeers",
+      "out": "Assets/Game/Art/AI/units/musketeers.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 17th-century matchlock musketeers in wide-brimmed felt hats, buff leather coats and white collars, one aiming a long musket on a forked rest, one holding a musket upright, one blowing on a match cord. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    }
+  ]
+}
