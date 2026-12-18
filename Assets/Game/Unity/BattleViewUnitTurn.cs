@@ -290,7 +290,7 @@ namespace BattleGame.UnityView
             if (_freezeQueue && _chips != null) return;
             var st = _session.State;
             int view = _viewPos >= 0 ? _viewPos : st.RoundPos;
-            int cur = _actor != null ? st.RoundPos : _viewCur;
+            int cur = _mode == Mode.Replay ? _viewCur : _actor != null ? st.RoundPos : -1; // during a playback _actor is already the next one to act
             int key = UnitTurnUi.QueueKey(st, view, cur) * 8 + (int)_mode;
             if (key == _chipKey && _chips != null) return;
             _chipKey = key;
@@ -377,11 +377,12 @@ namespace BattleGame.UnityView
                 string line2 = reasonKey != null ? S.T(reasonKey) : _chargeMode ? S.T("view.charge_tap_the_enemy_to") : _message.Length > 0 ? _message : S.T("ut.hint");
                 _utInfo = S.F("info.unit", a.Name, TypeName(a.Profile), a.Strength.ToString("N0"), a.Morale, StateName(a.State)) + "\n" + line2;
             }
-            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - pad * 3, btnH), _utInfo, _info);
+            // The buttons sit on the bottom edge and the two-line information takes everything above them (larger text needs more than one button's height).
+            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - pad * 3, bottom.height - btnH - pad * 2.5f), _utInfo, _info);
 
             int count = 4 + (b.HasCharge ? 1 : 0) + 1;     // Skip, Wait, Defend, [Charge], Withdraw, Rally
             float bw = (bottom.width - pad * (count + 1)) / count;
-            float x = bottom.x + pad, y = bottom.y + btnH + pad * 1.5f;
+            float x = bottom.x + pad, y = bottom.yMax - btnH - pad;
             if (ButtonIf(new Rect(x, y, bw, btnH), S.T("ut.skip"), b.Skip, _btnSmall)) TryOrder(Order.Hold(a.Id));
             x += bw + pad;
             if (ButtonIf(new Rect(x, y, bw, btnH), S.T("ut.wait"), b.Wait, _btnSmall)) TryOrder(Order.Wait(a.Id));
@@ -418,17 +419,26 @@ namespace BattleGame.UnityView
             if (Button(new Rect(r.x + pad * 2 + bw, r.yMax - btnH - pad, bw, btnH), S.T("ut.auto_rest"))) { _confirmEnd = false; UtAutoRest(); }
         }
 
-        /// <summary>The Fast toggle in the right-hand column. The label says the state too, so colour is not the only cue.</summary>
+        GUIStyle _fastStyle;
+
+        /// <summary>The Fast toggle in the right-hand column. When on it is tinted and carries a drawn tick, so colour is not the only cue.</summary>
         void DrawFastButton(Rect r)
         {
+            int size = Mathf.RoundToInt(11 * _ui * Mathf.Min(_textScale, 1.1f));
+            if (_fastStyle == null || _fastStyle.fontSize != size)
+            {
+                _fastStyle = new GUIStyle(_btnSmall) { fontSize = size };
+                _fastStyle.padding = new RectOffset(0, 0, 0, 0);
+            }
             var old = GUI.color;
             if (_fastForward) GUI.color = new Color(1f, 0.95f, 0.5f);
-            if (Button(r, _fastForward ? S.T("ut.fast_on") : S.T("ut.fast"), _btnSmall))
+            if (Button(r, S.T("ut.fast"), _fastStyle))
             {
                 _fastForward = !_fastForward;
                 if (_fastForward && _mode == Mode.Replay) _skipAll = true;
             }
             GUI.color = old;
+            if (_fastForward && Event.current.type == EventType.Repaint) DrawTick(new Rect(r.x, r.y - r.height * 0.1f, r.width, r.height), Color.white);
         }
     }
 }

@@ -799,6 +799,7 @@ namespace BattleGame.UnityView
             var u = _session.State.Find(_preview.Order.UnitId);
             var o = _preview.Order;
             Color c = o.Type == OrderType.Move ? new Color(1f, 1f, 1f, 0.85f) : o.Type == OrderType.Charge ? new Color(1f, 0.55f, 0.15f, 0.9f) : new Color(1f, 0.3f, 0.25f, 0.9f);
+            if (UnitTurn && !_rig.IsInView(HexLayout.ToWorld(_preview.Target), 0.06f)) _rig.CenterOn((HexLayout.ToWorld(u.Position) + HexLayout.ToWorld(_preview.Target)) / 2f); // show both ends of the order
             if (o.TargetId == null && o.Type != OrderType.Move) _previewArrow.Hide();
             else _previewArrow.Show(HexLayout.ToWorld(u.Position, -0.35f), HexLayout.ToWorld(_preview.Target, -0.35f), c, 0.16f, -0.35f);
             if (_preview.GhostAt.HasValue)

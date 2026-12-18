@@ -365,7 +365,6 @@ fx.breach = Breach!
 ut.start_round = Start round
 ut.auto_rest = Auto the rest
 ut.fast = Fast
-ut.fast_on = Fast ON
 ut.skip = Skip
 ut.wait = Wait
 ut.defend = Defend
