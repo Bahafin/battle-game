@@ -50,6 +50,7 @@ namespace BattleGame.UnityView
             foreach (var arg in Environment.GetCommandLineArgs())
             {
                 if (arg == "-colour-blind") _colourBlind = true;
+                else if (arg == "-reduce-motion") _reduceMotion = true;
                 else if (arg.StartsWith("-text-scale=") && float.TryParse(arg.Substring("-text-scale=".Length), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var ts)) _textScale = Mathf.Clamp(ts, 1f, 1.5f);
             }
             UnitToken.SetColourBlindPalette(_colourBlind);

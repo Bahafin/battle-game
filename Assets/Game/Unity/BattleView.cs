@@ -196,14 +196,19 @@ namespace BattleGame.UnityView
         void LoadCatalog()
         {
             var idx = Resources.Load<TextAsset>("Battles/index");
-            try { _catalog = idx != null ? BattleCatalog.FromJson(idx.text) : new List<CatalogEntry>(); }
+            // The unit-turn variants are not cards of their own: the battle-select screen lists the Classic entries and the briefing offers the mode (one card, two modes).
+            try { _catalog = idx != null ? BattleCatalog.FromJson(idx.text, includeUnitTurn: true) : new List<CatalogEntry>(); }
             catch (BattleDataException e) { _loadError = e.Message; return; }
+            _unitEntries = _catalog.FindAll(c => c.IsUnitTurn);
+            _catalog.RemoveAll(c => c.IsUnitTurn);
             if (RecordingOptions.Battle != null && !_catalog.Exists(c => c.Id == RecordingOptions.Battle))
                 _catalog.Add(new CatalogEntry { Id = RecordingOptions.Battle, Pack = "free" });
             if (_catalog.Count == 0) _catalog.Add(new CatalogEntry { Id = "cannae", Pack = "free" });
 
             var errorsAll = new List<string>();
-            foreach (var entry in _catalog.ToArray())
+            var toLoad = new List<CatalogEntry>(_catalog);
+            toLoad.AddRange(_unitEntries);
+            foreach (var entry in toLoad)
             {
                 var text = Resources.Load<TextAsset>("Battles/" + entry.Id);
                 if (text == null) { errorsAll.Add("Missing Resources/Battles/" + entry.Id + ".json"); _catalog.Remove(entry); continue; }
@@ -216,6 +221,8 @@ namespace BattleGame.UnityView
                 }
                 catch (BattleDataException e) { errorsAll.Add(entry.Id + ": " + e.Message); _catalog.Remove(entry); }
             }
+            foreach (var u in _unitEntries)
+                if (u.BaseId != null && _defs.ContainsKey(u.Id) && _defs.ContainsKey(u.BaseId)) { _variantOf[u.BaseId] = u.Id; _baseOf[u.Id] = u.BaseId; }
             if (_catalog.Count == 0) _loadError = string.Join("\n", errorsAll);
             else if (errorsAll.Count > 0) Debug.LogWarning(string.Join("\n", errorsAll));
         }
@@ -302,6 +309,7 @@ namespace BattleGame.UnityView
             _newBest = false;
             _abilityOpen = _abilityTargeting = false;
             ClearReserveMarks(); ClearBreachMarks(); _badgeFrame = -100;
+            _actor = null; _viewPos = _viewCur = -1; _chips = null; _chipKey = int.MinValue; _freezeQueue = false; _ringId = null; _roundPre = null; _seen = 0;
 
             if (resumed != null) { _session = resumed; side = resumed.PlayerSide; }
             else
@@ -334,6 +342,7 @@ namespace BattleGame.UnityView
                 _mode = Mode.Command;
                 _message = S.F("msg.resumed", Mathf.Min(_session.State.Turn, _def.MaxTurns)) + (_session.TurnStartEvents.Count > 0 ? " " + string.Join(" ", _session.TurnStartEvents.ConvertAll(e => e.Text)) : "");
                 _lastReport = null;
+                if (UnitTurn) UtOnResume();
             }
             else
             {
@@ -361,6 +370,7 @@ namespace BattleGame.UnityView
             _rig.Tick(Time.deltaTime);
             _fx.Tick(Frozen ? 0f : Time.deltaTime * Speeds[_speedIdx]);
             TickActingPulse();
+            UtTickRing();
             if (_manualOpen || _pickerOpen || _abilityOpen || _shopOpen) return;
             HandleCameraKeys();
             HandleOrderKeys();
@@ -385,7 +395,7 @@ namespace BattleGame.UnityView
                 case Mode.Title:
                 case Mode.SideSelect: StartBattle(RecordingOptions.Side); break;
                 case Mode.Deploy: BeginCommand(); break;
-                case Mode.Command: _session.AutoOrderPlayer(); EndTurn(); break;
+                case Mode.Command: if (UnitTurn) { UtAutoRest(); break; } _session.AutoOrderPlayer(); EndTurn(); break;
                 case Mode.Result: RecordingOptions.Finished = true; break;
             }
         }
@@ -606,7 +616,7 @@ namespace BattleGame.UnityView
             if (g.buttonEast.wasPressedThisFrame) { Deselect(); }
             if (_selected != null && _mode == Mode.Command)
             {
-                if (g.buttonNorth.wasPressedThisFrame) Issue(Order.Hold(_selected.Id));
+                if (g.buttonNorth.wasPressedThisFrame) { if (UnitTurn) TryOrder(Order.Hold(_selected.Id)); else Issue(Order.Hold(_selected.Id)); } // unit-turn: previewed first, it happens at once
                 if (g.buttonWest.wasPressedThisFrame) { _chargeMode = !_chargeMode; }
             }
             if (g.startButton.wasPressedThisFrame)
@@ -652,6 +662,12 @@ namespace BattleGame.UnityView
             }
 
             // Command phase
+            if (UnitTurn)
+            {
+                // One formation acts at a time: a friendly formation is never selected; with nobody to act the map is only for looking.
+                if (_actor == null) return;
+                if (unit != null && unit.Side == player) { UtTapFriend(unit); return; }
+            }
             // A friend that has been ordered away leaves its hex free, so the selected formation may be sent there.
             if (unit != null && unit.Side == player && _selected != null && unit != _selected && _selected.OnField
                 && PlannedVacated(_selected).Contains(h)
@@ -711,11 +727,13 @@ namespace BattleGame.UnityView
             _selected = null;
             _chargeMode = false;
             if (!keepMessage) _message = "";
+            if (_actor != null && _mode == Mode.Command && UnitTurn) _selected = _actor; // unit-turn: the formation to act stays selected
             RefreshHighlights();
         }
 
         void Issue(Order order)
         {
+            if (UnitTurn) { UtIssue(order); return; }
             var prev = _session.PendingOrder(order.UnitId);
             if (_session.TryIssueOrder(order, out var err))
             {
@@ -730,7 +748,7 @@ namespace BattleGame.UnityView
         }
 
         static bool SameOrder(Order a, Order b) =>
-            a.Type == b.Type && a.UnitId == b.UnitId && a.TargetId == b.TargetId && a.AttackHex == b.AttackHex && (a.Type != OrderType.Move || a.Destination == b.Destination);
+            a.Type == b.Type && a.Stance == b.Stance && a.UnitId == b.UnitId && a.TargetId == b.TargetId && a.AttackHex == b.AttackHex && (a.Type != OrderType.Move || a.Destination == b.Destination);
 
         /// <summary>
         /// A tap on a destination or an enemy. With "confirm orders" on it only previews (ghost, arrow, words); a second tap
@@ -743,7 +761,7 @@ namespace BattleGame.UnityView
                 _message = _selected.Name + ": " + S.T(OrderAdvice.ReasonKey(true, _session.State.AdjacentEnemies(_selected).Count > 0));
                 return;
             }
-            if (!_confirmOrders) { Issue(o); return; }
+            if (!_confirmOrders && !UnitTurn) { Issue(o); return; } // unit-turn: an order happens at once, so it is always previewed first
             if (_preview != null && SameOrder(_preview.Order, o)) { ConfirmPreview(); return; }
             ClearPreview();
             _preview = BuildPreview(o);
@@ -764,6 +782,7 @@ namespace BattleGame.UnityView
                 p.Text = (reach ? S.F("preview.move", u.Name) : S.F("preview.move_far", u.Name));
                 return p;
             }
+            if (o.TargetId == null) { p.Target = u.Position; p.Text = UtPreviewText(o, u); return p; } // hold, wait, defend, withdraw, rally (unit-turn)
             var t = state.Find(o.TargetId);
             p.Target = t.Position;
             bool charge = o.Type == OrderType.Charge;
@@ -787,7 +806,9 @@ namespace BattleGame.UnityView
             var u = _session.State.Find(_preview.Order.UnitId);
             var o = _preview.Order;
             Color c = o.Type == OrderType.Move ? new Color(1f, 1f, 1f, 0.85f) : o.Type == OrderType.Charge ? new Color(1f, 0.55f, 0.15f, 0.9f) : new Color(1f, 0.3f, 0.25f, 0.9f);
-            _previewArrow.Show(HexLayout.ToWorld(u.Position, -0.35f), HexLayout.ToWorld(_preview.Target, -0.35f), c, 0.16f, -0.35f);
+            if (UnitTurn && !_rig.IsInView(HexLayout.ToWorld(_preview.Target), 0.06f)) _rig.CenterOn((HexLayout.ToWorld(u.Position) + HexLayout.ToWorld(_preview.Target)) / 2f); // show both ends of the order
+            if (o.TargetId == null && o.Type != OrderType.Move) _previewArrow.Hide();
+            else _previewArrow.Show(HexLayout.ToWorld(u.Position, -0.35f), HexLayout.ToWorld(_preview.Target, -0.35f), c, 0.16f, -0.35f);
             if (_preview.GhostAt.HasValue)
             {
                 var sc = UnitToken.SideColors[u.Side];
@@ -815,6 +836,7 @@ namespace BattleGame.UnityView
 
         void Undo()
         {
+            if (UnitTurn) { if (_mode == Mode.Command && _preview != null) { ClearPreview(); RefreshHighlights(); } return; } // unit-turn: undo is only the preview, before Confirm
             if (_undo.Count == 0 || _mode != Mode.Command) return;
             var e = _undo.Pop();
             ClearPreview();
@@ -866,6 +888,7 @@ namespace BattleGame.UnityView
         void TryEndTurn()
         {
             if (_mode != Mode.Command) return;
+            if (UnitTurn) { UtMainAction(); return; }
             if (UnorderedCount() > 0 && _warnNoOrders) { _confirmEnd = true; _dontAskAgain = false; return; }
             EndTurn();
         }
@@ -902,7 +925,7 @@ namespace BattleGame.UnityView
                 case OrderType.Attack: return S.F("order.attack", _session.State.Find(o.TargetId).Name);
                 case OrderType.Charge: return S.F("order.charge", _session.State.Find(o.TargetId).Name);
                 case OrderType.Move: return S.T("order.move");
-                case OrderType.Hold: return S.T("order.hold");
+                case OrderType.Hold: return o.Stance == OrderStance.Wait ? S.T("ut.order_wait") : o.Stance == OrderStance.Defend ? S.T("ut.order_defend") : S.T("order.hold");
                 case OrderType.Withdraw: return S.T("order.withdraw");
                 case OrderType.Rally: return S.T("order.rally");
                 default: return o.Type.ToString().ToLowerInvariant();
@@ -919,6 +942,7 @@ namespace BattleGame.UnityView
             _message = _session.TurnStartEvents.Count > 0 ? string.Join(" ", _session.TurnStartEvents.ConvertAll(e => e.Text)) : "";
             Deselect(keepMessage: true);
             SyncTokens(snap: true);
+            if (UnitTurn) UtEnterRoundReady();
         }
 
         // ------------------------------------------------------------------ turn replay
@@ -1382,24 +1406,31 @@ namespace BattleGame.UnityView
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
                 if (!_cadet && _session.PlayerGeneral == null && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
-                    _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
+                {
+                    var submission = new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
                         Score = _result.Score.Total,
                         Turns = _result.TurnsPlayed,
                         Seed = _session.Seed,
-                    });
+                        TurnMode = _def.TurnMode,
+                    };
+                    if (submission.CanPostOnline(out _)) _newBest = BattleGame.Online.OnlineHost.Service.Report(submission); // unit-turn results have no online board yet
+                }
                 _mode = Mode.Result;
             }
+            else if (UnitTurn && _actor != null) UtResumeCommand(); // mid-round: the next player formation is up
             else
             {
                 _mode = Mode.Command;
                 _message = "";
                 GameAudio.Play(SoundCue.TurnBegins);
                 RefreshOrderBadges();
+                if (UnitTurn) { _brokenBefore[0] = _roundBroken[0]; _brokenBefore[1] = _roundBroken[1]; }
                 if (!again || _summary == null) BuildSummary();
                 _summaryOpen = true;
                 BuildGhosts();
+                if (UnitTurn) UtEnterRoundReady();
             }
             RefreshHighlights();
         }
@@ -1407,6 +1438,7 @@ namespace BattleGame.UnityView
         void ReplayLastTurn()
         {
             if (_lastReport == null || _mode != Mode.Command) return;
+            if (UnitTurn) { UtReplayRound(); return; }
             _summaryOpen = false;
             ClearGhosts();
             _fx.RemoveMarkersFrom(_lastTurnNum);
@@ -1638,7 +1670,7 @@ namespace BattleGame.UnityView
                 else if (_shopOpen) DrawShop(w, h, pad, btnH);
                 else if (_pickerOpen) DrawGeneralPicker(w, h, pad, btnH);
                 else if (_abilityOpen && HasAbility) DrawAbilityPanel(w, h, pad, btnH);
-                if (_confirmEnd && _mode == Mode.Command) DrawEndConfirm(w, h, pad, btnH);
+                if (_confirmEnd && _mode == Mode.Command) { if (UnitTurn) DrawUtAutoConfirm(w, h, pad, btnH); else DrawEndConfirm(w, h, pad, btnH); }
                 if (_confirmLeave && (_mode == Mode.Deploy || _mode == Mode.Command || _mode == Mode.Replay || _mode == Mode.Result)) DrawLeaveConfirm(w, h, pad, btnH);
             }
             if (_painting && !RecordingOptions.Active)
@@ -1821,7 +1853,7 @@ namespace BattleGame.UnityView
                 }
                 if (CardButton(card, thumb))
                 {
-                    SelectBattle(entry.Id);
+                    PickBattleCard(entry.Id);
                     _mode = Mode.SideSelect;
                     _scroll = Vector2.zero;
                 }
@@ -2042,6 +2074,7 @@ namespace BattleGame.UnityView
 
         void DrawSideColumn(float pad, bool portrait)
         {
+            DrawModeToggle(44f * _ui, portrait); // first, so it stays on screen on a short window
             for (int s = 0; s < 2; s++)
             {
                 if (GUILayout.Button(SideCardText(s), _card)) StartBattle(s);
@@ -2089,11 +2122,16 @@ namespace BattleGame.UnityView
             int b0 = replay ? _brokenBefore[0] : state.BrokenPermille(0), b1 = replay ? _brokenBefore[1] : state.BrokenPermille(1);
             bool narrowTop = topFull.width < 560f * _ui;
             int statusKey = (((((int)_mode * 64 + state.Turn) * 1024 + b0 / 10) * 1024 + b1 / 10) * 31 + _def.GetHashCode()) * 2 + (narrowTop ? 1 : 0);
+            if (UnitTurn) statusKey = (statusKey * 31 + (_actor != null ? _actor.Id.GetHashCode() : 7)) * 31 + _utRound;
             if (statusKey != _statusKey || _statusText == null)
             {
                 _statusKey = statusKey;
                 string phase = _mode == Mode.Deploy ? S.T("status.deployment") : replay ? S.F("status.resolving", Mathf.Min(state.Turn - 1, _def.MaxTurns))
                              : S.F("status.your_orders", Mathf.Min(state.Turn, _def.MaxTurns), _def.MaxTurns);
+                if (UnitTurn && _mode != Mode.Deploy)
+                    phase = replay ? S.F("ut.status.playing", _utRound)
+                          : _actor != null ? S.F("ut.status.move", Mathf.Min(state.Turn, _def.MaxTurns), _def.MaxTurns, _actor.Name)
+                          : S.F("ut.status.ready", Mathf.Min(state.Turn, _def.MaxTurns), _def.MaxTurns);
                 _statusText = narrowTop ? S.F("status.line_short", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10)
                                         : S.F("status.line", phase, _def.Sides[0].Name, b0 / 10, _def.Sides[1].Name, b1 / 10, _def.BreakThreshold / 10);
             }
@@ -2107,17 +2145,28 @@ namespace BattleGame.UnityView
                 // The general's ability: queued shows a mark, used is greyed (never hidden).
                 float gx = menuRect.x - (btnH * 1.6f + pad) * (_undo.Count > 0 ? 2f : 1f) - btnH * 1.6f;
                 var oldG = GUI.color;
-                if (_session.AbilityUsed) GUI.color = new Color(1, 1, 1, 0.55f);
-                if (Button(new Rect(gx, menuRect.y, btnH * 1.6f, btnH), _session.PendingAbility != null ? S.T("gen.btn_queued") : S.T("gen.btn"), _btnSmall)) { _abilityOpen = true; _scroll = Vector2.zero; _scrollPos.Remove("ability"); }
+                bool abilityLocked = UnitTurn && _session.RoundStarted; // unit-turn: the ability is chosen before the round starts
+                if (_session.AbilityUsed || abilityLocked) GUI.color = new Color(1, 1, 1, 0.55f);
+                if (Button(new Rect(gx, menuRect.y, btnH * 1.6f, btnH), _session.PendingAbility != null ? S.T("gen.btn_queued") : S.T("gen.btn"), _btnSmall))
+                {
+                    if (abilityLocked) _message = S.T("ut.ability_locked");
+                    else { _abilityOpen = true; _scroll = Vector2.zero; _scrollPos.Remove("ability"); }
+                }
                 GUI.color = oldG;
             }
             var endRect = new Rect(top.xMax - btnH * 3.2f - pad, top.y + pad, btnH * 3.2f, btnH);
             if (_mode == Mode.Deploy) { if (Button(endRect, S.T("view.begin_battle"))) BeginCommand(); }
+            else if (_mode == Mode.Command && UnitTurn)
+            {
+                // Before the round: start it. During it: hand the rest of the round to the computer.
+                if (_actor == null) { if (Button(endRect, S.T("ut.start_round"))) UtStartRound(); }
+                else if (Button(endRect, S.T("ut.auto_rest"), _btnSmall)) UtMainAction();
+            }
             else if (_mode == Mode.Command) { if (Button(endRect, S.T("view.end_turn"))) TryEndTurn(); }
 
             // ---- right band: camera buttons in a column; the turn summary sits left of it, never over the map
             float zx = right.xMax - zoomW + pad, zy = right.y + pad;
-            int colCount = _mode == Mode.Command && _lastReport != null ? 5 : 4;
+            int colCount = (_mode == Mode.Command && _lastReport != null ? 5 : 4) + (UnitTurn ? 1 : 0);
             float bs = Mathf.Clamp((right.height - pad * (colCount + 1)) / colCount, 30f * _ui, btnH);   // smaller buttons when the column is short, so "?" never falls off
             float zs = bs + pad;
             zx += (btnH - bs) / 2f;
@@ -2132,6 +2181,7 @@ namespace BattleGame.UnityView
                 if (Button(new Rect(zx, zy + zs * 4, bs, bs), S.T("view.foe"), _btnSmall)) { _showGhosts = !_showGhosts; BuildGhosts(); }
                 GUI.color = oldC;
             }
+            if (UnitTurn) DrawFastButton(new Rect(zx, zy + zs * (colCount - 1), bs, bs));
             if (_summaryOpen && _summary != null && _mode == Mode.Command)
                 DrawSummary(new Rect(right.x, right.y, right.width - zoomW, right.height), pad, btnH);
 
@@ -2169,6 +2219,7 @@ namespace BattleGame.UnityView
                 if (Button(new Rect(px + pw + pad, bottom.y + pad, pw, btnH), S.T("view.cancel"), _btnSmall)) { ClearPreview(); RefreshHighlights(); }
                 return;
             }
+            if (UnitTurn && _mode == Mode.Command) { DrawUtBar(bottom, pad, btnH); return; }
 
             var shown = _selected ?? _inspected;
             bool hasButtons = _mode == Mode.Command && _selected != null;
@@ -2323,7 +2374,7 @@ namespace BattleGame.UnityView
         /// <summary>Builds the summary card's sentences once, so drawing the card allocates no strings.</summary>
         void PrepareSummaryText(TurnSummary sum)
         {
-            sum.Title = S.F("summary.title", sum.Turn);
+            sum.Title = UnitTurn ? S.F("ut.summary_title", sum.Turn) : S.F("summary.title", sum.Turn);
             for (int s = 0; s < 2; s++)
             {
                 string lost = S.F("summary.lost", _def.Sides[s].Name, sum.Lost[s].ToString("N0"));
@@ -2369,7 +2420,7 @@ namespace BattleGame.UnityView
             GUILayout.Label(sum.LedgerTextAll, _small);
             EndTouchScroll("summary");
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(S.T("view.replay_turn"), _btnSmall, Opt.H(btnH))) ReplayLastTurn();
+            if (GUILayout.Button(UnitTurn ? S.T("ut.replay_round") : S.T("view.replay_turn"), _btnSmall, Opt.H(btnH))) ReplayLastTurn();
             if (GUILayout.Button(S.T("view.hide"), _btnSmall, Opt.H(btnH))) _summaryOpen = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();

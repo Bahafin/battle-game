@@ -105,10 +105,12 @@ Built in `Assets/Game/Core`, tested in `Assets/Game/Tests/EditMode/UnitTurnTests
 
 **Saves and replay.** `SaveData.CurrentVersion = 3`, written **only** for unit-turn battles (`turnMode`, `roundsEnded`, `roundOpen`, `activations`: round, slot index, order for each *player* activation; the AI's are recomputed). Classic saves still write version 1 or 2 and load unchanged; a v3 file without `turnMode: "unit-turn"` is refused. `ReplayVerifier` checks the save's mode against the battle's and replays both modes strictly (round, slot and formation of every activation must be exactly the next one).
 
+**Stage 4 built (UI, 2026-12-17).** The command screen is in `BattleViewUnitTurn.cs` (+ `UnitTurnUi.cs`, `UnitTurnUiTests.cs`); see `ux-revamp.md` section 22. No Core change. Exercised by an in-code demo battle (`-shot-mode unit-turn`); no shipped battle sets the mode yet. Two things the view had to respect, for anyone driving the session: `GetActor()` is not a getter (it opens the round and plays the AI), so the view stores its result; the ability can only be chosen before `StartRound`, so the screen waits at an explicit "Start round" button. Unit-turn scores are not posted to the boards.
+
 **Still open (after Stages 1 and 2; see section 8 for what Stage 3 closed).**
 - Stage 3: AI tuning. The AI uses `DecideOne` with no tuning, no historical-opening handling beyond the existing script, and no use of Wait or Defend. `AiDamagePercent` and difficulty tags are not retuned.
 - BalanceRunner has no unit-turn mode (`--unit-turn`); it was not trivial, so it is left for Stage 3. `ScoreSubmission` / leaderboard boards are not keyed by mode yet (a unit-turn score must not be posted to a Classic board).
-- Stage 4: UI (command flow, initiative bar from the session queue, auto the rest). No Unity code was touched.
+- Stage 4: built, see above (not played on a phone; the owner's "play one full battle" gate needs a shipped unit-turn battle).
 - Stage 5: balance, defend value, generals sweep, pacing.
 - Open design points: Wait order among several waiters (currently first-come; HoMM reverses initiative), whether the battle should be able to end mid-round, and whether Hold should keep today's hold bonus for a formation that has not yet acted in round 1.
 

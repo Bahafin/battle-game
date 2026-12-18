@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using BattleGame.Core.Data;
 using BattleGame.Core.Session;
 using BattleGame.Core.Sim;
 using UnityEngine;
@@ -65,6 +66,8 @@ namespace BattleGame.UnityView
             if (_resumeFor == _save && _resumeLabel != null) return _resumeLabel;
             var def = _defs[_save.BattleId];
             _resumeFor = _save;
+            if (_save.TurnMode == TurnModes.UnitTurn)
+                return _resumeLabel = S.F("ut.resume_label", def.Name, def.Sides[_save.PlayerSide].Name, UnitTurnUi.ResumeRound(_save, def));
             return _resumeLabel = "Resume: " + def.Name + " as " + def.Sides[_save.PlayerSide].Name + ", turn " + Mathf.Min(_save.Turns.Count + 1, def.MaxTurns);
         }
 
