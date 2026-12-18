@@ -8,6 +8,8 @@
     { "id": "constantinople", "pack": "medieval", "era": "medieval" },
     { "id": "vienna", "pack": "medieval", "era": "earlymodern" },
     { "id": "austerlitz", "pack": "napoleonic", "era": "napoleonic" },
-    { "id": "waterloo", "pack": "napoleonic", "era": "napoleonic" }
+    { "id": "waterloo", "pack": "napoleonic", "era": "napoleonic" },
+    { "id": "vienna_unit", "pack": "medieval", "era": "earlymodern", "mode": "unit-turn", "base": "vienna" },
+    { "id": "waterloo_unit", "pack": "napoleonic", "era": "napoleonic", "mode": "unit-turn", "base": "waterloo" }
   ]
 }

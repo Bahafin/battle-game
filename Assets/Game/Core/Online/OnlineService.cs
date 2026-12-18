@@ -37,6 +37,8 @@ namespace BattleGame.Core.Online
         /// <summary>Returns true if this is a new personal best.</summary>
         public bool Report(ScoreSubmission s)
         {
+            // A unit-turn result stays on this device, on a unit-turn board only: it never enters a Classic personal best and is never queued or sent.
+            if (!s.CanPostOnline(out _)) return s.Board.BattleId.EndsWith(BoardKey.UnitTurnSuffix) && _local.Record(s);
             bool best = _local.Record(s);
             _local.Enqueue(s);
             Flush();

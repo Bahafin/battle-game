@@ -27,6 +27,7 @@ Heroes of Might and Magic style: **one formation acts at a time, sides interleav
 ## 3. Plan, in stages (each stage is its own PR, flag off by default)
 
 ### Stage 0: show the order (3 to 4 days, no rules change)
+**Update 2026-12-17:** most of this was already on main (strip, token numbers, acting highlight, tap-to-centre, manual line; `ux-revamp.md` section 10). PR 87 adds class dividers, side-by-pattern chips, a selection outline and Reduce-motion handling.
 `turn-order.md` section 4.1: initiative strip, number badges, "next to act" ring. Needed by both modes, and it is the cheapest check of whether players mostly want clarity. Do this first.
 
 ### Stage 1: core rules (about 1 week)
@@ -106,9 +107,24 @@ Built in `Assets/Game/Core`, tested in `Assets/Game/Tests/EditMode/UnitTurnTests
 
 **Stage 4 built (UI, 2026-12-17).** The command screen is in `BattleViewUnitTurn.cs` (+ `UnitTurnUi.cs`, `UnitTurnUiTests.cs`); see `ux-revamp.md` section 22. No Core change. Exercised by an in-code demo battle (`-shot-mode unit-turn`); no shipped battle sets the mode yet. Two things the view had to respect, for anyone driving the session: `GetActor()` is not a getter (it opens the round and plays the AI), so the view stores its result; the ability can only be chosen before `StartRound`, so the screen waits at an explicit "Start round" button. Unit-turn scores are not posted to the boards.
 
-**Still open.**
+**Still open (after Stages 1 and 2; see section 8 for what Stage 3 closed).**
 - Stage 3: AI tuning. The AI uses `DecideOne` with no tuning, no historical-opening handling beyond the existing script, and no use of Wait or Defend. `AiDamagePercent` and difficulty tags are not retuned.
 - BalanceRunner has no unit-turn mode (`--unit-turn`); it was not trivial, so it is left for Stage 3. `ScoreSubmission` / leaderboard boards are not keyed by mode yet (a unit-turn score must not be posted to a Classic board).
 - Stage 4: built, see above (not played on a phone; the owner's "play one full battle" gate needs a shipped unit-turn battle).
 - Stage 5: balance, defend value, generals sweep, pacing.
 - Open design points: Wait order among several waiters (currently first-come; HoMM reverses initiative), whether the battle should be able to end mid-round, and whether Hold should keep today's hold bonus for a formation that has not yet acted in round 1.
+
+## 8. Status: Stage 3 built (AI and balance)
+
+Details and before/after tables: `docs/design/balance-unit-turn.md`.
+
+- **AI.** `EnemyAI.DecideOne` picks Wait (a charging horse formation lets the foot hit the same target first; one per side per round) and Defend (a holding formation under threat on strong ground, on an objective, or outnumbered). Scripted orders are untouched, so the historical script is still the opening plan. Classic orders are unchanged (a test checks it; goldens green).
+- **BalanceRunner.** `--unit-turn`, per-activation turtle/counter/greedy/scripted proxies, AI vs AI, `--sweep --unit-turn`; A/B knobs `--no-stances` and `--stances <mask>`.
+- **Variants.** `vienna_unit.json` and `waterloo_unit.json` (copies with `turnMode: "unit-turn"`, scenario levers only), listed in `index.json` with `mode` and `base`. `BattleCatalog.FromJson(json, includeUnitTurn: true)` returns them; the default leaves them out so the current select screen is unchanged. Both are inside every target (turtle <=15, counter <=35, greedy 35-65, AI vs AI 35-65).
+- **Boards.** Variants have no online boards (`EraCatalog.HasOnlineBoards`); `ScoreSubmission.TurnMode`, `OnlineService.Report` keeps unit-turn results on the device, `ReplayVerifier.Matches` refuses them.
+
+**Still open.**
+- Stage 4: UI (command flow, initiative bar from the session queue, auto the rest; the select screen must show the variant as a mode of its base battle via `CatalogEntry.BaseId`, ask the catalog with `includeUnitTurn: true`, and set `ScoreSubmission.TurnMode` from the definition). No Unity code beyond `EraCatalog.HasOnlineBoards` was touched in Stage 3.
+- Stage 5: generals sweep for the variants (only a smoke run was done), the other battles in unit-turn mode, defend value, pacing, how-to-play text. Unit-turn leaderboards (keys, replay posting) are a design decision still to take.
+- Balance is sensitive to the AI: the Waterloo French percent has a cliff (58 to 64) and Wait moves cells by 20 to 30 points; re-run the table after any change to the AI or the stance rules.
+- Open design points from Stage 2 still stand: Wait order among several waiters, battle ending mid-round, Hold bonus before a formation's first activation. "Defend on a general's turn" is not modelled.

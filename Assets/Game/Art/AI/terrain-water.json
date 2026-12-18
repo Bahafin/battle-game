@@ -1,10 +1,10 @@
 {
   "id": "water",
-  "model": "@cf/black-forest-labs/flux-1-schnell",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
   "width": 1024,
   "height": 1024,
-  "seed": 65283071,
+  "seed": 1754832827,
   "steps": 6,
   "prompt": "Deep blue-grey water: broad calm washes with long soft horizontal ripple strokes and a few paler highlights. Seen from directly above as a flat map texture, filling the whole square edge to edge, no horizon, no objects, no people, no text. Hand-painted gouache washes with visible brush strokes and fine paper grain, soft even light, low contrast, muted palette.\n\nAvoid: text, letters, signature, people, objects, horizon, border, frame",
-  "date": "2026-12-12"
+  "date": "2026-12-13"
 }

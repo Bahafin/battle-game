@@ -1,0 +1,10 @@
+{
+  "id": "kutuzov_2",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1316568610,
+  "steps": 6,
+  "prompt": "An elderly general of the Russian army in a green uniform with gold epaulettes, a white cross-belt and a black bicorne hat. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore",
+  "date": "2026-12-13"
+}

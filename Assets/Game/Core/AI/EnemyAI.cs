@@ -73,6 +73,94 @@ namespace BattleGame.Core.AI
 
         public static Order DecideOne(BattleState s, Formation u, bool useScript = true)
         {
+            var order = DecideCore(s, u, useScript);
+            // Only unit-turn battles use Wait and Defend; a Classic battle returns exactly what it always did.
+            if (!s.UnitTurn || StanceMask == 0 || (useScript && Scripted(s, u) != null)) return order;
+            return UnitTurnStance(s, u, order);
+        }
+
+        /// <summary>
+        /// Balance tooling only (BalanceRunner --stances N, --no-stances): which unit-turn stances the AI may use. Bits 0 and 1: Defend for side 0 and 1;
+        /// bits 2 and 3: Wait for side 0 and 1. 15 = all (the game); 0 measures what the stances change.
+        /// </summary>
+        public static int StanceMask = 15;
+
+        // ---------------- Unit-turn: Wait and Defend (docs/design/balance-unit-turn.md) ----------------
+
+        /// <summary>[SCENARIO] A Defend (free extra cover) is worth taking when the enemy is this close.</summary>
+        const int DefendThreatRange = 2, OutnumberRange = 3;
+
+        /// <summary>
+        /// Modest use of the two unit-turn stances. Wait: a charging horse formation lets the foot hit the same target first, then
+        /// charges last (the order it chose stays the same afterwards, a formation waits once per round). Defend: a formation that would
+        /// hold with the enemy close defends when it stands on strong ground or an objective, or is outnumbered nearby.
+        /// </summary>
+        static Order UnitTurnStance(BattleState s, Formation u, Order order)
+        {
+            if (!u.IsActive || u.State == FormationState.Routing || u.LockedUntil > s.Turn) return order;
+
+            if ((StanceMask & (4 << u.Side)) != 0 && order.Type == OrderType.Charge && u.Profile.Mounted && !SideHasWaited(s, u.Side))
+            {
+                var target = s.Find(order.TargetId);
+                if (target != null && target.OnField && !target.Profile.Mounted && s.AdjacentEnemies(u).Count == 0 && !EngagedByFriend(s, u, target) && FrontCharge(s, u, target) && FriendStrikesFirst(s, u, target))
+                    return Order.Wait(u.Id);
+                return order;
+            }
+
+            if ((StanceMask & (1 << u.Side)) != 0 && order.Type == OrderType.Hold && order.Stance == OrderStance.None)
+            {
+                var near = s.NearestEnemy(u);
+                if (near == null || near.Position.DistanceTo(u.Position) > DefendThreatRange) return order;
+                bool strong = TerrainRules.DefensePercent(s.Map.TerrainAt(u.Position)) >= StrongGroundPercent;
+                if (strong || OnOwnObjective(s, u) || Outnumbered(s, u)) return Order.Defend(u.Id);
+            }
+            return order;
+        }
+
+        /// <summary>The charge as planned would hit the front: waiting costs nothing, because no flank or rear is on offer yet.</summary>
+        static bool FrontCharge(BattleState s, Formation u, Formation target) =>
+            Tactics.BestAttackHex(s, u, target, Pathfinder.Reachable(s, u), true, out var hex) && Combat.PositionOf(target, hex) == AttackPosition.Front;
+
+        /// <summary>Modest on purpose: at most one formation of a side waits in a round.</summary>
+        static bool SideHasWaited(BattleState s, int side)
+        {
+            foreach (var id in s.Waited) if (s.Find(id)?.Side == side) return true;
+            return false;
+        }
+
+        static bool EngagedByFriend(BattleState s, Formation u, Formation target)
+        {
+            foreach (var f in s.Units)
+                if (f.Side == u.Side && f != u && f.OnField && f.Position.DistanceTo(target.Position) <= 1) return true;
+            return false;
+        }
+
+        /// <summary>A friend that has not acted yet this round and whose own plan (script included) is a foot attack or charge on this same target.</summary>
+        static bool FriendStrikesFirst(BattleState s, Formation u, Formation target)
+        {
+            for (int i = s.RoundPos; i < s.RoundQueue.Count; i++)
+            {
+                var f = s.Find(s.RoundQueue[i]);
+                if (f == null || f == u || f.Side != u.Side || !f.IsActive || f.Profile.Mounted || f.Profile.Guns || f.LockedUntil > s.Turn) continue;
+                var plan = DecideCore(s, f, true);
+                if ((plan.Type == OrderType.Attack || plan.Type == OrderType.Charge) && plan.TargetId == target.Id) return true;
+            }
+            return false;
+        }
+
+        static bool Outnumbered(BattleState s, Formation u)
+        {
+            int foes = 0, friends = 0;
+            foreach (var f in s.Units)
+            {
+                if (!f.OnField || !f.IsActive || f == u || f.Position.DistanceTo(u.Position) > OutnumberRange) continue;
+                if (f.Side == u.Side) friends++; else foes++;
+            }
+            return foes > friends + 1;
+        }
+
+        static Order DecideCore(BattleState s, Formation u, bool useScript)
+        {
             var scripted = useScript ? Scripted(s, u) : null;
             if (scripted != null && (u.IsActive || scripted.Type == OrderType.Rally)) return scripted;
 
