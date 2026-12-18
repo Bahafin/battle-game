@@ -60,6 +60,7 @@ namespace BattleGame.UnityView
             _speedIdx = 2;
 
             if (ShotOptions.Mode == "select") { yield return SelectShots(); yield break; }
+            if (ShotOptions.Mode == "order") { yield return OrderShots(); yield break; }
             if (ShotOptions.Mode == "breach") { yield return BreachShots(); yield break; }
             if (ShotOptions.Mode == "unit-turn") { yield return UnitTurnShots(); yield break; }
             if (ShotOptions.Mode == "mode-toggle")

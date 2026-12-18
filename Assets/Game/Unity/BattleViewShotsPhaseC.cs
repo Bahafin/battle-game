@@ -23,6 +23,21 @@ namespace BattleGame.UnityView
             Application.Quit();
         }
 
+        /// <summary>-shot-mode order: the planning screen with the turn-order strip and a formation selected.</summary>
+        IEnumerator OrderShots()
+        {
+            StartBattle(ShotOptions.Side);
+            while (_painting) yield return null;
+            BeginCommand();
+            yield return new WaitForSeconds(0.5f);
+            foreach (var u in _session.State.Units)
+                if (u.OnField && u.Side == _session.PlayerSide) { Select(u); break; }
+            yield return new WaitForSeconds(1.0f);
+            yield return Shoot("order-strip");
+            ShotOptions.Finished = true;
+            Application.Quit();
+        }
+
         IEnumerator BreachShots()
         {
             StartBattle(ShotOptions.Side);

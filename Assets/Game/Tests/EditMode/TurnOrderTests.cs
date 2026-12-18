@@ -35,5 +35,14 @@ namespace BattleGame.Core.Tests
             state.Turn = 2;
             Assert.AreNotEqual(firstSideTurn1, TurnOrder.Nominal(state)[0].Side, "the first mover alternates each turn");
         }
+    
+        [Test]
+        public void ClassLabelKey_CoversTheFourClasses_AndClamps()
+        {
+            Assert.AreEqual("turnorder.class.0", TurnOrder.ClassLabelKey(0));
+            Assert.AreEqual("turnorder.class.3", TurnOrder.ClassLabelKey(3));
+            Assert.AreEqual("turnorder.class.3", TurnOrder.ClassLabelKey(9));
+            Assert.AreEqual("turnorder.class.0", TurnOrder.ClassLabelKey(-1));
+        }
     }
 }
