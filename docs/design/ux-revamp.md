@@ -444,6 +444,12 @@ Sixteen painted bust portraits (generals.md v2 roster, era-neutral) in `Resource
 ## 19. Painted ground (PR design/terrain-paint, 2026-12-12)
 The battle map keeps its code-made colours but now takes its brush texture from six FLUX-painted gouache textures (plain, forest, hill, water, marsh, parchment), seamless by mirroring, luminance only, strengths in `ArtKitPaint.cs`. Checked on Windows at 932x430 (Mohacs, Austerlitz, Cannae). Not checked: low-end phone memory (6 x 256 KB), phone.
 
+## 22. Overflow fixes from phone screenshots (PR design/overflow-fixes, 2026-12-17)
+- Manual matchup tables: compact mode is now decided by measuring each heading and rating word against its column, and the compact font shrinks until every heading and row label fits (no wrapping or overlap at 1.0x or 1.5x); the long table scrolls above the pinned Prev/Contents/Next/Close row; the manual title is smaller on narrow screens.
+- Battle briefing: everything scrolls (briefing text, picture, side cards, general note) and the controls (General, difficulty, Back) are pinned at the bottom; on a narrow screen they take two rows so nothing is cut at large text; the title is smaller in portrait.
+- Battle select: cards use the klein briefing paintings (wide; stacked above the text on narrow screens, left of it otherwise), a larger bold title, year and a Free or pack tag; era sections are a plain banner bar instead of the tiny era card; Menu stays pinned.
+- Checked at 390x844 (1.0x and 1.5x) and 844x390: screens in `screens/ov_*.png`. Not checked on a real phone; other screens were not scanned beyond these.
+
 ## 22. Unit-turn command screen (PR design/unit-turn-ui, 2026-12-17)
 Stage 4 of `unit-turn-plan.md`: the battle screen for a `turnMode: "unit-turn"` battle (core: `BattleSession.StartRound / GetActor / TryIssueActivation / EndRound / AutoPlayRound`). Classic is untouched: every new path starts with `if (UnitTurn)`, and the new code lives in `BattleViewUnitTurn.cs`, `BattleViewUnitTurnShots.cs` and `UnitTurnUi.cs` (the pure parts, tested in `UnitTurnUiTests.cs`). No battle ships with the mode yet, so it is exercised by an in-code demo battle (`UnitTurnUi.DemoBattle()`, 9 formations a side, hill and wood) behind `-shots out -shot-mode unit-turn`. No Core rules were changed; no Core accessor was added (`State.RoundQueue/RoundPos/Waited` are already public).
 
