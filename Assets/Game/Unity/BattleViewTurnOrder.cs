@@ -11,6 +11,8 @@ namespace BattleGame.UnityView
     /// </summary>
     public sealed partial class BattleView
     {
+        // Literal keys, so the string-table test sees them as used (TurnOrder.ClassLabelKey gives the same names).
+        static readonly string[] ClassKeys = { "turnorder.class.0", "turnorder.class.1", "turnorder.class.2", "turnorder.class.3" };
         List<TurnSlot> _orderSlots = new List<TurnSlot>();
         int _orderKey = -1;
         float _stripScroll;
@@ -66,7 +68,7 @@ namespace BattleGame.UnityView
         /// <summary>Pulse the acting token's number once a frame.</summary>
         void TickActingPulse()
         {
-            if (_actingId != null && _tokens.TryGetValue(_actingId, out var t)) t.SetActing(true, Time.unscaledTime);
+            if (_actingId != null && _tokens.TryGetValue(_actingId, out var t)) t.SetActing(true, _reduceMotion ? 0f : Time.unscaledTime);
         }
 
         void DrawTurnStrip(Rect strip, float pad)
@@ -75,13 +77,13 @@ namespace BattleGame.UnityView
             _uiRectsNext.Add(new Rect(strip.x + _safe.x, strip.y + _safe.y, strip.width, strip.height));
             var e = Event.current;
             float chip = strip.height - pad * 0.5f;
-            float gap = 4f * _ui, classGap = 8f * _ui;
+            float gap = 4f * _ui, classGap = 54f * _ui * Mathf.Max(1f, _textScale);
             float labelW = 70f * _ui * Mathf.Max(1f, _textScale);
 
             // Total length, for clamping the scroll.
             float total = labelW;
             int lastClass = -1;
-            foreach (var s in _orderSlots) { if (lastClass >= 0 && s.InitiativeClass != lastClass) total += classGap; total += chip + gap; lastClass = s.InitiativeClass; }
+            foreach (var s in _orderSlots) { if (s.InitiativeClass != lastClass) total += classGap; total += chip + gap; lastClass = s.InitiativeClass; }
             float maxScroll = Mathf.Max(0f, total - strip.width + pad);
             _stripScroll = Mathf.Clamp(_stripScroll, 0f, maxScroll);
 
@@ -114,7 +116,7 @@ namespace BattleGame.UnityView
             for (int i = 0; i < _orderSlots.Count; i++)
             {
                 var s = _orderSlots[i];
-                if (lastClass >= 0 && s.InitiativeClass != lastClass) x += classGap;
+                if (s.InitiativeClass != lastClass) { GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.Label(new Rect(x, 0, classGap, strip.height), S.T(ClassKeys[Mathf.Clamp(s.InitiativeClass, 0, 3)]), _small); x += classGap; }
                 lastClass = s.InitiativeClass;
                 var f = _session.State.Find(s.UnitId);
                 bool routing = f != null && f.State == FormationState.Routing;
@@ -130,13 +132,13 @@ namespace BattleGame.UnityView
                     bool mine = s.Side == player;
                     float bw = (mine ? 3f : 1.5f) * _ui;
                     GUI.color = new Color(0.1f, 0.07f, 0.04f, a);
-                    GUI.DrawTexture(new Rect(r.x, r.y, r.width, bw), Texture2D.whiteTexture);
-                    GUI.DrawTexture(new Rect(r.x, r.yMax - bw, r.width, bw), Texture2D.whiteTexture);
-                    GUI.DrawTexture(new Rect(r.x, r.y, bw, r.height), Texture2D.whiteTexture);
-                    GUI.DrawTexture(new Rect(r.xMax - bw, r.y, bw, r.height), Texture2D.whiteTexture);
+                    if (mine) DrawSolidBorder(r, bw);
+                    else DrawDashedBorder(r, bw);
+                    bool picked = (_selected ?? _inspected) != null && (_selected ?? _inspected).Id == s.UnitId;
+                    if (picked) { GUI.color = new Color(1f, 1f, 1f, 1f); DrawSolidBorder(new Rect(r.x - 3f * _ui, r.y - 3f * _ui, r.width + 6f * _ui, r.height + 6f * _ui), 2f * _ui); }
                     if (acting)
                     {
-                        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
+                        float pulse = _reduceMotion ? 1f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f);
                         GUI.color = new Color(1f, 0.95f, 0.4f, 0.5f + 0.5f * pulse);
                         float w2 = 4f * _ui;
                         GUI.DrawTexture(new Rect(r.x - w2, r.y - w2, r.width + w2 * 2, w2), Texture2D.whiteTexture);
@@ -160,6 +162,32 @@ namespace BattleGame.UnityView
             GUI.EndGroup();
         }
 
+        static void DrawSolidBorder(Rect r, float bw)
+        {
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width, bw), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.x, r.yMax - bw, r.width, bw), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.x, r.y, bw, r.height), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(r.xMax - bw, r.y, bw, r.height), Texture2D.whiteTexture);
+        }
+
+        /// <summary>Enemy side: a dashed border, so side reads by pattern as well as colour.</summary>
+        static void DrawDashedBorder(Rect r, float bw)
+        {
+            float dash = Mathf.Max(3f, r.width / 7f);
+            for (float x = r.x; x < r.xMax; x += dash * 2f)
+            {
+                float w = Mathf.Min(dash, r.xMax - x);
+                GUI.DrawTexture(new Rect(x, r.y, w, bw), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(x, r.yMax - bw, w, bw), Texture2D.whiteTexture);
+            }
+            for (float y = r.y; y < r.yMax; y += dash * 2f)
+            {
+                float h = Mathf.Min(dash, r.yMax - y);
+                GUI.DrawTexture(new Rect(r.x, y, bw, h), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(r.xMax - bw, y, bw, h), Texture2D.whiteTexture);
+            }
+        }
+
         GUIStyle _stripNum;
         GUIStyle NumStyle(float chip)
         {
@@ -178,7 +206,7 @@ namespace BattleGame.UnityView
             int lastClass = -1;
             for (int i = 0; i < _orderSlots.Count; i++)
             {
-                if (lastClass >= 0 && _orderSlots[i].InitiativeClass != lastClass) x += classGap;
+                if (_orderSlots[i].InitiativeClass != lastClass) x += classGap;
                 lastClass = _orderSlots[i].InitiativeClass;
                 if (xInContent >= x && xInContent < x + chip + gap)
                 {

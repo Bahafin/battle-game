@@ -18,6 +18,9 @@ namespace BattleGame.Core.Sim
     /// </summary>
     public static class TurnOrder
     {
+        /// <summary>The string-table key for an initiative class label (Cavalry, Archers, Infantry, Heavy).</summary>
+        public static string ClassLabelKey(int initiativeClass) => "turnorder.class." + System.Math.Max(0, System.Math.Min(3, initiativeClass));
+
         public static List<TurnSlot> Nominal(BattleState state)
         {
             var slots = new List<TurnSlot>();
