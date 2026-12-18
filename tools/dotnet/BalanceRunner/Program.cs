@@ -29,6 +29,10 @@ static class Program
         string watch = Arg(args, "--watch");
 
         var def = BattleLoader.FromJson(File.ReadAllText(battlePath));
+        // --unit-turn plays the file in unit-turn mode even if it is a Classic battle (a quick what-if); the *_unit battle files already say so.
+        if (Array.IndexOf(args, "--unit-turn") >= 0) def.TurnMode = TurnModes.UnitTurn;
+        if (Array.IndexOf(args, "--no-stances") >= 0) BattleGame.Core.AI.EnemyAI.StanceMask = 0; // A/B: the unit-turn AI as before Stage 3
+        if (Arg(args, "--stances") != null) BattleGame.Core.AI.EnemyAI.StanceMask = int.Parse(Arg(args, "--stances")); // bits: 1/2 Defend side 0/1, 4/8 Wait side 0/1
         var errors = BattleValidator.Validate(def);
         if (errors.Count > 0)
         {
@@ -140,6 +144,7 @@ static class Program
             while (s.Phase == BattlePhase.Command)
             {
                 MaybeUseAbility(s, g);
+                if (s.State.UnitTurn) { PlayUnitTurnRound(s, style); continue; }
                 foreach (var o in PlayerOrders(s, style)) s.TryIssueOrder(o, out _);
                 s.EndTurn();
             }
@@ -173,6 +178,34 @@ static class Program
         }
     }
 
+    // One round of a unit-turn battle: the proxy answers each of its own activations as it comes up (the AI's are played by the session).
+    //   turtle: defends in place   counter: the AI's choice minus advancing (a Move becomes a Defend)   greedy: the AI's own choice, no script
+    //   scripted: the full AI, historical script included
+    static void PlayUnitTurnRound(BattleSession s, string style)
+    {
+        for (var u = s.GetActor(); u != null; u = s.GetActor())
+        {
+            var o = UnitTurnOrder(s, u, style);
+            if (!s.TryIssueActivation(o, out _) && !s.TryIssueActivation(u.State == FormationState.Routing ? BattleGame.Core.Rules.Order.Rally(u.Id) : BattleGame.Core.Rules.Order.Hold(u.Id), out var err))
+                throw new InvalidOperationException(err);
+        }
+        s.EndRound();
+    }
+
+    static BattleGame.Core.Rules.Order UnitTurnOrder(BattleSession s, Formation u, string style)
+    {
+        if (u.State == FormationState.Routing) return BattleGame.Core.Rules.Order.Rally(u.Id);
+        switch (style)
+        {
+            case "turtle": return BattleGame.Core.Rules.Order.Defend(u.Id);
+            case "scripted": return BattleGame.Core.AI.EnemyAI.DecideOne(s.State, u);
+            case "counter":
+                var c = BattleGame.Core.AI.EnemyAI.DecideOne(s.State, u, false);
+                return c.Type == BattleGame.Core.Rules.OrderType.Move ? BattleGame.Core.Rules.Order.Defend(u.Id) : c;
+            default: return BattleGame.Core.AI.EnemyAI.DecideOne(s.State, u, false);
+        }
+    }
+
     static bool Bad(string style, int pct) => style == "turtle" ? pct > 15 : style == "counter" ? pct > 35 : style == "greedy" && (pct < 35 || pct > 65);
 
     // generals.md 2.4: every battle x side x style, Classic and each general (AI general auto), as a markdown table.
@@ -187,7 +220,9 @@ static class Program
         var baseGen = new Gen { Catalog = cat, AiMode = Arg(args, "--ai-general") ?? "auto", Ability = Arg(args, "--ability") ?? "auto" };
         var dir = Path.GetDirectoryName(FindBattle("cannae"));
         // Every battle in index.json, in its order, so a new battle is swept without touching this tool.
-        var battles = BattleCatalog.FromJson(File.ReadAllText(Path.Combine(dir, "index.json"))).Select(e => e.Id).ToArray();
+        // Unit-turn variants are swept only with --unit-turn (their own proxies and targets), Classic battles only without it.
+        bool unit = Array.IndexOf(args, "--unit-turn") >= 0;
+        var battles = BattleCatalog.FromJson(File.ReadAllText(Path.Combine(dir, "index.json")), true).Where(e => e.IsUnitTurn == unit).Select(e => e.Id).ToArray();
         string only = Arg(args, "--only");
         if (only != null) battles = battles.Where(x => x == only).ToArray();
         // --ai-delta N: the AI side's damage percent with a general is its Classic percent + N (tuning lever, generals.md 3.3).
@@ -231,6 +266,7 @@ static class Program
 
     static void ShowProxy(BattleDefinition def, string style, int side, ulong seed)
     {
+        if (def.TurnMode == TurnModes.UnitTurn) { Console.WriteLine("--show does not support unit-turn battles"); return; }
         var s = BattleSession.Start(def, side, Difficulty.Normal, seed);
         s.BeginBattle();
         Console.WriteLine(def.Name + ": '" + style + "' as " + def.Sides[side].Name + ", seed " + seed);
@@ -266,7 +302,7 @@ static class Program
     {
         var s = BattleSession.Start(def, 0, Difficulty.Normal, seed);
         s.BeginBattle();
-        while (s.Phase == BattlePhase.Command) { s.AutoOrderPlayer(); s.EndTurn(); }
+        while (s.Phase == BattlePhase.Command) { if (s.State.UnitTurn) s.AutoPlayRound(); else { s.AutoOrderPlayer(); s.EndTurn(); } }
         return s;
     }
 
@@ -280,8 +316,9 @@ static class Program
         while (s.Phase == BattlePhase.Command)
         {
             int turn = s.State.Turn;
-            s.AutoOrderPlayer();
-            var report = s.EndTurn();
+            TurnReport report;
+            if (s.State.UnitTurn) { report = s.AutoPlayRound(); report.Events.InsertRange(0, s.RoundReports.SelectMany(a => a.Events)); }
+            else { s.AutoOrderPlayer(); report = s.EndTurn(); }
             Console.WriteLine();
             Console.WriteLine("=== Turn " + turn + " ===");
             foreach (var e in report.Events.Where(e => e.Kind != BattleEventKind.Moved)) Console.WriteLine("  " + e);

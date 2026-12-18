@@ -93,6 +93,7 @@ namespace BattleGame.Core.Online
         /// <summary>True when the replay is valid and matches what the client claimed. <paramref name="expectedWeekId"/> is the current weekly-general id (0 = none); a claim with another week is rejected.</summary>
         public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason, GeneralCatalog catalog = null, int expectedWeekId = 0)
         {
+            if (def.TurnMode == TurnModes.UnitTurn || claimed.TurnMode == TurnModes.UnitTurn) { reason = "Unit-turn results have no online board."; return false; }
             var v = Verify(def, save, catalog);
             if (!v.Valid) { reason = v.Reason; return false; }
             if (claimed.Board.BattleId != def.Id || claimed.Board.Side != save.PlayerSide) { reason = "Wrong board."; return false; }

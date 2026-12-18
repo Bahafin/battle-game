@@ -125,7 +125,7 @@ namespace BattleGame.Core.Tests
         [Test]
         public void EveryBattleFileIsInTheCatalog()
         {
-            var ids = BattleCatalog.FromJson(TestBattles.ReadBattleJson("index")).Select(e => e.Id).ToList();
+            var ids = BattleCatalog.FromJson(TestBattles.ReadBattleJson("index"), true).Select(e => e.Id).ToList();
             string dir = System.IO.Directory.Exists(System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "Battles"))
                 ? System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "Battles")
                 : System.IO.Path.Combine("Assets", "Game", "Resources", "Battles");
