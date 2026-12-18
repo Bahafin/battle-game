@@ -62,6 +62,22 @@ namespace BattleGame.UnityView
             if (ShotOptions.Mode == "select") { yield return SelectShots(); yield break; }
             if (ShotOptions.Mode == "breach") { yield return BreachShots(); yield break; }
             if (ShotOptions.Mode == "unit-turn") { yield return UnitTurnShots(); yield break; }
+            if (ShotOptions.Mode == "mode-toggle")
+            {
+                // The briefing of a battle that has a unit-turn variant: Classic, then Unit turn (-battle vienna).
+                for (int i = 0; i < 2; i++)
+                {
+                    _playUnitTurn = i == 1;
+                    PickBattleCard(BaseIdOf(id));
+                    _mode = Mode.SideSelect;
+                    while (_painting) yield return null;
+                    yield return new WaitForSeconds(0.8f);
+                    yield return Shoot("briefing-" + (i == 0 ? "classic" : "unit-turn"));
+                }
+                ShotOptions.Finished = true;
+                Application.Quit();
+                yield break;
+            }
 
             // 1. The briefing.
             _mode = Mode.SideSelect;

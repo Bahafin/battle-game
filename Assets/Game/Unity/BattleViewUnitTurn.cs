@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using BattleGame.Core.Data;
 using BattleGame.Core.Rules;
 using BattleGame.Core.Session;
 using BattleGame.Core.Sim;
@@ -33,6 +34,30 @@ namespace BattleGame.UnityView
         int _chipKey = int.MinValue;
         string _ringId;
         string _utInfo; int _utInfoKey;
+
+        // "One card, two modes": the catalog's unit-turn entries (CatalogEntry.IsUnitTurn, BaseId) are not cards; the briefing offers them as a mode of their base battle.
+        List<CatalogEntry> _unitEntries = new List<CatalogEntry>();
+        readonly Dictionary<string, string> _variantOf = new Dictionary<string, string>();   // base id -> unit-turn id
+        readonly Dictionary<string, string> _baseOf = new Dictionary<string, string>();      // unit-turn id -> base id
+        bool _playUnitTurn;
+
+        string BaseIdOf(string id) => _baseOf.TryGetValue(id, out var b) ? b : id;
+
+        /// <summary>A card was tapped on the battle-select screen: make its battle current, in the mode last chosen if the battle has one.</summary>
+        void PickBattleCard(string baseId)
+        {
+            SelectBattle(_playUnitTurn && _variantOf.TryGetValue(baseId, out var v) ? v : baseId);
+        }
+
+        /// <summary>The Classic / Unit turn switch on the briefing, shown only for a battle that has a unit-turn variant.</summary>
+        void DrawModeToggle(float btnH, bool portrait)
+        {
+            string baseId = BaseIdOf(_def.Id);
+            if (!_variantOf.TryGetValue(baseId, out var variant)) return;
+            bool unit = _def.Id == variant;
+            bool pick = GUILayout.Toggle(unit, unit ? S.T("ut.mode_unit") : S.T("ut.mode_classic"), portrait ? _btnSmall : _button, Opt.H(btnH));
+            if (pick != unit) { _playUnitTurn = pick; SelectBattle(pick ? variant : baseId); }
+        }
 
         Dictionary<string, Snap> UtSnapshot()
         {

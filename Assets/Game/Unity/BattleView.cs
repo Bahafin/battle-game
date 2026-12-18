@@ -196,14 +196,19 @@ namespace BattleGame.UnityView
         void LoadCatalog()
         {
             var idx = Resources.Load<TextAsset>("Battles/index");
-            try { _catalog = idx != null ? BattleCatalog.FromJson(idx.text) : new List<CatalogEntry>(); }
+            // The unit-turn variants are not cards of their own: the battle-select screen lists the Classic entries and the briefing offers the mode (one card, two modes).
+            try { _catalog = idx != null ? BattleCatalog.FromJson(idx.text, includeUnitTurn: true) : new List<CatalogEntry>(); }
             catch (BattleDataException e) { _loadError = e.Message; return; }
+            _unitEntries = _catalog.FindAll(c => c.IsUnitTurn);
+            _catalog.RemoveAll(c => c.IsUnitTurn);
             if (RecordingOptions.Battle != null && !_catalog.Exists(c => c.Id == RecordingOptions.Battle))
                 _catalog.Add(new CatalogEntry { Id = RecordingOptions.Battle, Pack = "free" });
             if (_catalog.Count == 0) _catalog.Add(new CatalogEntry { Id = "cannae", Pack = "free" });
 
             var errorsAll = new List<string>();
-            foreach (var entry in _catalog.ToArray())
+            var toLoad = new List<CatalogEntry>(_catalog);
+            toLoad.AddRange(_unitEntries);
+            foreach (var entry in toLoad)
             {
                 var text = Resources.Load<TextAsset>("Battles/" + entry.Id);
                 if (text == null) { errorsAll.Add("Missing Resources/Battles/" + entry.Id + ".json"); _catalog.Remove(entry); continue; }
@@ -216,6 +221,8 @@ namespace BattleGame.UnityView
                 }
                 catch (BattleDataException e) { errorsAll.Add(entry.Id + ": " + e.Message); _catalog.Remove(entry); }
             }
+            foreach (var u in _unitEntries)
+                if (u.BaseId != null && _defs.ContainsKey(u.Id) && _defs.ContainsKey(u.BaseId)) { _variantOf[u.BaseId] = u.Id; _baseOf[u.Id] = u.BaseId; }
             if (_catalog.Count == 0) _loadError = string.Join("\n", errorsAll);
             else if (errorsAll.Count > 0) Debug.LogWarning(string.Join("\n", errorsAll));
         }
@@ -1398,15 +1405,18 @@ namespace BattleGame.UnityView
                 NoteResultForReview();
                 GameAudio.Play(_result.Winner == _result.PlayerSide ? SoundCue.Victory : SoundCue.Defeat);
                 // Cadet (easy) runs stay on the player's own history; only normal games go on the shared boards.
-                // Unit-turn scores are not comparable with Classic ones and the boards are not keyed by mode yet (unit-turn-plan.md section 7): no posting.
-                if (!_cadet && !UnitTurn && _session.PlayerGeneral == null && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
-                    _newBest = BattleGame.Online.OnlineHost.Service.Report(new BattleGame.Core.Online.ScoreSubmission
+                if (!_cadet && _session.PlayerGeneral == null && !RecordingOptions.Active && !ShotOptions.Active && !PerfActive && BattleGame.Online.OnlineHost.Service != null)
+                {
+                    var submission = new BattleGame.Core.Online.ScoreSubmission
                     {
                         Board = new BattleGame.Core.Online.BoardKey(_def.Id, _result.PlayerSide),
                         Score = _result.Score.Total,
                         Turns = _result.TurnsPlayed,
                         Seed = _session.Seed,
-                    });
+                        TurnMode = _def.TurnMode,
+                    };
+                    if (submission.CanPostOnline(out _)) _newBest = BattleGame.Online.OnlineHost.Service.Report(submission); // unit-turn results have no online board yet
+                }
                 _mode = Mode.Result;
             }
             else if (UnitTurn && _actor != null) UtResumeCommand(); // mid-round: the next player formation is up
@@ -1843,7 +1853,7 @@ namespace BattleGame.UnityView
                 }
                 if (CardButton(card, thumb))
                 {
-                    SelectBattle(entry.Id);
+                    PickBattleCard(entry.Id);
                     _mode = Mode.SideSelect;
                     _scroll = Vector2.zero;
                 }
@@ -1997,6 +2007,7 @@ namespace BattleGame.UnityView
                 if (portrait ? GUILayout.Button(SideCardText(s), _card) : GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
                 GUILayout.Space(pad);
             }
+            DrawModeToggle(btnH, portrait);
             DrawGeneralRow(btnH, pad);
             if (portrait) GeneralButton(btnH);
             GUILayout.BeginHorizontal();

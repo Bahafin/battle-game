@@ -210,10 +210,30 @@ namespace BattleGame.UnityView.Tests
         }
 
         [Test]
+        public void ShippedCatalog_EveryUnitTurnEntry_IsAModeOfAClassicCard_AndItsFileIsUnitTurn()
+        {
+            var asset = UnityEngine.Resources.Load<UnityEngine.TextAsset>("Battles/index");
+            Assert.IsNotNull(asset);
+            var classic = BattleCatalog.FromJson(asset.text);
+            var all = BattleCatalog.FromJson(asset.text, includeUnitTurn: true);
+            Assert.IsEmpty(classic.FindAll(c => c.IsUnitTurn), "the default listing leaves the variants out");
+            var variants = all.FindAll(c => c.IsUnitTurn);
+            Assert.IsNotEmpty(variants);
+            foreach (var v in variants)
+            {
+                Assert.IsTrue(classic.Exists(c => c.Id == v.BaseId), v.Id + " has no card for its base " + v.BaseId);
+                var def = BattleLoader.FromJson(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Battles/" + v.Id).text);
+                Assert.AreEqual(TurnModes.UnitTurn, def.TurnMode);
+                var sub = new BattleGame.Core.Online.ScoreSubmission { TurnMode = def.TurnMode };
+                Assert.IsFalse(sub.CanPostOnline(out _), "a unit-turn result must not reach a Classic board");
+            }
+        }
+
+        [Test]
         public void EveryUnitTurnKey_IsInTheTable_AndFormatKeysHaveHoles()
         {
             S.Load("en");
-            string[] plain = { "ut.start_round", "ut.auto_rest", "ut.fast","ut.skip", "ut.wait", "ut.defend", "ut.hint", "ut.ability_locked", "ut.order_wait", "ut.order_defend", "ut.replay_round" };
+            string[] plain = { "ut.start_round", "ut.auto_rest", "ut.fast", "ut.mode_classic", "ut.mode_unit", "ut.skip", "ut.wait", "ut.defend", "ut.hint", "ut.ability_locked", "ut.order_wait", "ut.order_defend", "ut.replay_round" };
             foreach (var k in plain) { Assert.IsTrue(S.Has(k), k); Assert.IsFalse(S.T(k).Contains("{0}"), k); }
             string[] format = { "ut.status.move", "ut.status.ready", "ut.status.playing", "ut.start_hint", "ut.your_move", "ut.acts_later", "ut.preview_hold", "ut.preview_wait", "ut.preview_defend",
                                 "ut.preview_withdraw", "ut.preview_rally", "ut.auto_confirm", "ut.banner.round_begins", "ut.queue_label", "ut.summary_title", "ut.resumed", "ut.resume_label" };
