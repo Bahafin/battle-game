@@ -18,8 +18,25 @@ namespace BattleGame.Core.Rules
         Rally,
     }
 
+    /// <summary>
+    /// Unit-turn mode only (docs/design/unit-turn-plan.md). A stance rides on a Hold order, so the Classic order list (and the manual built from it) is unchanged.
+    /// </summary>
+    public enum OrderStance
+    {
+        None,
+        /// <summary>Act last this round: the formation moves to the end of the queue, once per round. Does nothing else.</summary>
+        Wait,
+        /// <summary>Hold with an extra defence bonus (Combat.DefendExtraPercent) until the formation next acts.</summary>
+        Defend,
+    }
+
     public sealed class Order
     {
+        /// <summary>None in every Classic order. Wait and Defend are Hold orders with a stance, legal only in a unit-turn battle.</summary>
+        public OrderStance Stance;
+        public static Order Wait(string unit) => new Order { UnitId = unit, Type = OrderType.Hold, Stance = OrderStance.Wait };
+        public static Order Defend(string unit) => new Order { UnitId = unit, Type = OrderType.Hold, Stance = OrderStance.Defend };
+
         public string UnitId;
         public OrderType Type;
         public Hex Destination;
@@ -43,6 +60,7 @@ namespace BattleGame.Core.Rules
 
         public override string ToString()
         {
+            if (Stance != OrderStance.None) return UnitId + " " + Stance.ToString().ToLowerInvariant();
             switch (Type)
             {
                 case OrderType.Move: return UnitId + " move " + Destination;

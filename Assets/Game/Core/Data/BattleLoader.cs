@@ -31,6 +31,7 @@ namespace BattleGame.Core.Data
                 Name = Str(o, "name", "battle"),
                 Year = OptStr(o, "year"),
                 Era = OptStr(o, "era"),
+                TurnMode = OptStr(o, "turnMode") ?? TurnModes.Simultaneous,
                 Briefing = OptStr(o, "briefing"),
                 HistorySummary = OptStr(o, "historySummary"),
                 MaxTurns = Int(o, "maxTurns", "battle"),

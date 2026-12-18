@@ -53,6 +53,16 @@ namespace BattleGame.Core.Online
                     else if (!s.TryDeploy(d.UnitId, Hex.FromOffset(d.Col, d.Row), out var err)) return Fail("Illegal deployment: " + err);
                 }
                 s.BeginBattle();
+                if (save.TurnMode != def.TurnMode) return Fail("The save's turn mode '" + save.TurnMode + "' differs from the battle's '" + def.TurnMode + "'.");
+                if (def.TurnMode == TurnModes.UnitTurn)
+                {
+                    if (save.Turns.Count > 0) return Fail("A unit-turn save has no per-turn orders.");
+                    if (!s.TryReplayUnitTurn(save, out var uerr)) return Fail("Illegal unit-turn replay: " + uerr);
+                    if (s.Phase != BattlePhase.Ended) return Fail("The battle was not finished.");
+                    var ur = s.GetResult();
+                    return new VerifyResult { Valid = true, Score = ur.Score.Total, Turns = ur.TurnsPlayed, Winner = ur.Winner };
+                }
+                if (save.Activations.Count > 0) return Fail("A Classic save has no activations.");
                 int turn = 0;
                 bool abilityFired = false;
                 foreach (var orders in save.Turns)
@@ -83,6 +93,7 @@ namespace BattleGame.Core.Online
         /// <summary>True when the replay is valid and matches what the client claimed. <paramref name="expectedWeekId"/> is the current weekly-general id (0 = none); a claim with another week is rejected.</summary>
         public static bool Matches(BattleDefinition def, SaveData save, ScoreSubmission claimed, out string reason, GeneralCatalog catalog = null, int expectedWeekId = 0)
         {
+            if (def.TurnMode == TurnModes.UnitTurn || claimed.TurnMode == TurnModes.UnitTurn) { reason = "Unit-turn results have no online board."; return false; }
             var v = Verify(def, save, catalog);
             if (!v.Valid) { reason = v.Reason; return false; }
             if (claimed.Board.BattleId != def.Id || claimed.Board.Side != save.PlayerSide) { reason = "Wrong board."; return false; }

@@ -18,6 +18,8 @@ namespace BattleGame.Core.Sim
         public const int FlankMoraleHit = 8, RearMoraleHit = 15;
         public const int HoldDefensePercent = 125;
         public const int HoldAttackPercent = 75;
+        /// <summary>[SCENARIO] Unit-turn Defend: frontal damage taken is cut by a further 1/1.15 on top of the hold defence. Small on purpose (a Hold is already 1.25).</summary>
+        public const int DefendExtraPercent = 115;
         public const int RetaliateFrontPercent = 50, RetaliateFlankPercent = 25;
         /// <summary>Only the front ranks can fight: men beyond this many add staying power, and strike at OverFrontagePercent.</summary>
         public const int Frontage = 5000;
@@ -152,6 +154,7 @@ namespace BattleGame.Core.Sim
             var targetTerrain = s.Map.TerrainAt(target.Position);
             v = v * 100 / (fire ? TerrainRules.FireDefensePercent(targetTerrain) : TerrainRules.DefensePercent(targetTerrain));
             if (target.Holding && pos == AttackPosition.Front) v = v * 100 / HoldDefensePercent;
+            if (target.Defending && pos == AttackPosition.Front) v = v * 100 / DefendExtraPercent;
             if (target.InSquare)
             {
                 if (ap.Mounted) v = Pct(v, SquareVsHorsePercent);

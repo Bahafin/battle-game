@@ -51,4 +51,16 @@ namespace BattleGame.Core.Sim
         public readonly List<BattleEvent> Events = new List<BattleEvent>();
         public bool BattleEnded;
     }
+
+    /// <summary>What one formation's activation did (unit-turn mode). Events are stamped like a TurnReport's.</summary>
+    public sealed class ActivationReport
+    {
+        public int Turn;
+        /// <summary>Slot in the round's queue (a waiting formation's second slot has a higher index).</summary>
+        public int Index;
+        public string UnitId;
+        /// <summary>The order actually played (after confusion, lock and routing rules).</summary>
+        public Order Order;
+        public readonly List<BattleEvent> Events = new List<BattleEvent>();
+    }
 }
