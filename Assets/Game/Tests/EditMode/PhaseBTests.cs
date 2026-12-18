@@ -108,6 +108,21 @@ namespace BattleGame.Core.Tests
         }
 
         [Test]
+        public void GunsTakeLessFromArrowsButNotFromFirearms()
+        {
+            var def = TestBattles.Field();
+            TestBattles.Unit(def, "archers", 1, UnitType.Ranged, 4, 2, HexDir.S, 6000);
+            TestBattles.Unit(def, "guns", 0, UnitRules.Artillery, 4, 4, HexDir.N, 1500);
+            var s = TestBattles.State(def);
+            var archers = s.Find("archers"); var guns = s.Find("guns");
+            int Arrows() => Combat.ComputeLosses(s, archers, archers.Position, guns, AttackPosition.Front, true, false, 100, 100);
+            long full = (long)Combat.FightingStrength(archers.Strength) * Combat.RangedBase * archers.Stats.Attack / guns.Stats.Defense;
+            long expected = full * UnitRules.CounterPercent(UnitType.Ranged, UnitType.Ranged) / 100 * Combat.GunsVsArrowsPercent / 100 / 1000;
+            Assert.AreEqual((int)System.Math.Min(expected, guns.Strength), Arrows(), "arrows at guns are cut by GunsVsArrowsPercent");
+            Assert.Less(Combat.GunsVsArrowsPercent, 100);
+        }
+
+        [Test]
         public void HoldingLineFormsSquareOnlyWithHorseCloseAtTheStartOfTheTurn()
         {
             int Loss(int cavRow, UnitProfile target)

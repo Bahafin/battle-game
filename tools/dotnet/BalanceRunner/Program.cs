@@ -33,7 +33,7 @@ static class Program
         if (Array.IndexOf(args, "--unit-turn") >= 0) def.TurnMode = TurnModes.UnitTurn;
         if (Array.IndexOf(args, "--no-stances") >= 0) BattleGame.Core.AI.EnemyAI.StanceMask = 0; // A/B: the unit-turn AI as before Stage 3
         if (Arg(args, "--stances") != null) BattleGame.Core.AI.EnemyAI.StanceMask = int.Parse(Arg(args, "--stances")); // bits: 1/2 Defend side 0/1, 4/8 Wait side 0/1
-        var errors = BattleValidator.Validate(def);
+        var errors = Array.IndexOf(args, "--novalidate") >= 0 ? new System.Collections.Generic.List<string>() : BattleValidator.Validate(def); // --novalidate: 1v1 duel files for unit-matchup checks
         if (errors.Count > 0)
         {
             Console.WriteLine("Battle file has errors:");
