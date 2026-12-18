@@ -390,5 +390,5 @@ ut.summary_title = Round {0}: what happened
 ut.resumed = Resumed in round {0}. {1}
 ut.resume_label = Resume: {0} as {1}, round {2}
 ut.replay_round = Replay round
-ut.mode_classic = Mode: Classic (plan every formation, then watch). Tap for Unit turn.
-ut.mode_unit = Mode: Unit turn (one formation acts at a time). Tap for Classic.
+ut.mode_classic = Mode: Classic (tap for Unit turn)
+ut.mode_unit = Mode: Unit turn (tap for Classic)

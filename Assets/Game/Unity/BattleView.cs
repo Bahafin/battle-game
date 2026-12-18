@@ -2002,12 +2002,12 @@ namespace BattleGame.UnityView
             GUILayout.EndVertical();
             GUILayout.Space(pad);
             GUILayout.BeginVertical();
+            DrawModeToggle(btnH, portrait); // first, so it stays on screen on a short window
             for (int s = 0; s < 2; s++)
             {
                 if (portrait ? GUILayout.Button(SideCardText(s), _card) : GUILayout.Button(SideCardText(s), _card, Opt.ExpandH)) StartBattle(s);
                 GUILayout.Space(pad);
             }
-            DrawModeToggle(btnH, portrait);
             DrawGeneralRow(btnH, pad);
             if (portrait) GeneralButton(btnH);
             GUILayout.BeginHorizontal();
