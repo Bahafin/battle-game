@@ -219,6 +219,13 @@ def cmd_find_claims(a) -> int:
     from .claims import load_facts
     facts = load_facts(a.facts) if a.facts else None
     results = analyse(pairs, ledger, a.threshold, facts)
+    if a.facts:
+        import datetime as _dt
+        print("Facts files (a figure can differ because a file is an older or newer build than the copy):")
+        for f in a.facts:
+            fp = Path(f)
+            print(f"  {fp.parent.name + '/' if fp.name == 'index.html' else ''}{fp.name}  modified {_dt.date.fromtimestamp(fp.stat().st_mtime)}")
+        print()
     from .claims import sanity_warnings
     import json as _json
     names = [Path(f).stem for f in a.files]

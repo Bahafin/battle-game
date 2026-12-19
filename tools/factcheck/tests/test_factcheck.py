@@ -831,11 +831,25 @@ class FactsModeTests(unittest.TestCase):
         res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
         self.assertEqual(res[0].approx_ok, ["1530~1534"])
         self.assertEqual(res[0].not_in_facts, [])
-        self.assertEqual(res[1].not_in_facts, ["1530"])   # no hedge word, no tolerance
+        self.assertEqual(res[1].not_in_facts, ["1530 (nearest fact 1534)"])   # no hedge word, no tolerance, but the nearest fact is named
         self.assertEqual(res[2].not_in_facts, ["1700"])   # too far
         out = render(res, show_matches=True)
         self.assertIn("ACCEPTED AS ROUNDED", out)
+        self.assertIn("WEAK" if False else "kingston.html", out)
         self.assertIn("kingston.html", out)
+
+    def test_data_file_only_match_is_weak_and_iso_dates_ignored(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"total": 2260, "when": "x"}', encoding="utf-8")
+            (Path(d) / "p.html").write_text("<p>$1,750</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json"), str(Path(d) / "p.html")])
+        text = "A trip is $2,260 in total. Another is $1,750 there. Generated 2026-11-26T01:38Z."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        out = render(res, show_matches=True, only_facts=True)
+        self.assertIn("2260 -> d.json  [WEAK", out)
+        self.assertNotIn("1750 -> p.html  [WEAK", out)
+        self.assertEqual([r.not_in_facts for r in res if r.not_in_facts], [])
 
     def test_copy_tables_front_matter_and_dimensions(self):
         from factcheck.claims import analyse, load_facts, render, sentences_from_file

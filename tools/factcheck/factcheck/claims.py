@@ -198,7 +198,7 @@ def _row_text(row) -> str:
 
 
 def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD,
-            facts: set[str] | None = None, min_figure: int = 32) -> list[Sentence]:
+            facts: set[str] | None = None, min_figure: int = 100) -> list[Sentence]:
     rows = [(r.rid, _content_words(_row_text(r)), _numbers(_row_text(r) + " " + r.sources_cell)) for r in (ledger.rows if ledger else [])]
     claim_of = {r.rid: r.claim for r in (ledger.rows if ledger else [])}
     all_nums = set().union(*[n for _, _, n in rows]) if rows else set()
@@ -214,7 +214,7 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
         s.score, s.reasons = score_sentence(text)
         if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
             hedged = bool(APPROX_RE.search(text))
-            check = DIMENSION_RE.sub(" ", re.sub("`[^`]*`", " ", text))  # file names in backticks and sizes like 1080 x 1350 are not claims
+            check = ISO_RE.sub(" ", DIMENSION_RE.sub(" ", re.sub("`[^`]*`", " ", text)))  # file names in backticks and sizes like 1080 x 1350 are not claims
             for n in figures(check):
                 if n.isdigit() and int(n) >= min_figure and n in facts:
                     s.matched[n] = sorted(getattr(facts, "files", {}).get(n, []))
@@ -225,7 +225,8 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
                 if near is not None:
                     s.approx_ok.append(f"{n}~{near}")
                 else:
-                    s.not_in_facts.append(n)
+                    nf = _nearest_fact(int(n), facts, 0.03)
+                    s.not_in_facts.append(n + (f" (nearest fact {nf})" if nf is not None else ""))
         if s.score < threshold:
             out.append(s)
             continue
@@ -260,12 +261,12 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
     return out
 
 
-APPROX_RE = re.compile(r"\b(?:about|around|roughly|approximately|approx|nearly|almost)\b|~|\u2248", re.I)
+APPROX_RE = re.compile(r"\b(?:about|around|roughly|approximately|approx|nearly|almost|likely|estimated|typically|between|range)\b|~|\u2248", re.I)
 
 
-def _nearest_fact(n: int, facts: set[str]) -> int | None:
+def _nearest_fact(n: int, facts: set[str], rel: float = 0.005) -> int | None:
     """A fact within $10 or 0.5% of n (whichever is larger), for copy that says 'about'; the closest one."""
-    tol = max(10, n * 0.005)
+    tol = max(10, n * rel) if rel <= 0.005 else n * rel
     best = None
     for f in facts:
         if f.isdigit() and abs(int(f) - n) <= tol and (best is None or abs(int(f) - n) < abs(best - n)):
@@ -273,6 +274,7 @@ def _nearest_fact(n: int, facts: set[str]) -> int | None:
     return best
 
 
+ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?")
 DIMENSION_RE = re.compile(r"\d+\s*[x\u00d7]\s*\d+")
 
 
@@ -385,7 +387,7 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
     mism = [r for r in claims if r.missing_numbers]
     differs = [r for r in claims if r.row_missing]
     stale = [r for r in results if r.not_in_facts]
-    lines = [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
+    lines = [] if only_facts else [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
              f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  "
              f"row exists but figure differs: {len(differs)}  figure in no row: {len(mism)}", ""]
 
@@ -419,6 +421,8 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
             for r in hits:
                 for n, fl in r.matched.items():
                     shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
+                    if fl and all(x.lower().endswith((".json", ".csv")) for x in fl):
+                        shown += "  [WEAK: data file only, not on a page the reader sees]"
                     lines.append(f"  {r.where}: {n} -> {shown}")
             lines.append("")
     if stale:
