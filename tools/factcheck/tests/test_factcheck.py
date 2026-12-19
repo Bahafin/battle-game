@@ -623,6 +623,80 @@ class UsabilityTests(Base):
         self.assertIsNone(fresh._index)  # answered from the cached word list, no index built
 
 
+class SelfTestTests(unittest.TestCase):
+    def make_corpus(self, tmp):
+        import random as _r
+        rng = _r.Random(5)
+        vocab = [f"w{i}x" for i in range(400)] + [str(n) for n in range(100, 140)]
+        nl = chr(10)
+        c = Corpus(Path(tmp) / "corpus")
+        for sid in ("src-a", "src-b", "src-c"):
+            lines = []
+            for book in ("I", "II"):
+                lines.append(f"BOOK {book}.")
+                for n in range(1, 13):
+                    lines.append(f"{n}. " + " ".join(rng.choice(vocab) for _ in range(70)))
+            ingest.build_source(c, dict(id=sid, title=sid, author=sid, work=sid, license="public-domain", aliases=[sid]),
+                                nl.join(lines) + nl, "plain", r"^BOOK ([IVXLC]+)\.", r"^\s*(\d+)\.\s+(?=\S)", None, None)
+        return c
+
+    def test_clean_corpus_scores_perfectly_and_every_type_is_generated(self):
+        from factcheck import selftest
+        with tempfile.TemporaryDirectory() as d:
+            rep = selftest.run(self.make_corpus(d), per_type=6, seed=3)
+            for kind in selftest.TYPES:
+                ok, n = rep.rate(kind)
+                self.assertEqual(n, 6, kind)
+                self.assertEqual(rep.missed(kind), 0, kind)
+            self.assertIn("MISSED", selftest.render(rep))
+
+    def test_selftest_is_not_vacuous_a_broken_verifier_is_caught(self):
+        from factcheck import selftest
+        from factcheck.search import Verification
+        with tempfile.TemporaryDirectory() as d:
+            c = self.make_corpus(d)
+            with mock.patch.object(selftest, "verify_quote", lambda *a, **k: Verification("verified", "always")):
+                rep = selftest.run(c, per_type=4, seed=3)
+            self.assertGreater(rep.missed("wrong-locator"), 0)
+            self.assertGreater(rep.missed("invented-word"), 0)
+            self.assertEqual(rep.missed("correct"), 0)
+
+
+class DiscoverTests(unittest.TestCase):
+    def test_archive_candidates_are_ranked_and_never_downloaded(self):
+        import json as _json
+        from factcheck import discover
+        fake = _json.dumps({"response": {"docs": [
+            {"identifier": "modern1", "title": "A 1995 edition", "creator": "X", "year": "1995"},
+            {"identifier": "old1", "title": "Lives, 1914", "creator": ["Plutarch", "Perrin"], "year": "1914"}]}})
+        with mock.patch.object(discover, "_get", return_value=fake) as g:
+            out = discover.search_archive("plutarch lives", rows=5)
+        self.assertEqual([c.ident for c in out], ["old1", "modern1"])  # likely public domain first
+        self.assertTrue(out[0].likely_pd and not out[1].likely_pd)
+        self.assertEqual(out[0].ingest_url, "https://archive.org/download/old1/old1_djvu.txt")
+        self.assertEqual(g.call_count, 1)  # one metadata request, no text download
+        self.assertIn("check the licence", discover.render_candidates(out))
+
+    def test_discover_refuses_hosts_off_the_allowlist(self):
+        from factcheck import discover
+        with self.assertRaises(CorpusError):
+            discover._get("https://example.com/x")
+
+    def test_profile_scan_picks_the_matching_profile(self):
+        from factcheck import discover
+        nl = chr(10)
+        lines = []
+        for book in ("I", "II"):
+            lines.append(f"BOOK {book}. THE BOOK OF SOMETHING")
+            for n in range(1, 9):
+                lines.append(f"{n}. chapter {n} words here and more words")
+        res = discover.scan_profiles(nl.join(lines) + nl)
+        self.assertEqual(res[0]["profile"], "herodotus-rawlinson")
+        self.assertEqual(res[0]["missing"], 0)
+        self.assertEqual(discover.scan_profiles("no numbering at all in this text" + nl), [])
+        self.assertIn("No built-in profile", discover.render_scan([], 10))
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals
