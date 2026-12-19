@@ -213,7 +213,22 @@ namespace BattleGame.UnityView
             var e = Event.current;
             if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { _abilityOpen = false; e.Use(); return; }
             GUILayout.BeginArea(new Rect(panel.x + pad * 2, panel.y + pad * 1.5f, panel.width - pad * 4, panel.height - pad * 3));
-            GUILayout.Label(g.Name, _title);
+            var abilityPortrait = Portrait(g.Id);
+            if (abilityPortrait != null)
+            {
+                GUILayout.BeginHorizontal();
+                var pr = GUILayoutUtility.GetRect(72f * _ui, 72f * _ui, GUILayout.ExpandWidth(false));
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var oc = GUI.color; GUI.color = ArtKit.Ink;
+                    GUI.DrawTexture(new Rect(pr.x - 2f, pr.y - 2f, pr.width + 4f, pr.height + 4f), Texture2D.whiteTexture);
+                    GUI.color = oc;
+                    GUI.DrawTexture(pr, abilityPortrait, ScaleMode.ScaleAndCrop);
+                }
+                GUILayout.Label(g.Name, _title);
+                GUILayout.EndHorizontal();
+            }
+            else GUILayout.Label(g.Name, _title);
             _scroll = TouchScroll(_scroll, "ability", Opt.ExpandH);
             GUILayout.Label("<b>" + S.T("gen.passive_title") + "</b>", _label);
             GUILayout.Label(GeneralText.Passive(g), _small);

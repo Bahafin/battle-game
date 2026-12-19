@@ -86,7 +86,19 @@ namespace BattleGame.UnityView
                                  : isWeekly ? S.T("shop.free_this_week")
                                  : !sellableEra ? S.F("shop.coming_with", GeneralText.EraName(era))
                                  : g.Price;
-                    GUILayout.Label("<b>" + g.Name + "</b>   [" + state + "]", _card, Opt.H(btnH * 1.0f));
+                    var shopPortrait = Portrait(g.Id);
+                    float shopPs = 48f * _ui;
+                    var shopStyle = shopPortrait != null ? PortraitCard(shopPs + 8f * _ui) : _card;
+                    GUILayout.Label("<b>" + g.Name + "</b>   [" + state + "]", shopStyle, Opt.H(Mathf.Max(btnH, shopPortrait != null ? shopPs + 8f * _ui : 0f)));
+                    if (shopPortrait != null && Event.current.type == EventType.Repaint)
+                    {
+                        var lr = GUILayoutUtility.GetLastRect();
+                        var pr = new Rect(lr.x + 8f * _ui, lr.y + (lr.height - shopPs) / 2f, shopPs, shopPs);
+                        var oc = GUI.color; GUI.color = ArtKit.Ink;
+                        GUI.DrawTexture(new Rect(pr.x - 2f, pr.y - 2f, pr.width + 4f, pr.height + 4f), Texture2D.whiteTexture);
+                        GUI.color = oc;
+                        GUI.DrawTexture(pr, shopPortrait, ScaleMode.ScaleAndCrop);
+                    }
                     if (!g.Free && !owned && sellableEra && !isWeekly)
                     {
                         GUILayout.BeginHorizontal();
