@@ -19,7 +19,10 @@ class Hit:
 
 
 def search(corpus: Corpus, phrase: str, source_ids: list[str] | None = None, fuzzy: bool = False,
-           context_words: int = 12, limit: int = 20) -> list[Hit]:
+           context_words: int = 12, limit: int | None = 20, locator_prefix: str | None = None,
+           per_source: int | None = None) -> list[Hit]:
+    """limit=None returns every hit.  locator_prefix keeps only hits inside that part (for example "15" or "3.113");
+    per_source caps the hits kept from any one source so a busy source does not bury the rest."""
     qwords = norm_words(phrase)
     if not qwords:
         return []
@@ -27,7 +30,7 @@ def search(corpus: Corpus, phrase: str, source_ids: list[str] | None = None, fuz
     for sid, src in corpus.sources.items():
         if source_ids and sid not in source_ids:
             continue
-        if not src.has_text:
+        if not src.has_text or (not fuzzy and not src.may_contain(qwords)):
             continue
         idx = src.index()
         for p in idx.find_exact(qwords):
@@ -40,8 +43,32 @@ def search(corpus: Corpus, phrase: str, source_ids: list[str] | None = None, fuz
                     continue
                 hits.append(Hit(sid, idx.segments[idx.segment_of(start)].locator,
                                 idx.context(start, length, context_words, context_words), ratio))
+    if locator_prefix:
+        pre = locator_prefix.strip()
+        hits = [h for h in hits if h.locator == pre or h.locator.startswith(pre + ".") or pre.startswith(h.locator + ".")]
+    if per_source:
+        seen: dict[str, int] = {}
+        kept = []
+        for h in sorted(hits, key=lambda h: -h.score):
+            seen[h.source_id] = seen.get(h.source_id, 0) + 1
+            if seen[h.source_id] <= per_source:
+                kept.append(h)
+        hits = kept
     hits.sort(key=lambda h: -h.score)
-    return hits[:limit]
+    return hits if limit is None else hits[:limit]
+
+
+def summarize(hits: list[Hit]) -> list[tuple[str, int, list[str]]]:
+    """Per source: number of hits and the locators with the most hits, busiest source first."""
+    by: dict[str, dict[str, int]] = {}
+    for h in hits:
+        by.setdefault(h.source_id, {})
+        by[h.source_id][h.locator] = by[h.source_id].get(h.locator, 0) + 1
+    out = []
+    for sid, locs in by.items():
+        top = sorted(locs.items(), key=lambda kv: -kv[1])[:6]
+        out.append((sid, sum(locs.values()), [l for l, _ in top]))
+    return sorted(out, key=lambda t: -t[1])
 
 
 def parse_locator_list(loc: str) -> list[str]:
@@ -170,6 +197,7 @@ class Verification:
     message: str
     actual: list[tuple[str, str]] = field(default_factory=list)  # (source id, locator)
     near: list[tuple[float, str, str, str]] = field(default_factory=list)  # (ratio, source, locator, context)
+    context: str = ""  # the matched passage with the quote in << >>, so a reader can see what was verified
 
     @property
     def ok(self) -> bool:
@@ -202,11 +230,13 @@ def verify_quote(corpus: Corpus, source_id: str, locator: str, quote: str) -> Ve
     if st == "missing":
         return Verification("locator-missing", f"locator {locator!r} does not exist in {source_id}")
     for lo, hi in _runs(idx, pieces, src):
-        if _find_fragments(idx, frags, lo, hi) is not None:
+        first = _find_fragments(idx, frags, lo, hi)
+        if first is not None:
             coarse = [p for p in pieces if is_coarse(src, p)]
             note = (" (checked only to the level this edition numbers; it has no finer sections: "
                     + ", ".join(coarse) + ")") if coarse else ""
-            return Verification("verified", f"quote found at {source_id} {locator}{note}")
+            return Verification("verified", f"quote found at {source_id} {locator}{note}",
+                                context=idx.context(first, len(frags[0]), 8, 14))
     # elsewhere in the same source?
     where: list[tuple[str, str]] = []
     start = _find_fragments(idx, frags, 0, len(idx.words))
@@ -232,7 +262,7 @@ def verify_quote(corpus: Corpus, source_id: str, locator: str, quote: str) -> Ve
                             near=near_here[:3])
     # a different source in the corpus?
     for oid, other in corpus.sources.items():
-        if oid == source_id or not other.has_text:
+        if oid == source_id or not other.has_text or not other.may_contain(flat):
             continue
         oidx = other.index()
         p = _find_fragments(oidx, frags, 0, len(oidx.words))

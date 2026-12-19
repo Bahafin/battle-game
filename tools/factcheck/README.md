@@ -138,3 +138,17 @@ The tool keeps the two-independent-sources rule for ATTESTED. For events with on
 ### Independent review by another model family (opt-in, outside the core tool)
 
 `python extras/independent_review.py <ledger.md> <out.md> [model]` sends a ledger (not corpus text) to a model on NVIDIA's API catalog, using the key in the environment variable `NVIDIA_API_KEY`, and writes its review. A model from another family than the ledger's author is the independent reviewer the ledgers lack. Its remarks are leads: it cannot see the sources and can state history wrongly with confidence, so every point is checked with the tool or a person first. See `docs/battles/ledgers/experiments/INDEPENDENT-REVIEW.md`.
+
+### Claim finder
+
+`python fc.py find-claims <text-or-json> [--ledger <ledger.md>] [--strict] [--show-covered]` reads prose (or every string in a JSON file), picks the factual-sounding sentences (a number or date, an event verb such as "defeated", names, absolute words like "never") and compares each with the ledger rows: **no row**, **partly covered**, **covered**, and any **figure that appears in no row**. Spelled numbers ("seventy thousand") match digits. It is rule-based and offline: a candidate finder with false positives and misses, a prompt for a person, never a verdict. The same check is the MCP tool `find_claims`.
+
+### Speed: the index cache, and when to use the MCP server
+
+Reading a book into a searchable index takes seconds. The first command that touches a source builds it and saves a word list next to the text (`index.cache` in the corpus folder: derived data, never committed, rebuilt automatically if the text changes). After that a `search` takes a few seconds (it first rules out sources that cannot contain the words, so it only loads the ones that can), instead of 35 to 50 seconds. The first run after adding or changing sources is the slow one. The MCP server (`python fc.py mcp`) keeps everything in memory for its whole life and is the best route for an agent making many calls.
+
+### Finding your way around the corpus
+
+- `python fc.py list --filter livy` narrows the list by author, title, work, translator or notes, and each source shows the parts it holds (`books 21,22`, `p.1 to p.226`, or `whole work, one block`).
+- `python fc.py search "elephants" --summary` shows which sources and locators contain a phrase, without the text. `--source ID` and `--locator 15` (or `3.113`) restrict a search to one source or one part of it; `--per-source N` stops one busy source from burying the rest. Every search ends with a "hits by source" line.
+- `verify-quote` prints the matched passage with your quote in `<< >>`, so you can see you verified the right sentence.

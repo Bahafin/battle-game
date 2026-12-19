@@ -49,6 +49,7 @@ class Row:
     quotes: list[tuple[str, str, str]] = field(default_factory=list)  # (quote, source id, locator)
     findings: list[Finding] = field(default_factory=list)
     single_witness: str | None = None  # None: no marker; "": marker without a reason; else the reason
+    cells: dict[str, str] = field(default_factory=dict)  # every cell by lower-case header (claim finder uses claim/value/where)
 
     @property
     def status(self) -> str:
@@ -121,6 +122,7 @@ def parse_ledger(path: Path) -> Ledger:
                     if quote_i is not None and quote_i < len(cells):
                         for q, sid, loc in _QUOTE.findall(cells[quote_i]):
                             row.quotes.append((q, sid, loc))
+                    row.cells = {header[k]: cells[k] for k in range(min(len(header), len(cells)))}
                     sw = _SINGLE_WITNESS.search(lines[i])
                     if sw:
                         row.single_witness = (sw.group(1) or "").strip()
@@ -333,7 +335,8 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
                 break
             if ledger_sources is not None and oid not in ledger_sources:
                 continue  # only sources this ledger cites somewhere can be a plausible misattribution
-            if o.has_text and oid not in text_ids and all(o.index().find_exact(f) for f in frags if f):
+            if (o.has_text and oid not in text_ids and o.may_contain([w for f in frags for w in f])
+                    and all(o.index().find_exact(f) for f in frags if f)):
                 other = oid
                 break
         if other:

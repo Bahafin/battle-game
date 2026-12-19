@@ -116,13 +116,31 @@ def cmd_add_stub(a) -> int:
     return 0
 
 
+def _parts(s) -> str:
+    """Which parts of the work this source holds: books, else the first and last locator, else the whole work."""
+    if not s.has_text:
+        return "no text (stub)"
+    if s.covers:
+        return "books " + ",".join(sorted(s.covers, key=lambda c: (len(c), c)))
+    locs = [l[3:].strip() for l in (s.path / "text.txt").read_text(encoding="utf-8").splitlines() if l.startswith("@@ ")]
+    locs = [l for l in locs if l not in ("0", "front")]
+    return f"{locs[0]} to {locs[-1]} ({len(locs)} parts)" if len(locs) > 1 else "whole work, one block"
+
+
 def cmd_list(a) -> int:
     corpus = Corpus()
     print(f"corpus: {corpus.root}")
+    kw = (a.filter or "").lower()
+    n = 0
     for sid, s in corpus.sources.items():
-        kind = "text" if s.has_text else "stub"
-        print(f"  {sid} [{kind}] {s.author}: {s.title} | covers {','.join(s.covers) or '-'} | "
+        hay = " ".join([sid, s.author, s.title, s.work, s.translator, s.edition, s.notes, " ".join(s.aliases)]).lower()
+        if kw and not all(k in hay for k in kw.split()):
+            continue
+        n += 1
+        print(f"  {sid} [{'text' if s.has_text else 'stub'}] {s.author}: {s.title} | {_parts(s)} | license {s.license[:28] or '?'} | "
               f"derives_from {','.join(s.derives_from) or '-'} | possibly {','.join(s.possibly_derives_from) or '-'}")
+    if kw and not n:
+        print(f"  no source matches {a.filter!r}")
     return 0
 
 
@@ -140,13 +158,19 @@ def cmd_info(a) -> int:
 
 def cmd_search(a) -> int:
     corpus = Corpus()
-    hits = do_search(corpus, a.phrase, a.source, a.fuzzy, a.context, a.limit)
+    from .search import summarize
+    everything = a.summary
+    hits = do_search(corpus, a.phrase, a.source, a.fuzzy, a.context, None if everything else a.limit,
+                     a.locator, a.per_source)
     if not hits:
         print("no matches" + ("" if a.fuzzy else " (try --fuzzy)"))
         return 1
-    for h in hits:
-        tag = "" if h.score >= 1.0 else f" ~{h.score:.2f}"
-        print(f"[{h.source_id} {h.locator}]{tag} ...{h.context}...")
+    if not everything:
+        for h in hits:
+            tag = "" if h.score >= 1.0 else f" ~{h.score:.2f}"
+            print(f"[{h.source_id} {h.locator}]{tag} ...{h.context}...")
+        print()
+    print("hits by source: " + "; ".join(f"{sid} ({n}: {', '.join(locs[:4])})" for sid, n, locs in summarize(hits)[:12]))
     return 0
 
 
@@ -154,6 +178,8 @@ def cmd_verify_quote(a) -> int:
     corpus = Corpus()
     v = verify_quote(corpus, a.source, a.locator, a.quote)
     print(f"{v.status.upper()}: {v.message}")
+    if v.context:
+        print(f"  matched: ...{v.context}...")
     for r, sid, loc, ctx in v.near:
         print(f"  near {r:.2f} [{sid} {loc}] ...{ctx}...")
     return 0 if v.ok else (1 if v.definite_failure else 3)
@@ -165,6 +191,17 @@ def cmd_check_ledger(a) -> int:
     result = check_ledger(corpus, ledger, strict=a.strict)
     print(render_report(corpus, ledger, result, verbose=a.verbose))
     return 1 if result["counts"]["fail"] else 0
+
+
+def cmd_find_claims(a) -> int:
+    from .claims import analyse, render, sentences_from_file
+    ledger = parse_ledger(Path(a.ledger)) if a.ledger else None
+    pairs = []
+    for f in a.files:
+        pairs += sentences_from_file(Path(f), _split(a.json_keys) or None)
+    results = analyse(pairs, ledger, a.threshold)
+    print(render(results, show_covered=a.show_covered))
+    return 1 if (a.strict and any(r.status == "uncovered" for r in results)) else 0
 
 
 def cmd_eval(a) -> int:
@@ -213,7 +250,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_meta_args(s)
     s.set_defaults(fn=cmd_add_stub)
 
-    s = sub.add_parser("list", help="list corpus sources")
+    s = sub.add_parser("list", help="list corpus sources (--filter keyword narrows by author, title, work, translator or notes)")
+    s.add_argument("--filter", help="keep sources whose id, author, title, work, translator, edition or notes contain all these words")
     s.set_defaults(fn=cmd_list)
     s = sub.add_parser("info", help="show one source's metadata and coverage")
     s.add_argument("id")
@@ -225,6 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--fuzzy", action="store_true")
     s.add_argument("--context", type=int, default=12, help="words of context each side")
     s.add_argument("--limit", type=int, default=20)
+    s.add_argument("--locator", help="keep only hits inside this part, e.g. 15 or 3.113 (a locator prefix)")
+    s.add_argument("--per-source", type=int, help="keep at most N hits from any one source")
+    s.add_argument("--summary", action="store_true", help="only list which sources and locators have hits (all of them)")
     s.set_defaults(fn=cmd_search)
 
     s = sub.add_parser("verify-quote", help="check that a quote appears at source+locator")
@@ -238,6 +279,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
     s.add_argument("-v", "--verbose", action="store_true")
     s.set_defaults(fn=cmd_check_ledger)
+
+    s = sub.add_parser("find-claims", help="find factual-sounding sentences in a text that have no ledger row")
+    s.add_argument("files", nargs="+", help=".txt, .md or .json files of prose (JSON: every string value)")
+    s.add_argument("--ledger", help="the ledger .md to compare against (omit to just list claim-like sentences)")
+    s.add_argument("--json-keys", help="comma list: only JSON strings whose path contains one of these words")
+    s.add_argument("--threshold", type=int, default=2, help="claim-likeness score needed (default 2)")
+    s.add_argument("--show-covered", action="store_true")
+    s.add_argument("--strict", action="store_true", help="exit 1 if any claim-like sentence has no row")
+    s.set_defaults(fn=cmd_find_claims)
 
     s = sub.add_parser("eval", help="run the known-error benchmark (evals/known_errors.json) against this corpus")
     s.add_argument("--cases", help="a different cases file")

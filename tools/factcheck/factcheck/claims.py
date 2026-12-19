@@ -1,0 +1,263 @@
+"""Claim finder: which factual-sounding sentences in a text have no row in a claim ledger?
+
+A ledger only protects the claims somebody wrote down. The risky ones are the sentences nobody thought to log.
+This module reads prose (a briefing, a history summary, card text, a JSON file of strings, a chapter draft),
+picks the sentences that sound like factual claims, and compares each with the rows of a ledger.
+
+It is rule-based and offline (no model, no network). It is deliberately a *candidate finder*: it can miss claims
+and can flag sentences that are not claims. Its job is to point a person at what to check, never to decide.
+
+How a sentence is judged
+- claim-like: it scores enough points from numbers, dates, named things, historical verbs, absolute words
+  ("first", "never", "largest"), see CLAIM_THRESHOLD;
+- covered: the best-matching ledger row shares most of the sentence's content words (and its numbers);
+- partly covered: some overlap, so a row exists but the sentence says more than the row;
+- uncovered: no row about it;
+- figure in no row: the sentence states a number that appears nowhere in the ledger.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .ledger import Ledger
+from .textutil import norm_words
+
+CLAIM_THRESHOLD = 2
+COVERED = 0.5
+PARTIAL = 0.25
+
+_STOP = set("""a an the and or but of to in on at by for with from as is are was were be been being it its this that these those
+he she they them his her their him we you i not no nor so than then there here which who whom whose what when where while
+also into over after before during about against between through up down out off again further once all any both each few
+more most other some such only own same too very can will just should now""".split())
+
+_VERBS = set("""commanded led defeated died killed crossed besieged captured won lost ordered advanced retreated fled founded
+born ruled reigned invaded destroyed surrendered marched attacked charged conquered occupied annexed signed crowned elected
+assassinated betrayed sacked burned fought slain wounded drowned poisoned abdicated exiled
+murdered executed outnumbered encircled enveloped routed withdrew seized""".split())
+
+_ABSOLUTE = set("""first last only never always largest greatest biggest smallest decisive famous legendary
+entire whole all every none unbeaten undefeated victorious""".split())
+
+_NUMBER_WORDS = set("""one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty sixty seventy
+eighty ninety hundred thousand million billion dozen half double triple""".split())
+
+_YEAR = re.compile(r"\b(?:1[0-9]{3}|20[0-9]{2}|[1-9][0-9]{2})\b|\b[0-9]{1,4}\s*(?:BC|BCE|AD|CE)\b", re.I)
+_DIGITS = re.compile(r"\d[\d,.]*")
+_ABBREV = re.compile(r"\b(?:Mr|Mrs|Dr|St|Mt|Gen|Col|Capt|Lt|Sgt|Prof|vs|etc|No|Fr|Jr|Sr|c|ca|cf|e\.g|i\.e)\.$")
+
+
+@dataclass
+class Sentence:
+    text: str
+    where: str  # a path or line label, for the report
+    score: int = 0
+    reasons: list[str] = field(default_factory=list)
+    status: str = "not-a-claim"  # not-a-claim | covered | partial | uncovered
+    best_row: str = ""
+    best_overlap: float = 0.0
+    missing_numbers: list[str] = field(default_factory=list)
+
+
+def split_sentences(text: str) -> list[str]:
+    text = re.sub(r"\s+", " ", text.strip())
+    out: list[str] = []
+    buf = ""
+    for part in re.split(r"(?<=[.!?])\s+(?=[A-Z\"“‘(\[])", text):
+        piece = buf + part if buf else part
+        if _ABBREV.search(piece):  # "St. Helena" must not split
+            buf = piece + " "
+            continue
+        buf = ""
+        if piece.strip():
+            out.append(piece.strip())
+    if buf.strip():
+        out.append(buf.strip())
+    return out
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in norm_words(text) if len(w) >= 3 and w not in _STOP}
+
+
+_UNITS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+          "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+          "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+          "seventy": 70, "eighty": 80, "ninety": 90}
+_SCALES = {"hundred": 100, "thousand": 1000, "million": 1000000}
+
+
+def spelled_numbers(text: str) -> set[str]:
+    """'seventy thousand' -> 70000, 'forty-five thousand five hundred' -> 45500 (runs of number words)."""
+    out: set[str] = set()
+    words = norm_words(text)
+    i = 0
+    while i < len(words):
+        if words[i] in _UNITS or words[i] in _SCALES:
+            j, total, cur, scaled = i, 0, 0, False
+            while j < len(words) and (words[j] in _UNITS or words[j] in _SCALES or words[j] == "and"):
+                w = words[j]
+                if w in _UNITS:
+                    cur += _UNITS[w]
+                elif w in _SCALES:
+                    scaled = True
+                    if w == "hundred":
+                        cur = max(cur, 1) * 100
+                    else:
+                        total += max(cur, 1) * _SCALES[w]
+                        cur = 0
+                j += 1
+            value = total + cur
+            if scaled or value >= 20:
+                out.add(str(value))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def _numbers(text: str) -> set[str]:
+    out = set()
+    for m in _DIGITS.finditer(text):
+        n = m.group(0).rstrip(".,").replace(",", "")
+        if n:
+            out.add(n)
+    return out | spelled_numbers(text)
+
+
+def score_sentence(sentence: str) -> tuple[int, list[str]]:
+    reasons: list[str] = []
+    score = 0
+    words = norm_words(sentence)
+    low = set(words)
+    if _YEAR.search(sentence):
+        score += 2
+        reasons.append("a date")
+    if _DIGITS.search(sentence) or (low & _NUMBER_WORDS):
+        score += 2 if not reasons or "a date" not in reasons else 1
+        reasons.append("a number")
+    tokens = re.findall(r"[A-Za-z][A-Za-z'’-]*", sentence)
+    names = [t for i, t in enumerate(tokens) if i > 0 and t[0].isupper() and t.lower() not in _STOP
+             and t.upper() not in ("BC", "BCE", "AD", "CE")]
+    if names:
+        score += 1
+        reasons.append("a name (" + ", ".join(dict.fromkeys(names[:3])) + ")")
+    if low & _VERBS:
+        score += 2  # a strong event verb ("defeated", "commanded", "died") is a claim on its own
+        reasons.append("a historical verb")
+    if low & _ABSOLUTE:
+        score += 1
+        reasons.append("an absolute word")
+    return score, reasons
+
+
+def _row_text(row) -> str:
+    c = row.cells or {}
+    parts = [row.claim]
+    for key, val in c.items():
+        if key.startswith(("value", "where", "note")):
+            parts.append(val)
+    return " ".join(parts)
+
+
+def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD) -> list[Sentence]:
+    rows = [(r.rid, _content_words(_row_text(r)), _numbers(_row_text(r) + " " + r.sources_cell)) for r in (ledger.rows if ledger else [])]
+    all_nums = set().union(*[n for _, _, n in rows]) if rows else set()
+    # words found in most rows (the subject's name, "battle") say little about WHICH row a sentence belongs to
+    df: dict[str, int] = {}
+    for _, rwords, _n in rows:
+        for w in rwords:
+            df[w] = df.get(w, 0) + 1
+    common = {w for w, n in df.items() if rows and n / len(rows) >= 0.3}
+    out: list[Sentence] = []
+    for text, where in sentences:
+        s = Sentence(text=text, where=where)
+        s.score, s.reasons = score_sentence(text)
+        if s.score < threshold:
+            out.append(s)
+            continue
+        words = _content_words(text)
+        nums = _numbers(text)
+        best = ("", 0.0, set())
+        for rid, rwords, rnums in rows:
+            if not words:
+                continue
+            weight = {w: (0.35 if w in common else 1.0) for w in words}
+            overlap = sum(weight[w] for w in words & rwords) / sum(weight.values())
+            if any(len(n) >= 3 and n in rnums for n in nums):  # the same figure is a strong hint it is the same claim
+                overlap += 0.25
+            if overlap > best[1]:
+                best = (rid, overlap, rnums)
+        s.best_row, s.best_overlap = best[0], round(best[1], 2)
+        if best[1] >= COVERED:
+            s.status = "covered"
+        elif best[1] >= PARTIAL:
+            s.status = "partial"
+        else:
+            s.status = "uncovered"
+            s.best_row = ""
+        if rows:  # a figure that appears in no row at all is the most useful thing to point at
+            s.missing_numbers = sorted(n for n in nums if n not in all_nums and len(n) >= 2)
+        out.append(s)
+    return out
+
+
+def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[tuple[str, str]]:
+    raw = path.read_text(encoding="utf-8")
+    pairs: list[tuple[str, str]] = []
+    if path.suffix.lower() == ".json":
+        data = json.loads(raw)
+
+        def walk(node, trail):
+            if isinstance(node, str):
+                if len(node) >= 25 and (not json_keys or any(k in trail for k in json_keys)):
+                    for sent in split_sentences(node):
+                        pairs.append((sent, trail))
+            elif isinstance(node, dict):
+                for k, v in node.items():
+                    walk(v, f"{trail}.{k}" if trail else k)
+            elif isinstance(node, list):
+                for i, v in enumerate(node):
+                    walk(v, f"{trail}[{i}]")
+        walk(data, "")
+        return pairs
+    for n, line in enumerate(raw.splitlines(), 1):
+        if line.strip().startswith(("#", "|", "```", "---")):
+            continue  # headings, tables (the ledger itself) and fences are not prose
+        for sent in split_sentences(line):
+            pairs.append((sent, f"line {n}"))
+    return pairs
+
+
+def render(results: list[Sentence], show_covered: bool = False) -> str:
+    claims = [r for r in results if r.status != "not-a-claim"]
+    uncovered = [r for r in claims if r.status == "uncovered"]
+    partial = [r for r in claims if r.status == "partial"]
+    covered = [r for r in claims if r.status == "covered"]
+    mism = [r for r in claims if r.missing_numbers]
+    lines = [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
+             f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  figure in no row: {len(mism)}", ""]
+
+    def block(title: str, items: list[Sentence], extra: bool = False):
+        if not items:
+            return
+        lines.append(title)
+        for r in items:
+            tail = f"  [{', '.join(r.reasons)}]"
+            if r.best_row:
+                tail += f"  best row {r.best_row} (overlap {r.best_overlap})"
+            if extra and r.missing_numbers:
+                tail += f"  figure(s) in no row: {', '.join(r.missing_numbers)}"
+            lines.append(f"  {r.where}: {r.text}{tail}")
+        lines.append("")
+
+    block("NO LEDGER ROW (candidates to log or check):", uncovered)
+    block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", [r for r in mism], True)
+    block("PARTLY COVERED (a row exists but the sentence says more):", partial)
+    if show_covered:
+        block("COVERED:", covered)
+    lines.append("This is a candidate finder: it can miss claims and flag non-claims. A person decides.")
+    return "\n".join(lines)
