@@ -822,6 +822,21 @@ class RealUseRoundThreeTests(unittest.TestCase):
 
 
 class FactsModeTests(unittest.TestCase):
+    def test_about_accepts_rounded_figure_and_names_the_file(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "kingston.html").write_text("<p>Expected total $1,534 for two nights.</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "kingston.html")])
+        text = "A trip costs about $1,530 in January. Another costs $1,530 in March. A third costs about $1,700 there."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        self.assertEqual(res[0].approx_ok, ["1530~1534"])
+        self.assertEqual(res[0].not_in_facts, [])
+        self.assertEqual(res[1].not_in_facts, ["1530"])   # no hedge word, no tolerance
+        self.assertEqual(res[2].not_in_facts, ["1700"])   # too far
+        out = render(res, show_matches=True)
+        self.assertIn("ACCEPTED AS ROUNDED", out)
+        self.assertIn("kingston.html", out)
+
     def test_copy_figures_are_checked_against_facts_files(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         import json as _json

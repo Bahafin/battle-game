@@ -68,6 +68,8 @@ class Sentence:
     nearest_overlap: float = 0.0
     nearest_claim: str = ""
     not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
+    matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
+    approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
 
 def split_sentences(text: str) -> list[str]:
@@ -211,7 +213,18 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
         s = Sentence(text=text, where=where)
         s.score, s.reasons = score_sentence(text)
         if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
-            s.not_in_facts = sorted((n for n in figures(text) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int)
+            hedged = bool(APPROX_RE.search(text))
+            for n in figures(text):
+                if n.isdigit() and int(n) >= min_figure and n in facts:
+                    s.matched[n] = sorted(getattr(facts, "files", {}).get(n, []))
+            for n in sorted((n for n in figures(text) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int):
+                near = _nearest_fact(int(n), facts) if hedged else None
+                if near is not None:
+                    s.matched[n] = sorted(getattr(facts, "files", {}).get(str(near), []))
+                if near is not None:
+                    s.approx_ok.append(f"{n}~{near}")
+                else:
+                    s.not_in_facts.append(n)
         if s.score < threshold:
             out.append(s)
             continue
@@ -246,12 +259,38 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
     return out
 
 
+APPROX_RE = re.compile(r"\b(?:about|around|roughly|approximately|approx|nearly|almost)\b|~|\u2248", re.I)
+
+
+def _nearest_fact(n: int, facts: set[str]) -> int | None:
+    """A fact within $10 or 0.5% of n (whichever is larger), for copy that says 'about'; the closest one."""
+    tol = max(10, n * 0.005)
+    best = None
+    for f in facts:
+        if f.isdigit() and abs(int(f) - n) <= tol and (best is None or abs(int(f) - n) < abs(best - n)):
+            best = int(f)
+    return best
+
+
+class Facts(set):
+    """The figures in the facts files, remembering which files each came from."""
+    def __init__(self):
+        super().__init__()
+        self.files: dict[str, set[str]] = {}
+
+    def add_from(self, name: str, figs):
+        for f in figs:
+            self.add(f)
+            self.files.setdefault(f, set()).add(name)
+
+
 def load_facts(paths: list[str]) -> set[str]:
     """The figures found in 'facts' files: the numbers a piece of copy is allowed to state.  JSON (every number and every
     string's figures), CSV (every cell), HTML (visible text) or any text.  Money like $4,136 and spelled numbers count."""
     import csv
     from .ingest import html_to_text
     out: set[str] = set()
+    result = Facts()
 
     def walk(node):
         if isinstance(node, bool):
@@ -271,6 +310,7 @@ def load_facts(paths: list[str]) -> set[str]:
 
     for f in paths:
         path = Path(f)
+        out = set()
         raw = path.read_text(encoding="utf-8", errors="replace")
         suf = path.suffix.lower()
         if suf == ".json":
@@ -283,7 +323,8 @@ def load_facts(paths: list[str]) -> set[str]:
             out.update(figures(html_to_text(raw)))
         else:
             out.update(figures(raw))
-    return out
+        result.add_from(path.name if path.name != "index.html" else f"{path.parent.name}/index.html", out)
+    return result
 
 
 def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[tuple[str, str]]:
@@ -313,7 +354,7 @@ def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[
     return pairs
 
 
-def render(results: list[Sentence], show_covered: bool = False) -> str:
+def render(results: list[Sentence], show_covered: bool = False, show_matches: bool = False) -> str:
     claims = [r for r in results if r.status != "not-a-claim"]
     uncovered = [r for r in claims if r.status == "uncovered"]
     partial = [r for r in claims if r.status == "partial"]
@@ -342,6 +383,21 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
             lines.append(f"  {r.where}: {r.text}{tail}")
         lines.append("")
 
+    approx = [r for r in results if r.approx_ok]
+    if approx:
+        lines.append(f"ACCEPTED AS ROUNDED ({len(approx)} sentences say 'about' and a fact is within $10 or 0.5%; check it is the right place):")
+        for r in approx:
+            lines.append(f"  {r.where}: {r.text}  -> {', '.join(r.approx_ok)}")
+        lines.append("")
+    if show_matches:
+        hits = [r for r in results if r.matched]
+        if hits:
+            lines.append("WHERE EACH FIGURE WAS FOUND (a figure found only on an unrelated page is a coincidence, not a check):")
+            for r in hits:
+                for n, fl in r.matched.items():
+                    shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
+                    lines.append(f"  {r.where}: {n} -> {shown}")
+            lines.append("")
     if stale:
         lines.append(f"FIGURES NOT IN THE FACTS FILES ({len(stale)} sentences: copy may be stale, rounded differently, or invented):")
         for r in stale:
