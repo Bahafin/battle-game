@@ -214,10 +214,11 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
         s.score, s.reasons = score_sentence(text)
         if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
             hedged = bool(APPROX_RE.search(text))
-            for n in figures(text):
+            check = DIMENSION_RE.sub(" ", re.sub("`[^`]*`", " ", text))  # file names in backticks and sizes like 1080 x 1350 are not claims
+            for n in figures(check):
                 if n.isdigit() and int(n) >= min_figure and n in facts:
                     s.matched[n] = sorted(getattr(facts, "files", {}).get(n, []))
-            for n in sorted((n for n in figures(text) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int):
+            for n in sorted((n for n in figures(check) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int):
                 near = _nearest_fact(int(n), facts) if hedged else None
                 if near is not None:
                     s.matched[n] = sorted(getattr(facts, "files", {}).get(str(near), []))
@@ -270,6 +271,9 @@ def _nearest_fact(n: int, facts: set[str]) -> int | None:
         if f.isdigit() and abs(int(f) - n) <= tol and (best is None or abs(int(f) - n) < abs(best - n)):
             best = int(f)
     return best
+
+
+DIMENSION_RE = re.compile(r"\d+\s*[x\u00d7]\s*\d+")
 
 
 class Facts(set):
@@ -327,7 +331,7 @@ def load_facts(paths: list[str]) -> set[str]:
     return result
 
 
-def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[tuple[str, str]]:
+def sentences_from_file(path: Path, json_keys: list[str] | None = None, tables: bool = False) -> list[tuple[str, str]]:
     raw = path.read_text(encoding="utf-8")
     pairs: list[tuple[str, str]] = []
     if path.suffix.lower() == ".json":
@@ -346,15 +350,34 @@ def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[
                     walk(v, f"{trail}[{i}]")
         walk(data, "")
         return pairs
-    for n, line in enumerate(raw.splitlines(), 1):
-        if line.strip().startswith(("#", "|", "```", "---")):
-            continue  # headings, tables (the ledger itself) and fences are not prose
+    lines = raw.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":  # YAML front matter is metadata, not prose
+        for j in range(1, len(lines)):
+            if lines[j].strip() == "---":
+                start = j + 1
+                break
+    in_fence = False
+    for n, line in enumerate(lines, 1):
+        if n <= start:
+            continue
+        st = line.strip()
+        if st.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or st.startswith(("#", "---")):
+            continue  # headings, rules and code fences are not prose
+        if st.startswith("|"):
+            if not tables or set(st) <= set("|-: "):
+                continue  # a ledger table is not prose; copy tables (tables=True) are read cell by cell
+            pairs.append((" ; ".join(c.strip() for c in st.strip("|").split("|") if c.strip()), f"line {n} (table)"))
+            continue
         for sent in split_sentences(line):
             pairs.append((sent, f"line {n}"))
     return pairs
 
 
-def render(results: list[Sentence], show_covered: bool = False, show_matches: bool = False) -> str:
+def render(results: list[Sentence], show_covered: bool = False, show_matches: bool = False, only_facts: bool = False) -> str:
     claims = [r for r in results if r.status != "not-a-claim"]
     uncovered = [r for r in claims if r.status == "uncovered"]
     partial = [r for r in claims if r.status == "partial"]
@@ -403,6 +426,9 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
         for r in stale:
             lines.append(f"  {r.where}: {r.text}  -> not in the facts: {', '.join(r.not_in_facts)}")
         lines.append("")
+    if only_facts:
+        lines.append("(the claim-candidate lists are hidden in facts mode; add --show-claims to see them)")
+        return "\n".join(lines)
     block("NO LEDGER ROW (candidates to log or check):", uncovered)
     block("ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT (a different figure, or a disputed one; check the row):", differs, "differs")
     block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", mism, "none")

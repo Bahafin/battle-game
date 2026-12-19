@@ -837,6 +837,21 @@ class FactsModeTests(unittest.TestCase):
         self.assertIn("ACCEPTED AS ROUNDED", out)
         self.assertIn("kingston.html", out)
 
+    def test_copy_tables_front_matter_and_dimensions(self):
+        from factcheck.claims import analyse, load_facts, render, sentences_from_file
+        with tempfile.TemporaryDirectory() as d:
+            md = Path(d) / "a.md"
+            body = ["---", "title: x 4321", "---", "", "| Dest | Total |", "|---|---|", "| Cancun | $1,597 |", "",
+                    "Images are `post-9999.png` at 1080 x 1350."]
+            md.write_text("\n".join(body) + "\n", encoding="utf-8")
+            pairs = sentences_from_file(md, tables=True)
+            self.assertEqual(len(pairs), 3)  # header row, data row, prose line; front matter skipped
+            self.assertEqual(len(sentences_from_file(md)), 1)  # without tables only the prose
+            (Path(d) / "f.html").write_text("<p>$1,500</p>", encoding="utf-8")
+            res = analyse(pairs, None, facts=load_facts([str(Path(d) / "f.html")]))
+            self.assertEqual([r.not_in_facts for r in res if r.not_in_facts], [["1597"]])
+            self.assertNotIn("NO LEDGER ROW", render(res, only_facts=True))
+
     def test_copy_figures_are_checked_against_facts_files(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         import json as _json
