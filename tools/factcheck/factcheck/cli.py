@@ -167,6 +167,17 @@ def cmd_check_ledger(a) -> int:
     return 1 if result["counts"]["fail"] else 0
 
 
+def cmd_find_claims(a) -> int:
+    from .claims import analyse, render, sentences_from_file
+    ledger = parse_ledger(Path(a.ledger)) if a.ledger else None
+    pairs = []
+    for f in a.files:
+        pairs += sentences_from_file(Path(f), _split(a.json_keys) or None)
+    results = analyse(pairs, ledger, a.threshold)
+    print(render(results, show_covered=a.show_covered))
+    return 1 if (a.strict and any(r.status == "uncovered" for r in results)) else 0
+
+
 def cmd_eval(a) -> int:
     from .evals import load_cases, render, run_all
     results = run_all(Corpus(), load_cases(Path(a.cases) if a.cases else None))
@@ -238,6 +249,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
     s.add_argument("-v", "--verbose", action="store_true")
     s.set_defaults(fn=cmd_check_ledger)
+
+    s = sub.add_parser("find-claims", help="find factual-sounding sentences in a text that have no ledger row")
+    s.add_argument("files", nargs="+", help=".txt, .md or .json files of prose (JSON: every string value)")
+    s.add_argument("--ledger", help="the ledger .md to compare against (omit to just list claim-like sentences)")
+    s.add_argument("--json-keys", help="comma list: only JSON strings whose path contains one of these words")
+    s.add_argument("--threshold", type=int, default=2, help="claim-likeness score needed (default 2)")
+    s.add_argument("--show-covered", action="store_true")
+    s.add_argument("--strict", action="store_true", help="exit 1 if any claim-like sentence has no row")
+    s.set_defaults(fn=cmd_find_claims)
 
     s = sub.add_parser("eval", help="run the known-error benchmark (evals/known_errors.json) against this corpus")
     s.add_argument("--cases", help="a different cases file")

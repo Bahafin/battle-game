@@ -496,6 +496,74 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(result["counts"]["fail"], 0)
 
 
+class ClaimFinderTests(unittest.TestCase):
+    LEDGER = ("| # | Claim | Where | Value in game | Tag | Sources | Notes |\n|---|---|---|---|---|---|---|\n"
+              "| 1 | The general commanded the northern army at the river battle | briefing | north army | ATTESTED | Alpha 1.1 | none |\n"
+              "| 2 | The northern army numbered about seventy thousand men | history | 70,000 | DEBATED | Alpha 1.2 | range |\n")
+
+    def ledger(self, tmp):
+        p = Path(tmp) / "l.md"
+        p.write_text(self.LEDGER, encoding="utf-8")
+        return parse_ledger(p)
+
+    def test_sentence_split_keeps_abbreviations(self):
+        from factcheck.claims import split_sentences
+        out = split_sentences("He was exiled to St. Helena in 1815. It rained. Was it cold? Yes.")
+        self.assertEqual(out[0], "He was exiled to St. Helena in 1815.")
+        self.assertEqual(len(out), 4)
+
+    def test_spelled_numbers_match_digits(self):
+        from factcheck.claims import spelled_numbers
+        self.assertIn("70000", spelled_numbers("seventy thousand of them died"))
+        self.assertIn("45500", spelled_numbers("forty-five thousand five hundred foot"))
+        self.assertEqual(spelled_numbers("one man came"), set())
+
+    def test_claim_like_scoring(self):
+        from factcheck.claims import score_sentence
+        self.assertGreaterEqual(score_sentence("In 216 BC Hannibal destroyed a Roman army at Cannae.")[0], 3)
+        self.assertLess(score_sentence("It was a sad and rainy day.")[0], 2)
+
+    def test_covered_uncovered_and_unlisted_figure(self):
+        from factcheck.claims import analyse, split_sentences
+        text = ("The general commanded the northern army at the river battle. "
+                "The northern army numbered about seventy thousand men. "
+                "The southern king lost 9,000 men and never again led a campaign. "
+                "The weather was lovely.")
+        with tempfile.TemporaryDirectory() as d:
+            res = analyse([(x, "t") for x in split_sentences(text)], self.ledger(d))
+        by = {r.text[:20]: r for r in res}
+        self.assertEqual(by["The general commande"].status, "covered")
+        self.assertEqual(by["The northern army nu"].status, "covered")
+        self.assertEqual(by["The southern king lo"].status, "uncovered")
+        self.assertEqual(by["The southern king lo"].missing_numbers, ["9000"])
+        self.assertEqual(by["The weather was love"].status, "not-a-claim")
+
+    def test_json_strings_and_cli_strict(self):
+        import json as _json
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "l.md").write_text(self.LEDGER, encoding="utf-8")
+            (Path(d) / "b.json").write_text(_json.dumps({"briefing": "The southern king lost 9,000 men and never again led a campaign.",
+                                                         "id": "x", "nested": {"history": "The weather was lovely and warm today."}}),
+                                            encoding="utf-8")
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"FACTCHECK_CORPUS": str(Path(d) / "c")}), contextlib.redirect_stdout(buf):
+                code = cli.main(["find-claims", str(Path(d) / "b.json"), "--ledger", str(Path(d) / "l.md"), "--strict"])
+            self.assertEqual(code, 1)
+            self.assertIn("briefing", buf.getvalue())
+            self.assertIn("NO LEDGER ROW", buf.getvalue())
+
+    def test_mcp_find_claims_tool(self):
+        from factcheck import mcp_server
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text(self.LEDGER, encoding="utf-8")
+            c = Corpus(Path(d) / "corpus")
+            out = mcp_server.call_tool("find_claims", {"text": "The southern king lost 9,000 men in 300 BC.", "ledger": str(lp)}, c)
+            self.assertFalse(out["isError"])
+            self.assertIn("NO LEDGER ROW", out["content"][0]["text"])
+            self.assertTrue(mcp_server.call_tool("find_claims", {"text": "x", "ledger": str(Path(d) / "nope.md")}, c)["isError"])
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals
@@ -533,7 +601,7 @@ class McpTests(Base):
         self.assertEqual(r["result"]["serverInfo"]["name"], "factcheck")
         self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")
         names = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
-        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger"})
+        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger", "find_claims"})
         from factcheck import mcp_server
         self.assertIsNone(mcp_server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}, self.corpus))
         self.assertEqual(self.rpc("nope")["error"]["code"], -32601)

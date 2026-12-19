@@ -15,10 +15,11 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from pathlib import Path
 
 from . import __version__
-from .corpus import Corpus, CorpusError
+from .corpus import Corpus, CorpusError, corpus_dir
 from .ledger import check_ledger, parse_ledger, render_report
 from .search import search as do_search
 from .search import verify_quote
@@ -63,6 +64,20 @@ TOOLS = [
         },
     },
     {
+        "name": "find_claims",
+        "description": "Find factual-sounding sentences in a piece of prose that have NO row in a ledger (a candidate finder: "
+                       "it can miss claims and flag non-claims). Pass the text and the path of the ledger .md to compare "
+                       "against. Reports sentences with no row, sentences stating a figure that appears nowhere in the "
+                       "ledger, and partly covered ones.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"text": {"type": "string", "description": "the prose to examine"},
+                           "ledger": {"type": "string", "description": "path to the ledger .md to compare with"},
+                           "show_covered": {"type": "boolean"}},
+            "required": ["text"], "additionalProperties": False,
+        },
+    },
+    {
         "name": "check_ledger",
         "description": "Lint a claim-ledger markdown file against the corpus: cited sections must exist, quotes must be "
                        "where the row says, and ATTESTED rows need two independent source lineages unless the row "
@@ -83,9 +98,45 @@ def _text(s: str, is_error: bool = False) -> dict:
     return {"content": [{"type": "text", "text": s}], "isError": is_error}
 
 
+_CACHE: dict = {"sig": None, "corpus": None}
+_LOCK = threading.Lock()
+
+
+def _signature(root: Path) -> tuple:
+    """Cheap fingerprint of the corpus folder (names and modification times), so the server reloads only when it changes."""
+    sig = []
+    if root.exists():
+        for d in sorted(root.iterdir()):
+            m, t = d / "meta.json", d / "text.txt"
+            if m.exists():
+                sig.append((d.name, m.stat().st_mtime_ns, t.stat().st_mtime_ns if t.exists() else 0))
+    return tuple(sig)
+
+
+def get_corpus() -> Corpus:
+    """One corpus per server process: loading and indexing the whole corpus takes seconds, so it is done once and
+    reused by every tool call (and rebuilt if the corpus folder changes)."""
+    root = corpus_dir()
+    sig = _signature(root)
+    with _LOCK:
+        if _CACHE["corpus"] is None or _CACHE["sig"] != sig:
+            _CACHE["corpus"], _CACHE["sig"] = Corpus(), sig
+        return _CACHE["corpus"]
+
+
+def warm() -> None:
+    """Build every text index in the background so the first real call is not slow."""
+    try:
+        for src in get_corpus().sources.values():
+            if src.has_text:
+                src.index()
+    except Exception as e:  # never let warming kill the server
+        print(f"warm-up stopped: {e}", file=sys.stderr)
+
+
 def call_tool(name: str, args: dict, corpus: Corpus | None = None) -> dict:
     try:
-        corpus = corpus or Corpus()
+        corpus = corpus or get_corpus()
         if name == "list_sources":
             lines = [f"corpus: {corpus.root}"]
             for sid, s in corpus.sources.items():
@@ -110,6 +161,19 @@ def call_tool(name: str, args: dict, corpus: Corpus | None = None) -> dict:
             out = [f"{v.status.upper()}: {v.message}"]
             out += [f"near {r:.2f} [{sid} {loc}] ...{ctx}..." for r, sid, loc, ctx in v.near]
             return _text("\n".join(out), is_error=False)
+        if name == "find_claims":
+            from .claims import analyse, render, split_sentences
+            text = str(args["text"])
+            if len(text) > 200_000:
+                return _text("text is too long (limit 200,000 characters)", True)
+            ledger = None
+            if args.get("ledger"):
+                lp = Path(str(args["ledger"]))
+                if lp.suffix.lower() != ".md" or not lp.is_file():
+                    return _text("ledger must be an existing .md file", True)
+                ledger = parse_ledger(lp)
+            pairs = [(sent, f"sentence {i}") for i, sent in enumerate(split_sentences(text), 1)]
+            return _text(render(analyse(pairs, ledger), show_covered=bool(args.get("show_covered"))))
         if name == "check_ledger":
             path = Path(str(args["path"]))
             if path.suffix.lower() != ".md" or not path.is_file():
@@ -153,6 +217,8 @@ def handle(msg: dict, corpus: Corpus | None = None) -> dict | None:
 def serve(stdin=None, stdout=None) -> int:
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
+    if stdin is sys.stdin:  # real server: warm the indexes while the client is still handshaking
+        threading.Thread(target=warm, daemon=True).start()
     for line in stdin:
         line = line.strip()
         if not line:

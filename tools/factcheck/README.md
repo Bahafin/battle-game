@@ -138,3 +138,7 @@ The tool keeps the two-independent-sources rule for ATTESTED. For events with on
 ### Independent review by another model family (opt-in, outside the core tool)
 
 `python extras/independent_review.py <ledger.md> <out.md> [model]` sends a ledger (not corpus text) to a model on NVIDIA's API catalog, using the key in the environment variable `NVIDIA_API_KEY`, and writes its review. A model from another family than the ledger's author is the independent reviewer the ledgers lack. Its remarks are leads: it cannot see the sources and can state history wrongly with confidence, so every point is checked with the tool or a person first. See `docs/battles/ledgers/experiments/INDEPENDENT-REVIEW.md`.
+
+### Claim finder
+
+`python fc.py find-claims <text-or-json> [--ledger <ledger.md>] [--strict] [--show-covered]` reads prose (or every string in a JSON file), picks the factual-sounding sentences (a number or date, an event verb such as "defeated", names, absolute words like "never") and compares each with the ledger rows: **no row**, **partly covered**, **covered**, and any **figure that appears in no row**. Spelled numbers ("seventy thousand") match digits. It is rule-based and offline: a candidate finder with false positives and misses, a prompt for a person, never a verdict. The same check is the MCP tool `find_claims`.

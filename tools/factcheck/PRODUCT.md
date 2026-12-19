@@ -18,9 +18,9 @@ A private corpus of source texts, each mapped to the standard citation scheme of
 
 | Step | What | Cost | Status |
 |---|---|---|---|
-| 1 | CLI plus read-only MCP server so any agent can check a citation | zero | built |
+| 1 | CLI plus read-only MCP server so any agent can check a citation | zero | built; the server loads and warms the corpus once per process |
 | 2 | A published citation-scheme registry: for each work, the standard locators, the editions aligned, known gaps | zero, labour | started (profiles, `known_gaps`) |
-| 3 | Claim finder: list sentences in briefing and history text that have no ledger row | zero with rules; better with a local model | not built |
+| 3 | Claim finder: list sentences in briefing and history text that have no ledger row | zero with rules; better with a local model | **built (rule-based, offline)**: `find-claims`, MCP tool `find_claims`; a candidate finder with known false positives and misses |
 | 4 | Contradiction finder across sources (the same event with different numbers) | zero with number extraction | not built |
 | 5 | Semantic search as a candidate finder only: it proposes passages, `verify-quote` decides | needs a local embedding model (an install, not a bill) | not built |
 | 6 | Hosted, shared, access-controlled corpus | has running costs; only public-domain packs | not built; the board's conditions apply |
@@ -40,3 +40,14 @@ The owner's original idea (agents that read books and build a knowledge graph) f
 2. Whether to build step 3 (claim finder) next, since it finds the claims that have no ledger row at all.
 3. Whether to start asking prospects about a paid source audit, or stay internal until the ledgers are done.
 4. Which lineage calls to settle: Livy and Polybius; Plutarch and Herodotus on Marathon; Nepos and Justin.
+
+## Product roadmap (2026-12-18, after the first product-level review)
+
+What exists is a working core. What a product still needs, in order:
+
+1. **Prove it in use by someone other than its author.** The MCP server is built; the next step is another agent using it on real research and reporting what failed, what was confusing and what was missing. That feedback decides the next build more than any plan here.
+2. **Source discovery and edition alignment as tools, not hand work.** Every text so far took manual slicing, profile choice and gap repair. The most useful automation: find open copies of a named work, propose a locator profile, ingest, and report gaps. (In the Suleiman trial the agent without the tool found the open PDFs; the tool only verified them.)
+3. **An accuracy measure that is not circular.** The 13-case benchmark is a regression baseline. A real measure needs cases written before the tool runs, ideally by someone else, across several periods.
+4. **Claim finder quality.** The rule-based finder is useful as a prompt to a human but has false positives (non-claims) and misses (claims with no number, name or event verb). Measure both on real text before trusting it; consider an optional local or API model only as a second pass that proposes, never decides.
+5. **Packaging.** A pip-installable package, one command to register the MCP server with a client, a documented ledger format, and a corpus manager that records the licence tier of every source and refuses to export non-public-domain text.
+6. **Only then** the questions about hosting, customers and price (see the board's conditions in the notes folder): ask about ten prospects in one niche, test a paid source audit.
