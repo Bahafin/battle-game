@@ -204,6 +204,40 @@ def cmd_find_claims(a) -> int:
     return 1 if (a.strict and any(r.status == "uncovered" for r in results)) else 0
 
 
+def cmd_selftest(a) -> int:
+    from .selftest import TYPES, render, run
+    rep = run(Corpus(), a.per_type, a.seed, a.source)
+    print(render(rep))
+    return 0 if all(rep.missed(k) == 0 for k in TYPES) else 1
+
+
+def cmd_discover(a) -> int:
+    from .discover import render_candidates, search_archive, search_gutenberg
+    cands = []
+    if a.host in ("all", "gutenberg"):
+        try:
+            cands += search_gutenberg(a.query, a.limit)
+        except Exception as e:
+            print(f"gutenberg search failed: {e}", file=sys.stderr)
+    if a.host in ("all", "archive"):
+        try:
+            cands += search_archive(a.query, a.limit, a.max_year)
+        except Exception as e:
+            print(f"archive.org search failed: {e}", file=sys.stderr)
+    print(render_candidates(cands))
+    return 0 if cands else 1
+
+
+def cmd_profile_scan(a) -> int:
+    from .discover import load_text, render_scan, scan_profiles
+    text = load_text(a.target)
+    if a.slice_start:
+        from .ingest import slice_text
+        text = slice_text(text, a.slice_start, a.slice_end, a.slice_skip)
+    print(render_scan(scan_profiles(text), len(text)))
+    return 0
+
+
 def cmd_eval(a) -> int:
     from .evals import load_cases, render, run_all
     results = run_all(Corpus(), load_cases(Path(a.cases) if a.cases else None))
@@ -288,6 +322,26 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--show-covered", action="store_true")
     s.add_argument("--strict", action="store_true", help="exit 1 if any claim-like sentence has no row")
     s.set_defaults(fn=cmd_find_claims)
+
+    s = sub.add_parser("selftest", help="mechanical accuracy test of verify-quote: real passages, damaged citations, seeded")
+    s.add_argument("--per-type", type=int, default=20, help="cases of each type (default 20)")
+    s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
+    s.set_defaults(fn=cmd_selftest)
+
+    s = sub.add_parser("discover", help="find candidate open copies of a work (archive.org, Gutenberg); metadata only")
+    s.add_argument("query", help='author and title words, e.g. "plutarch lives perrin"')
+    s.add_argument("--host", choices=["all", "archive", "gutenberg"], default="all")
+    s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--max-year", type=int, default=1929, help="mark editions up to this year as likely public domain (US: 1929)")
+    s.set_defaults(fn=cmd_discover)
+
+    s = sub.add_parser("profile-scan", help="try every locator profile on a text (file or allowed URL) and rank them")
+    s.add_argument("target")
+    s.add_argument("--slice-start")
+    s.add_argument("--slice-end")
+    s.add_argument("--slice-skip", type=int, default=0)
+    s.set_defaults(fn=cmd_profile_scan)
 
     s = sub.add_parser("eval", help="run the known-error benchmark (evals/known_errors.json) against this corpus")
     s.add_argument("--cases", help="a different cases file")

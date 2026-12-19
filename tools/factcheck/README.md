@@ -152,3 +152,12 @@ Reading a book into a searchable index takes seconds. The first command that tou
 - `python fc.py list --filter livy` narrows the list by author, title, work, translator or notes, and each source shows the parts it holds (`books 21,22`, `p.1 to p.226`, or `whole work, one block`).
 - `python fc.py search "elephants" --summary` shows which sources and locators contain a phrase, without the text. `--source ID` and `--locator 15` (or `3.113`) restrict a search to one source or one part of it; `--per-source N` stops one busy source from burying the rest. Every search ends with a "hits by source" line.
 - `verify-quote` prints the matched passage with your quote in `<< >>`, so you can see you verified the right sentence.
+
+### Measuring the verifier: `selftest`
+
+`python fc.py selftest --per-type 60 --seed 2` builds test cases from random real passages in your corpus and damages the citation in six known ways (a correct citation, an ellipsis form, a wrong section, a wrong source, an invented word, a changed number), then checks that `verify-quote` answers correctly. Because the cases are generated mechanically and seeded, nobody's expectations shape the score, which the hand-written benchmark in `evals/` cannot claim. It reports **caught**, **abstained** (the verifier said UNCHECKED, for example next to a chapter that the edition's typing lost: safe, not wrong) and **MISSED** (a wrong answer). It measures the mechanics only: not paraphrase, not translation differences, not whether a claim is true.
+
+### Finding and aligning sources: `discover` and `profile-scan`
+
+- `python fc.py discover "plutarch lives perrin"` lists candidate open copies on archive.org and Project Gutenberg (metadata only, nothing downloaded), with a hint when the year is 1929 or earlier (likely US public domain: a hint to check, not a licence) and the ready-made `ingest-url` address.
+- `python fc.py profile-scan <url-or-file>` tries every built-in locator profile on a text and ranks them by how much clean numbering each finds and how many numbers it would leave missing, so the profile is chosen by evidence. On the Gutenberg Herodotus it picks `herodotus-rawlinson` (764 sections, 7 missing) over `numbered-sections` (142).
