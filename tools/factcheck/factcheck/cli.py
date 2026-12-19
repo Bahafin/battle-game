@@ -226,6 +226,15 @@ def cmd_find_claims(a) -> int:
             fp = Path(f)
             print(f"  {fp.parent.name + '/' if fp.name == 'index.html' else ''}{fp.name}  modified {_dt.date.fromtimestamp(fp.stat().st_mtime)}")
         print()
+        import re as _re
+        newest = max((Path(f).stat().st_mtime for f in a.facts), default=0)
+        for f in a.files:
+            if Path(f).suffix.lower() in (".json",):
+                continue
+            m = _re.search(r"(20\d\d-\d\d-\d\d)", Path(f).read_text(encoding="utf-8", errors="replace")[:3000])
+            if m and _dt.date.fromisoformat(m.group(1)) < _dt.date.fromtimestamp(newest):
+                print(f"WARNING: {Path(f).name} is dated {m.group(1)}, older than the newest facts file ({_dt.date.fromtimestamp(newest)}): its figures may be stale.")
+                print()
     from .claims import sanity_warnings
     import json as _json
     names = [Path(f).stem for f in a.files]

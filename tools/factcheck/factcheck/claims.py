@@ -69,6 +69,7 @@ class Sentence:
     nearest_claim: str = ""
     not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
     matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
+    weak_notes: dict = field(default_factory=dict)  # weak figure -> where it sits in the data file, and any page figure within tolerance
     weak: list[str] = field(default_factory=list)  # figures found only in a data file (json/csv) when pages were also given
     approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
@@ -225,6 +226,12 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
                     s.matched[n] = sorted(files.get(n, []))
                     if has_pages and n not in page_facts:
                         s.weak.append(n)  # found, but only in a raw data file: a coincidence in a big numeric file proves little
+                        bits = [x for x in getattr(facts, "paths", {}).get(n, [])[:2]]
+                        pg = _nearest_fact(int(n), page_facts)
+                        note = ("at " + "; ".join(bits)) if bits else ""
+                        if pg is not None:
+                            note += f"{'; ' if note else ''}a page has {pg} (within tolerance)"
+                        s.weak_notes[n] = note
                     continue
                 near = _nearest_fact(int(n), page_facts) if hedged else None
                 if near is not None:
@@ -289,6 +296,7 @@ class Facts(set):
     def __init__(self):
         super().__init__()
         self.files: dict[str, set[str]] = {}
+        self.paths: dict[str, list[str]] = {}  # figure -> where in a JSON file it sits (first few key paths)
 
     def add_from(self, name: str, figs):
         for f in figs:
@@ -304,25 +312,37 @@ def load_facts(paths: list[str]) -> set[str]:
     out: set[str] = set()
     result = Facts()
 
-    def walk(node):
+    cur: dict[str, str] = {}
+
+    def note(figs, trail):
+        for x in figs:
+            cur.setdefault(x, trail)
+
+    def walk(node, trail=""):
         if isinstance(node, bool):
             return
         if isinstance(node, (int, float)):
-            out.add(str(int(round(node)))) if abs(node) >= 1 else None
-            if isinstance(node, float) and abs(node) >= 1:
-                out.add(str(int(node)))
+            if abs(node) >= 1:
+                out.add(str(int(round(node))))
+                note([str(int(round(node)))], trail)
+                if isinstance(node, float):
+                    out.add(str(int(node)))
+                    note([str(int(node))], trail)
         elif isinstance(node, str):
-            out.update(figures(node))
+            fg = figures(node)
+            out.update(fg)
+            note(fg, trail)
         elif isinstance(node, dict):
-            for v in node.values():
-                walk(v)
+            for k, v in node.items():
+                walk(v, f"{trail}.{k}" if trail else str(k))
         elif isinstance(node, list):
-            for v in node:
-                walk(v)
+            for i, v in enumerate(node):
+                walk(v, f"{trail}[{i}]")
 
     for f in paths:
         path = Path(f)
         out = set()
+        cur.clear()
         raw = path.read_text(encoding="utf-8", errors="replace")
         suf = path.suffix.lower()
         if suf == ".json":
@@ -335,7 +355,12 @@ def load_facts(paths: list[str]) -> set[str]:
             out.update(figures(html_to_text(raw)))
         else:
             out.update(figures(raw))
-        result.add_from(path.name if path.name != "index.html" else f"{path.parent.name}/index.html", out)
+        label = path.name if path.name != "index.html" else f"{path.parent.name}/index.html"
+        result.add_from(label, out)
+        for fg, tr in cur.items():
+            lst = result.paths.setdefault(fg, [])
+            if len(lst) < 3:
+                lst.append(f"{label}:{tr}")
     return result
 
 
@@ -424,7 +449,7 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
     if weak:
         lines.append("FOUND ONLY IN A DATA FILE (not confirmed: a lone hit in a big numeric file may be a coincidence; check the page the reader sees):")
         for r in weak:
-            lines.append(f"  {r.where}: {r.text}  -> {', '.join(r.weak)}")
+            lines.append(f"  {r.where}: {r.text}  -> " + ", ".join(f"{n}" + (f" [{r.weak_notes[n]}]" if r.weak_notes.get(n) else "") for n in r.weak))
         lines.append("")
     if show_matches:
         hits = [r for r in results if r.matched or r.not_in_facts]

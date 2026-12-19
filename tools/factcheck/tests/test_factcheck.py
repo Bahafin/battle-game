@@ -838,6 +838,17 @@ class FactsModeTests(unittest.TestCase):
         self.assertIn("WEAK" if False else "kingston.html", out)
         self.assertIn("kingston.html", out)
 
+    def test_weak_match_shows_json_key_and_page_near_figure(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"destinations": [{"name": "Kingston", "drive": 1534}]}', encoding="utf-8")
+            (Path(d) / "p.html").write_text("<p>$1,530 shown</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json"), str(Path(d) / "p.html")])
+        res = analyse([(x, "t") for x in split_sentences("Kingston costs $1,534 to drive.")], None, facts=facts)
+        out = render(res, only_facts=True)
+        self.assertIn("d.json:destinations[0].drive", out)
+        self.assertIn("a page has 1530", out)
+
     def test_data_file_only_match_is_weak_and_iso_dates_ignored(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         with tempfile.TemporaryDirectory() as d:
