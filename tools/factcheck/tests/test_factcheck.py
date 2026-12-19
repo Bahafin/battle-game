@@ -834,7 +834,8 @@ class FactsModeTests(unittest.TestCase):
         self.assertEqual(res[1].not_in_facts, ["1530 (nearest fact 1534)"])   # no hedge word, no tolerance, but the nearest fact is named
         self.assertEqual(res[2].not_in_facts, ["1700"])   # too far
         out = render(res, show_matches=True)
-        self.assertIn("ACCEPTED AS ROUNDED", out)
+        self.assertIn("ROUNDED FIGURES", out)
+        self.assertIn("built 20", out)
         self.assertIn("WEAK" if False else "kingston.html", out)
         self.assertIn("kingston.html", out)
 

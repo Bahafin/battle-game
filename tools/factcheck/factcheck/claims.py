@@ -70,6 +70,7 @@ class Sentence:
     not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
     matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
     weak_notes: dict = field(default_factory=dict)  # weak figure -> where it sits in the data file, and any page figure within tolerance
+    approx_info: dict = field(default_factory=dict)  # "1773~1783" -> "file, built date" for each file holding the fact
     weak: list[str] = field(default_factory=list)  # figures found only in a data file (json/csv) when pages were also given
     approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
@@ -237,6 +238,8 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
                 if near is not None:
                     s.matched[f"{n}~{near}"] = sorted(files.get(str(near), []))
                     s.approx_ok.append(f"{n}~{near}")
+                    dts = getattr(facts, "dates", {})
+                    s.approx_info[f"{n}~{near}"] = "; ".join(f"{x}, built {dts.get(x, '?')}" for x in sorted(files.get(str(near), []))[:3])
                 else:
                     nf = _nearest_fact(int(n), page_facts, 0.03)
                     s.not_in_facts.append(n + (f" (nearest fact {nf})" if nf is not None else ""))
@@ -296,6 +299,7 @@ class Facts(set):
     def __init__(self):
         super().__init__()
         self.files: dict[str, set[str]] = {}
+        self.dates: dict[str, str] = {}  # file label -> modified date
         self.paths: dict[str, list[str]] = {}  # figure -> where in a JSON file it sits (first few key paths)
 
     def add_from(self, name: str, figs):
@@ -357,6 +361,8 @@ def load_facts(paths: list[str]) -> set[str]:
             out.update(figures(raw))
         label = path.name if path.name != "index.html" else f"{path.parent.name}/index.html"
         result.add_from(label, out)
+        import datetime as _dt
+        result.dates[label] = str(_dt.date.fromtimestamp(path.stat().st_mtime))
         for fg, tr in cur.items():
             lst = result.paths.setdefault(fg, [])
             if len(lst) < 3:
@@ -440,10 +446,21 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
         lines.append("")
 
     approx = [r for r in results if r.approx_ok]
+    hits = [r for r in results if r.matched or r.not_in_facts]
+    if hits:
+        lines.append("PER SENTENCE (distinct figures: confirmed on a page / only in a data file / rounded match / nowhere):")
+        for r in hits:
+            exact = [n for n in r.matched if "~" not in n]
+            conf = [n for n in exact if n not in r.weak]
+            lines.append(f"  {r.where} \"{r.text[:40]}\": {len(conf)} on a page, {len(r.weak)} only in data, "
+                         f"{len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere")
+        lines.append("")
     if approx:
-        lines.append(f"ACCEPTED AS ROUNDED ({len(approx)} sentences say 'about' and a fact is within $10 or 0.5%; check it is the right place):")
+        lines.append("ROUNDED FIGURES (the sentence says 'about' and a PAGE has a figure within $10 or 0.5%; this approves that figure only, not the sentence; check it is the right place):")
         for r in approx:
-            lines.append(f"  {r.where}: {r.text}  -> {', '.join(r.approx_ok)}")
+            lines.append(f"  {r.where}: {r.text}")
+            for k in r.approx_ok:
+                lines.append(f"      {k}  ({r.approx_info.get(k, '')})")
         lines.append("")
     weak = [r for r in results if r.weak]
     if weak:
@@ -451,20 +468,13 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
         for r in weak:
             lines.append(f"  {r.where}: {r.text}  -> " + ", ".join(f"{n}" + (f" [{r.weak_notes[n]}]" if r.weak_notes.get(n) else "") for n in r.weak))
         lines.append("")
-    if show_matches:
-        hits = [r for r in results if r.matched or r.not_in_facts]
-        if hits:
-            lines.append("PER SENTENCE (figures: confirmed on a page / only in data / rounded match / nowhere):")
-            for r in hits:
-                exact = [n for n in r.matched if "~" not in n]
-                conf = [n for n in exact if n not in r.weak]
-                lines.append(f"  {r.where}: {len(conf)} on a page, {len(r.weak)} only in data, {len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere")
-            lines.append("WHERE EACH FIGURE WAS FOUND (rounded matches show the fact's own number):")
-            for r in hits:
-                for n, fl in r.matched.items():
-                    shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
-                    lines.append(f"  {r.where}: {n} -> {shown}")
-            lines.append("")
+    if show_matches and hits:
+        lines.append("WHERE EACH FIGURE WAS FOUND (rounded matches show the fact's own number):")
+        for r in hits:
+            for n, fl in r.matched.items():
+                shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
+                lines.append(f"  {r.where}: {n} -> {shown}")
+        lines.append("")
     if stale:
         lines.append(f"FIGURES NOT IN THE FACTS FILES ({len(stale)} sentences: copy may be stale, rounded differently, or invented):")
         for r in stale:
