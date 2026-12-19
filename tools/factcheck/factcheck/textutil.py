@@ -68,9 +68,9 @@ class TextIndex:
 
     segments: list[Segment]
     words: list[str] = field(default_factory=list)
-    spans: list[tuple[int, int, int]] = field(default_factory=list)  # (segment idx, start, end)
     seg_starts: list[int] = field(default_factory=list)  # word offset where each segment begins
     positions: dict[str, list[int]] = field(default_factory=dict)
+    _spans: dict[int, list[tuple[int, int]]] = field(default_factory=dict)  # segment idx -> (start, end) of each word, built on demand
 
     @classmethod
     def build(cls, segments: list[Segment]) -> "TextIndex":
@@ -80,8 +80,22 @@ class TextIndex:
             for w, s, e in tokenize(seg.text):
                 idx.positions.setdefault(w, []).append(len(idx.words))
                 idx.words.append(w)
-                idx.spans.append((si, s, e))
+                idx._spans.setdefault(si, []).append((s, e))
         return idx
+
+    @classmethod
+    def from_words(cls, segments: list[Segment], words: list[str], seg_starts: list[int]) -> "TextIndex":
+        """Rebuild from a saved word list (no tokenising, which is the slow part)."""
+        idx = cls(segments=segments, words=words, seg_starts=seg_starts)
+        pos = idx.positions
+        for i, w in enumerate(words):
+            pos.setdefault(w, []).append(i)
+        return idx
+
+    def _segment_spans(self, si: int) -> list[tuple[int, int]]:
+        if si not in self._spans:
+            self._spans[si] = [(s, e) for _, s, e in tokenize(self.segments[si].text)]
+        return self._spans[si]
 
     def segment_of(self, wordpos: int) -> int:
         return bisect.bisect_right(self.seg_starts, wordpos) - 1
@@ -105,7 +119,8 @@ class TextIndex:
         a, b = max(0, wordpos - before), min(len(self.words), wordpos + n + after)
         pieces = []
         for p in range(a, b):
-            si, s, e = self.spans[p]
+            si = self.segment_of(p)
+            s, e = self._segment_spans(si)[p - self.seg_starts[si]]
             word = self.segments[si].text[s:e]
             word = re.sub(r"\s+", " ", word)
             pieces.append(word)

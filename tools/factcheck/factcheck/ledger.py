@@ -335,7 +335,8 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
                 break
             if ledger_sources is not None and oid not in ledger_sources:
                 continue  # only sources this ledger cites somewhere can be a plausible misattribution
-            if o.has_text and oid not in text_ids and all(o.index().find_exact(f) for f in frags if f):
+            if (o.has_text and oid not in text_ids and o.may_contain([w for f in frags for w in f])
+                    and all(o.index().find_exact(f) for f in frags if f)):
                 other = oid
                 break
         if other:

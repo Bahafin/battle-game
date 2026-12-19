@@ -6,6 +6,7 @@ A source with no text.txt is a "stub": metadata only, used for lineage.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from .textutil import Segment, TextIndex, clean_for_index
 
+INDEX_VERSION = 1  # bump when tokenising or index layout changes
 MARKER = "@@ "
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 PD_LICENSES = {"public-domain", "pd", "cc0"}
@@ -64,6 +66,7 @@ class Source:
     known_gaps: list[str] = field(default_factory=list)
     path: Path | None = None
     _index: TextIndex | None = None
+    _blob: str | None = None
 
     @property
     def node(self) -> str:
@@ -95,9 +98,55 @@ class Source:
             segs.append(Segment(loc, "\n".join(buf)))
         return [Segment(s.locator, clean_for_index(s.text)) for s in segs]
 
+    def _read_cache(self):
+        """(meta, words-as-text) from index.cache if it exists and matches the current text, else None."""
+        if not self.path or not (self.path / "text.txt").exists():
+            return None
+        cache = self.path / "index.cache"
+        if not cache.exists():
+            return None
+        try:
+            digest = hashlib.sha256((self.path / "text.txt").read_bytes()).hexdigest()
+            head, _, body = cache.read_text(encoding="utf-8").partition("\n")
+            meta = json.loads(head)
+            if meta.get("version") == INDEX_VERSION and meta.get("sha256") == digest:
+                return meta, body
+        except (OSError, ValueError, KeyError):
+            pass
+        return None
+
+    def may_contain(self, words: list[str]) -> bool:
+        """Fast pre-check: can every one of these (already normalised) words occur in this text?  False means certainly
+        not, so the slow index need not be built; True means maybe.  Uses the cached word list when there is one."""
+        if self._index is not None:
+            return all(w in self._index.positions for w in words)
+        if self._blob is None:
+            c = self._read_cache()
+            self._blob = " " + c[1] + " " if c else ""
+        if not self._blob:
+            return True  # no cache yet: cannot tell without building the index
+        return all((" " + w + " ") in self._blob for w in words)
+
     def index(self) -> TextIndex:
+        """The word index.  Tokenising a book is slow (seconds), so the word list is cached next to the text in
+        `index.cache` (derived data, inside the corpus folder, never committed) and reused while the text is unchanged."""
         if self._index is None:
-            self._index = TextIndex.build(self.segments())
+            segs = self.segments()
+            c = self._read_cache()
+            if c and c[0].get("segments") == len(segs):
+                self._index = TextIndex.from_words(segs, c[1].split(), c[0]["seg_starts"])
+            else:
+                self._index = TextIndex.build(segs)
+                if self.path and (self.path / "text.txt").exists():
+                    try:
+                        digest = hashlib.sha256((self.path / "text.txt").read_bytes()).hexdigest()
+                        head = json.dumps({"version": INDEX_VERSION, "sha256": digest, "segments": len(segs),
+                                           "seg_starts": self._index.seg_starts})
+                        tmp = (self.path / "index.cache").with_suffix(".tmp")
+                        tmp.write_text(head + "\n" + " ".join(self._index.words), encoding="utf-8")
+                        tmp.replace(self.path / "index.cache")
+                    except OSError:
+                        pass  # a read-only corpus still works, just without the speed-up
         return self._index
 
     def locators(self) -> list[str]:

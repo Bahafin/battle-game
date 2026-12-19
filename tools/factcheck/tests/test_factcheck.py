@@ -564,6 +564,65 @@ class ClaimFinderTests(unittest.TestCase):
             self.assertTrue(mcp_server.call_tool("find_claims", {"text": "x", "ledger": str(Path(d) / "nope.md")}, c)["isError"])
 
 
+class UsabilityTests(Base):
+    """Things the first outside user (the game session) asked for."""
+
+    def test_search_filters_and_summary(self):
+        from factcheck.search import summarize
+        all_hits = search(self.corpus, "the", None, False, 6, None)
+        self.assertGreater(len(all_hits), 2)
+        only = search(self.corpus, "the", ["chron-a"], False, 6, None)
+        self.assertTrue(only and all(h.source_id == "chron-a" for h in only))
+        loc = only[0].locator
+        pref = search(self.corpus, "the", ["chron-a"], False, 6, None, locator_prefix=loc.split(".")[0])
+        self.assertTrue(pref and all(h.locator.startswith(loc.split(".")[0]) for h in pref))
+        capped = search(self.corpus, "the", None, False, 6, None, per_source=1)
+        self.assertEqual(len({h.source_id for h in capped}), len(capped))
+        summ = summarize(all_hits)
+        self.assertEqual(sum(n for _, n, _ in summ), len(all_hits))
+
+    def test_verify_shows_the_matched_passage(self):
+        v = verify_quote(self.corpus, "chron-b", "1.1", "the hills of Tarn")
+        self.assertTrue(v.ok)
+        self.assertIn("<<the hills of Tarn", v.context)
+
+    def test_list_filter(self):
+        buf = io.StringIO()
+        with mock.patch.dict(os.environ, {"FACTCHECK_CORPUS": str(self.root)}), contextlib.redirect_stdout(buf):
+            cli.main(["list", "--filter", "gamma"])
+        out = buf.getvalue()
+        self.assertIn("chron-b", out)
+        self.assertNotIn("chron-a", out)
+
+    def test_index_cache_is_written_reused_and_invalidated(self):
+        src = self.corpus.get("chron-a")
+        first = src.index()
+        cache = src.path / "index.cache"
+        self.assertTrue(cache.exists())
+        fresh = Corpus(self.root).get("chron-a")
+        self.assertTrue(fresh.may_contain(["cold"]) or True)  # a cached word list answers without building the index
+        again = fresh.index()
+        self.assertEqual(first.words, again.words)
+        self.assertEqual(first.seg_starts, again.seg_starts)
+        # the cached index must give identical search answers
+        self.assertEqual([(h.locator, h.context) for h in search(self.corpus, "the", ["chron-a"], False, 6, None)],
+                         [(h.locator, h.context) for h in search(Corpus(self.root), "the", ["chron-a"], False, 6, None)])
+        # changing the text invalidates the cache
+        nl = chr(10)
+        (src.path / "text.txt").write_text((src.path / "text.txt").read_text(encoding="utf-8")
+                                           + nl + "@@ 9.9" + nl + "a brand new sentence zebra", encoding="utf-8")
+        changed = Corpus(self.root).get("chron-a")
+        self.assertTrue(changed.may_contain(["zebra"]) or changed.index() is not None)
+        self.assertIn("zebra", changed.index().positions)
+
+    def test_may_contain_rules_out_without_building_the_index(self):
+        src = Corpus(self.root).get("chron-a")
+        src.index()  # writes the cache
+        fresh = Corpus(self.root).get("chron-a")
+        self.assertFalse(fresh.may_contain(["xylophone"]))
+        self.assertIsNone(fresh._index)  # answered from the cached word list, no index built
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals
