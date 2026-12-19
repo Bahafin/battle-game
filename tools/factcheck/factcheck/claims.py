@@ -71,6 +71,7 @@ class Sentence:
     matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
     weak_notes: dict = field(default_factory=dict)  # weak figure -> where it sits in the data file, and any page figure within tolerance
     approx_info: dict = field(default_factory=dict)  # "1773~1783" -> "file, built date" for each file holding the fact
+    common: list[str] = field(default_factory=list)  # figures found on most pages (a budget like 2000): they confirm nothing
     weak: list[str] = field(default_factory=list)  # figures found only in a data file (json/csv) when pages were also given
     approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
@@ -222,9 +223,14 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
             data_only = (".json", ".csv")
             has_pages = any(not x.lower().endswith(data_only) for fl in files.values() for x in fl)
             page_facts = {f for f, fl in files.items() if any(not x.lower().endswith(data_only) for x in fl)} if has_pages else facts
+            page_labels = {x for fl in files.values() for x in fl if not x.lower().endswith(data_only)}
             for n in sorted((n for n in figures(check) if n.isdigit() and int(n) >= min_figure), key=int):
                 if n in facts:
                     s.matched[n] = sorted(files.get(n, []))
+                    on_pages = [x for x in files.get(n, []) if x in page_labels]
+                    if len(page_labels) >= 3 and len(on_pages) >= max(3, 0.6 * len(page_labels)):
+                        s.common.append(n)  # on most pages: says nothing about this sentence
+                        continue
                     if has_pages and n not in page_facts:
                         s.weak.append(n)  # found, but only in a raw data file: a coincidence in a big numeric file proves little
                         bits = [x for x in getattr(facts, "paths", {}).get(n, [])[:2]]
@@ -281,8 +287,8 @@ APPROX_RE = re.compile(r"\b(?:about|around|roughly|approximately|approx|nearly|a
 
 
 def _nearest_fact(n: int, facts: set[str], rel: float = 0.005) -> int | None:
-    """A fact within $10 or 0.5% of n (whichever is larger), for copy that says 'about'; the closest one."""
-    tol = max(10, n * rel) if rel <= 0.005 else n * rel
+    """A fact within $5 or 0.3% of n (whichever is larger: copy that says 'about' is usually rounded to the nearest 10); the closest one."""
+    tol = max(5, n * 0.003) if rel <= 0.005 else n * rel  # "about" usually means rounded to the nearest 10, so +-5
     best = None
     for f in facts:
         if f.isdigit() and abs(int(f) - n) <= tol and (best is None or abs(int(f) - n) < abs(best - n)):
@@ -451,19 +457,19 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
         lines.append("")
 
     approx = [r for r in results if r.approx_ok]
-    hits = [r for r in results if r.matched or r.not_in_facts]
+    hits = [r for r in results if r.matched or r.not_in_facts or r.common]
     if hits:
         lines.append("PER SENTENCE (distinct figures: confirmed on a page / only in a data file / rounded match / nowhere):")
         for r in hits:
             exact = [n for n in r.matched if "~" not in n]
-            conf = [n for n in exact if n not in r.weak]
+            conf = [n for n in exact if n not in r.weak and n not in r.common]
             lines.append(f"  {r.where} \"{r.text[:40]}\": {len(conf)} on a page, {len(r.weak)} only in data, "
-                         f"{len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere")
+                         f"{len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere" + (f", {len(r.common)} on most pages (confirms nothing: {', '.join(r.common)})" if r.common else ""))
         lines.append("")
     if approx:
-        lines.append("ROUNDED FIGURES (the sentence says 'about' and a PAGE has a figure within $10 or 0.5%; this approves that figure only, not the sentence; check it is the right place):")
+        lines.append("ROUNDED FIGURES (the sentence says 'about' and a PAGE has a figure within $5 or 0.3%; this approves that figure only, not the sentence; check it is the right place):")
         for r in approx:
-            lines.append(f"  {r.where}: {r.text}")
+            lines.append(f"  {r.where} \"{r.text[:50]}\"")
             for k in r.approx_ok:
                 lines.append(f"      {k}  ({r.approx_info.get(k, '')})")
         lines.append("")

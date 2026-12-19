@@ -859,6 +859,23 @@ class FactsModeTests(unittest.TestCase):
         for n in ("389", "439", "832", "412"):
             self.assertNotIn(n, facts)
 
+    def test_common_figures_confirm_nothing_and_tolerance_is_five_dollars(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for i, extra in enumerate(["$1,500", "$1,608", "$900", "$700"]):
+                f = Path(d) / f"p{i}" / "index.html"
+                f.parent.mkdir()
+                f.write_text(f"<p>Budget $2,000 and {extra}</p>", encoding="utf-8")
+                paths.append(str(f))
+            facts = load_facts(paths)
+        text = "Five places fit $2,000: about $1,510 here and about $1,610 there."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        self.assertEqual(res[0].common, ["2000"])
+        self.assertEqual(res[0].approx_ok, ["1610~1608"])           # within $5
+        self.assertTrue(res[0].not_in_facts[0].startswith("1510"))   # 1500 is $10 away: not accepted
+        self.assertIn("confirms nothing", render(res, only_facts=True))
+
     def test_data_file_only_match_is_weak_and_iso_dates_ignored(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         with tempfile.TemporaryDirectory() as d:
