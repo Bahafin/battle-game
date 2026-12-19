@@ -185,3 +185,7 @@ In the Sources cell write the source's alias, then a locator: `Polybius 3.116`, 
 ### check-ledger: what is UNCHECKED and why
 
 The report ends with the UNCHECKED rows counted by reason (no citation recognised, cited source is a stub, locator outside the ingested part, section lost in the edition's typing, ambiguous citation, ...), and `--only unchecked` (or `fail`, `warn`, `ok`) lists just those rows. Most UNCHECKED rows in ledgers written before the tool existed are "no citation recognised": they name a source by short key or title. That is a format gap, not a finding about the claim.
+
+### Copy against data: `find-claims --facts`
+
+`python fc.py find-claims draft.md --facts page.html --facts data.json` reports every figure in a text that none of the facts files contain (JSON, CSV, HTML or text; money such as $4,136 and spelled numbers count; years and numbers below 32 are ignored). It catches copy that drifted from a source of truth: a price in a post that the site no longer shows. See `USE-CASES.md` for the trip-planner case and what does not carry over to time-sensitive sources.

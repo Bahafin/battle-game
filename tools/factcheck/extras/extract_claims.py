@@ -37,13 +37,21 @@ def propose(text: str, model: str, key: str) -> list[dict]:
               "For each give: \"claim\" (one plain sentence), \"quote\" (EXACT consecutive words copied from the passage, 5 to 14 "
               "words, nothing changed), and \"locator\" (the [bracketed] locator the quote is in). Reply with ONLY a JSON list of "
               "objects.\n\nPASSAGE:\n" + text[:9000])
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 6000,
-                       "temperature": 0}).encode()
+    # reasoning models can spend the whole budget thinking and return nothing: ask for no extended thinking and give room
+    body = json.dumps({"model": model, "messages": [{"role": "system", "content": "detailed thinking off"},
+                                                    {"role": "user", "content": prompt}],
+                       "max_tokens": 14000, "temperature": 0}).encode()
     req = urllib.request.Request(URL, data=body, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        out = json.load(r)["choices"][0]["message"].get("content") or ""
+    with urllib.request.urlopen(req, timeout=420) as r:
+        data = json.load(r)["choices"][0]
+    out = data["message"].get("content") or ""
+    if not out and data.get("finish_reason") == "length":
+        raise RuntimeError("the model used its whole budget thinking and returned nothing; try another model")
     m = re.search(r"\[.*\]", out, re.S)
-    return json.loads(m.group(0)) if m else []
+    try:
+        return json.loads(m.group(0)) if m else []
+    except ValueError:
+        return []
 
 
 def main(argv: list[str]) -> int:
