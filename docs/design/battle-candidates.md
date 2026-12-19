@@ -54,3 +54,14 @@ Alesia until a two-front scenario exists.
 - Check each source's licence and host before downloading (the catalogue lists which hosts are reachable).
 - Zama needs an elephant profile and Gaugamela needs chariots: write that as an engine task with tests before the data.
 - New battles must meet the balance gate (turtle 15% or less, counter 35% or less, greedy 35 to 65%, AI-vs-AI 35 to 65%).
+
+## Corpus coverage (checked with the fact-check tool, 2026-12-19)
+
+Checked against the private corpus listing and a few searches. This says what text we hold, not that any claim is true.
+
+| Battle | In the corpus now | Gap |
+|---|---|---|
+| Gaugamela | Diodorus 17 (Oldfather, Perseus). The scythed chariots and the phalanx answer at 17.57.6 and 17.58.2 are present; one quote was verified | Arrian, Curtius, Plutarch's Alexander |
+| Zama | Polybius 15 (Perseus, as part of the Histories); Appian | Livy 30 is missing (only Livy 21-22). A search for "Scipio drew up" found nothing, so Polybius 15's wording needs a direct look |
+| Borodino | Ségur, Russia vol. 2 (French view, 1825) | A Russian-side source |
+| Carrhae, Agincourt, Hastings, Hattin, Panipat, Breitenfeld, Alesia | nothing | everything. Plutarch's Crassus, Caesar's Gallic War and Beveridge's Baburnama are public domain and can be ingested |
