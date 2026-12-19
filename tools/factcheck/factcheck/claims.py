@@ -67,6 +67,7 @@ class Sentence:
     nearest_row: str = ""  # the closest row even when it is too far to count as covering the sentence
     nearest_overlap: float = 0.0
     nearest_claim: str = ""
+    not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
 
 
 def split_sentences(text: str) -> list[str]:
@@ -194,7 +195,8 @@ def _row_text(row) -> str:
     return " ".join(parts)
 
 
-def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD) -> list[Sentence]:
+def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD,
+            facts: set[str] | None = None, min_figure: int = 32) -> list[Sentence]:
     rows = [(r.rid, _content_words(_row_text(r)), _numbers(_row_text(r) + " " + r.sources_cell)) for r in (ledger.rows if ledger else [])]
     claim_of = {r.rid: r.claim for r in (ledger.rows if ledger else [])}
     all_nums = set().union(*[n for _, _, n in rows]) if rows else set()
@@ -208,6 +210,8 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
     for text, where in sentences:
         s = Sentence(text=text, where=where)
         s.score, s.reasons = score_sentence(text)
+        if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
+            s.not_in_facts = sorted((n for n in figures(text) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int)
         if s.score < threshold:
             out.append(s)
             continue
@@ -239,6 +243,46 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
             if s.status in ("covered", "partial"):  # a row exists: which of the sentence's figures does it not have?
                 s.row_missing = sorted(n for n in fig if n not in best[2] and n not in s.missing_numbers and len(n) >= 2)
         out.append(s)
+    return out
+
+
+def load_facts(paths: list[str]) -> set[str]:
+    """The figures found in 'facts' files: the numbers a piece of copy is allowed to state.  JSON (every number and every
+    string's figures), CSV (every cell), HTML (visible text) or any text.  Money like $4,136 and spelled numbers count."""
+    import csv
+    from .ingest import html_to_text
+    out: set[str] = set()
+
+    def walk(node):
+        if isinstance(node, bool):
+            return
+        if isinstance(node, (int, float)):
+            out.add(str(int(round(node)))) if abs(node) >= 1 else None
+            if isinstance(node, float) and abs(node) >= 1:
+                out.add(str(int(node)))
+        elif isinstance(node, str):
+            out.update(figures(node))
+        elif isinstance(node, dict):
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    for f in paths:
+        path = Path(f)
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        suf = path.suffix.lower()
+        if suf == ".json":
+            walk(json.loads(raw))
+        elif suf == ".csv":
+            for row in csv.reader(raw.splitlines()):
+                for cell in row:
+                    out.update(figures(cell))
+        elif suf in (".html", ".htm"):
+            out.update(figures(html_to_text(raw)))
+        else:
+            out.update(figures(raw))
     return out
 
 
@@ -276,6 +320,7 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
     covered = [r for r in claims if r.status == "covered"]
     mism = [r for r in claims if r.missing_numbers]
     differs = [r for r in claims if r.row_missing]
+    stale = [r for r in results if r.not_in_facts]
     lines = [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
              f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  "
              f"row exists but figure differs: {len(differs)}  figure in no row: {len(mism)}", ""]
@@ -297,6 +342,11 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
             lines.append(f"  {r.where}: {r.text}{tail}")
         lines.append("")
 
+    if stale:
+        lines.append(f"FIGURES NOT IN THE FACTS FILES ({len(stale)} sentences: copy may be stale, rounded differently, or invented):")
+        for r in stale:
+            lines.append(f"  {r.where}: {r.text}  -> not in the facts: {', '.join(r.not_in_facts)}")
+        lines.append("")
     block("NO LEDGER ROW (candidates to log or check):", uncovered)
     block("ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT (a different figure, or a disputed one; check the row):", differs, "differs")
     block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", mism, "none")

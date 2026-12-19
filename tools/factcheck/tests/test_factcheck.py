@@ -821,6 +821,26 @@ class RealUseRoundThreeTests(unittest.TestCase):
             self.assertNotIn("Row 2", full)
 
 
+class FactsModeTests(unittest.TestCase):
+    def test_copy_figures_are_checked_against_facts_files(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        import json as _json
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "page.html").write_text("<p>A 5-night trip costs $4,136; flights from $327.</p>", encoding="utf-8")
+            (Path(d) / "data.json").write_text(_json.dumps({"fare": 719.4, "rows": [{"n": 2325}], "text": "about 1,910 in all"}),
+                                               encoding="utf-8")
+            (Path(d) / "t.csv").write_text("a,b" + nl + "x,1250" + nl, encoding="utf-8")
+            facts = load_facts([str(Path(d) / "page.html"), str(Path(d) / "data.json"), str(Path(d) / "t.csv")])
+        for n in ("4136", "327", "719", "2325", "1910", "1250"):
+            self.assertIn(n, facts)
+        text = "It costs about $4,136 and the fare was $719. Last week it was $3,900 for two, and the 17th was fine."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        stale = [r for r in res if r.not_in_facts]
+        self.assertEqual([r.not_in_facts for r in stale], [["3900"]])  # 17 is below the figure floor, the others are in the facts
+        self.assertIn("FIGURES NOT IN THE FACTS FILES", render(res))
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals

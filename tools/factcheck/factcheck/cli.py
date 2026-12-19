@@ -216,7 +216,9 @@ def cmd_find_claims(a) -> int:
     pairs = []
     for f in a.files:
         pairs += sentences_from_file(Path(f), _split(a.json_keys) or None)
-    results = analyse(pairs, ledger, a.threshold)
+    from .claims import load_facts
+    facts = load_facts(a.facts) if a.facts else None
+    results = analyse(pairs, ledger, a.threshold, facts)
     from .claims import sanity_warnings
     import json as _json
     names = [Path(f).stem for f in a.files]
@@ -361,6 +363,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json-keys", help="comma list: only JSON strings whose path contains one of these words")
     s.add_argument("--threshold", type=int, default=2, help="claim-likeness score needed (default 2)")
     s.add_argument("--show-covered", action="store_true")
+    s.add_argument("--facts", action="append", help="a file whose figures the text may state (JSON, CSV, HTML or text; repeatable): "
+                   "any other figure in the text is reported (copy that drifted from the data)")
     s.add_argument("--strict", action="store_true", help="exit 1 if any claim-like sentence has no row")
     s.set_defaults(fn=cmd_find_claims)
 
