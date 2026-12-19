@@ -68,6 +68,12 @@ class Sentence:
     nearest_overlap: float = 0.0
     nearest_claim: str = ""
     not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
+    matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
+    weak_notes: dict = field(default_factory=dict)  # weak figure -> where it sits in the data file, and any page figure within tolerance
+    approx_info: dict = field(default_factory=dict)  # "1773~1783" -> "file, built date" for each file holding the fact
+    common: list[str] = field(default_factory=list)  # figures found on most pages (a budget like 2000): they confirm nothing
+    weak: list[str] = field(default_factory=list)  # figures found only in a data file (json/csv) when pages were also given
+    approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
 
 def split_sentences(text: str) -> list[str]:
@@ -196,7 +202,7 @@ def _row_text(row) -> str:
 
 
 def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD,
-            facts: set[str] | None = None, min_figure: int = 32) -> list[Sentence]:
+            facts: set[str] | None = None, min_figure: int = 100) -> list[Sentence]:
     rows = [(r.rid, _content_words(_row_text(r)), _numbers(_row_text(r) + " " + r.sources_cell)) for r in (ledger.rows if ledger else [])]
     claim_of = {r.rid: r.claim for r in (ledger.rows if ledger else [])}
     all_nums = set().union(*[n for _, _, n in rows]) if rows else set()
@@ -211,7 +217,38 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
         s = Sentence(text=text, where=where)
         s.score, s.reasons = score_sentence(text)
         if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
-            s.not_in_facts = sorted((n for n in figures(text) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int)
+            hedged = bool(APPROX_RE.search(text))
+            check = ISO_RE.sub(" ", DIMENSION_RE.sub(" ", re.sub("`[^`]*`", " ", text)))  # file names in backticks and sizes like 1080 x 1350 are not claims
+            files = getattr(facts, "files", {})
+            data_only = (".json", ".csv")
+            has_pages = any(not x.lower().endswith(data_only) for fl in files.values() for x in fl)
+            page_facts = {f for f, fl in files.items() if any(not x.lower().endswith(data_only) for x in fl)} if has_pages else facts
+            page_labels = {x for fl in files.values() for x in fl if not x.lower().endswith(data_only)}
+            for n in sorted((n for n in figures(check) if n.isdigit() and int(n) >= min_figure), key=int):
+                if n in facts:
+                    s.matched[n] = sorted(files.get(n, []))
+                    on_pages = [x for x in files.get(n, []) if x in page_labels]
+                    if len(page_labels) >= 3 and len(on_pages) >= max(3, 0.6 * len(page_labels)):
+                        s.common.append(n)  # on most pages: says nothing about this sentence
+                        continue
+                    if has_pages and n not in page_facts:
+                        s.weak.append(n)  # found, but only in a raw data file: a coincidence in a big numeric file proves little
+                        bits = [x for x in getattr(facts, "paths", {}).get(n, [])[:2]]
+                        pg = _nearest_fact(int(n), page_facts)
+                        note = ("at " + "; ".join(bits)) if bits else ""
+                        if pg is not None:
+                            note += f"{'; ' if note else ''}a page has {pg} (within tolerance)"
+                        s.weak_notes[n] = note
+                    continue
+                near = _nearest_fact(int(n), page_facts) if hedged else None
+                if near is not None:
+                    s.matched[f"{n}~{near}"] = sorted(files.get(str(near), []))
+                    s.approx_ok.append(f"{n}~{near}")
+                    dts = getattr(facts, "dates", {})
+                    s.approx_info[f"{n}~{near}"] = "; ".join(f"{x}, built {dts.get(x, '?')}" for x in sorted(files.get(str(near), []))[:3])
+                else:
+                    nf = _nearest_fact(int(n), page_facts, 0.03)
+                    s.not_in_facts.append(n + (f" (nearest fact {nf})" if nf is not None else ""))
         if s.score < threshold:
             out.append(s)
             continue
@@ -246,31 +283,81 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
     return out
 
 
+APPROX_RE = re.compile(r"\b(?:about|around|roughly|approximately|approx|nearly|almost|likely|estimated|typically|between|range)\b|~|\u2248", re.I)
+
+
+def _nearest_fact(n: int, facts: set[str], rel: float = 0.005) -> int | None:
+    """A fact within $5 or 0.3% of n (whichever is larger: copy that says 'about' is usually rounded to the nearest 10); the closest one."""
+    tol = max(5, n * 0.003) if rel <= 0.005 else n * rel  # "about" usually means rounded to the nearest 10, so +-5
+    best = None
+    for f in facts:
+        if f.isdigit() and abs(int(f) - n) <= tol and (best is None or abs(int(f) - n) < abs(best - n)):
+            best = int(f)
+    return best
+
+
+NON_FIGURE_KEYS = {"link", "url", "href", "id", "uuid", "slug", "image", "img", "flightsearch", "flight_search", "booking_url", "affiliate", "tracking"}
+ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?")
+DIMENSION_RE = re.compile(r"\d+\s*[x\u00d7]\s*\d+")
+
+
+class Facts(set):
+    """The figures in the facts files, remembering which files each came from."""
+    def __init__(self):
+        super().__init__()
+        self.files: dict[str, set[str]] = {}
+        self.dates: dict[str, str] = {}  # file label -> modified date
+        self.paths: dict[str, list[str]] = {}  # figure -> where in a JSON file it sits (first few key paths)
+
+    def add_from(self, name: str, figs):
+        for f in figs:
+            self.add(f)
+            self.files.setdefault(f, set()).add(name)
+
+
 def load_facts(paths: list[str]) -> set[str]:
     """The figures found in 'facts' files: the numbers a piece of copy is allowed to state.  JSON (every number and every
     string's figures), CSV (every cell), HTML (visible text) or any text.  Money like $4,136 and spelled numbers count."""
     import csv
     from .ingest import html_to_text
     out: set[str] = set()
+    result = Facts()
 
-    def walk(node):
+    cur: dict[str, str] = {}
+
+    def note(figs, trail):
+        for x in figs:
+            cur.setdefault(x, trail)
+
+    def walk(node, trail=""):
         if isinstance(node, bool):
             return
         if isinstance(node, (int, float)):
-            out.add(str(int(round(node)))) if abs(node) >= 1 else None
-            if isinstance(node, float) and abs(node) >= 1:
-                out.add(str(int(node)))
+            if abs(node) >= 1:
+                out.add(str(int(round(node))))
+                note([str(int(round(node)))], trail)
+                if isinstance(node, float):
+                    out.add(str(int(node)))
+                    note([str(int(node))], trail)
         elif isinstance(node, str):
-            out.update(figures(node))
+            if re.match(r"^(?:https?:)?//|^[a-z][a-z0-9+.-]*://", node.strip(), re.I):
+                return  # digits inside a URL (dates, ids, tracking codes) are not figures
+            fg = figures(node)
+            out.update(fg)
+            note(fg, trail)
         elif isinstance(node, dict):
-            for v in node.values():
-                walk(v)
+            for k, v in node.items():
+                if isinstance(v, str) and str(k).lower() in NON_FIGURE_KEYS:
+                    continue  # link/url/id-like strings carry digits that are not figures
+                walk(v, f"{trail}.{k}" if trail else str(k))
         elif isinstance(node, list):
-            for v in node:
-                walk(v)
+            for i, v in enumerate(node):
+                walk(v, f"{trail}[{i}]")
 
     for f in paths:
         path = Path(f)
+        out = set()
+        cur.clear()
         raw = path.read_text(encoding="utf-8", errors="replace")
         suf = path.suffix.lower()
         if suf == ".json":
@@ -283,10 +370,18 @@ def load_facts(paths: list[str]) -> set[str]:
             out.update(figures(html_to_text(raw)))
         else:
             out.update(figures(raw))
-    return out
+        label = path.name if path.name != "index.html" else f"{path.parent.name}/index.html"
+        result.add_from(label, out)
+        import datetime as _dt
+        result.dates[label] = str(_dt.date.fromtimestamp(path.stat().st_mtime))
+        for fg, tr in cur.items():
+            lst = result.paths.setdefault(fg, [])
+            if len(lst) < 3:
+                lst.append(f"{label}:{tr}")
+    return result
 
 
-def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[tuple[str, str]]:
+def sentences_from_file(path: Path, json_keys: list[str] | None = None, tables: bool = False) -> list[tuple[str, str]]:
     raw = path.read_text(encoding="utf-8")
     pairs: list[tuple[str, str]] = []
     if path.suffix.lower() == ".json":
@@ -305,15 +400,34 @@ def sentences_from_file(path: Path, json_keys: list[str] | None = None) -> list[
                     walk(v, f"{trail}[{i}]")
         walk(data, "")
         return pairs
-    for n, line in enumerate(raw.splitlines(), 1):
-        if line.strip().startswith(("#", "|", "```", "---")):
-            continue  # headings, tables (the ledger itself) and fences are not prose
+    lines = raw.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":  # YAML front matter is metadata, not prose
+        for j in range(1, len(lines)):
+            if lines[j].strip() == "---":
+                start = j + 1
+                break
+    in_fence = False
+    for n, line in enumerate(lines, 1):
+        if n <= start:
+            continue
+        st = line.strip()
+        if st.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or st.startswith(("#", "---")):
+            continue  # headings, rules and code fences are not prose
+        if st.startswith("|"):
+            if not tables or set(st) <= set("|-: "):
+                continue  # a ledger table is not prose; copy tables (tables=True) are read cell by cell
+            pairs.append((" ; ".join(c.strip() for c in st.strip("|").split("|") if c.strip()), f"line {n} (table)"))
+            continue
         for sent in split_sentences(line):
             pairs.append((sent, f"line {n}"))
     return pairs
 
 
-def render(results: list[Sentence], show_covered: bool = False) -> str:
+def render(results: list[Sentence], show_covered: bool = False, show_matches: bool = False, only_facts: bool = False) -> str:
     claims = [r for r in results if r.status != "not-a-claim"]
     uncovered = [r for r in claims if r.status == "uncovered"]
     partial = [r for r in claims if r.status == "partial"]
@@ -321,7 +435,7 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
     mism = [r for r in claims if r.missing_numbers]
     differs = [r for r in claims if r.row_missing]
     stale = [r for r in results if r.not_in_facts]
-    lines = [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
+    lines = [] if only_facts else [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
              f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  "
              f"row exists but figure differs: {len(differs)}  figure in no row: {len(mism)}", ""]
 
@@ -342,11 +456,44 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
             lines.append(f"  {r.where}: {r.text}{tail}")
         lines.append("")
 
+    approx = [r for r in results if r.approx_ok]
+    hits = [r for r in results if r.matched or r.not_in_facts or r.common]
+    if hits:
+        lines.append("PER SENTENCE (distinct figures: confirmed on a page / only in a data file / rounded match / nowhere):")
+        for r in hits:
+            exact = [n for n in r.matched if "~" not in n]
+            conf = [n for n in exact if n not in r.weak and n not in r.common]
+            lines.append(f"  {r.where} \"{r.text[:40]}\": {len(conf)} on a page, {len(r.weak)} only in data, "
+                         f"{len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere" + (f", {len(r.common)} on most pages (confirms nothing: {', '.join(r.common)})" if r.common else ""))
+        lines.append("")
+    if approx:
+        lines.append("ROUNDED FIGURES (the sentence says 'about' and a PAGE has a figure within $5 or 0.3%; this approves that figure only, not the sentence; check it is the right place):")
+        for r in approx:
+            lines.append(f"  {r.where} \"{r.text[:50]}\"")
+            for k in r.approx_ok:
+                lines.append(f"      {k}  ({r.approx_info.get(k, '')})")
+        lines.append("")
+    weak = [r for r in results if r.weak]
+    if weak:
+        lines.append("FOUND ONLY IN A DATA FILE (not confirmed: a lone hit in a big numeric file may be a coincidence; check the page the reader sees):")
+        for r in weak:
+            lines.append(f"  {r.where}: {r.text}  -> " + ", ".join(f"{n}" + (f" [{r.weak_notes[n]}]" if r.weak_notes.get(n) else "") for n in r.weak))
+        lines.append("")
+    if show_matches and hits:
+        lines.append("WHERE EACH FIGURE WAS FOUND (rounded matches show the fact's own number):")
+        for r in hits:
+            for n, fl in r.matched.items():
+                shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
+                lines.append(f"  {r.where}: {n} -> {shown}")
+        lines.append("")
     if stale:
         lines.append(f"FIGURES NOT IN THE FACTS FILES ({len(stale)} sentences: copy may be stale, rounded differently, or invented):")
         for r in stale:
             lines.append(f"  {r.where}: {r.text}  -> not in the facts: {', '.join(r.not_in_facts)}")
         lines.append("")
+    if only_facts:
+        lines.append("(the claim-candidate lists are hidden in facts mode; add --show-claims to see them)")
+        return "\n".join(lines)
     block("NO LEDGER ROW (candidates to log or check):", uncovered)
     block("ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT (a different figure, or a disputed one; check the row):", differs, "differs")
     block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", mism, "none")

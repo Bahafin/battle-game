@@ -822,6 +822,93 @@ class RealUseRoundThreeTests(unittest.TestCase):
 
 
 class FactsModeTests(unittest.TestCase):
+    def test_about_accepts_rounded_figure_and_names_the_file(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "kingston.html").write_text("<p>Expected total $1,534 for two nights.</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "kingston.html")])
+        text = "A trip costs about $1,530 in January. Another costs $1,530 in March. A third costs about $1,700 there."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        self.assertEqual(res[0].approx_ok, ["1530~1534"])
+        self.assertEqual(res[0].not_in_facts, [])
+        self.assertEqual(res[1].not_in_facts, ["1530 (nearest fact 1534)"])   # no hedge word, no tolerance, but the nearest fact is named
+        self.assertEqual(res[2].not_in_facts, ["1700"])   # too far
+        out = render(res, show_matches=True)
+        self.assertIn("ROUNDED FIGURES", out)
+        self.assertIn("built 20", out)
+        self.assertIn("WEAK" if False else "kingston.html", out)
+        self.assertIn("kingston.html", out)
+
+    def test_weak_match_shows_json_key_and_page_near_figure(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"destinations": [{"name": "Kingston", "drive": 1534}]}', encoding="utf-8")
+            (Path(d) / "p.html").write_text("<p>$1,530 shown</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json"), str(Path(d) / "p.html")])
+        res = analyse([(x, "t") for x in split_sentences("Kingston costs $1,534 to drive.")], None, facts=facts)
+        out = render(res, only_facts=True)
+        self.assertIn("d.json:destinations[0].drive", out)
+        self.assertIn("a page has 1530", out)
+
+    def test_json_urls_and_link_keys_are_not_figures(self):
+        from factcheck.claims import load_facts
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"fares": [{"price": 1534, "link": "x389y", "note": "https://a.example/?d=439&x=832"}], "id": "412"}', encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json")])
+        self.assertIn("1534", facts)
+        for n in ("389", "439", "832", "412"):
+            self.assertNotIn(n, facts)
+
+    def test_common_figures_confirm_nothing_and_tolerance_is_five_dollars(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for i, extra in enumerate(["$1,500", "$1,608", "$900", "$700"]):
+                f = Path(d) / f"p{i}" / "index.html"
+                f.parent.mkdir()
+                f.write_text(f"<p>Budget $2,000 and {extra}</p>", encoding="utf-8")
+                paths.append(str(f))
+            facts = load_facts(paths)
+        text = "Five places fit $2,000: about $1,510 here and about $1,610 there."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        self.assertEqual(res[0].common, ["2000"])
+        self.assertEqual(res[0].approx_ok, ["1610~1608"])           # within $5
+        self.assertTrue(res[0].not_in_facts[0].startswith("1510"))   # 1500 is $10 away: not accepted
+        self.assertIn("confirms nothing", render(res, only_facts=True))
+
+    def test_data_file_only_match_is_weak_and_iso_dates_ignored(self):
+        from factcheck.claims import analyse, load_facts, render, split_sentences
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"total": 2260, "when": "x"}', encoding="utf-8")
+            (Path(d) / "p.html").write_text("<p>$1,750</p>", encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json"), str(Path(d) / "p.html")])
+        text = "A trip is $2,260 in total. Another is $1,750 there. Generated 2026-11-26T01:38Z."
+        res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
+        out = render(res, show_matches=True, only_facts=True)
+        self.assertIn("FOUND ONLY IN A DATA FILE", out)
+        self.assertEqual(res[0].weak, ["2260"])
+        self.assertEqual(res[1].weak, [])
+        self.assertEqual([r.not_in_facts for r in res if r.not_in_facts], [])
+        # a rounded match must come from a page, never only from a data file
+        res2 = analyse([("Total is about $2,262 here.", "t")], None, facts=facts)
+        self.assertEqual(res2[0].approx_ok, [])
+        self.assertEqual(len(res2[0].not_in_facts), 1)
+
+    def test_copy_tables_front_matter_and_dimensions(self):
+        from factcheck.claims import analyse, load_facts, render, sentences_from_file
+        with tempfile.TemporaryDirectory() as d:
+            md = Path(d) / "a.md"
+            body = ["---", "title: x 4321", "---", "", "| Dest | Total |", "|---|---|", "| Cancun | $1,597 |", "",
+                    "Images are `post-9999.png` at 1080 x 1350."]
+            md.write_text("\n".join(body) + "\n", encoding="utf-8")
+            pairs = sentences_from_file(md, tables=True)
+            self.assertEqual(len(pairs), 3)  # header row, data row, prose line; front matter skipped
+            self.assertEqual(len(sentences_from_file(md)), 1)  # without tables only the prose
+            (Path(d) / "f.html").write_text("<p>$1,500</p>", encoding="utf-8")
+            res = analyse(pairs, None, facts=load_facts([str(Path(d) / "f.html")]))
+            self.assertEqual([r.not_in_facts for r in res if r.not_in_facts], [["1597"]])
+            self.assertNotIn("NO LEDGER ROW", render(res, only_facts=True))
+
     def test_copy_figures_are_checked_against_facts_files(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         import json as _json
