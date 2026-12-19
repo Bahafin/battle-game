@@ -161,3 +161,7 @@ Reading a book into a searchable index takes seconds. The first command that tou
 
 - `python fc.py discover "plutarch lives perrin"` lists candidate open copies on archive.org and Project Gutenberg (metadata only, nothing downloaded), with a hint when the year is 1929 or earlier (likely US public domain: a hint to check, not a licence) and the ready-made `ingest-url` address.
 - `python fc.py profile-scan <url-or-file>` tries every built-in locator profile on a text and ranks them by how much clean numbering each finds and how many numbers it would leave missing, so the profile is chosen by evidence. On the Gutenberg Herodotus it picks `herodotus-rawlinson` (764 sections, 7 missing) over `numbered-sections` (142).
+
+### Spotting disagreements: `numbers`
+
+`python fc.py numbers "were slain" --brief` finds a phrase in the corpus and lists the figures (digits or spelled out, such as "seventy thousand" = 70000) that stand near it, with the source and locator of each, then a by-source summary. Seeing one author's 70,000 beside another's 45,500 next to the same phrase is how a disagreement shows up; a person decides whether they conflict (different things counted, different dates or editions are not conflicts). `--source ID`, `--locator 3.113`, `--window N`, `--min N` narrow it, and `--drop-years` hides figures between 100 and 2100 (which may be years but are often real counts). It is also the MCP tool `numbers`. It is a lookup, not a contradiction detector: it does not know what is being counted.

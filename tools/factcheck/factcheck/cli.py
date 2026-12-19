@@ -238,6 +238,13 @@ def cmd_profile_scan(a) -> int:
     return 0
 
 
+def cmd_numbers(a) -> int:
+    from .numbers import numbers_near, render as render_numbers
+    found = numbers_near(Corpus(), a.phrase, a.source, a.locator, a.window, a.min, a.drop_years)
+    print(render_numbers(found, a.phrase, not a.brief))
+    return 0 if found else 1
+
+
 def cmd_eval(a) -> int:
     from .evals import load_cases, render, run_all
     results = run_all(Corpus(), load_cases(Path(a.cases) if a.cases else None))
@@ -328,6 +335,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
     s.set_defaults(fn=cmd_selftest)
+
+    s = sub.add_parser("numbers", help="list the figures the sources give next to a phrase, side by side (a first step to spotting disagreements)")
+    s.add_argument("phrase")
+    s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
+    s.add_argument("--locator", help="keep only this part, e.g. 3 or 3.113")
+    s.add_argument("--window", type=int, default=10, help="words each side of the phrase to look in (default 10)")
+    s.add_argument("--min", type=int, default=10, help="ignore figures below this (default 10)")
+    s.add_argument("--drop-years", action="store_true", help="hide figures between 100 and 2100 (they may be years, but also real counts like 1,500)")
+    s.add_argument("--brief", action="store_true", help="no passage text, only figures and the by-source summary")
+    s.set_defaults(fn=cmd_numbers)
 
     s = sub.add_parser("discover", help="find candidate open copies of a work (archive.org, Gutenberg); metadata only")
     s.add_argument("query", help='author and title words, e.g. "plutarch lives perrin"')

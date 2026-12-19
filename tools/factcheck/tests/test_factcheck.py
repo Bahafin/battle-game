@@ -697,6 +697,29 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("No built-in profile", discover.render_scan([], 10))
 
 
+class NumbersTests(unittest.TestCase):
+    def test_figures_near_a_phrase_side_by_side(self):
+        from factcheck.numbers import numbers_near, render
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for sid, line in (("auth-a", "1. In the battle the Romans were slain to the number of seventy thousand men in all."),
+                              ("auth-b", "1. It is said that forty-five thousand five hundred foot were slain in the same fight."),
+                              ("auth-c", "1. The men were slain there, and the count was 1500 in all.")):
+                ingest.build_source(c, dict(id=sid, title=sid, author=sid, work=sid, license="public-domain", aliases=[sid]),
+                                    "BOOK I." + nl + line + nl, "plain", r"^BOOK ([IVXLC]+)\.", r"^\s*(\d+)\.\s+(?=\S)", None, None)
+            found = numbers_near(c, "were slain", window=9)
+            figs = {f.source: f.figures for f in found}
+            self.assertEqual(figs["auth-a"], ["70000"])
+            self.assertEqual(figs["auth-b"], ["45500"])
+            self.assertIn("1500", figs["auth-c"])  # a real count in the hundreds-to-thousands is not hidden as a "year"
+            self.assertEqual(numbers_near(c, "were slain", window=9, drop_years=True)[-1].figures.count("1500"), 0)
+            out = render(found, "were slain")
+            self.assertIn("auth-a: 70000", out)
+            self.assertIn("More than one source", out)
+            self.assertIn("no figures", render([], "zzz"))
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals
@@ -734,7 +757,7 @@ class McpTests(Base):
         self.assertEqual(r["result"]["serverInfo"]["name"], "factcheck")
         self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")
         names = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
-        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger", "find_claims"})
+        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger", "find_claims", "numbers"})
         from factcheck import mcp_server
         self.assertIsNone(mcp_server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}, self.corpus))
         self.assertEqual(self.rpc("nope")["error"]["code"], -32601)

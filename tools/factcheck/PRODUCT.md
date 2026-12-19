@@ -21,7 +21,7 @@ A private corpus of source texts, each mapped to the standard citation scheme of
 | 1 | CLI plus read-only MCP server so any agent can check a citation | zero | built; the server loads and warms the corpus once per process |
 | 2 | A published citation-scheme registry: for each work, the standard locators, the editions aligned, known gaps | zero, labour | started (profiles, `known_gaps`) |
 | 3 | Claim finder: list sentences in briefing and history text that have no ledger row | zero with rules; better with a local model | **built (rule-based, offline)**: `find-claims`, MCP tool `find_claims`; a candidate finder with known false positives and misses |
-| 4 | Contradiction finder across sources (the same event with different numbers) | zero with number extraction | not built |
+| 4 | Contradiction finder across sources (the same event with different numbers) | zero with number extraction | first step built: `numbers` lists the figures near a phrase, by source and locator, side by side; deciding that they conflict is still a person's job |
 | 5 | Semantic search as a candidate finder only: it proposes passages, `verify-quote` decides | needs a local embedding model (an install, not a bill) | not built |
 | 6 | Hosted, shared, access-controlled corpus | has running costs; only public-domain packs | not built; the board's conditions apply |
 
