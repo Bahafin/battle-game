@@ -1,0 +1,10 @@
+{
+  "id": "line",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 2074476194,
+  "steps": 6,
+  "prompt": "Three Napoleonic line infantrymen in dark blue coats with white cross-belts and tall shako hats, shouldering muskets with bayonets, in a tight rank. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-18"
+}

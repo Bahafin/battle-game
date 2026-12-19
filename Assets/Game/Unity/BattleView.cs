@@ -1957,6 +1957,21 @@ namespace BattleGame.UnityView
             st.normal.textColor = new Color(0.96f, 0.90f, 0.72f);
             GUI.Label(new Rect(row.x + 10f * _ui, row.y, row.width - 20f * _ui, row.height), "<b>" + EraCatalog.Header(era) + "</b>", st);
         }
+        readonly Dictionary<string, Texture2D> _unitArt = new Dictionary<string, Texture2D>();
+
+        /// <summary>Painted unit picture from Resources/Units (by profile id, falling back to the unit class), or null.</summary>
+        Texture2D UnitArt(string profileId, UnitType cls)
+        {
+            string id = profileId == "heavy_infantry" ? "heavy" : profileId;
+            string key = id + "|" + cls;
+            if (!_unitArt.TryGetValue(key, out var t))
+            {
+                t = Resources.Load<Texture2D>("Units/" + id);
+                if (t == null) t = Resources.Load<Texture2D>("Units/" + (cls == UnitType.HeavyInfantry ? "heavy" : cls == UnitType.Cavalry ? "cavalry" : cls == UnitType.Ranged ? "ranged" : "infantry"));
+                _unitArt[key] = t;
+            }
+            return t;
+        }
         readonly Dictionary<string, BattleCard> _battleCards = new Dictionary<string, BattleCard>();
         readonly Dictionary<string, string[]> _sideCardCache = new Dictionary<string, string[]>();
         readonly Dictionary<string, string> _defTitleCache = new Dictionary<string, string>();
@@ -2281,7 +2296,23 @@ namespace BattleGame.UnityView
                 _infoText = info;
             }
             float infoH = hasButtons ? btnH : bottom.height - pad;
-            GUI.Label(new Rect(bottom.x + pad, bottom.y + pad / 2, bottom.width - buttonsW - pad * 3, infoH), info, _info);
+            float textX = bottom.x + pad;
+            var plateTex = shown != null ? UnitArt(shown.Profile.Id, shown.Type) : null;
+            if (plateTex != null)
+            {
+                // Painted unit art beside the unit's details (docs/design/unit-art-plan.md). One picture per unit type, shared by both sides.
+                float ps = Mathf.Min(infoH, 64f * _ui);
+                var pr = new Rect(bottom.x + pad, bottom.y + pad / 2, ps, ps);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var oc = GUI.color; GUI.color = ArtKit.Ink;
+                    GUI.DrawTexture(new Rect(pr.x - 2f, pr.y - 2f, pr.width + 4f, pr.height + 4f), Texture2D.whiteTexture);
+                    GUI.color = oc;
+                    GUI.DrawTexture(pr, plateTex, ScaleMode.ScaleAndCrop, false);
+                }
+                textX = pr.xMax + pad;
+            }
+            GUI.Label(new Rect(textX, bottom.y + pad / 2, bottom.xMax - buttonsW - pad * 2 - textX, infoH), info, _info);
 
             if (nextButton)
             {

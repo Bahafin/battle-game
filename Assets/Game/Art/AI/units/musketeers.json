@@ -1,0 +1,10 @@
+{
+  "id": "musketeers",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1310687309,
+  "steps": 6,
+  "prompt": "Three 17th-century matchlock musketeers in wide-brimmed felt hats, buff leather coats and white collars, one aiming a long musket on a forked rest, one holding a musket upright, one blowing on a match cord. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-18"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ancient_infantry",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1027052990,
+  "steps": 6,
+  "prompt": "A group of three ancient spearmen in a tight rank with round bronze shields and short spears, seen from the front. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-18"
+}

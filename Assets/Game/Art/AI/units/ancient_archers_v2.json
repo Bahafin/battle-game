@@ -1,0 +1,10 @@
+{
+  "id": "ancient_archers",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 1832459836,
+  "steps": 6,
+  "prompt": "Three ancient archers in a loose line drawing bows, with quivers on their backs. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-18"
+}

@@ -1,0 +1,40 @@
+{
+  "assets": [
+    {
+      "id": "ancient_infantry",
+      "use": "Unit art sample: ancient_infantry",
+      "out": "Assets/Game/Art/AI/units/ancient_infantry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A group of three ancient spearmen in a tight rank with round bronze shields and short spears, seen from the front. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "ancient_heavy",
+      "use": "Unit art sample: ancient_heavy",
+      "out": "Assets/Game/Art/AI/units/ancient_heavy.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three ancient heavy infantry in bronze helmets with large round shields overlapping and long spears pointing forward. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "ancient_cavalry",
+      "use": "Unit art sample: ancient_cavalry",
+      "out": "Assets/Game/Art/AI/units/ancient_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Two ancient cavalrymen charging on horses with lances, one in front of the other. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "ancient_archers",
+      "use": "Unit art sample: ancient_archers",
+      "out": "Assets/Game/Art/AI/units/ancient_archers.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three ancient archers in a loose line drawing bows, with quivers on their backs. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border, no shadow beyond a soft one.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    }
+  ]
+}
