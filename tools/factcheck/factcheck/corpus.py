@@ -127,6 +127,13 @@ class Source:
             return True  # no cache yet: cannot tell without building the index
         return all((" " + w + " ") in self._blob for w in words)
 
+    def vocabulary(self) -> set[str]:
+        """Every distinct normalised word in this text (from the cached word list when there is one)."""
+        if self._index is not None:
+            return set(self._index.positions)
+        c = self._read_cache()
+        return set(c[1].split()) if c else set(self.index().positions)
+
     def index(self) -> TextIndex:
         """The word index.  Tokenising a book is slow (seconds), so the word list is cached next to the text in
         `index.cache` (derived data, inside the corpus folder, never committed) and reused while the text is unchanged."""
@@ -157,6 +164,7 @@ class Corpus:
     def __init__(self, root: Path | None = None):
         self.root = Path(root) if root else corpus_dir()
         self.sources: dict[str, Source] = {}
+        self._vocab: set[str] | None = None
         self.load()
 
     def load(self) -> None:
@@ -197,6 +205,15 @@ class Corpus:
         src.path = d
         src._index = None
         self.sources[src.id] = src
+
+    def vocabulary(self) -> set[str]:
+        if self._vocab is None:
+            v: set[str] = set()
+            for src in self.sources.values():
+                if src.has_text:
+                    v |= src.vocabulary()
+            self._vocab = v
+        return self._vocab
 
     # ---------------- lineage ----------------
     def ancestors(self, sid: str, weak: bool = False) -> set[str]:

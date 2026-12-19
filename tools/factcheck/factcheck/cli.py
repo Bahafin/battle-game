@@ -160,10 +160,27 @@ def cmd_search(a) -> int:
     corpus = Corpus()
     from .search import summarize
     everything = a.summary
-    hits = do_search(corpus, a.phrase, a.source, a.fuzzy, a.context, None if everything else a.limit,
-                     a.locator, a.per_source)
+    from .search import variants_of
+    from .textutil import norm_words
+    phrases = [a.phrase]
+    words = norm_words(a.phrase)
+    if a.variants and len(words) == 1:  # a name: also search the other spellings found in the corpus
+        phrases += variants_of(corpus, words[0], 14)
+        print("searching spellings: " + ", ".join(phrases))
+    hits = []
+    for ph in phrases:
+        hits += do_search(corpus, ph, a.source, a.fuzzy, a.context, None, a.locator, a.per_source)
+    hits.sort(key=lambda h: -h.score)
+    if not everything:
+        hits = hits[:a.limit]
     if not hits:
         print("no matches" + ("" if a.fuzzy else " (try --fuzzy)"))
+        vocab = corpus.vocabulary()
+        missing = [w for w in words if w not in vocab]
+        for w in missing:
+            alt = variants_of(corpus, w)
+            if alt:
+                print(f"'{w}' is not in the corpus; similar spellings that are: {', '.join(alt)}  (search again with one of them, or add --variants)")
         return 1
     if not everything:
         for h in hits:
@@ -307,11 +324,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--locator", help="keep only hits inside this part, e.g. 15 or 3.113 (a locator prefix)")
     s.add_argument("--per-source", type=int, help="keep at most N hits from any one source")
     s.add_argument("--summary", action="store_true", help="only list which sources and locators have hits (all of them)")
+    s.add_argument("--variants", action="store_true", help="for a one-word query (a name), also search the other spellings found in the corpus (Kutuzov, Kutusoff, Koutousoff)")
     s.set_defaults(fn=cmd_search)
 
     s = sub.add_parser("verify-quote", help="check that a quote appears at source+locator")
     s.add_argument("source")
-    s.add_argument("locator")
+    s.add_argument("locator", help="where it should be: 3.113, p.12, ch.4; for a whole-work source with no numbering any value works (use 0); `fc.py list` shows what each source holds")
     s.add_argument("quote")
     s.set_defaults(fn=cmd_verify_quote)
 

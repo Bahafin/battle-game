@@ -720,6 +720,47 @@ class NumbersTests(unittest.TestCase):
             self.assertIn("no figures", render([], "zzz"))
 
 
+class VariantTests(unittest.TestCase):
+    def test_skeleton_joins_transliterations(self):
+        from factcheck.search import skeleton
+        self.assertEqual(skeleton("Kutuzov"), skeleton("Kutusoff"))
+        self.assertEqual(skeleton("Kutuzov"), skeleton("Koutousoff"))
+        self.assertNotEqual(skeleton("Kutuzov"), skeleton("Napoleon"))
+
+    def test_variants_and_zero_hit_suggestion(self):
+        from factcheck.search import variants_of
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for sid, word in (("one", "Kutusoff"), ("two", "Koutousoff"), ("three", "Napoleon")):
+                ingest.build_source(c, dict(id=sid, title=sid, author=sid, work=sid, license="public-domain", aliases=[sid]),
+                                    "BOOK I." + nl + f"1. The general {word} retreated toward the river." + nl, "plain",
+                                    r"^BOOK ([IVXLC]+)\.", r"^\s*(\d+)\.\s+(?=\S)", None, None)
+            v = variants_of(c, "Kutuzov")
+            self.assertIn("kutusoff", v)
+            self.assertIn("koutousoff", v)
+            self.assertNotIn("napoleon", v)
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"FACTCHECK_CORPUS": str(Path(d) / "corpus")}), contextlib.redirect_stdout(buf):
+                self.assertEqual(cli.main(["search", "Kutuzov"]), 1)
+                self.assertEqual(cli.main(["search", "Kutuzov", "--variants", "--summary"]), 0)
+            out = buf.getvalue()
+            self.assertIn("similar spellings", out)
+            self.assertIn("one (", out)
+            self.assertIn("two (", out)
+
+    def test_unrecognised_citation_message_explains_the_form(self):
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text("| # | Claim | Tag | Sources |" + chr(10) + "|---|---|---|---|" + chr(10) +
+                          "| 1 | x | ATTESTED | Some Author, A Book (1900) |" + chr(10), encoding="utf-8")
+            led = parse_ledger(lp)
+            check_ledger(Corpus(Path(d) / "corpus"), led)
+            txt = " ".join(f.text for f in led.rows[0].findings)
+            self.assertIn("Quote column", txt)
+            self.assertIn("fc.py list", txt)
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals

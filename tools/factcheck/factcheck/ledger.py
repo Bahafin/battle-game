@@ -349,7 +349,10 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
     if row.tag == "ATTESTED":
         known = sorted({c.source_id for c in cites if c.source_id in corpus.sources})
         if not known:
-            F.append(Finding("unchecked", "ATTESTED: no citation to a corpus source was recognised"))
+            F.append(Finding("unchecked", "ATTESTED: no citation to a corpus source was recognised. Cite as the source's alias then a "
+                                          "locator in the Sources cell (\"Polybius 3.116\", \"Livy 22.51\"), or add a Quote column entry "
+                                          "\"words\" (source-id, locator); a source with no section numbers needs the Quote form "
+                                          "(use locator 0). `fc.py list` shows each source's id and parts."))
         else:
             groups = corpus.lineage_groups(known)
             weak = corpus.lineage_groups(known, weak=True)

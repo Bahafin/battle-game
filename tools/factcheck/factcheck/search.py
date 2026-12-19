@@ -280,3 +280,39 @@ def verify_quote(corpus: Corpus, source_id: str, locator: str, quote: str) -> Ve
                             [(source_id, near_any[0][2])], near_any[:3])
     return Verification("not-found", f"quote not found in {source_id} {locator} or anywhere else in the corpus",
                         near=(near_here or near_any)[:3])
+
+
+# ---------------- spelling variants (names are spelled differently in different books) ----------------
+def skeleton(word: str) -> str:
+    """A rough consonant skeleton so transliterations meet: Kutuzov, Kutusoff and Koutousoff all give 'ktsf'."""
+    w = word.lower()
+    for a, b in (("ph", "f"), ("ck", "k"), ("kh", "k"), ("ch", "k"), ("sch", "s"), ("sh", "s"), ("th", "t"), ("qu", "kw")):
+        w = w.replace(a, b)
+    out = []
+    for i, ch in enumerate(w):
+        ch = {"c": "k", "q": "k", "v": "f", "w": "f", "z": "s", "x": "s", "y": "i", "j": "i"}.get(ch, ch)
+        if ch in "aeiou" and i > 0 or not ch.isalpha():
+            continue
+        if ch in "aeiou":
+            ch = "a"  # a leading vowel is kept as a marker
+        if not out or out[-1] != ch:
+            out.append(ch)
+    return "".join(out)
+
+
+def variants_of(corpus: Corpus, word: str, limit: int = 8) -> list[str]:
+    """Words in the corpus that look like another spelling of `word` (same skeleton, or a close edit match)."""
+    import difflib
+    w = word.lower()
+    if len(w) < 4:
+        return []
+    vocab = corpus.vocabulary()
+    sk = skeleton(w)
+    cands = [v for v in vocab if v != w and len(v) >= 4 and skeleton(v) == sk and abs(len(v) - len(w)) <= 4]
+    close = difflib.get_close_matches(w, [v for v in vocab if v[0] == w[0] and abs(len(v) - len(w)) <= 3], n=limit, cutoff=0.78)
+    seen, out = set(), []
+    for v in cands + close:
+        if v != w and v not in seen:
+            seen.add(v)
+            out.append(v)
+    return out[:limit]
