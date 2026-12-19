@@ -349,7 +349,10 @@ def check_row(corpus: Corpus, row: Row, strict: bool = False, ledger_sources: se
     if row.tag == "ATTESTED":
         known = sorted({c.source_id for c in cites if c.source_id in corpus.sources})
         if not known:
-            F.append(Finding("unchecked", "ATTESTED: no citation to a corpus source was recognised"))
+            F.append(Finding("unchecked", "ATTESTED: no citation to a corpus source was recognised. Cite as the source's alias then a "
+                                          "locator in the Sources cell (\"Polybius 3.116\", \"Livy 22.51\"), or add a Quote column entry "
+                                          "\"words\" (source-id, locator); a source with no section numbers needs the Quote form "
+                                          "(use locator 0). `fc.py list` shows each source's id and parts."))
         else:
             groups = corpus.lineage_groups(known)
             weak = corpus.lineage_groups(known, weak=True)
@@ -415,12 +418,33 @@ def check_ledger(corpus: Corpus, ledger: Ledger, strict: bool = False) -> dict:
     return {"counts": counts, "free": free_findings, "notes": notes, "single_witness": single}
 
 
-def render_report(corpus: Corpus, ledger: Ledger, result: dict, verbose: bool = False) -> str:
+def unchecked_reason(text: str) -> str:
+    t = text.lower()
+    if "no citation to a corpus source was recognised" in t:
+        return "no citation recognised (cite as alias + locator, or add a Quote entry)"
+    if "stub" in t:
+        return "cited source is a stub (its text is not in the corpus)"
+    if "outside ingested range" in t or "outside the ingested" in t:
+        return "locator outside the part of the source that is ingested"
+    if "typing lost" in t or "known gap" in t:
+        return "section lost in the edition's typing (known gap)"
+    if "ambiguous" in t:
+        return "citation ambiguous between editions or works"
+    if "also cited but not in corpus" in t:
+        return "a second cited source is not in the corpus"
+    if "not in the corpus" in t:
+        return "a quoted source id is not in the corpus"
+    return "other"
+
+
+def render_report(corpus: Corpus, ledger: Ledger, result: dict, verbose: bool = False, only: str | None = None) -> str:
     out = [f"Ledger check: {ledger.path}", f"Corpus: {corpus.root} ({len(corpus.sources)} sources: "
            f"{', '.join(sorted(corpus.sources)) or 'none'})", ""]
     mark = {"fail": "FAIL", "unchecked": "UNCHECKED", "warn": "WARN", "info": "ok", "ok": "ok"}
     for r in ledger.rows:
-        if r.status == "ok" and not verbose:
+        if only and r.status != only:
+            continue
+        if r.status == "ok" and not verbose and not only:
             continue
         out.append(f"Row {r.rid} [{r.tag or 'no tag'}] (line {r.line}): {mark[r.status]}")
         for f in r.findings:
@@ -433,6 +457,14 @@ def render_report(corpus: Corpus, ledger: Ledger, result: dict, verbose: bool = 
     for f in result["notes"]:
         if f.level != "info" or verbose:
             out.append(f"Note: {mark[f.level]}: {f.text}")
+    reasons: dict[str, int] = {}
+    for r in ledger.rows:
+        if r.status == "unchecked":
+            for why in {unchecked_reason(f.text) for f in r.findings if f.level == "unchecked"}:
+                reasons[why] = reasons.get(why, 0) + 1
+    if reasons:
+        out += ["", "UNCHECKED rows by reason (a row can have more than one; list them with --only unchecked):"]
+        out += [f"  {n:3d}  {why}" for why, n in sorted(reasons.items(), key=lambda kv: -kv[1])]
     c = result["counts"]
     if result.get("single_witness"):
         out += ["", "Single-witness rows accepted by the ledger (not hidden): " + ", ".join(result["single_witness"])]

@@ -697,6 +697,130 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("No built-in profile", discover.render_scan([], 10))
 
 
+class NumbersTests(unittest.TestCase):
+    def test_figures_near_a_phrase_side_by_side(self):
+        from factcheck.numbers import numbers_near, render
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for sid, line in (("auth-a", "1. In the battle the Romans were slain to the number of seventy thousand men in all."),
+                              ("auth-b", "1. It is said that forty-five thousand five hundred foot were slain in the same fight."),
+                              ("auth-c", "1. The men were slain there, and the count was 1500 in all.")):
+                ingest.build_source(c, dict(id=sid, title=sid, author=sid, work=sid, license="public-domain", aliases=[sid]),
+                                    "BOOK I." + nl + line + nl, "plain", r"^BOOK ([IVXLC]+)\.", r"^\s*(\d+)\.\s+(?=\S)", None, None)
+            found = numbers_near(c, "were slain", window=9)
+            figs = {f.source: f.figures for f in found}
+            self.assertEqual(figs["auth-a"], ["70000"])
+            self.assertEqual(figs["auth-b"], ["45500"])
+            self.assertIn("1500", figs["auth-c"])  # a real count in the hundreds-to-thousands is not hidden as a "year"
+            self.assertEqual(numbers_near(c, "were slain", window=9, drop_years=True)[-1].figures.count("1500"), 0)
+            out = render(found, "were slain")
+            self.assertIn("auth-a: 70000", out)
+            self.assertIn("More than one source", out)
+            self.assertIn("no figures", render([], "zzz"))
+
+
+class VariantTests(unittest.TestCase):
+    def test_skeleton_joins_transliterations(self):
+        from factcheck.search import skeleton
+        self.assertEqual(skeleton("Kutuzov"), skeleton("Kutusoff"))
+        self.assertEqual(skeleton("Kutuzov"), skeleton("Koutousoff"))
+        self.assertNotEqual(skeleton("Kutuzov"), skeleton("Napoleon"))
+
+    def test_variants_and_zero_hit_suggestion(self):
+        from factcheck.search import variants_of
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            c = Corpus(Path(d) / "corpus")
+            for sid, word in (("one", "Kutusoff"), ("two", "Koutousoff"), ("three", "Napoleon")):
+                ingest.build_source(c, dict(id=sid, title=sid, author=sid, work=sid, license="public-domain", aliases=[sid]),
+                                    "BOOK I." + nl + f"1. The general {word} retreated toward the river." + nl, "plain",
+                                    r"^BOOK ([IVXLC]+)\.", r"^\s*(\d+)\.\s+(?=\S)", None, None)
+            v = variants_of(c, "Kutuzov")
+            self.assertIn("kutusoff", v)
+            self.assertIn("koutousoff", v)
+            self.assertNotIn("napoleon", v)
+            buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"FACTCHECK_CORPUS": str(Path(d) / "corpus")}), contextlib.redirect_stdout(buf):
+                self.assertEqual(cli.main(["search", "Kutuzov"]), 1)
+                self.assertEqual(cli.main(["search", "Kutuzov", "--variants", "--summary"]), 0)
+            out = buf.getvalue()
+            self.assertIn("similar spellings", out)
+            self.assertIn("one (", out)
+            self.assertIn("two (", out)
+
+    def test_unrecognised_citation_message_explains_the_form(self):
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text("| # | Claim | Tag | Sources |" + chr(10) + "|---|---|---|---|" + chr(10) +
+                          "| 1 | x | ATTESTED | Some Author, A Book (1900) |" + chr(10), encoding="utf-8")
+            led = parse_ledger(lp)
+            check_ledger(Corpus(Path(d) / "corpus"), led)
+            txt = " ".join(f.text for f in led.rows[0].findings)
+            self.assertIn("Quote column", txt)
+            self.assertIn("fc.py list", txt)
+
+
+class RealUseRoundThreeTests(unittest.TestCase):
+    LEDGER = ClaimFinderTests.LEDGER
+
+    def test_year_in_a_title_is_not_a_figure_but_a_count_is(self):
+        from factcheck.claims import figures
+        self.assertNotIn("1815", figures("The battle of Waterloo, 1815, was fought near Brussels."))
+        self.assertIn("1500", figures("They lost 1500 men."))
+        self.assertIn("1500", figures("They lost 1,500."))
+        self.assertIn("70000", figures("seventy thousand died"))
+
+    def test_row_exists_but_figure_differs_is_separate_from_no_row(self):
+        from factcheck.claims import analyse, render, split_sentences
+        text = "The northern army numbered about eighty thousand men at the river battle."
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text(self.LEDGER, encoding="utf-8")
+            res = analyse([(x, "t") for x in split_sentences(text)], parse_ledger(lp))
+        r = res[0]
+        self.assertIn(r.status, ("covered", "partial"))
+        self.assertEqual(r.best_row, "2")
+        self.assertIn("80000", r.row_missing + r.missing_numbers)
+        self.assertIn("ROW EXISTS BUT", render(res)) if r.row_missing else None
+
+    def test_nearest_row_is_shown_even_when_not_covered(self):
+        from factcheck.claims import analyse
+        text = "The southern king never again led a campaign after the river battle."
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text(self.LEDGER, encoding="utf-8")
+            res = analyse([(text, "t")], parse_ledger(lp))
+        self.assertEqual(res[0].status, "uncovered")
+        self.assertTrue(res[0].nearest_row)  # the closest row is named so a reader can see why it did not match
+
+    def test_wrong_ledger_warning(self):
+        from factcheck.claims import Sentence, sanity_warnings
+        res = [Sentence(text="x", where="t", status="uncovered") for _ in range(6)]
+        w = sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/austerlitz.md")
+        self.assertTrue(any("same subject" in x for x in w))
+        self.assertTrue(any("right ledger" in x for x in w))
+        self.assertEqual(sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/waterloo.md")[0][:7], "WARNING")  # still the low-match one
+        self.assertFalse(any("same subject" in x for x in sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/waterloo.md")))
+
+    def test_unchecked_reasons_and_only_filter(self):
+        from factcheck.ledger import render_report, unchecked_reason
+        self.assertIn("no citation recognised", unchecked_reason("ATTESTED: no citation to a corpus source was recognised. Cite as..."))
+        self.assertIn("stub", unchecked_reason("cites x 1.1: metadata-only stub, the text is not in the corpus"))
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text("| # | Claim | Tag | Sources |" + nl + "|---|---|---|---|" + nl +
+                          "| 1 | x | ATTESTED | Some Book |" + nl + "| 2 | y | SCENARIO | none |" + nl, encoding="utf-8")
+            c = Corpus(Path(d) / "corpus")
+            led = parse_ledger(lp)
+            res = check_ledger(c, led)
+            full = render_report(c, led, res, only="unchecked")
+            self.assertIn("UNCHECKED rows by reason", full)
+            self.assertIn("Row 1", full)
+            self.assertNotIn("Row 2", full)
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals
@@ -734,7 +858,7 @@ class McpTests(Base):
         self.assertEqual(r["result"]["serverInfo"]["name"], "factcheck")
         self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")
         names = {t["name"] for t in self.rpc("tools/list")["result"]["tools"]}
-        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger", "find_claims"})
+        self.assertEqual(names, {"list_sources", "search", "verify_quote", "check_ledger", "find_claims", "numbers"})
         from factcheck import mcp_server
         self.assertIsNone(mcp_server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}, self.corpus))
         self.assertEqual(self.rpc("nope")["error"]["code"], -32601)

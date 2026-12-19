@@ -161,3 +161,27 @@ Reading a book into a searchable index takes seconds. The first command that tou
 
 - `python fc.py discover "plutarch lives perrin"` lists candidate open copies on archive.org and Project Gutenberg (metadata only, nothing downloaded), with a hint when the year is 1929 or earlier (likely US public domain: a hint to check, not a licence) and the ready-made `ingest-url` address.
 - `python fc.py profile-scan <url-or-file>` tries every built-in locator profile on a text and ranks them by how much clean numbering each finds and how many numbers it would leave missing, so the profile is chosen by evidence. On the Gutenberg Herodotus it picks `herodotus-rawlinson` (764 sections, 7 missing) over `numbered-sections` (142).
+
+### Spotting disagreements: `numbers`
+
+`python fc.py numbers "were slain" --brief` finds a phrase in the corpus and lists the figures (digits or spelled out, such as "seventy thousand" = 70000) that stand near it, with the source and locator of each, then a by-source summary. Seeing one author's 70,000 beside another's 45,500 next to the same phrase is how a disagreement shows up; a person decides whether they conflict (different things counted, different dates or editions are not conflicts). `--source ID`, `--locator 3.113`, `--window N`, `--min N` narrow it, and `--drop-years` hides figures between 100 and 2100 (which may be years but are often real counts). It is also the MCP tool `numbers`. It is a lookup, not a contradiction detector: it does not know what is being counted.
+
+### Names spelled differently (Kutuzov, Kutusoff, Koutousoff)
+
+Books transliterate names differently, so a search for one spelling finds nothing in a book that uses another. When a search has no hits, it now says which words are not in the corpus and suggests the similar spellings that are. `python fc.py search "Kutuzov" --variants` (a one-word query) searches the other spellings too. Matching uses a rough consonant skeleton plus close edit matches, so it can suggest a few odd words from OCR errors; read the list.
+
+### Writing citations a ledger can be checked against
+
+In the Sources cell write the source's alias, then a locator: `Polybius 3.116`, `Livy 22.51`, `Plutarch, Fabius 16`. `python fc.py list` shows each source's id and the parts it holds. A source with no section numbers (a whole-work scan) cannot be cited that way: use the Quote column, `"words" (source-id, 0)`, where any locator value works for a whole-work source. When a row cannot be matched the message says this.
+
+### Reading the claim finder's report (after real use on a battle's briefing text)
+
+- **NO LEDGER ROW**: nothing in the ledger matches; the nearest row (if any) is named with its text so you can see why it did not count.
+- **ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT**: a row matches, but the sentence has a number the row lacks. This is where disputed figures (a despatch against the usual account) show up; check the row.
+- **NUMBER IN NO LEDGER ROW**: the figure appears nowhere in the ledger. A bare year in a date or a title ("Waterloo, 1815") is not counted as a figure; "1,500 men" is.
+- **PARTLY COVERED** and, with `--show-covered`, **COVERED** show the best matching row number for every sentence.
+- It warns when the ledger's name does not match the text's file name or id, and when fewer than one in five claim-like sentences match any row: both usually mean the wrong ledger.
+
+### check-ledger: what is UNCHECKED and why
+
+The report ends with the UNCHECKED rows counted by reason (no citation recognised, cited source is a stub, locator outside the ingested part, section lost in the edition's typing, ambiguous citation, ...), and `--only unchecked` (or `fail`, `warn`, `ok`) lists just those rows. Most UNCHECKED rows in ledgers written before the tool existed are "no citation recognised": they name a source by short key or title. That is a format gap, not a finding about the claim.

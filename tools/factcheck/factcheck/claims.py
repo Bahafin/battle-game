@@ -62,7 +62,11 @@ class Sentence:
     status: str = "not-a-claim"  # not-a-claim | covered | partial | uncovered
     best_row: str = ""
     best_overlap: float = 0.0
-    missing_numbers: list[str] = field(default_factory=list)
+    missing_numbers: list[str] = field(default_factory=list)  # figures that appear in NO ledger row
+    row_missing: list[str] = field(default_factory=list)  # figures absent from the best-matching row (a row exists)
+    nearest_row: str = ""  # the closest row even when it is too far to count as covering the sentence
+    nearest_overlap: float = 0.0
+    nearest_claim: str = ""
 
 
 def split_sentences(text: str) -> list[str]:
@@ -131,6 +135,27 @@ def _numbers(text: str) -> set[str]:
     return out | spelled_numbers(text)
 
 
+_COUNTED = set("men horse horsemen foot guns cannon soldiers killed dead ships troops infantry cavalry prisoners wounded "
+               "slain battalions regiments squadrons ducats florins talents drachmas pieces thousand hundred".split())
+
+
+def figures(text: str) -> set[str]:
+    """Numbers worth comparing: digits and spelled numbers, but not a bare year in a date or title ("Waterloo, 1815").
+    A 4-digit number from 1400 to 2100 counts as a year unless a counted noun follows it ("1,500 men")."""
+    out = set(spelled_numbers(text))
+    for m in _DIGITS.finditer(text):
+        core = m.group(0).rstrip(".,")
+        n = core.replace(",", "")
+        if not n:
+            continue
+        if n.isdigit() and len(n) == 4 and 1400 <= int(n) <= 2100 and "," not in core:
+            nxt = re.match(r"\s+([A-Za-z]+)", text[m.end():])
+            if not (nxt and nxt.group(1).lower() in _COUNTED):
+                continue
+        out.add(n)
+    return out
+
+
 def score_sentence(sentence: str) -> tuple[int, list[str]]:
     reasons: list[str] = []
     score = 0
@@ -171,6 +196,7 @@ def _row_text(row) -> str:
 
 def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: int = CLAIM_THRESHOLD) -> list[Sentence]:
     rows = [(r.rid, _content_words(_row_text(r)), _numbers(_row_text(r) + " " + r.sources_cell)) for r in (ledger.rows if ledger else [])]
+    claim_of = {r.rid: r.claim for r in (ledger.rows if ledger else [])}
     all_nums = set().union(*[n for _, _, n in rows]) if rows else set()
     # words found in most rows (the subject's name, "battle") say little about WHICH row a sentence belongs to
     df: dict[str, int] = {}
@@ -198,6 +224,8 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
             if overlap > best[1]:
                 best = (rid, overlap, rnums)
         s.best_row, s.best_overlap = best[0], round(best[1], 2)
+        if best[0] and best[1] >= 0.1:
+            s.nearest_row, s.nearest_overlap, s.nearest_claim = best[0], round(best[1], 2), claim_of.get(best[0], "")[:80]
         if best[1] >= COVERED:
             s.status = "covered"
         elif best[1] >= PARTIAL:
@@ -206,7 +234,10 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
             s.status = "uncovered"
             s.best_row = ""
         if rows:  # a figure that appears in no row at all is the most useful thing to point at
-            s.missing_numbers = sorted(n for n in nums if n not in all_nums and len(n) >= 2)
+            fig = figures(text)
+            s.missing_numbers = sorted(n for n in fig if n not in all_nums and len(n) >= 2)
+            if s.status in ("covered", "partial"):  # a row exists: which of the sentence's figures does it not have?
+                s.row_missing = sorted(n for n in fig if n not in best[2] and n not in s.missing_numbers and len(n) >= 2)
         out.append(s)
     return out
 
@@ -244,26 +275,52 @@ def render(results: list[Sentence], show_covered: bool = False) -> str:
     partial = [r for r in claims if r.status == "partial"]
     covered = [r for r in claims if r.status == "covered"]
     mism = [r for r in claims if r.missing_numbers]
+    differs = [r for r in claims if r.row_missing]
     lines = [f"Sentences read: {len(results)}  claim-like: {len(claims)}  covered: {len(covered)}  "
-             f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  figure in no row: {len(mism)}", ""]
+             f"partly covered: {len(partial)}  NO ROW: {len(uncovered)}  "
+             f"row exists but figure differs: {len(differs)}  figure in no row: {len(mism)}", ""]
 
-    def block(title: str, items: list[Sentence], extra: bool = False):
+    def block(title: str, items: list[Sentence], extra: str = ""):
         if not items:
             return
         lines.append(title)
         for r in items:
             tail = f"  [{', '.join(r.reasons)}]"
-            if r.best_row:
+            if r.status == "uncovered" and r.nearest_row:
+                tail += f"  nearest row {r.nearest_row} (overlap {r.nearest_overlap}: {r.nearest_claim})"
+            elif r.best_row:
                 tail += f"  best row {r.best_row} (overlap {r.best_overlap})"
-            if extra and r.missing_numbers:
+            if extra == "none" and r.missing_numbers:
                 tail += f"  figure(s) in no row: {', '.join(r.missing_numbers)}"
+            if extra == "differs" and r.row_missing:
+                tail += f"  figure(s) not in row {r.best_row}: {', '.join(r.row_missing)}"
             lines.append(f"  {r.where}: {r.text}{tail}")
         lines.append("")
 
     block("NO LEDGER ROW (candidates to log or check):", uncovered)
-    block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", [r for r in mism], True)
+    block("ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT (a different figure, or a disputed one; check the row):", differs, "differs")
+    block("NUMBER IN NO LEDGER ROW (the text states a figure that appears nowhere in the ledger):", mism, "none")
     block("PARTLY COVERED (a row exists but the sentence says more):", partial)
     if show_covered:
-        block("COVERED:", covered)
+        block("COVERED (best matching row shown):", covered)
     lines.append("This is a candidate finder: it can miss claims and flag non-claims. A person decides.")
     return "\n".join(lines)
+
+
+def sanity_warnings(results: list[Sentence], input_names: list[str], ledger_path: str | None) -> list[str]:
+    """Warn when the ledger may be the wrong one for this text (a wrong-battle ledger gives a plausible but wrong result)."""
+    out: list[str] = []
+    if not ledger_path:
+        return out
+    from pathlib import Path as _P
+    stem = _P(ledger_path).stem.lower()
+    names = " ".join(input_names).lower()
+    if stem and names.strip() and stem not in names and not any(tok in names for tok in stem.split("-") if len(tok) > 3):
+        out.append(f"WARNING: the ledger is '{_P(ledger_path).name}' but the text comes from {', '.join(input_names)}: "
+                   "make sure they are about the same subject.")
+    claims = [r for r in results if r.status != "not-a-claim"]
+    matched = [r for r in claims if r.status in ("covered", "partial")]
+    if len(claims) >= 5 and len(matched) / len(claims) < 0.2:
+        out.append(f"WARNING: only {len(matched)} of {len(claims)} claim-like sentences match any row at all: "
+                   "is this the right ledger for this text?")
+    return out

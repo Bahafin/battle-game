@@ -160,10 +160,27 @@ def cmd_search(a) -> int:
     corpus = Corpus()
     from .search import summarize
     everything = a.summary
-    hits = do_search(corpus, a.phrase, a.source, a.fuzzy, a.context, None if everything else a.limit,
-                     a.locator, a.per_source)
+    from .search import variants_of
+    from .textutil import norm_words
+    phrases = [a.phrase]
+    words = norm_words(a.phrase)
+    if a.variants and len(words) == 1:  # a name: also search the other spellings found in the corpus
+        phrases += variants_of(corpus, words[0], 14)
+        print("searching spellings: " + ", ".join(phrases))
+    hits = []
+    for ph in phrases:
+        hits += do_search(corpus, ph, a.source, a.fuzzy, a.context, None, a.locator, a.per_source)
+    hits.sort(key=lambda h: -h.score)
+    if not everything:
+        hits = hits[:a.limit]
     if not hits:
         print("no matches" + ("" if a.fuzzy else " (try --fuzzy)"))
+        vocab = corpus.vocabulary()
+        missing = [w for w in words if w not in vocab]
+        for w in missing:
+            alt = variants_of(corpus, w)
+            if alt:
+                print(f"'{w}' is not in the corpus; similar spellings that are: {', '.join(alt)}  (search again with one of them, or add --variants)")
         return 1
     if not everything:
         for h in hits:
@@ -189,7 +206,7 @@ def cmd_check_ledger(a) -> int:
     corpus = Corpus()
     ledger = parse_ledger(Path(a.ledger))
     result = check_ledger(corpus, ledger, strict=a.strict)
-    print(render_report(corpus, ledger, result, verbose=a.verbose))
+    print(render_report(corpus, ledger, result, verbose=a.verbose, only=a.only))
     return 1 if result["counts"]["fail"] else 0
 
 
@@ -200,6 +217,21 @@ def cmd_find_claims(a) -> int:
     for f in a.files:
         pairs += sentences_from_file(Path(f), _split(a.json_keys) or None)
     results = analyse(pairs, ledger, a.threshold)
+    from .claims import sanity_warnings
+    import json as _json
+    names = [Path(f).stem for f in a.files]
+    for f in a.files:
+        if Path(f).suffix.lower() == ".json":
+            try:
+                d = _json.loads(Path(f).read_text(encoding="utf-8"))
+                names += [str(d[k]) for k in ("id", "name", "title") if isinstance(d, dict) and k in d]
+            except (OSError, ValueError):
+                pass
+    warns = sanity_warnings(results, names, a.ledger)
+    for w in warns:
+        print(w)
+    if warns:
+        print()
     print(render(results, show_covered=a.show_covered))
     return 1 if (a.strict and any(r.status == "uncovered" for r in results)) else 0
 
@@ -236,6 +268,13 @@ def cmd_profile_scan(a) -> int:
         text = slice_text(text, a.slice_start, a.slice_end, a.slice_skip)
     print(render_scan(scan_profiles(text), len(text)))
     return 0
+
+
+def cmd_numbers(a) -> int:
+    from .numbers import numbers_near, render as render_numbers
+    found = numbers_near(Corpus(), a.phrase, a.source, a.locator, a.window, a.min, a.drop_years)
+    print(render_numbers(found, a.phrase, not a.brief))
+    return 0 if found else 1
 
 
 def cmd_eval(a) -> int:
@@ -300,11 +339,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--locator", help="keep only hits inside this part, e.g. 15 or 3.113 (a locator prefix)")
     s.add_argument("--per-source", type=int, help="keep at most N hits from any one source")
     s.add_argument("--summary", action="store_true", help="only list which sources and locators have hits (all of them)")
+    s.add_argument("--variants", action="store_true", help="for a one-word query (a name), also search the other spellings found in the corpus (Kutuzov, Kutusoff, Koutousoff)")
     s.set_defaults(fn=cmd_search)
 
     s = sub.add_parser("verify-quote", help="check that a quote appears at source+locator")
     s.add_argument("source")
-    s.add_argument("locator")
+    s.add_argument("locator", help="where it should be: 3.113, p.12, ch.4; for a whole-work source with no numbering any value works (use 0); `fc.py list` shows what each source holds")
     s.add_argument("quote")
     s.set_defaults(fn=cmd_verify_quote)
 
@@ -312,6 +352,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("ledger")
     s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
     s.add_argument("-v", "--verbose", action="store_true")
+    s.add_argument("--only", choices=["fail", "unchecked", "warn", "ok"], help="list only rows with this status")
     s.set_defaults(fn=cmd_check_ledger)
 
     s = sub.add_parser("find-claims", help="find factual-sounding sentences in a text that have no ledger row")
@@ -328,6 +369,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed", type=int, default=1)
     s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
     s.set_defaults(fn=cmd_selftest)
+
+    s = sub.add_parser("numbers", help="list the figures the sources give next to a phrase, side by side (a first step to spotting disagreements)")
+    s.add_argument("phrase")
+    s.add_argument("--source", action="append", help="limit to a source id (repeatable)")
+    s.add_argument("--locator", help="keep only this part, e.g. 3 or 3.113")
+    s.add_argument("--window", type=int, default=10, help="words each side of the phrase to look in (default 10)")
+    s.add_argument("--min", type=int, default=10, help="ignore figures below this (default 10)")
+    s.add_argument("--drop-years", action="store_true", help="hide figures between 100 and 2100 (they may be years, but also real counts like 1,500)")
+    s.add_argument("--brief", action="store_true", help="no passage text, only figures and the by-source summary")
+    s.set_defaults(fn=cmd_numbers)
 
     s = sub.add_parser("discover", help="find candidate open copies of a work (archive.org, Gutenberg); metadata only")
     s.add_argument("query", help='author and title words, e.g. "plutarch lives perrin"')

@@ -78,6 +78,19 @@ TOOLS = [
         },
     },
     {
+        "name": "numbers",
+        "description": "List the figures the sources give next to a phrase (for example 'were slain'), with the source and "
+                       "locator of each, side by side. A first step to spotting where sources disagree on a number. "
+                       "Different things counted, dates or editions are not conflicts: a person decides.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"phrase": {"type": "string"}, "source": {"type": "string"},
+                           "locator": {"type": "string", "description": "keep only this part, e.g. 3 or 3.113"},
+                           "window": {"type": "integer", "minimum": 3, "maximum": 30}},
+            "required": ["phrase"], "additionalProperties": False,
+        },
+    },
+    {
         "name": "check_ledger",
         "description": "Lint a claim-ledger markdown file against the corpus: cited sections must exist, quotes must be "
                        "where the row says, and ATTESTED rows need two independent source lineages unless the row "
@@ -161,6 +174,12 @@ def call_tool(name: str, args: dict, corpus: Corpus | None = None) -> dict:
             out = [f"{v.status.upper()}: {v.message}"]
             out += [f"near {r:.2f} [{sid} {loc}] ...{ctx}..." for r, sid, loc, ctx in v.near]
             return _text("\n".join(out), is_error=False)
+        if name == "numbers":
+            from .numbers import numbers_near, render as render_numbers
+            ph = str(args["phrase"])
+            found = numbers_near(corpus, ph, [args["source"]] if args.get("source") else None, args.get("locator"),
+                                 int(args.get("window", 10)))
+            return _text(render_numbers(found, ph, show_context=True))
         if name == "find_claims":
             from .claims import analyse, render, split_sentences
             text = str(args["text"])
