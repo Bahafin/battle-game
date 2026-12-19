@@ -39,6 +39,9 @@ born ruled reigned invaded destroyed surrendered marched attacked charged conque
 assassinated betrayed sacked burned fought slain wounded drowned poisoned abdicated exiled
 murdered executed outnumbered encircled enveloped routed withdrew seized""".split())
 
+_IRREGULAR = set("""told began sent made took led fell rose came went left ran gave saw found brought kept wrote said set met
+ held stood sat knew thought felt became lay""".split())
+
 _ABSOLUTE = set("""first last only never always largest greatest biggest smallest decisive famous legendary
 entire whole all every none unbeaten undefeated victorious""".split())
 
@@ -145,6 +148,9 @@ def score_sentence(sentence: str) -> tuple[int, list[str]]:
     if names:
         score += 1
         reasons.append("a name (" + ", ".join(dict.fromkeys(names[:3])) + ")")
+    if names and (any(w.endswith("ed") and len(w) > 4 for w in words) or low & _IRREGULAR):
+        score += 1
+        reasons.append("a named party acting")
     if low & _VERBS:
         score += 2  # a strong event verb ("defeated", "commanded", "died") is a claim on its own
         reasons.append("a historical verb")

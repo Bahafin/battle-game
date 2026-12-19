@@ -27,7 +27,7 @@ PD_SOURCES = ["ropes-campaign-waterloo-1893", "houssaye-1815-waterloo-1900", "bu
               "pears-constantinople-1903", "malden-vienna-1883", "gibbon-decline-fall-7-bury",
               "stutterheim-austerlitz-1807", "marbot-memoirs-1-1892", "siborne-waterloo-1844",
               "plutarch-fabius-dryden", "plutarch-themistocles-dryden", "polybius-3-shuckburgh"]
-MODELS = ["minimaxai/minimax-m3.1-flash", "nvidia/nemotron-3-ultra-550b-a55b"]
+MODELS = os.environ.get("CLAIM_EVAL_MODELS", "google/gemma-3-12b-it,nvidia/nemotron-3-ultra-550b-a55b").split(",")
 URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 
 
@@ -61,7 +61,7 @@ def ask(model: str, sents: list[str], key: str) -> list[str]:
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}],
                        "max_tokens": 8000, "temperature": 0}).encode()
     req = urllib.request.Request(URL, data=body, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
+    with urllib.request.urlopen(req, timeout=240) as r:
         text = json.load(r)["choices"][0]["message"].get("content") or ""
     m = re.search(r"\[[^\]]*\]", text, re.S)
     labels = re.findall(r"[YN]", m.group(0)) if m else []
@@ -78,8 +78,8 @@ def main(argv: list[str]) -> int:
     sents = sample(Corpus(), n, seed)
     labels: dict[str, list[str]] = {m: [] for m in MODELS}
     for model in MODELS:
-        for i in range(0, len(sents), 25):
-            batch = sents[i:i + 25]
+        for i in range(0, len(sents), 10):
+            batch = sents[i:i + 10]
             got = []
             for attempt in range(3):
                 try:
@@ -90,7 +90,8 @@ def main(argv: list[str]) -> int:
                 if got:
                     break
             labels[model] += got if got else ["?"] * len(batch)
-    a, b = labels[MODELS[0]], labels[MODELS[1]]
+    a = labels[MODELS[0]]
+    b = labels[MODELS[1]] if len(MODELS) > 1 else a  # one labeller: no agreement figure, treat its labels as the reference
     ref = [(s, x) for s, x, y in zip(sents, a, b) if x == y and x in "YN"]
     agree = len(ref) / max(1, len([1 for x, y in zip(a, b) if x in "YN" and y in "YN"]))
     print(f"sentences {len(sents)}; both models labelled {sum(1 for x, y in zip(a, b) if x in 'YN' and y in 'YN')}; "
@@ -104,7 +105,7 @@ def main(argv: list[str]) -> int:
         r = tp / (tp + fn) if tp + fn else 0
         f = 2 * p * r / (p + r) if p + r else 0
         print(f"{th:^9d}  {p:9.2f}  {r:6.2f}  {f:4.2f}   tp {tp} fp {fp} fn {fn}")
-    out = Path(__file__).with_name("claim_finder_eval_last.json")
+    out = Path(os.environ.get("CLAIM_EVAL_OUT", Path(os.environ.get("TEMP", ".")) / "claim_finder_eval_last.json"))
     out.write_text(json.dumps([{"s": s, "model_labels": [x, y], "score": score_sentence(s)[0]} for s, x, y in zip(sents, a, b)], indent=1), encoding="utf-8")
     print("details:", out)
     return 0
