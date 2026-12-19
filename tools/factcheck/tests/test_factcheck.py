@@ -847,9 +847,14 @@ class FactsModeTests(unittest.TestCase):
         text = "A trip is $2,260 in total. Another is $1,750 there. Generated 2026-11-26T01:38Z."
         res = analyse([(x, "t") for x in split_sentences(text)], None, facts=facts)
         out = render(res, show_matches=True, only_facts=True)
-        self.assertIn("2260 -> d.json  [WEAK", out)
-        self.assertNotIn("1750 -> p.html  [WEAK", out)
+        self.assertIn("FOUND ONLY IN A DATA FILE", out)
+        self.assertEqual(res[0].weak, ["2260"])
+        self.assertEqual(res[1].weak, [])
         self.assertEqual([r.not_in_facts for r in res if r.not_in_facts], [])
+        # a rounded match must come from a page, never only from a data file
+        res2 = analyse([("Total is about $2,262 here.", "t")], None, facts=facts)
+        self.assertEqual(res2[0].approx_ok, [])
+        self.assertEqual(len(res2[0].not_in_facts), 1)
 
     def test_copy_tables_front_matter_and_dimensions(self):
         from factcheck.claims import analyse, load_facts, render, sentences_from_file

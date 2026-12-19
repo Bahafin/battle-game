@@ -69,6 +69,7 @@ class Sentence:
     nearest_claim: str = ""
     not_in_facts: list[str] = field(default_factory=list)  # figures in the sentence that no facts file contains
     matched: dict = field(default_factory=dict)  # figure -> files that contain it (facts mode)
+    weak: list[str] = field(default_factory=list)  # figures found only in a data file (json/csv) when pages were also given
     approx_ok: list[str] = field(default_factory=list)  # "1530~1534": accepted because the sentence says "about" and a fact is close
 
 
@@ -215,17 +216,22 @@ def analyse(sentences: list[tuple[str, str]], ledger: Ledger | None, threshold: 
         if facts is not None:  # copy-vs-data check: every figure the sentence states must be in the facts
             hedged = bool(APPROX_RE.search(text))
             check = ISO_RE.sub(" ", DIMENSION_RE.sub(" ", re.sub("`[^`]*`", " ", text)))  # file names in backticks and sizes like 1080 x 1350 are not claims
-            for n in figures(check):
-                if n.isdigit() and int(n) >= min_figure and n in facts:
-                    s.matched[n] = sorted(getattr(facts, "files", {}).get(n, []))
-            for n in sorted((n for n in figures(check) if n.isdigit() and int(n) >= min_figure and n not in facts), key=int):
-                near = _nearest_fact(int(n), facts) if hedged else None
+            files = getattr(facts, "files", {})
+            data_only = (".json", ".csv")
+            has_pages = any(not x.lower().endswith(data_only) for fl in files.values() for x in fl)
+            page_facts = {f for f, fl in files.items() if any(not x.lower().endswith(data_only) for x in fl)} if has_pages else facts
+            for n in sorted((n for n in figures(check) if n.isdigit() and int(n) >= min_figure), key=int):
+                if n in facts:
+                    s.matched[n] = sorted(files.get(n, []))
+                    if has_pages and n not in page_facts:
+                        s.weak.append(n)  # found, but only in a raw data file: a coincidence in a big numeric file proves little
+                    continue
+                near = _nearest_fact(int(n), page_facts) if hedged else None
                 if near is not None:
-                    s.matched[n] = sorted(getattr(facts, "files", {}).get(str(near), []))
-                if near is not None:
+                    s.matched[f"{n}~{near}"] = sorted(files.get(str(near), []))
                     s.approx_ok.append(f"{n}~{near}")
                 else:
-                    nf = _nearest_fact(int(n), facts, 0.03)
+                    nf = _nearest_fact(int(n), page_facts, 0.03)
                     s.not_in_facts.append(n + (f" (nearest fact {nf})" if nf is not None else ""))
         if s.score < threshold:
             out.append(s)
@@ -414,15 +420,24 @@ def render(results: list[Sentence], show_covered: bool = False, show_matches: bo
         for r in approx:
             lines.append(f"  {r.where}: {r.text}  -> {', '.join(r.approx_ok)}")
         lines.append("")
+    weak = [r for r in results if r.weak]
+    if weak:
+        lines.append("FOUND ONLY IN A DATA FILE (not confirmed: a lone hit in a big numeric file may be a coincidence; check the page the reader sees):")
+        for r in weak:
+            lines.append(f"  {r.where}: {r.text}  -> {', '.join(r.weak)}")
+        lines.append("")
     if show_matches:
-        hits = [r for r in results if r.matched]
+        hits = [r for r in results if r.matched or r.not_in_facts]
         if hits:
-            lines.append("WHERE EACH FIGURE WAS FOUND (a figure found only on an unrelated page is a coincidence, not a check):")
+            lines.append("PER SENTENCE (figures: confirmed on a page / only in data / rounded match / nowhere):")
+            for r in hits:
+                exact = [n for n in r.matched if "~" not in n]
+                conf = [n for n in exact if n not in r.weak]
+                lines.append(f"  {r.where}: {len(conf)} on a page, {len(r.weak)} only in data, {len(r.approx_ok)} rounded, {len(r.not_in_facts)} nowhere")
+            lines.append("WHERE EACH FIGURE WAS FOUND (rounded matches show the fact's own number):")
             for r in hits:
                 for n, fl in r.matched.items():
                     shown = ", ".join(fl[:4]) + (f" (+{len(fl) - 4} more)" if len(fl) > 4 else "")
-                    if fl and all(x.lower().endswith((".json", ".csv")) for x in fl):
-                        shown += "  [WEAK: data file only, not on a page the reader sees]"
                     lines.append(f"  {r.where}: {n} -> {shown}")
             lines.append("")
     if stale:
