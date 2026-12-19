@@ -206,7 +206,7 @@ def cmd_check_ledger(a) -> int:
     corpus = Corpus()
     ledger = parse_ledger(Path(a.ledger))
     result = check_ledger(corpus, ledger, strict=a.strict)
-    print(render_report(corpus, ledger, result, verbose=a.verbose))
+    print(render_report(corpus, ledger, result, verbose=a.verbose, only=a.only))
     return 1 if result["counts"]["fail"] else 0
 
 
@@ -217,6 +217,21 @@ def cmd_find_claims(a) -> int:
     for f in a.files:
         pairs += sentences_from_file(Path(f), _split(a.json_keys) or None)
     results = analyse(pairs, ledger, a.threshold)
+    from .claims import sanity_warnings
+    import json as _json
+    names = [Path(f).stem for f in a.files]
+    for f in a.files:
+        if Path(f).suffix.lower() == ".json":
+            try:
+                d = _json.loads(Path(f).read_text(encoding="utf-8"))
+                names += [str(d[k]) for k in ("id", "name", "title") if isinstance(d, dict) and k in d]
+            except (OSError, ValueError):
+                pass
+    warns = sanity_warnings(results, names, a.ledger)
+    for w in warns:
+        print(w)
+    if warns:
+        print()
     print(render(results, show_covered=a.show_covered))
     return 1 if (a.strict and any(r.status == "uncovered" for r in results)) else 0
 
@@ -337,6 +352,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("ledger")
     s.add_argument("--strict", action="store_true", help="fail ATTESTED rows with only one recognised source")
     s.add_argument("-v", "--verbose", action="store_true")
+    s.add_argument("--only", choices=["fail", "unchecked", "warn", "ok"], help="list only rows with this status")
     s.set_defaults(fn=cmd_check_ledger)
 
     s = sub.add_parser("find-claims", help="find factual-sounding sentences in a text that have no ledger row")

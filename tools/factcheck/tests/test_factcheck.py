@@ -761,6 +761,66 @@ class VariantTests(unittest.TestCase):
             self.assertIn("fc.py list", txt)
 
 
+class RealUseRoundThreeTests(unittest.TestCase):
+    LEDGER = ClaimFinderTests.LEDGER
+
+    def test_year_in_a_title_is_not_a_figure_but_a_count_is(self):
+        from factcheck.claims import figures
+        self.assertNotIn("1815", figures("The battle of Waterloo, 1815, was fought near Brussels."))
+        self.assertIn("1500", figures("They lost 1500 men."))
+        self.assertIn("1500", figures("They lost 1,500."))
+        self.assertIn("70000", figures("seventy thousand died"))
+
+    def test_row_exists_but_figure_differs_is_separate_from_no_row(self):
+        from factcheck.claims import analyse, render, split_sentences
+        text = "The northern army numbered about eighty thousand men at the river battle."
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text(self.LEDGER, encoding="utf-8")
+            res = analyse([(x, "t") for x in split_sentences(text)], parse_ledger(lp))
+        r = res[0]
+        self.assertIn(r.status, ("covered", "partial"))
+        self.assertEqual(r.best_row, "2")
+        self.assertIn("80000", r.row_missing + r.missing_numbers)
+        self.assertIn("ROW EXISTS BUT", render(res)) if r.row_missing else None
+
+    def test_nearest_row_is_shown_even_when_not_covered(self):
+        from factcheck.claims import analyse
+        text = "The southern king never again led a campaign after the river battle."
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text(self.LEDGER, encoding="utf-8")
+            res = analyse([(text, "t")], parse_ledger(lp))
+        self.assertEqual(res[0].status, "uncovered")
+        self.assertTrue(res[0].nearest_row)  # the closest row is named so a reader can see why it did not match
+
+    def test_wrong_ledger_warning(self):
+        from factcheck.claims import Sentence, sanity_warnings
+        res = [Sentence(text="x", where="t", status="uncovered") for _ in range(6)]
+        w = sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/austerlitz.md")
+        self.assertTrue(any("same subject" in x for x in w))
+        self.assertTrue(any("right ledger" in x for x in w))
+        self.assertEqual(sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/waterloo.md")[0][:7], "WARNING")  # still the low-match one
+        self.assertFalse(any("same subject" in x for x in sanity_warnings(res, ["waterloo"], "docs/battles/ledgers/waterloo.md")))
+
+    def test_unchecked_reasons_and_only_filter(self):
+        from factcheck.ledger import render_report, unchecked_reason
+        self.assertIn("no citation recognised", unchecked_reason("ATTESTED: no citation to a corpus source was recognised. Cite as..."))
+        self.assertIn("stub", unchecked_reason("cites x 1.1: metadata-only stub, the text is not in the corpus"))
+        nl = chr(10)
+        with tempfile.TemporaryDirectory() as d:
+            lp = Path(d) / "l.md"
+            lp.write_text("| # | Claim | Tag | Sources |" + nl + "|---|---|---|---|" + nl +
+                          "| 1 | x | ATTESTED | Some Book |" + nl + "| 2 | y | SCENARIO | none |" + nl, encoding="utf-8")
+            c = Corpus(Path(d) / "corpus")
+            led = parse_ledger(lp)
+            res = check_ledger(c, led)
+            full = render_report(c, led, res, only="unchecked")
+            self.assertIn("UNCHECKED rows by reason", full)
+            self.assertIn("Row 1", full)
+            self.assertNotIn("Row 2", full)
+
+
 class EvalTests(Base):
     def test_cases_pass_fail_and_skip(self):
         from factcheck import evals

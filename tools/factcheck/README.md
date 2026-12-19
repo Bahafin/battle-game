@@ -173,3 +173,15 @@ Books transliterate names differently, so a search for one spelling finds nothin
 ### Writing citations a ledger can be checked against
 
 In the Sources cell write the source's alias, then a locator: `Polybius 3.116`, `Livy 22.51`, `Plutarch, Fabius 16`. `python fc.py list` shows each source's id and the parts it holds. A source with no section numbers (a whole-work scan) cannot be cited that way: use the Quote column, `"words" (source-id, 0)`, where any locator value works for a whole-work source. When a row cannot be matched the message says this.
+
+### Reading the claim finder's report (after real use on a battle's briefing text)
+
+- **NO LEDGER ROW**: nothing in the ledger matches; the nearest row (if any) is named with its text so you can see why it did not count.
+- **ROW EXISTS BUT THE SENTENCE GIVES A FIGURE THE ROW DOES NOT**: a row matches, but the sentence has a number the row lacks. This is where disputed figures (a despatch against the usual account) show up; check the row.
+- **NUMBER IN NO LEDGER ROW**: the figure appears nowhere in the ledger. A bare year in a date or a title ("Waterloo, 1815") is not counted as a figure; "1,500 men" is.
+- **PARTLY COVERED** and, with `--show-covered`, **COVERED** show the best matching row number for every sentence.
+- It warns when the ledger's name does not match the text's file name or id, and when fewer than one in five claim-like sentences match any row: both usually mean the wrong ledger.
+
+### check-ledger: what is UNCHECKED and why
+
+The report ends with the UNCHECKED rows counted by reason (no citation recognised, cited source is a stub, locator outside the ingested part, section lost in the edition's typing, ambiguous citation, ...), and `--only unchecked` (or `fail`, `warn`, `ok`) lists just those rows. Most UNCHECKED rows in ledgers written before the tool existed are "no citation recognised": they name a source by short key or title. That is a format gap, not a finding about the claim.
