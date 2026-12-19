@@ -850,6 +850,15 @@ class FactsModeTests(unittest.TestCase):
         self.assertIn("d.json:destinations[0].drive", out)
         self.assertIn("a page has 1530", out)
 
+    def test_json_urls_and_link_keys_are_not_figures(self):
+        from factcheck.claims import load_facts
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "d.json").write_text('{"fares": [{"price": 1534, "link": "x389y", "note": "https://a.example/?d=439&x=832"}], "id": "412"}', encoding="utf-8")
+            facts = load_facts([str(Path(d) / "d.json")])
+        self.assertIn("1534", facts)
+        for n in ("389", "439", "832", "412"):
+            self.assertNotIn(n, facts)
+
     def test_data_file_only_match_is_weak_and_iso_dates_ignored(self):
         from factcheck.claims import analyse, load_facts, render, split_sentences
         with tempfile.TemporaryDirectory() as d:

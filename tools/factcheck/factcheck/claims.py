@@ -290,6 +290,7 @@ def _nearest_fact(n: int, facts: set[str], rel: float = 0.005) -> int | None:
     return best
 
 
+NON_FIGURE_KEYS = {"link", "url", "href", "id", "uuid", "slug", "image", "img", "flightsearch", "flight_search", "booking_url", "affiliate", "tracking"}
 ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?")
 DIMENSION_RE = re.compile(r"\d+\s*[x\u00d7]\s*\d+")
 
@@ -333,11 +334,15 @@ def load_facts(paths: list[str]) -> set[str]:
                     out.add(str(int(node)))
                     note([str(int(node))], trail)
         elif isinstance(node, str):
+            if re.match(r"^(?:https?:)?//|^[a-z][a-z0-9+.-]*://", node.strip(), re.I):
+                return  # digits inside a URL (dates, ids, tracking codes) are not figures
             fg = figures(node)
             out.update(fg)
             note(fg, trail)
         elif isinstance(node, dict):
             for k, v in node.items():
+                if isinstance(v, str) and str(k).lower() in NON_FIGURE_KEYS:
+                    continue  # link/url/id-like strings carry digits that are not figures
                 walk(v, f"{trail}.{k}" if trail else str(k))
         elif isinstance(node, list):
             for i, v in enumerate(node):
