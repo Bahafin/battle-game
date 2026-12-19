@@ -482,3 +482,6 @@ Per `unit-art-plan.md` recommendation: one painted picture per unit type (nine: 
 
 ## 24. Portraits in the ability panel and shop mock (PR design/art-more, 2026-12-19)
 The general portraits now also show in the in-battle ability panel (beside the name) and on the shop mock cards. Checked the ability panel (Hannibal) at 932x430; the shop mock cards were not looked at. Still open for art: era-specific unit pictures, unit pictures in the Manual and briefing, a better Frederick portrait.
+
+## 25. Unit pictures in the Manual
+The "What beats what" page opens with a grid of the nine painted unit pictures and their names (built from `RulesReference.Units()`, so new profiles appear). Rows balance (5+4 at 932x430). Checked on Windows at 932x430 only (`screens/manual-unit-gallery.png`); not on a phone, not at 1.5x text.
