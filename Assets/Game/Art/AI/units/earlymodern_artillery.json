@@ -1,0 +1,10 @@
+{
+  "id": "earlymodern_artillery",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 19725434,
+  "steps": 6,
+  "prompt": "A 16th-century bronze culverin cannon on a wooden carriage with large wheels, two gunners in plain wool coats and felt hats, one with a ladle, one with a linstock, a stack of round iron shot beside it. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-20"
+}
