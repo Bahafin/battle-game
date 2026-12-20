@@ -479,3 +479,6 @@ Stage 4 of `unit-turn-plan.md`: the battle screen for a `turnMode: "unit-turn"` 
 
 ## 23. Painted unit art in the info bar (PR design/unit-art, 2026-12-18)
 Per `unit-art-plan.md` recommendation: one painted picture per unit type (nine: infantry, heavy, cavalry, archers, musketeers, pike and shot, artillery, horse archers, line) shown beside the selected unit details in the bottom bar, shared by both sides; counters and the turn strip keep the vector icons. Checked at 932x430 (Thermopylae infantry). Not yet in the Manual or briefing; not seen on a phone.
+
+## 24. Portraits in the ability panel and shop mock (PR design/art-more, 2026-12-19)
+The general portraits now also show in the in-battle ability panel (beside the name) and on the shop mock cards. Checked the ability panel (Hannibal) at 932x430; the shop mock cards were not looked at. Still open for art: era-specific unit pictures, unit pictures in the Manual and briefing, a better Frederick portrait.
