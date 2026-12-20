@@ -1,0 +1,10 @@
+{
+  "id": "medieval_ranged",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 715045370,
+  "steps": 6,
+  "prompt": "Three medieval crossbowmen standing on bare ground, in iron kettle hats and leather jerkins, each holding a wooden crossbow with a short wide bow-arm and a string drawn across the front, one winding the string with a cranequin, one aiming, one behind a large rectangular pavise shield. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-19"
+}

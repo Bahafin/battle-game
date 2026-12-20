@@ -1960,13 +1960,15 @@ namespace BattleGame.UnityView
         readonly Dictionary<string, Texture2D> _unitArt = new Dictionary<string, Texture2D>();
 
         /// <summary>Painted unit picture from Resources/Units (by profile id, falling back to the unit class), or null.</summary>
-        Texture2D UnitArt(string profileId, UnitType cls)
+        Texture2D UnitArt(string profileId, UnitType cls, string era = null)
         {
             string id = profileId == "heavy_infantry" ? "heavy" : profileId;
-            string key = id + "|" + cls;
+            string key = era + "|" + id + "|" + cls;
             if (!_unitArt.TryGetValue(key, out var t))
             {
-                t = Resources.Load<Texture2D>("Units/" + id);
+                // A picture made for the battle's era (Units/<era>_<id>.jpg) wins over the general one.
+                if (era != null) t = Resources.Load<Texture2D>("Units/" + era + "_" + id);
+                if (t == null) t = Resources.Load<Texture2D>("Units/" + id);
                 if (t == null) t = Resources.Load<Texture2D>("Units/" + (cls == UnitType.HeavyInfantry ? "heavy" : cls == UnitType.Cavalry ? "cavalry" : cls == UnitType.Ranged ? "ranged" : "infantry"));
                 _unitArt[key] = t;
             }
@@ -2297,7 +2299,7 @@ namespace BattleGame.UnityView
             }
             float infoH = hasButtons ? btnH : bottom.height - pad;
             float textX = bottom.x + pad;
-            var plateTex = shown != null ? UnitArt(shown.Profile.Id, shown.Type) : null;
+            var plateTex = shown != null ? UnitArt(shown.Profile.Id, shown.Type, _def != null ? _def.Era : null) : null;
             if (plateTex != null)
             {
                 // Painted unit art beside the unit's details (docs/design/unit-art-plan.md). One picture per unit type, shared by both sides.

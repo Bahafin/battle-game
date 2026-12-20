@@ -485,3 +485,6 @@ The general portraits now also show in the in-battle ability panel (beside the n
 
 ## 25. Unit pictures in the Manual
 The "What beats what" page opens with a grid of the nine painted unit pictures and their names (built from `RulesReference.Units()`, so new profiles appear). Rows balance (5+4 at 932x430). Checked on Windows at 932x430 only (`screens/manual-unit-gallery.png`); not on a phone, not at 1.5x text.
+
+## 26. Era-specific unit pictures
+Eight new pictures (medieval infantry, heavy, cavalry, ranged; Napoleonic cavalry, artillery; early-modern cavalry, janissary infantry). `UnitArt(id, class, era)` looks for `Units/<era>_<id>` first, then the general picture; the info bar passes the battle era. Seen: Waterloo cuirassiers in the info bar. Not looked at: medieval and early-modern battles. The Manual grid stays generic.
