@@ -1,0 +1,94 @@
+{
+  "assets": [
+    {
+      "id": "medieval_infantry",
+      "use": "Unit art: medieval infantry",
+      "out": "Assets/Game/Art/AI/units/medieval_infantry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 14th-century European foot soldiers in padded gambesons and open kettle helmets, carrying round wooden shields and short spears. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "medieval_heavy",
+      "use": "Unit art: medieval heavy",
+      "out": "Assets/Game/Art/AI/units/medieval_heavy.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 14th-century men-at-arms on foot in mail hauberks and plate arm and leg armour, great helms with visors, holding poleaxes and kite-shaped shields. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "medieval_cavalry",
+      "use": "Unit art: medieval cavalry",
+      "out": "Assets/Game/Art/AI/units/medieval_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 14th-century mounted knights in mail and plate, great helms with plumes, long lances lowered, horses wearing cloth caparisons. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "medieval_ranged",
+      "use": "Unit art: medieval ranged",
+      "out": "Assets/Game/Art/AI/units/medieval_ranged.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three medieval crossbowmen standing on bare ground, in iron kettle hats and leather jerkins, each holding a wooden crossbow with a short wide bow-arm and a string drawn across the front, one winding the string with a cranequin, one aiming, one behind a large rectangular pavise shield. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "napoleonic_cavalry",
+      "use": "Unit art: napoleonic cavalry",
+      "out": "Assets/Game/Art/AI/units/napoleonic_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three Napoleonic-era cuirassier cavalrymen in polished steel breastplates and brass helmets with horsehair crests, drawn sabres raised, on dark horses. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "napoleonic_artillery",
+      "use": "Unit art: napoleonic artillery",
+      "out": "Assets/Game/Art/AI/units/napoleonic_artillery.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Napoleonic-era brass field gun on a wooden carriage with two gunners in dark blue coats and tall black cylindrical shakos with brass plates, one holding a rammer. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "ottoman_cavalry",
+      "use": "Unit art: ottoman cavalry",
+      "out": "Assets/Game/Art/AI/units/ottoman_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 16th-century Ottoman sipahi cavalrymen in colourful kaftans, round steel helmets with turbans, curved sabres and small round shields, on horses with tasselled saddle cloths. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "ottoman_infantry",
+      "use": "Unit art: ottoman infantry",
+      "out": "Assets/Game/Art/AI/units/ottoman_infantry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 16th-century Ottoman janissary infantrymen in long blue coats and tall white felt caps with a hanging flap, one with a long matchlock musket and one with a curved sabre. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "earlymodern_cavalry",
+      "use": "Unit art: earlymodern cavalry",
+      "out": "Assets/Game/Art/AI/units/earlymodern_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 17th-century European heavy cavalrymen in blackened half-armour with open helmets, long straight swords raised, on strong horses, one wearing a leopard-skin cloak and wooden wings on the back. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "earlymodern_infantry",
+      "use": "Unit art: earlymodern infantry",
+      "out": "Assets/Game/Art/AI/units/earlymodern_infantry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 16th-century European foot soldiers in morion helmets, slashed doublets and breeches, carrying halberds and short swords, standing on bare ground. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    }
+  ]
+}

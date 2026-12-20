@@ -1957,16 +1957,25 @@ namespace BattleGame.UnityView
             st.normal.textColor = new Color(0.96f, 0.90f, 0.72f);
             GUI.Label(new Rect(row.x + 10f * _ui, row.y, row.width - 20f * _ui, row.height), "<b>" + EraCatalog.Header(era) + "</b>", st);
         }
+        /// <summary>Which set of unit pictures a side uses: "ottoman" for an Ottoman army, otherwise the battle's era (Units/SET_ID.jpg), so a Habsburg or Polish unit never shows an Ottoman picture.</summary>
+        string ArtSet(int side)
+        {
+            if (_def == null) return null;
+            if (side >= 0 && side < _def.Sides.Length && _def.Sides[side].Name != null && _def.Sides[side].Name.IndexOf("Ottoman", System.StringComparison.OrdinalIgnoreCase) >= 0) return "ottoman";
+            return _def.Era;
+        }
         readonly Dictionary<string, Texture2D> _unitArt = new Dictionary<string, Texture2D>();
 
         /// <summary>Painted unit picture from Resources/Units (by profile id, falling back to the unit class), or null.</summary>
-        Texture2D UnitArt(string profileId, UnitType cls)
+        Texture2D UnitArt(string profileId, UnitType cls, string era = null)
         {
             string id = profileId == "heavy_infantry" ? "heavy" : profileId;
-            string key = id + "|" + cls;
+            string key = era + "|" + id + "|" + cls;
             if (!_unitArt.TryGetValue(key, out var t))
             {
-                t = Resources.Load<Texture2D>("Units/" + id);
+                // A picture made for the battle's era (Units/<era>_<id>.jpg) wins over the general one.
+                if (era != null) t = Resources.Load<Texture2D>("Units/" + era + "_" + id);
+                if (t == null) t = Resources.Load<Texture2D>("Units/" + id);
                 if (t == null) t = Resources.Load<Texture2D>("Units/" + (cls == UnitType.HeavyInfantry ? "heavy" : cls == UnitType.Cavalry ? "cavalry" : cls == UnitType.Ranged ? "ranged" : "infantry"));
                 _unitArt[key] = t;
             }
@@ -2297,7 +2306,7 @@ namespace BattleGame.UnityView
             }
             float infoH = hasButtons ? btnH : bottom.height - pad;
             float textX = bottom.x + pad;
-            var plateTex = shown != null ? UnitArt(shown.Profile.Id, shown.Type) : null;
+            var plateTex = shown != null ? UnitArt(shown.Profile.Id, shown.Type, ArtSet(shown.Side)) : null;
             if (plateTex != null)
             {
                 // Painted unit art beside the unit's details (docs/design/unit-art-plan.md). One picture per unit type, shared by both sides.
