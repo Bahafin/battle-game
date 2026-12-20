@@ -35,7 +35,7 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-10 (e
 5. **Art:** replace the four AI briefing images and `title.jpg` with code-made art? The Medieval era card is really the pack's card (no battle has era `medieval` besides Constantinople).
 6. **Video hooks** read once for tone ("Let them attack. Then strike.").
 7. **Scaled-for-play note** stays on; decide after playing Waterloo, Austerlitz and Vienna.
-8. **Fact-check tool (now a separate project, `C:\projectsactcheck`; see docs/FACTCHECK.md):** it is no longer part of this repo.
+8. **Fact-check tool (now a separate project, `C:\projects\factcheck`; see docs/FACTCHECK.md):** it is no longer part of this repo.
 
 ## 0.3 Owner tasks right now
 - Play the TestFlight build from 2026-12-09 (Napoleon, Kutuzov, Constantinople, Phase B) and report.
