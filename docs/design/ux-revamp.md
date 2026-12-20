@@ -488,3 +488,6 @@ The "What beats what" page opens with a grid of the nine painted unit pictures a
 
 ## 26. Era-specific unit pictures
 Eight new pictures (medieval infantry, heavy, cavalry, ranged; Napoleonic cavalry, artillery; early-modern cavalry, janissary infantry). `UnitArt(id, class, era)` looks for `Units/<era>_<id>` first, then the general picture; the info bar passes the battle era. Seen: Waterloo cuirassiers in the info bar. Not looked at: medieval and early-modern battles. The Manual grid stays generic.
+
+## 26a. Per-side sets (follow-up to 26)
+Early-modern pictures were Ottoman, but used for all of Vienna. They are now `ottoman_*` (used for any side whose name contains "Ottoman") and new European `earlymodern_*` (winged hussar-style cavalry, halberdiers) for other sides. `BattleView.ArtSet(side)`.

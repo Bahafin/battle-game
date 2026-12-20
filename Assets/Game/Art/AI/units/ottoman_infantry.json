@@ -1,0 +1,10 @@
+{
+  "id": "ottoman_infantry",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 42056611,
+  "steps": 6,
+  "prompt": "Three 16th-century Ottoman janissary infantrymen in long blue coats and tall white felt caps with a hanging flap, one with a long matchlock musket and one with a curved sabre. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-19"
+}
