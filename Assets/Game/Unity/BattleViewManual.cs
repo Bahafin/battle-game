@@ -1,3 +1,4 @@
+using BattleGame.Core.Rules;
 using UnityEngine;
 
 namespace BattleGame.UnityView
@@ -58,8 +59,10 @@ namespace BattleGame.UnityView
             else
             {
                 float inner = panel.width - pad * 4 - 22f * _ui;
+                bool galleryDone = false;
                 foreach (var block in ManualContent.Blocks(_manualPage))
                 {
+                    if (!galleryDone && block.CompactHeader != null) { galleryDone = true; DrawUnitGallery(inner); }
                     if (block.Rows == null) { GUILayout.Label(block.Text, _small); GUILayout.Space(6f * _ui); continue; }
                     int cols = block.Rows[0].Length;
                     float first = cols > 3 ? inner * 0.22f : inner * 0.34f;
@@ -107,6 +110,49 @@ namespace BattleGame.UnityView
             else if (pick == 2) ManualGoto(_manualPage + 1);
             else if (pick == 3) _manualOpen = false;
             GUILayout.EndArea();
+        }
+
+        /// <summary>A grid of the painted unit pictures with their names, above the first what-beats-what table (docs/design/unit-art-plan.md).</summary>
+        void DrawUnitGallery(float inner)
+        {
+            var units = RulesReference.Units();
+            int maxCols = Mathf.Clamp(Mathf.FloorToInt(inner / (100f * _ui)), 2, units.Count);
+            int rowsN = Mathf.CeilToInt(units.Count / (float)maxCols);
+            int cols = Mathf.CeilToInt(units.Count / (float)rowsN);
+            float cell = (inner - 16f * _ui) / cols;
+            float pic = Mathf.Min(cell - 8f * _ui, 84f * _ui);
+            var cap = new GUIStyle(_small) { alignment = TextAnchor.UpperCenter, wordWrap = true, margin = new RectOffset(0, 0, 0, 0) };
+            for (int i = 0; i < units.Count; i += cols)
+            {
+                GUILayout.BeginHorizontal();
+                for (int c = 0; c < cols; c++)
+                {
+                    GUILayout.BeginVertical(Opt.W(cell));
+                    if (i + c < units.Count)
+                    {
+                        var u = units[i + c];
+                        var tex = UnitArt(u.Id, UnitType.Infantry);
+                        var r = GUILayoutUtility.GetRect(cell, pic);
+                        if (tex != null && Event.current.type == EventType.Repaint)
+                        {
+                            var pr = new Rect(r.x + (cell - pic) / 2f, r.y, pic, pic);
+                            GUI.DrawTexture(pr, tex, ScaleMode.ScaleAndCrop);
+                            var old = GUI.color; GUI.color = new Color(0.17f, 0.11f, 0.07f);
+                            float bw = 2f * _ui;
+                            GUI.DrawTexture(new Rect(pr.x - bw, pr.y - bw, pr.width + 2 * bw, bw), Texture2D.whiteTexture);
+                            GUI.DrawTexture(new Rect(pr.x - bw, pr.yMax, pr.width + 2 * bw, bw), Texture2D.whiteTexture);
+                            GUI.DrawTexture(new Rect(pr.x - bw, pr.y, bw, pr.height), Texture2D.whiteTexture);
+                            GUI.DrawTexture(new Rect(pr.xMax, pr.y, bw, pr.height), Texture2D.whiteTexture);
+                            GUI.color = old;
+                        }
+                        GUILayout.Label("<b>" + u.Name + "</b>", cap, Opt.W(cell));
+                    }
+                    GUILayout.EndVertical();
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(4f * _ui);
+            }
+            GUILayout.Space(6f * _ui);
         }
 
         GUIStyle _noWrapCell;
