@@ -89,6 +89,33 @@
       "use_style": false,
       "prompt": "Three 16th-century European foot soldiers in morion helmets, slashed doublets and breeches, carrying halberds and short swords, standing on bare ground. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
       "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "napoleonic_ranged",
+      "use": "Unit art: napoleonic ranged",
+      "out": "Assets/Game/Art/AI/units/napoleonic_ranged.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three Napoleonic-era light infantry skirmishers in dark green jackets with green plumes on tall black shakos, one kneeling to aim a musket, one standing and loading, one running with a bugle at the hip. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "medieval_artillery",
+      "use": "Unit art: medieval artillery",
+      "out": "Assets/Game/Art/AI/units/medieval_artillery.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A 15th-century iron bombard, a short wide-mouthed cannon on a heavy wooden bed, with two gunners in padded tunics and iron caps, one carrying a stone cannonball, one holding a smouldering linstock. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "earlymodern_artillery",
+      "use": "Unit art: earlymodern artillery",
+      "out": "Assets/Game/Art/AI/units/earlymodern_artillery.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A 16th-century bronze culverin cannon on a wooden carriage with large wheels, two gunners in plain wool coats and felt hats, one with a ladle, one with a linstock, a stack of round iron shot beside it. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
     }
   ]
 }

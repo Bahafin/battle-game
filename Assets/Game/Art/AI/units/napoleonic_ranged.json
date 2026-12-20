@@ -1,0 +1,10 @@
+{
+  "id": "napoleonic_ranged",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 1024,
+  "seed": 702610336,
+  "steps": 6,
+  "prompt": "Three Napoleonic-era light infantry skirmishers in dark green jackets with green plumes on tall black shakos, one kneeling to aim a musket, one standing and loading, one running with a bugle at the hip. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.\n\nAvoid: text, letters, signature, photo, gore, blood",
+  "date": "2026-12-20"
+}

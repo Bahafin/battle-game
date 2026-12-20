@@ -491,3 +491,6 @@ Eight new pictures (medieval infantry, heavy, cavalry, ranged; Napoleonic cavalr
 
 ## 26a. Per-side sets (follow-up to 26)
 Early-modern pictures were Ottoman, but used for all of Vienna. They are now `ottoman_*` (used for any side whose name contains "Ottoman") and new European `earlymodern_*` (winged hussar-style cavalry, halberdiers) for other sides. `BattleView.ArtSet(side)`.
+
+## 27. More era pictures
+Napoleonic skirmishers (`napoleonic_ranged`), medieval bombard (`medieval_artillery`), 16th-century culverin (`earlymodern_artillery`). Picked up by the existing era lookup; not yet seen in the game.
