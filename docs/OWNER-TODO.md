@@ -1,6 +1,6 @@
 # Waiting on the owner
 
-The one list of decisions and tasks only the owner can do. Updated 2026-12-10 (evening). Tick items off or tell the App dev session and it will update this file.
+The one list of decisions and tasks only the owner can do. Updated 2026-12-23. Tick items off or tell the App dev session and it will update this file.
 
 ## 0. Decisions made (2026-12-05)
 - **Name: Tactia** (approved). Owner-side still to do: run the USPTO and EUIPO searches (classes 9 and 41; links in `docs/marketing/naming-round3.md`), check Google Play and social handles, buy a domain (`.com` is registered; `.game` looked free), and rename the app in App Store Connect when ready (the bundle id `com.refought.game` stays).
@@ -37,14 +37,26 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-10 (e
 7. **Scaled-for-play note** stays on; decide after playing Waterloo, Austerlitz and Vienna.
 8. **Fact-check tool (now a separate project, `C:\projects\factcheck`; see docs/FACTCHECK.md):** it is no longer part of this repo.
 
-## 0.3 Owner tasks right now
-- Play the TestFlight build from 2026-12-09 (Napoleon, Kutuzov, Constantinople, Phase B) and report.
-- Create the Unity leaderboards (section 1; files in `ugs/leaderboards/`) or install the `ugs` CLI and sign in yourself.
-- Save the Army Press Cannae PDF to `docs/sources/cannae-csi.pdf`.
-- Connect the Android phone and tell the AI session; install steps follow.
-- Sources for the battles, when you find them (the fact-check tool will ingest public-domain ones; copyrighted books stay private and local).
+## 0.3 Owner tasks right now (2026-12-23)
+**Test and react (most important first)**
+- [ ] **Play unit turn on the newest TestFlight build** (run from 2026-12-23, after PR #107). Every battle now opens in unit turn (Heroes style: one formation acts, you see the result, then the next). Play Vienna first, then one ancient battle (Cannae has the most formations: try "Auto the rest"). Tell the App dev session what feels wrong: pacing, the order bar, Wait and Defend, difficulty. Balance is inside the gate by simulation only; several cells have 1 to 3 points of margin (see `docs/design/balance-unit-turn.md`).
+- [ ] **Install the newest APK** (CI run of PR #107, artifact `android-apk`, kept 14 days) on the Android phone if it is connected, and tell the App dev session how it goes.
+- [ ] **Review period dress in the era unit pictures** (medieval, Napoleonic, early modern incl. the Ottoman and European variants, skirmishers, bombard, culverin). `docs/design/ai-art-log.md` marks dress as NOT historically reviewed. Say which pictures to redo.
 
-- **Leaderboards created (2026-12-10):** the owner installed the `ugs` CLI and deployed `ugs/leaderboards/` with a service account. Still to check in the dashboard: the stray board `cannae_s1cannae_s1` (made by hand by mistake) should be deleted, and every ID in `ugs/leaderboards/` should be listed. Sections 1's leaderboard items below are done once confirmed.
+**Decisions only you can make**
+- [ ] **Leaderboards for unit turn.** Unit turn is now the default, but its scores are not posted anywhere (Classic boards are not shared with it). Options: per-mode boards (up to 18 more boards, `ugs` files and the picker), or ship unit turn without boards at first. Recommendation: no boards until you are happy with the balance.
+- [ ] **Keep the Classic switch?** Classic is still behind the briefing switch (and still carries the 576 golden runs). Keep it, or remove it later to halve the test surface.
+- [ ] **Waterloo ledger:** log the seven sentences that have no ledger row (fact-check `find-claims` result), and whether to have the fact-check agent convert the 37 UNCHECKED rows to a checkable Quote format. See `docs/battles/ledgers/waterloo.md`.
+- [ ] **Kutuzov:** keep him without a home battle, or have the fact-check agent look for a Russian-side 1812 source (only hostile Segur found so far; Clausewitz 1843 translation not found free).
+- [ ] **Next battles:** Carrhae first (sources now in the corpus: Plutarch Crassus, Dio 40, Appian BC), then Zama (needs an elephant unit type, which you approved on 2026-12-07; sources are in the corpus). Say go and the App dev session starts the claim ledger and data. List and order: `docs/design/battle-candidates.md` (PR #96 adds corpus coverage; merge it).
+- [ ] **Register the fact-check MCP server** if you want it available to every session (your call; the sessions use the CLI today): add to the project `.mcp.json` `{"mcpServers":{"factcheck":{"command":"python","args":["C:\\projects\\factcheck\\fc.py","mcp"],"env":{"FACTCHECK_CORPUS":"C:\\Users\\bahaf\\.refought\\corpus"}}}}`.
+
+**Still open from before**
+- Save the Army Press Cannae PDF to `docs/sources/cannae-csi.pdf`.
+- Sources for the battles, when you find them (the fact-check project ingests public-domain ones; copyrighted books stay private and local).
+- Check the Unity dashboard: delete the stray board `cannae_s1cannae_s1`; all IDs in `ugs/leaderboards/` should be listed.
+- Everything in sections 1 to 3 below that is still unticked (name and domain, privacy policy, App Store Connect, tester group, generals prices, Family Sharing confirmation, Cloudflare token rotation, and the rest).
+- **Before launch, remind the owner about:** score cheating shortcuts (replay verifier is not run by a server), account-deletion leaderboard rows, and the Atatürk and Turkish storefront review.
 
 ## 1. Do these soon (they block or test finished work)
 - [x] **Create the missing leaderboards** in the Unity dashboard (Leaderboards): sort descending, update type keep best. Only `cannae_s0` exists. Needed: `cannae_s1`, `thermopylae_s0`, `thermopylae_s1`, `marathon_s0`, `marathon_s1`, `leuctra_s0`, `leuctra_s1`. Ready-made files are in `ugs/leaderboards/` (deploy with the `ugs` CLI and a Unity service account, or create by hand). Until then those scores wait on the device and are retried. **Done 2026-12-10: all 18 boards created with ugs.**
@@ -54,7 +66,7 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-10 (e
 - [ ] **Fact sign-off** on scenario numbers (every battle file lists them in its sources): Cannae (Roman army scaled to ~84% for balance, now about 1.3:1 instead of ~1.6:1), Thermopylae, Marathon, Leuctra. Research notes are in `docs/battles/`.
 
 - [ ] **Rotate the Cloudflare API token** that was pasted in chat for the AI art route (Cloudflare dashboard > My Profile > API Tokens). It is stored only in `~/.refought` on this PC, not in the repo. After rotating, tell the design lead if more art is needed.
-- [ ] **Read Cloudflare Workers AI terms for commercial use of generated images** (FLUX schnell weights are Apache 2.0; Cloudflare terms not confirmed) and disclose AI-generated art on Steam. The five images and prompts are logged in `docs/design/ai-art-log.md`.
+- [x] **Read Cloudflare Workers AI terms for commercial use of generated images** (owner confirmed Cloudflare's terms; model card Apache 2.0, checked 2026-12-13). Still to do: disclose AI-generated art on Steam and disclose AI-generated art on Steam. The five images and prompts are logged in `docs/design/ai-art-log.md`.
 
 ## 2. App Store and legal (owner-side)
 - [ ] **Publish a privacy policy** at a public URL. Draft with checklist: `docs/legal/privacy-policy-draft.md` (fill the brackets, get a review).
