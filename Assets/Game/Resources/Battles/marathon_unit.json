@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 110,
+      "aiDamagePercent": 97,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -89,7 +89,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 122,
+      "aiDamagePercent": 134,
       "weights": {
         "objective": 30,
         "casualties": 20,
@@ -240,7 +240,7 @@
       "facing": "S",
       "strength": 1750,
       "morale": 74,
-      "quality": 106
+      "quality": 112
     },
     {
       "id": "p_persians",
@@ -254,7 +254,7 @@
       "facing": "S",
       "strength": 2000,
       "morale": 78,
-      "quality": 106
+      "quality": 112
     },
     {
       "id": "p_persians2",
@@ -268,7 +268,7 @@
       "facing": "S",
       "strength": 1750,
       "morale": 75,
-      "quality": 106
+      "quality": 112
     },
     {
       "id": "p_flankl",
@@ -282,7 +282,7 @@
       "facing": "S",
       "strength": 1500,
       "morale": 62,
-      "quality": 112
+      "quality": 118
     },
     {
       "id": "p_flankr",
@@ -296,7 +296,7 @@
       "facing": "S",
       "strength": 1500,
       "morale": 62,
-      "quality": 106
+      "quality": 112
     },
     {
       "id": "p_archers",
@@ -310,7 +310,7 @@
       "facing": "S",
       "strength": 1500,
       "morale": 70,
-      "quality": 112
+      "quality": 118
     },
     {
       "id": "p_light",
@@ -324,7 +324,7 @@
       "facing": "S",
       "strength": 750,
       "morale": 60,
-      "quality": 106
+      "quality": 112
     },
     {
       "id": "p_light2",
@@ -338,7 +338,7 @@
       "facing": "S",
       "strength": 750,
       "morale": 60,
-      "quality": 106
+      "quality": 112
     }
   ],
   "aiScript": [
