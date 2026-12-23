@@ -52,3 +52,19 @@ Re-run after the change: Vienna greedy 54/38 and AI vs AI 54/46, Waterloo greedy
 - Defend and the Wait/Defend triggers are scenario values (`DefendThreatRange = 2`, `OutnumberRange = 3`, strong ground 135%); they were chosen small, not tuned.
 - Turtle and counter proxies defend instead of holding; a proxy that never defends would be weaker, so the table is the harder test. Real players also have Wait; no proxy waits on purpose beyond what the AI chooses.
 - Not done: Austerlitz, Constantinople and the ancient battles have no unit-turn variant; leaderboards for unit-turn (there are none); the Stage 5 sweep over generals.
+
+## All battles, 2026-12-23 (PR #107)
+
+Seven more variants, tuned with scenario levers only and re-run together after merging (100 runs per human cell, 200 AI vs AI; side 0 / side 1; all inside the targets). Before the tuning the untuned copies were far outside (Cannae Rome 97% AI vs AI, Thermopylae Persia 100%, Mohacs Ottoman 96%).
+
+| Battle | turtle | counter | greedy | AI vs AI | Levers changed |
+|---|---|---|---|---|---|
+| cannae_unit (Carthage / Rome) | 0 / 0 | 21 / 21 | 40 / 48 | 41 / 59 | Carthage aiDamagePercent 168, Rome 85 added, Carthage aiScript removed |
+| marathon_unit (Athens / Persia) | 0 / 2 | 35 / 34 | 38 / 38 | 37 / 62 | Athens 97, Persia 134, Persian quality +6 |
+| thermopylae_unit (Greeks / Persia) | 11 / 0 | 16 / 12 | 37 / 42 | 40 / 59 | Greek 126 and quality 123, Persia 90, Greek holds and withdraws removed except Phocians |
+| leuctra_unit (Thebes / Sparta) | 0 / 8 | 18 / 4 | 47 / 51 | 46 / 54 | Thebes 80, Sparta 166, Thebes turn 1-3 holds removed |
+| mohacs_unit (Ottoman / Hungarian) | 0 / 0 | 30 / 23 | 53 / 37 | 45 / 54 | 68 / 150, Ottoman azab holds turns 1-3 |
+| constantinople_unit (Defenders / Ottoman) | 0 / 0 | 30 / 0 | 45 / 50 | 42 / 58 | 136 / 98 |
+| austerlitz_unit (French / Russo-Austrian) | 0 / 0 | 9 / 12 | 40 / 47 | 40 / 59 | French 104, Russian 84, French quality +5 |
+
+Fragile cells (1 to 3 points of margin, and cliffs where one point of AI strength moves a cell by 10 to 50 points): Marathon (Athens counter exactly 35, Persia counter 34), Thermopylae (Greek greedy 37, AI vs AI Greek 40; Persia 91 to 92 swings counter 70 to 18), Mohacs Hungarian greedy 37, Constantinople Ottoman percent cliff between 136 and 140, Cannae percent cliffs between 166 and 167 and 84 and 85, Austerlitz side 1 jumps 46 to 70 between 84 and 82. Any change to the AI, Wait or Defend, or combat means re-running all nine variants. Vienna and Waterloo were not re-run in this pass.
