@@ -1,15 +1,112 @@
 {
   "battles": [
-    { "id": "cannae", "pack": "free", "era": "ancient" },
-    { "id": "thermopylae", "pack": "ancient", "era": "ancient" },
-    { "id": "marathon", "pack": "ancient", "era": "ancient" },
-    { "id": "leuctra", "pack": "ancient", "era": "ancient" },
-    { "id": "mohacs", "pack": "medieval", "era": "earlymodern" },
-    { "id": "constantinople", "pack": "medieval", "era": "medieval" },
-    { "id": "vienna", "pack": "medieval", "era": "earlymodern" },
-    { "id": "austerlitz", "pack": "napoleonic", "era": "napoleonic" },
-    { "id": "waterloo", "pack": "napoleonic", "era": "napoleonic" },
-    { "id": "vienna_unit", "pack": "medieval", "era": "earlymodern", "mode": "unit-turn", "base": "vienna" },
-    { "id": "waterloo_unit", "pack": "napoleonic", "era": "napoleonic", "mode": "unit-turn", "base": "waterloo" }
+    {
+      "id": "cannae",
+      "pack": "free",
+      "era": "ancient"
+    },
+    {
+      "id": "thermopylae",
+      "pack": "ancient",
+      "era": "ancient"
+    },
+    {
+      "id": "marathon",
+      "pack": "ancient",
+      "era": "ancient"
+    },
+    {
+      "id": "leuctra",
+      "pack": "ancient",
+      "era": "ancient"
+    },
+    {
+      "id": "mohacs",
+      "pack": "medieval",
+      "era": "earlymodern"
+    },
+    {
+      "id": "constantinople",
+      "pack": "medieval",
+      "era": "medieval"
+    },
+    {
+      "id": "vienna",
+      "pack": "medieval",
+      "era": "earlymodern"
+    },
+    {
+      "id": "austerlitz",
+      "pack": "napoleonic",
+      "era": "napoleonic"
+    },
+    {
+      "id": "waterloo",
+      "pack": "napoleonic",
+      "era": "napoleonic"
+    },
+    {
+      "id": "vienna_unit",
+      "pack": "medieval",
+      "era": "earlymodern",
+      "mode": "unit-turn",
+      "base": "vienna"
+    },
+    {
+      "id": "waterloo_unit",
+      "pack": "napoleonic",
+      "era": "napoleonic",
+      "mode": "unit-turn",
+      "base": "waterloo"
+    },
+    {
+      "id": "cannae_unit",
+      "pack": "free",
+      "era": "ancient",
+      "mode": "unit-turn",
+      "base": "cannae"
+    },
+    {
+      "id": "thermopylae_unit",
+      "pack": "ancient",
+      "era": "ancient",
+      "mode": "unit-turn",
+      "base": "thermopylae"
+    },
+    {
+      "id": "marathon_unit",
+      "pack": "ancient",
+      "era": "ancient",
+      "mode": "unit-turn",
+      "base": "marathon"
+    },
+    {
+      "id": "leuctra_unit",
+      "pack": "ancient",
+      "era": "ancient",
+      "mode": "unit-turn",
+      "base": "leuctra"
+    },
+    {
+      "id": "mohacs_unit",
+      "pack": "medieval",
+      "era": "earlymodern",
+      "mode": "unit-turn",
+      "base": "mohacs"
+    },
+    {
+      "id": "constantinople_unit",
+      "pack": "medieval",
+      "era": "medieval",
+      "mode": "unit-turn",
+      "base": "constantinople"
+    },
+    {
+      "id": "austerlitz_unit",
+      "pack": "napoleonic",
+      "era": "napoleonic",
+      "mode": "unit-turn",
+      "base": "austerlitz"
+    }
   ]
 }
