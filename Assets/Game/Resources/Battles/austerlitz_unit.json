@@ -38,7 +38,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 92,
+      "aiDamagePercent": 104,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -164,7 +164,7 @@
       "facing": "S",
       "strength": 6000,
       "morale": 75,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_davout",
@@ -178,7 +178,7 @@
       "facing": "S",
       "strength": 5000,
       "morale": 80,
-      "quality": 105,
+      "quality": 110,
       "arrives": 3
     },
     {
@@ -193,7 +193,7 @@
       "facing": "S",
       "strength": 8000,
       "morale": 80,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_vandamme",
@@ -207,7 +207,7 @@
       "facing": "S",
       "strength": 8000,
       "morale": 80,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_bernadotte",
@@ -221,7 +221,7 @@
       "facing": "S",
       "strength": 9500,
       "morale": 75,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_lannes",
@@ -235,7 +235,7 @@
       "facing": "S",
       "strength": 11000,
       "morale": 80,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_cuirass",
@@ -249,7 +249,7 @@
       "facing": "S",
       "strength": 6000,
       "morale": 80,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_lightcav",
@@ -263,7 +263,7 @@
       "facing": "S",
       "strength": 4500,
       "morale": 75,
-      "quality": 105
+      "quality": 110
     },
     {
       "id": "f_guardcav",
@@ -277,7 +277,7 @@
       "facing": "S",
       "strength": 2500,
       "morale": 90,
-      "quality": 110,
+      "quality": 115,
       "lockedUntil": 6
     },
     {
@@ -292,7 +292,7 @@
       "facing": "S",
       "strength": 6500,
       "morale": 85,
-      "quality": 110,
+      "quality": 115,
       "lockedUntil": 8
     },
     {

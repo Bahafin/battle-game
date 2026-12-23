@@ -38,7 +38,7 @@
       "historicallyWon": true,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 90,
+      "aiDamagePercent": 68,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -90,7 +90,7 @@
       "historicallyWon": false,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 122,
+      "aiDamagePercent": 150,
       "weights": {
         "objective": 30,
         "casualties": 20,
@@ -421,6 +421,21 @@
       "unit": "h_knights1",
       "order": "charge",
       "target": "o_rum1"
+    },
+    {
+      "turn": 1,
+      "unit": "o_azab",
+      "order": "hold"
+    },
+    {
+      "turn": 2,
+      "unit": "o_azab",
+      "order": "hold"
+    },
+    {
+      "turn": 3,
+      "unit": "o_azab",
+      "order": "hold"
     }
   ],
   "events": [
