@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 97,
+      "aiDamagePercent": 80,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -89,7 +89,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 120,
+      "aiDamagePercent": 166,
       "weights": {
         "objective": 30,
         "casualties": 20,
@@ -349,21 +349,6 @@
   "aiScript": [
     {
       "turn": 1,
-      "unit": "b_right1",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "b_right2",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "b_right3",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
       "unit": "s_king",
       "order": "hold"
     },
@@ -390,36 +375,6 @@
     {
       "turn": 1,
       "unit": "s_ally4",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "b_right1",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "b_right2",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "b_right3",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "b_right1",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "b_right2",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "b_right3",
       "order": "hold"
     }
   ],
