@@ -38,7 +38,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 170,
+      "aiDamagePercent": 126,
       "weights": {
         "objective": 30,
         "casualties": 25,
@@ -133,7 +133,8 @@
         "turnsSurvived": 10,
         "flairPoints": 8,
         "note": "Scenario estimate, pending sign-off. Herodotus claims 20,000 Persian dead, which most scholars reject; modern estimates run from under 1,000 to a few thousand of the troops engaged."
-      }
+      },
+      "aiDamagePercent": 90
     }
   ],
   "units": [
@@ -148,7 +149,8 @@
       ],
       "facing": "N",
       "strength": 2400,
-      "morale": 95
+      "morale": 95,
+      "quality": 123
     },
     {
       "id": "g_thespians",
@@ -161,7 +163,8 @@
       ],
       "facing": "N",
       "strength": 1400,
-      "morale": 88
+      "morale": 88,
+      "quality": 123
     },
     {
       "id": "g_tegea",
@@ -174,7 +177,8 @@
       ],
       "facing": "N",
       "strength": 1600,
-      "morale": 80
+      "morale": 80,
+      "quality": 123
     },
     {
       "id": "g_arcadia",
@@ -187,7 +191,8 @@
       ],
       "facing": "N",
       "strength": 1500,
-      "morale": 78
+      "morale": 78,
+      "quality": 123
     },
     {
       "id": "g_corinth",
@@ -200,7 +205,8 @@
       ],
       "facing": "N",
       "strength": 1200,
-      "morale": 78
+      "morale": 78,
+      "quality": 123
     },
     {
       "id": "g_thebans",
@@ -213,7 +219,8 @@
       ],
       "facing": "N",
       "strength": 800,
-      "morale": 65
+      "morale": 65,
+      "quality": 123
     },
     {
       "id": "g_locrians",
@@ -226,7 +233,8 @@
       ],
       "facing": "N",
       "strength": 1000,
-      "morale": 70
+      "morale": 70,
+      "quality": 123
     },
     {
       "id": "g_phocians",
@@ -239,7 +247,8 @@
       ],
       "facing": "N",
       "strength": 1100,
-      "morale": 70
+      "morale": 70,
+      "quality": 100
     },
     {
       "id": "p_medes",
@@ -323,61 +332,6 @@
   "aiScript": [
     {
       "turn": 1,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "g_phocians",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "g_phocians",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "g_phocians",
-      "order": "hold"
-    },
-    {
-      "turn": 4,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 5,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 5,
-      "unit": "g_phocians",
-      "order": "hold"
-    },
-    {
-      "turn": 6,
-      "unit": "g_spartans",
-      "order": "hold"
-    },
-    {
-      "turn": 6,
-      "unit": "g_phocians",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
       "unit": "p_hydarnes",
       "order": "hold"
     },
@@ -412,44 +366,34 @@
       "target": "g_phocians"
     },
     {
-      "turn": 7,
-      "unit": "g_tegea",
-      "order": "withdraw"
+      "turn": 1,
+      "unit": "g_phocians",
+      "order": "hold"
     },
     {
-      "turn": 7,
-      "unit": "g_arcadia",
-      "order": "withdraw"
+      "turn": 2,
+      "unit": "g_phocians",
+      "order": "hold"
     },
     {
-      "turn": 7,
-      "unit": "g_corinth",
-      "order": "withdraw"
+      "turn": 3,
+      "unit": "g_phocians",
+      "order": "hold"
     },
     {
-      "turn": 7,
-      "unit": "g_locrians",
-      "order": "withdraw"
+      "turn": 4,
+      "unit": "g_phocians",
+      "order": "hold"
     },
     {
-      "turn": 8,
-      "unit": "g_tegea",
-      "order": "withdraw"
+      "turn": 5,
+      "unit": "g_phocians",
+      "order": "hold"
     },
     {
-      "turn": 8,
-      "unit": "g_arcadia",
-      "order": "withdraw"
-    },
-    {
-      "turn": 8,
-      "unit": "g_corinth",
-      "order": "withdraw"
-    },
-    {
-      "turn": 8,
-      "unit": "g_locrians",
-      "order": "withdraw"
+      "turn": 6,
+      "unit": "g_phocians",
+      "order": "hold"
     }
   ],
   "events": [
