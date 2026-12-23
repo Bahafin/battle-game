@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 100,
+      "aiDamagePercent": 168,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -74,6 +74,7 @@
       "commander": "Varro and Paullus",
       "historicallyWon": false,
       "difficultyTag": "Hard",
+      "aiDamagePercent": 85,
       "homeEdge": "north",
       "weights": {
         "objective": 25,
@@ -362,46 +363,6 @@
     }
   ],
   "aiScript": [
-    {
-      "turn": 1,
-      "unit": "c_afr_l",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "c_afr_r",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "c_afr_l",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "c_afr_r",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "c_gaul3",
-      "order": "withdraw"
-    },
-    {
-      "turn": 3,
-      "unit": "c_gaul3",
-      "order": "withdraw"
-    },
-    {
-      "turn": 3,
-      "unit": "c_afr_l",
-      "order": "hold"
-    },
-    {
-      "turn": 3,
-      "unit": "c_afr_r",
-      "order": "hold"
-    },
     {
       "turn": 1,
       "unit": "r_leg1",
