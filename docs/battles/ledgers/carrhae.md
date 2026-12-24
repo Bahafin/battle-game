@@ -207,3 +207,25 @@ If the computer plays Parthia: turn 1 the archer wings move to the Roman flanks 
 ### What the proposal rests on
 
 Rows used: 2, 4, 7, 9, 11-14, 16, 19, 21-34, 42, 45, 50 for the facts; rows 53-61 for the scenario choices. Parthian strength and the Roman headcount are the weakest points; the owner should read the "Owner decision needed" items before a battle file is written.
+
+### Battle files and balance values as shipped (2026-12-23) [SCENARIO]
+
+Files: `Assets/Game/Resources/Battles/carrhae.json` (Classic) and `carrhae_unit.json` (unit-turn). Everything here is a design value; no [FACT] or [SOURCED] row above changed.
+
+**Departures from the proposal above, and why (all balance, none touches a sourced claim):**
+- **Parthian strength x3.** The proposal's 10,000 Parthians against 31,200 Romans lost 100 percent of AI-vs-AI games even with the Parthian damage lever at its allowed maximum (horse archers die to a single legion strike: 700 of 1,125 men in one blow). The shipped file has the lancers at 3,000 and eight archer wings at 3,375 each (30,000 in all) against the unchanged Roman 31,200, a ratio of about 1 to 1 where the sources imply about 1 to 3 or 1 to 4 (Plutarch's Romans about 42,000 against an inferred 10,000, rows 7, 9, 14). Every other formation strength is as proposed. The historical gap is carried by the benchmark (Rome 700 permille lost, Parthia 50), the Parthian side being the historical winner, and the opening script, not by head count. If the owner wants the sourced ratio visible in play, the ratio is the thing to change and the balance has to be redone.
+- **Map and deployment.** Open ground with the three town hexes at the north edge (5-7, row 0), as proposed, but the Romans start on rows 5-6 (five to six hexes from Carrhae) and the Parthian arc on rows 8-10, so that taking Carrhae takes several turns. With the Romans on rows 2-4 the town was only two to three hexes away. No slope hex (the proposal's optional Publius hillock) and no late Osroene arrival.
+- **Objectives.** Rome: capture the three town hexes, survive 12 turns, and break 400 per mille of the Parthians (the proposal's "or" is the average of the three, which is how all battles score objectives). Parthia: break 650 per mille of the Romans and also stay in the field 12 turns (the second goal was added so a Roman army that simply stands still does not score a free win on the survive goal). `breakThreshold` is 650.
+- **Script.** Classic: Parthian archers hold turns 1-2 and wings 4 and 5 withdraw on turn 3 (the feigned retreat); Rome holds its legions turns 1-2 and sends Publius's three units forward on turn 3. The proposal's early flank moves for the Parthian wings were dropped: they made the Parthian AI lose its wings against the legion line.
+
+**Levers (Classic / unit-turn):** `aiDamagePercent` Parthia 85 / 172, Rome 118 / 103. Quality: Classic none; unit-turn Parthian formations 103, Roman 98. Unit-turn script: only Parthian archer wings 1-4 hold turns 1-2 (the Classic wings-4-and-5 retreat is dropped), Roman script as Classic.
+
+**Balance table** (win percent for Parthia / Rome; human cells 100 runs per side, AI vs AI 200):
+
+| File | turtle | counter | greedy | AI vs AI | Target |
+|---|---|---|---|---|---|
+| carrhae (Classic) | 0 / 0 | 29 / 23 | 44 / 43 | 40 / 59 | turtle <=15, counter <=35, greedy 35-65, AI vs AI 35-65 |
+| carrhae_unit | 0 / 0 | 32 / 34 | 36 / 42 | 43 / 57 | same |
+
+With the proposal's strengths and deployment on rows 2-5, the Classic file scored (Parthia / Rome) 0 / 88 turtle, 0 / 100 counter and greedy and 0 / 100 AI vs AI. With Romans moved to rows 5-6 and the proposal's strengths, the unit-turn copy scored 0 / 0 turtle, 12 / 100 counter, 15 / 100 greedy, 0 / 100 AI vs AI.
+

@@ -13,7 +13,7 @@ namespace BattleGame.Core.Tests
     /// <summary>Unit-turn Stage 3: the AI's use of Wait and Defend, the two unit-turn battle variants, and keeping their results off the Classic boards.</summary>
     public class UnitTurnAiTests
     {
-        static readonly string[] Variants = { "vienna_unit", "waterloo_unit" };
+        static readonly string[] Variants = { "vienna_unit", "waterloo_unit", "carrhae_unit" };
 
         static BattleDefinition Load(string id) => BattleLoader.FromJson(TestBattles.ReadBattleJson(id));
 
