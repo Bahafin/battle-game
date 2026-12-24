@@ -494,3 +494,6 @@ Early-modern pictures were Ottoman, but used for all of Vienna. They are now `ot
 
 ## 27. More era pictures
 Napoleonic skirmishers (`napoleonic_ranged`), medieval bombard (`medieval_artillery`), 16th-century culverin (`earlymodern_artillery`). Picked up by the existing era lookup; not yet seen in the game.
+
+## 28. Elephants, Parthians and an elephant icon
+Pictures: `elephants` (general, ancient), `parthian_horse_archers`, `parthian_cavalry` (cataphracts), the last two used for any side whose name contains "Parthia" (`ArtSet`). New counter icon index 9 (`ArtKit`, id "elephants": body, head with raised trunk and tusk, four legs, tower), checked as a flat render only, not on a counter in the game because the elephants profile is in a different PR. The token glyph "E" for colour-blind mode is in the elephants branch.

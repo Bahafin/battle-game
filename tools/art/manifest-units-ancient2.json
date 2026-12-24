@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "id": "elephants",
+      "use": "Unit art: elephants",
+      "out": "Assets/Game/Art/AI/units/elephants.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Two Carthaginian war elephants of the third century BC, each with a wooden fighting tower on its back holding two spearmen, and a mahout in a plain tunic riding on the neck, simple painted decoration on the cloth blankets. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "parthian_horse_archers",
+      "use": "Unit art: parthian horse archers",
+      "out": "Assets/Game/Art/AI/units/parthian_horse_archers.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three ancient Parthian horse archers in long belted tunics and trousers with pointed felt caps, riding at a gallop, one twisting in the saddle to shoot a bow backwards over the horse's rump, one drawing a bow, one with a quiver. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    },
+    {
+      "id": "parthian_cavalry",
+      "use": "Unit art: parthian cavalry",
+      "out": "Assets/Game/Art/AI/units/parthian_cavalry.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three Parthian cataphract heavy cavalrymen with iron scale armour covering rider and horse, conical iron helmets, long two-handed lances levelled, on armoured horses. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, photo, gore, blood"
+    }
+  ]
+}
