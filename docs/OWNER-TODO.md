@@ -1,6 +1,6 @@
 # Waiting on the owner
 
-The one list of decisions and tasks only the owner can do. Updated 2026-12-23. Tick items off or tell the App dev session and it will update this file.
+The one list of decisions and tasks only the owner can do. Updated 2026-12-24. Tick items off or tell the App dev session and it will update this file.
 
 ## 0. Decisions made (2026-12-05)
 - **Name: Tactia** (approved). Owner-side still to do: run the USPTO and EUIPO searches (classes 9 and 41; links in `docs/marketing/naming-round3.md`), check Google Play and social handles, buy a domain (`.com` is registered; `.game` looked free), and rename the app in App Store Connect when ready (the bundle id `com.refought.game` stays).
@@ -48,7 +48,8 @@ The one list of decisions and tasks only the owner can do. Updated 2026-12-23. T
 - [ ] **Keep the Classic switch?** Classic is still behind the briefing switch (and still carries the 576 golden runs). Keep it, or remove it later to halve the test surface.
 - [ ] **Waterloo ledger:** log the seven sentences that have no ledger row (fact-check `find-claims` result), and whether to have the fact-check agent convert the 37 UNCHECKED rows to a checkable Quote format. See `docs/battles/ledgers/waterloo.md`.
 - [ ] **Kutuzov:** keep him without a home battle, or have the fact-check agent look for a Russian-side 1812 source (only hostile Segur found so far; Clausewitz 1843 translation not found free).
-- [ ] **Next battles:** Carrhae first (sources now in the corpus: Plutarch Crassus, Dio 40, Appian BC), then Zama (needs an elephant unit type, which you approved on 2026-12-07; sources are in the corpus). Say go and the App dev session starts the claim ledger and data. List and order: `docs/design/battle-candidates.md` (PR #96 adds corpus coverage; merge it).
+- [ ] **Zama and Carrhae (built 2026-12-24, on main, balanced inside the gate in Classic and unit turn).** Create the four leaderboards `zama_s0`, `zama_s1`, `carrhae_s0`, `carrhae_s1` (files in `ugs/leaderboards/`, deploy with the `ugs` CLI; the `_cmd` boards only when the generals UI ships). Decisions flagged in the ledgers (`docs/battles/ledgers/zama.md`, `carrhae.md`): Zama sides are about even (Appian has Rome outnumbered), elephants start at morale 90, Rome's scripted cavalry charges were removed for balance; Carrhae's Parthian army is about equal to Rome's (no source gives Parthian numbers; the sourced ratio lost every game). Both ledgers were reviewed only by the agent that wrote them: a different-model reviewer should repeat the adversarial pass before the rows are relied on. Not done: briefing art, store screenshots and promo for the two battles, generals for Carrhae. New unit: war elephants (rules in `Combat.cs`, art by the design lead).
+- [ ] **Next battles:** Agincourt, Hastings, Hattin (medieval), Panipat, Breitenfeld, Borodino, Gaugamela (needs chariots), per `docs/design/battle-candidates.md`. Say which to research next; sources must be checked in the corpus first (the fact-check agent adds them).
 - [ ] **Register the fact-check MCP server** if you want it available to every session (your call; the sessions use the CLI today): add to the project `.mcp.json` `{"mcpServers":{"factcheck":{"command":"python","args":["C:\\projects\\factcheck\\fc.py","mcp"],"env":{"FACTCHECK_CORPUS":"C:\\Users\\bahaf\\.refought\\corpus"}}}}`.
 
 **Still open from before**

@@ -1,5 +1,7 @@
 # New battle candidates (2026-12-18)
 
+Update 2026-12-24: **Zama and Carrhae are built** (ledgers `docs/battles/ledgers/zama.md` and `carrhae.md`, Classic and unit-turn files, balanced). The free pack now has six battles. Zama added the elephant unit. The list below is otherwise unchanged.
+
 Status: proposal only. Facts below come from general knowledge and are NOT fact-checked. Every pick must go through the
 `battle-fact-check` skill (claim ledger, two independent sources per number) before a JSON file is written. Source
 availability marked "likely free" is unverified; see the corpus catalogue for hosts that have been checked.
