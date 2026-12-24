@@ -48,7 +48,7 @@ namespace BattleGame.Core.Tests
         public void Variants_DifferFromTheirBattleOnlyInScenarioLevers()
         {
             var allowed = new HashSet<string> { "id", "turnMode", "aiDamagePercent", "difficultyTag", "quality", "aiScript" };
-            foreach (var v in Variants)
+            foreach (var v in Variants.Concat(new[] { "zama_unit" }))
             {
                 string baseId = v.Substring(0, v.Length - "_unit".Length);
                 var diffs = new List<string>();

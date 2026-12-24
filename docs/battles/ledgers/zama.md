@@ -290,3 +290,26 @@ Rows 61-78: side order (63), home edges (64), map (65), formation counts and str
 - Rows challenged and outcome: every [ATTESTED] row was tested by looking for the Appian version. Row 29 (lanes) holds because Appian also leaves spaces. Row 30 (velites) holds in substance only; Appian uses stake-men. Row 33 (skirmish) carries a single-witness marker. Row 36 (elephants turn on their own side) holds only in Polybius and Livy and is single-witness. Row 41 (cavalry drive Hannibal's cavalry off) was weakened: Appian has Hannibal restoring the Numidian line. Row 49 (rear charge) was moved to DEBATED after reading Appian 8.45-47. Row 52 and 53 were split into a "range" row and an "at least" row. Rows 3, 11, 13, 14, 16, 18, 22, 28, 34, 35, 44, 45, 50, 51, 57 survived the challenge with two lineages.
 - Claims in the text with no row: "mastery of the Mediterranean" and "decided the war"; the first is dropped (row 59). "Scipio has Masinissa's Numidian cavalry" has a row (25) but its strength is single-witness; the briefing says it as a plain fact and that is acceptable only because the name and role are in both lineages.
 - Broken or unverifiable references found: none by `verify-quote` (one near match for the Valerius Antias quote: wording differs from the translation by a few words). The date in row 1 is the only reference that is not in any text. The Nepos quote is checked against a whole-work block, so its locator is "0".
+
+## As built (zama.json and zama_unit.json) [SCENARIO]
+
+The battle files now exist: `Assets/Game/Resources/Battles/zama.json` (Classic) and `zama_unit.json` (unit-turn, identical units, map, objectives and text). Changes against the "Game proposal", all [SCENARIO] and none sourced:
+
+- **Formation caps.** The validator allows at most 12 formations a side. Rome has 12: the two cavalry formations stay at the front and one returning formation (`r_return`, 2,400 men, `arrives` 6 at [6, 1], behind the Carthaginian line) stands for Laelius and Masinissa coming back; the Numidian foot (`r_numfoot`) was dropped and the returning pair is one formation. Carthage has 12: Ligurians and Celts/Gauls are merged into `c_gaul` (5,200 men at [4, 3]); the Carthaginian citizen troops moved to [3, 2].
+- **Elephants.** Unit type `elephants` with the engine's numbers (not rewritten). Starting morale 90 instead of 70 (the three formations are identical in both files) so they do not stampede through their own line before the velites have done their work; without this the human-Carthage proxies could not be balanced.
+- **Script.** Carthage: elephants charge the velites on turn 1, `c_ele_e` moves to [10, 3], the veterans hold turns 1-4 (also locked until turn 5), the cavalry withdraws turns 3-4. Rome has no script (its turn-1 cavalry charges were removed in balancing: they made the AI-vs-AI cells unreachable). The returning cavalry is the reinforcement, not a script entry.
+- **Events.** Turn 1: Roman horns and trumpets, -15 morale on `c_ele_e`, -5 on `c_numid`; the water event, -5 for Carthage; turn 6: the return of the cavalry, +5 Rome.
+- **Levers** (cells: Rome / Carthage as the human side; AI-vs-AI is Rome / Carthage wins):
+  - zama (Classic): Rome `aiDamagePercent` 130, Carthage 124.
+  - zama_unit: Rome `aiDamagePercent` 68, Carthage 172, every Carthaginian unit `quality` 116 (the Classic file has none).
+  - `difficultyTag`: Rome Normal, Carthage Hard in both.
+- **Result (100 runs per human cell, 200 AI vs AI, 2026-12-23):**
+
+| File | turtle | counter | greedy | AI vs AI |
+|---|---|---|---|---|
+| zama (Rome / Carthage) | 0 / 0 | 20 / 1 | 53 / 47 | 51 / 49 |
+| zama_unit (Rome / Carthage) | 0 / 0 | 12 / 13 | 55 / 56 | 55 / 44 |
+
+Before tuning (first draft with proposal values and Rome script, AI 100 / 100): zama turtle 0/0, counter 40/0, greedy 93/2, AI vs AI 100/0; zama_unit counter 79/1, greedy 100/0, AI vs AI 100/0.
+Hannibal's roster entry (`generals.json`) now lists Zama side 1 as a home battle (a test requires every battle's general to list it).
+Fragile: Carthage greedy swings 69 to 23 for Rome `aiDamagePercent` 125 to 136 (Classic) and 66 to 41 for 66 to 70 (unit-turn); the elephants' morale of 90 is what lets the counter and greedy proxies both stay in band.
