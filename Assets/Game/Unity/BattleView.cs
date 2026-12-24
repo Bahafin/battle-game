@@ -2475,6 +2475,7 @@ namespace BattleGame.UnityView
                 case "pike_shot": return S.T("type.pike_shot");
                 case "artillery": return S.T("type.artillery");
                 case "horse_archers": return S.T("type.horse_archers");
+                case "elephants": return S.T("type.elephants");
                 default: return TypeName(p.Class);
             }
         }
