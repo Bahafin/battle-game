@@ -72,3 +72,16 @@ Fragile cells (1 to 3 points of margin, and cliffs where one point of AI strengt
 ## Zama (2026-12-23)
 
 `zama` (Classic) and `zama_unit`: Rome / Carthage as human side; levers and before/after in the ledger section "As built" of `docs/battles/ledgers/zama.md`. Classic turtle 0/0, counter 20/1, greedy 53/47, AI vs AI 51/49; unit-turn turtle 0/0, counter 12/13, greedy 55/56, AI vs AI 55/44. Levers: aiDamagePercent (Classic 130/124, unit 68/172), Carthaginian quality 116 in the unit file, no Rome aiScript, elephants morale 90 (shared).
+
+## Zama and Carrhae, 2026-12-24
+
+Both are new battles with a Classic and a unit-turn file (side 0 / side 1 win %; 100 runs per human cell, 200 AI vs AI; all inside the targets, re-run by the App dev session after merging).
+
+| Battle | turtle | counter | greedy | AI vs AI |
+|---|---|---|---|---|
+| zama (Rome / Carthage) | 0 / 0 | 20 / 1 | 53 / 47 | 51 / 49 |
+| zama_unit | 0 / 0 | 12 / 13 | 55 / 56 | 55 / 44 |
+| carrhae (Parthia / Rome) | 0 / 0 | 29 / 23 | 44 / 43 | 40 / 59 |
+| carrhae_unit | 0 / 0 | 32 / 34 | 36 / 42 | 43 / 57 |
+
+Fragile: Zama Carthage greedy swings sharply with Rome's aiDamagePercent; Carrhae unit-turn cells have 1 to 3 points of margin and every Parthian hold in its script moves AI vs AI by 10 to 40 points. Levers and departures from the ledger proposals are in each ledger's "as built" section. Any AI, Wait or Defend, or combat change means re-running all eleven unit-turn variants.
