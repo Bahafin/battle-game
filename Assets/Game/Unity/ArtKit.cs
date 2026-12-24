@@ -384,8 +384,8 @@ namespace BattleGame.UnityView
         // ------------------------------------------------------------------ counters and icons
 
         static Material _counterMat;
-        static readonly Material[] _iconMats = new Material[9];
-        static readonly Material[] _iconMatsInk = new Material[9];   // dark ink version for the light plate on a counter
+        static readonly Material[] _iconMats = new Material[10];
+        static readonly Material[] _iconMatsInk = new Material[10];   // dark ink version for the light plate on a counter
 
         /// <summary>Round wooden counter: soft radial shading, grain and an engraved inner ring. Tinted by the side colour.</summary>
         public static Material CounterMaterial()
@@ -430,6 +430,7 @@ namespace BattleGame.UnityView
                 case "artillery": return IconByIndex(6, p.Id, ink);
                 case "horse_archers": return IconByIndex(7, p.Id, ink);
                 case "line": return IconByIndex(8, p.Id, ink);
+                case "elephants": return IconByIndex(9, p.Id, ink);
                 default: return IconMaterial(p.Class, ink);
             }
         }
@@ -498,6 +499,17 @@ namespace BattleGame.UnityView
                             d = Mathf.Min(d, Mathf.Min(SegDist(p, new Vector2(c.x, -0.58f), new Vector2(c.x, 0.58f)) - 0.035f,
                                  Mathf.Min(SegDist(p, new Vector2(-0.5f, 0f), arrowTip) - 0.055f, SegDist(p, arrowTip, new Vector2(0.4f, 0.2f)) - 0.07f)));
                             d = Mathf.Min(d, SegDist(p, arrowTip, new Vector2(0.4f, -0.2f)) - 0.07f);
+                            break;
+                        }
+                        case 9: // war elephant: a big body, a head with a raised trunk and a tusk, four legs and a tower
+                        {
+                            d = SegDist(p, new Vector2(-0.45f, 0.0f), new Vector2(0.1f, 0.0f)) - 0.28f;
+                            d = Mathf.Min(d, (p - new Vector2(0.38f, 0.12f)).magnitude - 0.2f);
+                            d = Mathf.Min(d, SegDist(p, new Vector2(0.5f, 0.0f), new Vector2(0.66f, -0.52f)) - 0.075f);
+                            d = Mathf.Min(d, SegDist(p, new Vector2(0.5f, -0.05f), new Vector2(0.72f, -0.18f)) - 0.04f);
+                            d = Mathf.Min(d, Mathf.Min(SegDist(p, new Vector2(-0.5f, -0.2f), new Vector2(-0.5f, -0.68f)) - 0.085f, SegDist(p, new Vector2(-0.15f, -0.2f), new Vector2(-0.15f, -0.68f)) - 0.085f));
+                            d = Mathf.Min(d, Mathf.Min(SegDist(p, new Vector2(0.05f, -0.2f), new Vector2(0.05f, -0.68f)) - 0.085f, SegDist(p, new Vector2(0.3f, -0.1f), new Vector2(0.3f, -0.68f)) - 0.085f));
+                            d = Mathf.Min(d, SegDist(p, new Vector2(-0.38f, 0.4f), new Vector2(0.0f, 0.4f)) - 0.13f);
                             break;
                         }
                         default: // sword

@@ -1962,6 +1962,7 @@ namespace BattleGame.UnityView
         {
             if (_def == null) return null;
             if (side >= 0 && side < _def.Sides.Length && _def.Sides[side].Name != null && _def.Sides[side].Name.IndexOf("Ottoman", System.StringComparison.OrdinalIgnoreCase) >= 0) return "ottoman";
+            if (side >= 0 && side < _def.Sides.Length && _def.Sides[side].Name != null && _def.Sides[side].Name.IndexOf("Parthia", System.StringComparison.OrdinalIgnoreCase) >= 0) return "parthian";
             return _def.Era;
         }
         readonly Dictionary<string, Texture2D> _unitArt = new Dictionary<string, Texture2D>();
