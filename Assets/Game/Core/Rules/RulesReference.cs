@@ -432,6 +432,9 @@ namespace BattleGame.Core.Rules
                     u.Traits.Add("Forms square: holding with enemy horse within " + Combat.SquareRadius + " hexes, it takes " + Combat.SquareVsHorsePercent
                                  + "% damage from horse (no flank, rear or charge bonus) but " + Combat.SquareVsGunsPercent + "% from guns, and strikes at "
                                  + Combat.SquareOwnStrikePercent + "%.");
+                if (u.Profile.Elephant)
+                    u.Traits.Add("War elephants: take " + Combat.ElephantVsMissilesPercent + "% damage from arrows and javelins and lose " + Combat.ElephantMissileMoraleHit
+                                 + " extra morale for each volley that hits. When they break, friends next to them lose " + Combat.ElephantTramplePermille / 10 + "% of their men to the stampede.");
                 if (u.Mounted) u.Traits.Add("Mounted: pays more in forest, marsh and rivers, withdraws " + u.WithdrawHexes + " hexes and cuts down routers.");
             }
             return _units = list;

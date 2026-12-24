@@ -212,6 +212,7 @@ type.musketeers = musketeers
 type.pike_shot = pike and shot
 type.artillery = artillery
 type.horse_archers = horse archers
+type.elephants = elephants
 
 # order buttons and account errors
 info.routing_only_rally = Routing: it can only rally.
