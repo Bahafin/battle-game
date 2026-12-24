@@ -18,7 +18,7 @@ namespace BattleGame.Core.Tests
     /// </summary>
     public class OffersTests
     {
-        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "vienna", "constantinople", "austerlitz", "waterloo", "zama" };
+        static readonly string[] AllBattles = { "cannae", "thermopylae", "marathon", "leuctra", "mohacs", "vienna", "constantinople", "austerlitz", "waterloo", "zama", "carrhae" };
 
         static string ReadFile(string folder, string name)
         {
