@@ -35,6 +35,17 @@ namespace BattleGame.Core.Sim
         public const int GunMoraleHit = 3;
         /// <summary>Damage guns take from arrows and javelins (not from guns or firearms): crews work behind mantlets and gabions.</summary>
         public const int GunsVsArrowsPercent = 85;
+        // Elephants (Zama). Only units with the Elephant trait trigger these; no ancient battle fields one.
+        /// <summary>Damage an elephant formation takes from arrows, javelins and sling shot (the beasts are pricked and maddened).</summary>
+        public const int ElephantVsMissilesPercent = 150;
+        /// <summary>Extra morale lost by an elephant formation each time missiles hit it.</summary>
+        public const int ElephantMissileMoraleHit = 6;
+        /// <summary>When an elephant formation breaks or is destroyed, friends next to it lose this share (per mille) of their strength to the stampede.</summary>
+        public const int ElephantTramplePermille = 60;
+        /// <summary>Extra morale friends next to a broken elephant formation lose (on top of the normal rout spread).</summary>
+        public const int ElephantStampedeMorale = 10;
+        static int ElephantShock(Formation target, bool fire) => fire && target.Profile.Elephant ? ElephantMissileMoraleHit : 0;
+
         /// <summary>Strength of fire at will by a holding firearm or gun unit (melee holders use HoldAttackPercent).</summary>
         public const int HoldFirePercent = 60;
 
@@ -149,6 +160,7 @@ namespace BattleGame.Core.Sim
             v = v * a.Attack / d.Defense;
             v = Pct(v, UnitRules.CounterPercent(striker.Type, target.Type));
             if (fire && target.Profile.Guns && !ap.Guns && !ap.Firearm) v = Pct(v, GunsVsArrowsPercent);
+            if (fire && target.Profile.Elephant && !ap.Guns && !ap.Firearm) v = Pct(v, ElephantVsMissilesPercent);
             if (striker.Quality != 100) v = Pct(v, striker.Quality);
             var sm = s.ModsOf(striker);
             var tm = s.ModsOf(target);
@@ -250,7 +262,7 @@ namespace BattleGame.Core.Sim
                 int roll0 = s.Rng.Range(85, 116);
                 int volley = ComputeLosses(s, def, def.Position, att, PositionVs(att, def, def.Position), true, false, ClosingVolleyPercent, roll0);
                 att.Strength -= volley;
-                att.Morale -= MoraleLoss(att, volley) + GunShock(def);
+                att.Morale -= MoraleLoss(att, volley) + GunShock(def) + ElephantShock(att, true);
                 var vev = new BattleEvent
                 {
                     Kind = BattleEventKind.Attacked, UnitId = def.Id, OtherId = att.Id, From = def.Position, To = att.Position,
@@ -275,7 +287,7 @@ namespace BattleGame.Core.Sim
             int hit = pos == AttackPosition.Rear ? RearMoraleHit : pos == AttackPosition.Flank ? FlankMoraleHit : 0;
             var attMods = s.ModsOf(att);
             if (attMods != null) hit += pos == AttackPosition.Rear ? attMods.RearMoraleHitAdd : pos == AttackPosition.Flank ? attMods.FlankMoraleHitAdd : 0;
-            def.Morale -= MoraleLoss(def, losses) + hit + GunShock(att);
+            def.Morale -= MoraleLoss(def, losses) + hit + GunShock(att) + ElephantShock(def, ranged);
 
             int attLosses = 0;
             if (Retaliates(def, dist, ranged, pos, out bool replyFire) && def.IsActive && pos != AttackPosition.Rear && def.Strength > 0)
@@ -285,7 +297,7 @@ namespace BattleGame.Core.Sim
                 int roll2 = s.Rng.Range(85, 116);
                 attLosses = ComputeLosses(s, def, def.Position, att, backPos, replyFire, false, retaliate, roll2);
                 att.Strength -= attLosses;
-                att.Morale -= MoraleLoss(att, attLosses) + GunShock(def);
+                att.Morale -= MoraleLoss(att, attLosses) + GunShock(def) + ElephantShock(att, replyFire);
             }
 
             var stats = s.Stats[att.Side];

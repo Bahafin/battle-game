@@ -40,12 +40,14 @@ namespace BattleGame.Core.Rules
         public readonly int FirepowerPercent;
         /// <summary>Forms square when it holds with enemy horse nearby: safe from horse, a target for guns (see Combat.SquareRadius).</summary>
         public readonly bool Square;
+        /// <summary>War elephants: take more from missiles, panic when hit by them, and stampede through friends when they break (see Combat.ElephantVsMissilesPercent).</summary>
+        public readonly bool Elephant;
 
         public UnitProfile(string id, UnitType cls, UnitStats stats, bool mounted = false, bool spear = false, bool firearm = false,
-            bool guns = false, bool canChargeFromRange = false, int firepowerPercent = 100, bool square = false)
+            bool guns = false, bool canChargeFromRange = false, int firepowerPercent = 100, bool square = false, bool elephant = false)
         {
             Id = id; Class = cls; Stats = stats; Mounted = mounted; Spear = spear; Firearm = firearm; Guns = guns;
-            CanChargeFromRange = canChargeFromRange; FirepowerPercent = firepowerPercent; Square = square;
+            CanChargeFromRange = canChargeFromRange; FirepowerPercent = firepowerPercent; Square = square; Elephant = elephant;
         }
 
         /// <summary>True for the four profiles of the original game (no gunpowder rules apply to them).</summary>
@@ -85,7 +87,11 @@ namespace BattleGame.Core.Rules
         public static readonly UnitProfile Line = new UnitProfile("line", UnitType.Infantry,
             new UnitStats { MovePoints = 4, Attack = 10, Defense = 10, Range = 1, ChargeBonus = 20, Initiative = 2 }, firearm: true, square: true);
 
-        public static readonly UnitProfile[] AllProfiles = { InfantryProfile, HeavyProfile, CavalryProfile, RangedProfile, Musketeers, PikeShot, Artillery, HorseArchers, Line };
+        // War elephants (Zama). A cavalry-class shock unit that is not mounted (no cutting down of routers) and not a horse (no horse rules).
+        public static readonly UnitProfile Elephants = new UnitProfile("elephants", UnitType.Cavalry,
+            new UnitStats { MovePoints = 5, Attack = 14, Defense = 10, Range = 1, ChargeBonus = 70, Initiative = 0 }, elephant: true);
+
+        public static readonly UnitProfile[] AllProfiles = { InfantryProfile, HeavyProfile, CavalryProfile, RangedProfile, Musketeers, PikeShot, Artillery, HorseArchers, Line, Elephants };
 
         public static UnitStats Stats(UnitType t) => ClassProfile(t).Stats;
 
@@ -130,6 +136,7 @@ namespace BattleGame.Core.Rules
                 case "artillery": return Artillery;
                 case "horse_archers": return HorseArchers;
                 case "line": return Line;
+                case "elephants": return Elephants;
                 default: throw new System.FormatException("Unknown unit type '" + s + "'");
             }
         }
