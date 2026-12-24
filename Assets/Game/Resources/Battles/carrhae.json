@@ -1,0 +1,142 @@
+{
+  "id": "carrhae",
+  "name": "Battle of Carrhae",
+  "year": "53 BC",
+  "era": "ancient",
+  "briefing": "Near Carrhae in northern Mesopotamia, summer 53 BC. Marcus Licinius Crassus, proconsul of Syria, has crossed the Euphrates and marched into the desert with, by Plutarch's count, seven legions, about 4,000 horse and about as many light troops; Appian gives 100,000, and historians disagree. Surena commands a Parthian army of mounted archers and armoured lancers. No ancient source says how many Parthians took the field. Plutarch describes a plain with no trees or water; Dio describes uneven, wooded ground in places. You can take either side.",
+  "historySummary": "According to Plutarch, Surena first showed few men, with the main force hidden, then revealed armoured lancers and a great body of horse archers. Crassus drew his army into a hollow square; the Parthians shot from all sides and avoided contact. Crassus's son Publius was drawn away by a pretended retreat, surrounded and killed, together with most of his detachment (the order of events differs in Dio). The Romans fell back by night to Carrhae and left again a night later, and Crassus died at a parley with Surena. Plutarch says 20,000 Romans were killed and 10,000 taken in the campaign; Appian says fewer than 10,000 of 100,000 got away; Dio says most of the soldiers escaped through the mountains. No ancient source gives Parthian losses. The Parthians won.",
+  "sources": [
+    "Plutarch, Life of Crassus, chapters 17-33; Appian, Civil Wars 2.18; Cassius Dio, Roman History, Book 40, chapters 20-27",
+    "Checked claim by claim in docs/battles/ledgers/carrhae.md (sources, confidence, and what is a scenario choice); research sheet in docs/battles/carrhae-research.md",
+    "Unit strengths are scaled to fit 11 and 9 formations; the Roman side is 0.8 of Plutarch's composition and the Parthian army is an inference (no ancient source gives its size). Ancient writers disagree on the losses and the benchmark follows Plutarch"
+  ],
+  "maxTurns": 12,
+  "breakThreshold": 650,
+  "historicalWinner": 0,
+  "map": {
+    "rows": [
+      ".....TTT.....",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      ".............",
+      "............."
+    ]
+  },
+  "sides": [
+    {
+      "name": "Parthia",
+      "commander": "Surena",
+      "historicallyWon": true,
+      "difficultyTag": "Normal",
+      "homeEdge": "south", "aiDamagePercent": 85,
+      "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
+      "flairTarget": 30,
+      "objectives": [
+        { "type": "breakEnemy", "target": 650, "description": "Break the Roman army" },
+        { "type": "survive", "turns": 12, "description": "Keep the army in the field to the end" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 3, "maxRow": 10 },
+      "historical": {
+        "lossPermille": 50,
+        "objectivePermille": 1000,
+        "completedTurn": 12,
+        "savedPermille": 950,
+        "turnsSurvived": 12,
+        "flairPoints": 30,
+        "note": "No ancient source gives Parthian losses; 50 per mille is a scenario value for a small loss. The Roman army was not broken on the field in a day, but Crassus's campaign was lost."
+      }
+    },
+    {
+      "name": "Rome",
+      "commander": "Crassus",
+      "historicallyWon": false,
+      "difficultyTag": "Hard",
+      "homeEdge": "north", "aiDamagePercent": 118,
+      "weights": { "objective": 30, "casualties": 25, "tempo": 10, "survival": 25, "flair": 10 },
+      "flairTarget": 15,
+      "objectives": [
+        { "type": "capture", "hexes": [[5, 0], [6, 0], [7, 0]], "description": "Reach and hold Carrhae" },
+        { "type": "survive", "turns": 12, "description": "Keep the army in the field to the end" },
+        { "type": "breakEnemy", "target": 400, "description": "Break two fifths of the Parthian army" }
+      ],
+      "deployment": { "minCol": 0, "maxCol": 12, "minRow": 1, "maxRow": 7 },
+      "historical": {
+        "lossPermille": 700,
+        "objectivePermille": 400,
+        "completedTurn": 0,
+        "savedPermille": 300,
+        "turnsSurvived": 9,
+        "flairPoints": 0,
+        "note": "Plutarch: 20,000 killed and 10,000 taken, of an army he puts at about 42,000. Appian is worse, Dio better; the army did reach Carrhae by night and still lost the campaign, hence a partial objective (about 400)."
+      }
+    }
+  ],
+  "units": [
+    { "id": "p_lancers", "name": "Surena's Armoured Lancers", "side": 0, "type": "cavalry",       "at": [6, 10],  "facing": "N", "strength": 3000, "morale": 85 },
+    { "id": "p_arch1",   "name": "Horse Archers (West)",       "side": 0, "type": "horse_archers", "at": [1, 8],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch2",   "name": "Horse Archers",              "side": 0, "type": "horse_archers", "at": [3, 8],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch3",   "name": "Horse Archers",              "side": 0, "type": "horse_archers", "at": [5, 8],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch4",   "name": "Horse Archers",              "side": 0, "type": "horse_archers", "at": [7, 8],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch5",   "name": "Horse Archers",              "side": 0, "type": "horse_archers", "at": [9, 8],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch6",   "name": "Horse Archers (East)",       "side": 0, "type": "horse_archers", "at": [11, 8], "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch7",   "name": "Horse Archers (Reserve)",    "side": 0, "type": "horse_archers", "at": [4, 10],  "facing": "N", "strength": 3375, "morale": 80 },
+    { "id": "p_arch8",   "name": "Horse Archers (Reserve)",    "side": 0, "type": "horse_archers", "at": [8, 10],  "facing": "N", "strength": 3375, "morale": 80 },
+
+    { "id": "r_leg1",     "name": "Legion I",                   "side": 1, "type": "heavy",    "at": [4, 5],  "facing": "S", "strength": 4400, "morale": 80 },
+    { "id": "r_leg2",     "name": "Legion II",                  "side": 1, "type": "heavy",    "at": [5, 5],  "facing": "S", "strength": 4400, "morale": 80 },
+    { "id": "r_leg3",     "name": "Legion III",                 "side": 1, "type": "heavy",    "at": [6, 5],  "facing": "S", "strength": 4400, "morale": 80 },
+    { "id": "r_leg4",     "name": "Legion IV",                  "side": 1, "type": "heavy",    "at": [5, 6],  "facing": "S", "strength": 4400, "morale": 80 },
+    { "id": "r_leg5",     "name": "Legion V",                   "side": 1, "type": "heavy",    "at": [6, 6],  "facing": "S", "strength": 4400, "morale": 80 },
+    { "id": "r_pub_coh",  "name": "Publius's Eight Cohorts",    "side": 1, "type": "heavy",    "at": [7, 5],  "facing": "S", "strength": 2800, "morale": 80 },
+    { "id": "r_pub_cav",  "name": "Publius's Gallic Horse",     "side": 1, "type": "cavalry",  "at": [8, 6],  "facing": "S", "strength": 1000, "morale": 75 },
+    { "id": "r_pub_arch", "name": "Publius's Archers",          "side": 1, "type": "ranged",   "at": [8, 5],  "facing": "S", "strength": 400,  "morale": 65 },
+    { "id": "r_light1",   "name": "Light-armed Troops (West)",  "side": 1, "type": "infantry", "at": [3, 6],  "facing": "S", "strength": 1400, "morale": 65 },
+    { "id": "r_light2",   "name": "Light-armed Troops (East)",  "side": 1, "type": "infantry", "at": [7, 6],  "facing": "S", "strength": 1400, "morale": 65 },
+    { "id": "r_cav",      "name": "Roman Cavalry (Cassius)",    "side": 1, "type": "cavalry",  "at": [3, 5],  "facing": "S", "strength": 2200, "morale": 75 }
+  ],
+  "aiScript": [
+    { "turn": 1, "unit": "p_arch1", "order": "hold" },
+    { "turn": 1, "unit": "p_arch2", "order": "hold" },
+    { "turn": 1, "unit": "p_arch3", "order": "hold" },
+    { "turn": 1, "unit": "p_arch4", "order": "hold" },
+    { "turn": 1, "unit": "p_arch5", "order": "hold" },
+    { "turn": 1, "unit": "p_arch6", "order": "hold" },
+    { "turn": 1, "unit": "p_arch7", "order": "hold" },
+    { "turn": 1, "unit": "p_arch8", "order": "hold" },
+    { "turn": 2, "unit": "p_arch1", "order": "hold" },
+    { "turn": 2, "unit": "p_arch2", "order": "hold" },
+    { "turn": 2, "unit": "p_arch3", "order": "hold" },
+    { "turn": 2, "unit": "p_arch4", "order": "hold" },
+    { "turn": 2, "unit": "p_arch5", "order": "hold" },
+    { "turn": 2, "unit": "p_arch6", "order": "hold" },
+    { "turn": 2, "unit": "p_arch7", "order": "hold" },
+    { "turn": 2, "unit": "p_arch8", "order": "hold" },
+    { "turn": 3, "unit": "p_arch5", "order": "withdraw" },
+    { "turn": 3, "unit": "p_arch4", "order": "withdraw" },
+
+    { "turn": 1, "unit": "r_leg1", "order": "hold" },
+    { "turn": 1, "unit": "r_leg2", "order": "hold" },
+    { "turn": 1, "unit": "r_leg3", "order": "hold" },
+    { "turn": 1, "unit": "r_leg4", "order": "hold" },
+    { "turn": 1, "unit": "r_leg5", "order": "hold" },
+    { "turn": 2, "unit": "r_leg1", "order": "hold" },
+    { "turn": 2, "unit": "r_leg2", "order": "hold" },
+    { "turn": 2, "unit": "r_leg3", "order": "hold" },
+    { "turn": 2, "unit": "r_leg4", "order": "hold" },
+    { "turn": 2, "unit": "r_leg5", "order": "hold" },
+    { "turn": 3, "unit": "r_pub_cav",  "order": "move", "to": [9, 8] },
+    { "turn": 3, "unit": "r_pub_coh",  "order": "move", "to": [8, 7] },
+    { "turn": 3, "unit": "r_pub_arch", "order": "move", "to": [8, 6] }
+  ],
+  "events": [
+    { "turn": 1, "text": "Midsummer, the plain beyond the Balissus. The Parthians first show few men; their main force is hidden.", "side": 1, "morale": -3 },
+    { "turn": 3, "text": "Surena's riders appear to give way. Plutarch has Publius pursue them with 1,300 horse, 500 archers and eight cohorts." },
+    { "turn": 6, "text": "Night is near. The Parthians withdraw.", "side": 0, "morale": 3 }
+  ]
+}

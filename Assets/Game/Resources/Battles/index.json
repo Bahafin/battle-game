@@ -11,6 +11,11 @@
       "era": "ancient"
     },
     {
+      "id": "carrhae",
+      "pack": "free",
+      "era": "ancient"
+    },
+    {
       "id": "thermopylae",
       "pack": "ancient",
       "era": "ancient"
@@ -119,6 +124,13 @@
       "era": "ancient",
       "mode": "unit-turn",
       "base": "zama"
+    },
+    {
+      "id": "carrhae_unit",
+      "pack": "free",
+      "era": "ancient",
+      "mode": "unit-turn",
+      "base": "carrhae"
     }
   ]
 }
