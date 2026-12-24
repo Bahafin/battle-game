@@ -5,7 +5,7 @@
       "id": "hannibal",
       "name": "Hannibal",
       "era": "ancient",
-      "home": [ { "battle": "cannae", "side": 0 } ],
+      "home": [ { "battle": "cannae", "side": 0 }, { "battle": "zama", "side": 1 } ],
       "passive": { "flankAdd": 4, "rearAdd": 4 },
       "ability": {
         "name": "The jaws close",

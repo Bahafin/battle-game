@@ -68,3 +68,7 @@ Seven more variants, tuned with scenario levers only and re-run together after m
 | austerlitz_unit (French / Russo-Austrian) | 0 / 0 | 9 / 12 | 40 / 47 | 40 / 59 | French 104, Russian 84, French quality +5 |
 
 Fragile cells (1 to 3 points of margin, and cliffs where one point of AI strength moves a cell by 10 to 50 points): Marathon (Athens counter exactly 35, Persia counter 34), Thermopylae (Greek greedy 37, AI vs AI Greek 40; Persia 91 to 92 swings counter 70 to 18), Mohacs Hungarian greedy 37, Constantinople Ottoman percent cliff between 136 and 140, Cannae percent cliffs between 166 and 167 and 84 and 85, Austerlitz side 1 jumps 46 to 70 between 84 and 82. Any change to the AI, Wait or Defend, or combat means re-running all nine variants. Vienna and Waterloo were not re-run in this pass.
+
+## Zama (2026-12-23)
+
+`zama` (Classic) and `zama_unit`: Rome / Carthage as human side; levers and before/after in the ledger section "As built" of `docs/battles/ledgers/zama.md`. Classic turtle 0/0, counter 20/1, greedy 53/47, AI vs AI 51/49; unit-turn turtle 0/0, counter 12/13, greedy 55/56, AI vs AI 55/44. Levers: aiDamagePercent (Classic 130/124, unit 68/172), Carthaginian quality 116 in the unit file, no Rome aiScript, elephants morale 90 (shared).
