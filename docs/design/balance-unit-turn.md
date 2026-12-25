@@ -85,3 +85,22 @@ Both are new battles with a Classic and a unit-turn file (side 0 / side 1 win %;
 | carrhae_unit | 0 / 0 | 32 / 34 | 36 / 42 | 43 / 57 |
 
 Fragile: Zama Carthage greedy swings sharply with Rome's aiDamagePercent; Carrhae unit-turn cells have 1 to 3 points of margin and every Parthian hold in its script moves AI vs AI by 10 to 40 points. Levers and departures from the ledger proposals are in each ledger's "as built" section. Any AI, Wait or Defend, or combat change means re-running all eleven unit-turn variants.
+
+## History-weighted gate, 2026-12-25 (replaces the symmetric 35-65 band)
+
+The owner pointed out that the old gate ignored history: both sides had to win 35 to 65%, so the side that lost historically won about half the time. The gate now uses `historicalWinner` in each battle file (`difficultyTag` "Hard" marks the historical loser; Mohacs was tagged the wrong way round and is fixed). `BalanceRunner --symmetric` restores the old band.
+
+| Cell | Historical loser | Historical winner |
+|---|---|---|
+| Normal turtle | 15 or less | 15 or less |
+| Normal counter | 35 or less | 80 or less (may not beat the greedy ceiling) |
+| Normal greedy and AI vs AI | 20 to 40 | 60 to 80 |
+| Cadet greedy (`--cadet yes`) | 45 to 70 | 75 to 95 |
+| Cadet turtle | 25 or less | 25 or less |
+| Cadet counter | 60 or less | no cap |
+
+Cadet (the easy level) was a walkover: +15% dealt and -15% taken gave the player 85 to 100% in nearly every battle, the historical loser included. `Combat.CadetPlayerDealtPercent/TakenPercent` are now 104/96. At 102/98 23 Cadet cells fail (too little lift for the loser), at 104/96 two do. Cadet games never go online; the Cadet lines of GoldenTests were re-recorded.
+
+All 22 battle files were retuned with scenario levers only (aiDamagePercent, quality, aiScript). Before: 79 cells outside the new gate. After: 2 (known exceptions below). Per-battle before/after tables, levers and fragile cells are in each ledger's "Battle files and balance values as shipped" section. Goldens re-recorded: the Classic lines of cannae, marathon, thermopylae and leuctra changed, so the live ancient leaderboards see a rule change (Classic mohacs, constantinople, austerlitz, vienna and waterloo boards too, although they have no goldens).
+
+Known exceptions (Cadet turtle for the historical loser, limit 25): leuctra_unit Sparta 73, marathon Classic Persia 34. A passive loser wins on Cadet in those two files; closing them with scenario levers broke the loser's Cadet greedy cells, and a weaker Cadet constant breaks many more.
