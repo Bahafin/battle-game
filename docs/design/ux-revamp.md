@@ -497,3 +497,6 @@ Napoleonic skirmishers (`napoleonic_ranged`), medieval bombard (`medieval_artill
 
 ## 28. Elephants, Parthians and an elephant icon
 Pictures: `elephants` (general, ancient), `parthian_horse_archers`, `parthian_cavalry` (cataphracts), the last two used for any side whose name contains "Parthia" (`ArtSet`). New counter icon index 9 (`ArtKit`, id "elephants": body, head with raised trunk and tusk, four legs, tower), checked as a flat render only, not on a counter in the game because the elephants profile is in a different PR. The token glyph "E" for colour-blind mode is in the elephants branch.
+
+## 31. Unit pictures on the briefing
+Under each side card on the briefing: a wrapped row of the painted pictures for the kinds of formation that side fields (era and faction sets apply), with names. Seen on Windows at 932x430 for Waterloo (`screens/briefing-unit-pictures.png`; the name capitalisation was fixed after that screenshot). Not seen on a phone or at 1.5x text, or for the second side card (scrolled below).

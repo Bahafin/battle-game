@@ -2018,6 +2018,7 @@ namespace BattleGame.UnityView
             bool portrait = w < h;   // a phone held upright: one column
             GUILayout.Label(DefTitle(), portrait ? SmallTitle() : _title);
             float colW = portrait ? inner.width - 22f * _ui : inner.width * 0.46f;
+            _sideColW = portrait ? colW : inner.width * 0.54f - pad - 22f * _ui;
 
             // Everything scrolls; the buttons at the bottom are pinned and always visible.
             if (portrait)
@@ -2103,9 +2104,70 @@ namespace BattleGame.UnityView
             for (int s = 0; s < 2; s++)
             {
                 if (GUILayout.Button(SideCardText(s), _card)) StartBattle(s);
+                DrawSideUnits(s);
                 GUILayout.Space(pad);
             }
             DrawGeneralRow(0f, pad);
+        }
+
+        float _sideColW;
+        sealed class SideKind { public string Id; public UnitType Type; public string Name; }
+        readonly Dictionary<string, List<SideKind>> _sideKinds = new Dictionary<string, List<SideKind>>();
+
+        /// <summary>The kinds of formation a side fields, in order of first appearance (a side with none shows nothing).</summary>
+        List<SideKind> SideKinds(int side)
+        {
+            string key = _def.Id + "|" + side;
+            if (_sideKinds.TryGetValue(key, out var list)) return list;
+            list = new List<SideKind>();
+            var seen = new HashSet<string>();
+            foreach (var u in _def.Units)
+            {
+                if (u.Side != side) continue;
+                string id = u.Profile != null ? u.Profile.Id : (u.Type == UnitType.HeavyInfantry ? "heavy_infantry" : u.Type == UnitType.Cavalry ? "cavalry" : u.Type == UnitType.Ranged ? "ranged" : "infantry");
+                if (!seen.Add(id)) continue;
+                string name = u.Profile != null ? TypeName(u.Profile) : TypeName(u.Type); if (name.Length > 0) name = char.ToUpperInvariant(name[0]) + name.Substring(1);
+                list.Add(new SideKind { Id = id, Type = u.Type, Name = name });
+            }
+            return _sideKinds[key] = list;
+        }
+
+        /// <summary>A wrapped row of painted unit pictures under a side's card: what that army is made of.</summary>
+        void DrawSideUnits(int side)
+        {
+            var kinds = SideKinds(side);
+            if (kinds.Count == 0) return;
+            float cell = 70f * _ui, pic = 54f * _ui;
+            int cols = Mathf.Max(1, Mathf.FloorToInt(_sideColW / cell));
+            var cap = new GUIStyle(_small) { alignment = TextAnchor.UpperCenter, wordWrap = true, fontSize = Mathf.Max(9, Mathf.RoundToInt(_small.fontSize * 0.85f)), margin = new RectOffset(0, 0, 0, 0) };
+            string set = ArtSet(side);
+            GUILayout.Space(4f * _ui);
+            for (int i = 0; i < kinds.Count; i += cols)
+            {
+                GUILayout.BeginHorizontal();
+                for (int c = 0; c < cols && i + c < kinds.Count; c++)
+                {
+                    var k = kinds[i + c];
+                    GUILayout.BeginVertical(Opt.W(cell));
+                    var tex = UnitArt(k.Id, k.Type, set);
+                    var rect = GUILayoutUtility.GetRect(cell, pic);
+                    if (tex != null && Event.current.type == EventType.Repaint)
+                    {
+                        var pr = new Rect(rect.x + (cell - pic) / 2f, rect.y, pic, pic);
+                        GUI.DrawTexture(pr, tex, ScaleMode.ScaleAndCrop);
+                        var old = GUI.color; GUI.color = new Color(0.17f, 0.11f, 0.07f);
+                        float bw = 1.5f * _ui;
+                        GUI.DrawTexture(new Rect(pr.x - bw, pr.y - bw, pr.width + 2 * bw, bw), Texture2D.whiteTexture);
+                        GUI.DrawTexture(new Rect(pr.x - bw, pr.yMax, pr.width + 2 * bw, bw), Texture2D.whiteTexture);
+                        GUI.DrawTexture(new Rect(pr.x - bw, pr.y, bw, pr.height), Texture2D.whiteTexture);
+                        GUI.DrawTexture(new Rect(pr.xMax, pr.y, bw, pr.height), Texture2D.whiteTexture);
+                        GUI.color = old;
+                    }
+                    GUILayout.Label(k.Name, cap, Opt.W(cell));
+                    GUILayout.EndVertical();
+                }
+                GUILayout.EndHorizontal();
+            }
         }
 
         static string ObjectivesText(SideDefinition side)
