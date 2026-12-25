@@ -197,3 +197,27 @@ No ATTESTED row was disproved. Other findings, not used by the game:
 2. The objective "Reach the Spartan camp". It is not historical: the Thebans set up a trophy and granted a truce (Xen 6.4.15).
 3. The loss permille targets of 120 and 40 (rows 52-53).
 4. Whether to move the low rise to the Theban camp side (Xen 6.4.4: the Thebans camped on the opposite hill).
+
+
+## Battle files and balance values as shipped (history-weighted retune, 2026-12-25) [SCENARIO]
+
+Files: `leuctra.json` (Classic) and `leuctra_unit.json`. Thebes won historically (side 0), so Sparta is the harder side. No [FACT] or [SOURCED] row above changed. Win percent Thebes / Sparta; 100 runs per human cell, 200 AI vs AI.
+
+| File | Cell | Before | After | Target (Thebes / Sparta) |
+|---|---|---|---|---|
+| leuctra | Normal turtle | 0 / 4 | 0 / 0 | <=15 |
+| leuctra | Normal counter | 31 / 34 | 33 / 7 | <=55 / <=35 |
+| leuctra | Normal greedy | 58 / 35 | 64 / 31 | 60-80 / 20-40 |
+| leuctra | Normal AI vs AI | 48 / 52 | 67 / 32 | 60-80 / 20-40 |
+| leuctra | Cadet turtle | 0 / 8 | 0 / 0 | <=25 |
+| leuctra | Cadet counter | 36 / 48 | 29 / 13 | <=60 |
+| leuctra | Cadet greedy | 65 / 53 | 77 / 58 | 75-95 / 45-70 |
+| leuctra_unit | Normal turtle | 0 / 8 | 0 / 8 | <=15 |
+| leuctra_unit | Normal counter | 18 / 4 | 31 / 2 | <=55 / <=35 |
+| leuctra_unit | Normal greedy | 47 / 51 | 61 / 26 | 60-80 / 20-40 |
+| leuctra_unit | Normal AI vs AI | 46 / 54 | 64 / 36 | 60-80 / 20-40 |
+| leuctra_unit | Cadet turtle | 0 / 85 | 1 / **73** | <=25 |
+| leuctra_unit | Cadet counter | 39 / 17 | 55 / 0 | <=60 |
+| leuctra_unit | Cadet greedy | 84 / 80 | 90 / 68 | 75-95 / 45-70 |
+
+Levers changed. Classic: Thebes `aiDamagePercent` 97 to 105; Sparta 120 to 117; the Theban turn-2 hold of `b_right2` (Boeotian centre-right) removed from the aiScript. Unit-turn: Thebes 80 to 82, Sparta 166 to 160. Unresolved: leuctra_unit Cadet turtle, Sparta 73 against a target of <=25 (a Spartan player who only defends wins on time; Thebes `aiDamagePercent` above about 90 fixes it but pushes Sparta's Cadet greedy below the 45 floor and Normal greedy below 20). Fragile: Classic Thebes Cadet greedy 77 (floor 75) and Normal greedy 64 (floor 60); the Sparta percent of the Thebes-human cells moves them 10 to 20 points per point (116 gives Cadet greedy 72, 118 gives 74); unit-turn Sparta Normal greedy sits between 81 (38) and 82 (26) and 83 (15). Classic goldens for leuctra were re-recorded.
