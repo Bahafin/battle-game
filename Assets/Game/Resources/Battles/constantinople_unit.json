@@ -36,7 +36,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 136,
+      "aiDamagePercent": 124,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -102,7 +102,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 98,
+      "aiDamagePercent": 92,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -408,7 +408,7 @@
       "facing": "S",
       "strength": 280,
       "morale": 75,
-      "quality": 100
+      "quality": 103
     },
     {
       "id": "o_gate3",
