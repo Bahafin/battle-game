@@ -24,6 +24,7 @@ static class Program
     {
         if (Array.IndexOf(args, "--manual") >= 0) return ManualTables.Write(Arg(args, "--manual"));
         Symmetric = Array.IndexOf(args, "--symmetric") >= 0; // the old 35-65 band for both sides
+        Cadet = (Arg(args, "--cadet") ?? "no") == "yes";   // judge greedy and AI-vs-AI cells against the Cadet bands
         if (Array.IndexOf(args, "--sweep") >= 0) return Sweep(args);
         string battlePath = Arg(args, "--battle") ?? FindBattle("cannae");
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
@@ -217,12 +218,17 @@ static class Program
 
     /// <summary>Allowed win percent for greedy play and AI vs AI.</summary>
     static (int lo, int hi) Band(BattleDefinition def, int side) =>
-        Symmetric ? (35, 65) : side == def.HistoricalWinner ? (WinnerLo, WinnerHi) : (LoserLo, LoserHi);
+        Symmetric ? (35, 65) : Cadet ? (side == def.HistoricalWinner ? (CadetWinnerLo, CadetWinnerHi) : (CadetLoserLo, CadetLoserHi))
+        : side == def.HistoricalWinner ? (WinnerLo, WinnerHi) : (LoserLo, LoserHi);
+
+    // Cadet (the easy level) must mean something: the historical loser gets a fair fight, the winner is very likely to win.
+    static bool Cadet;
+    public const int CadetLoserLo = 45, CadetLoserHi = 70, CadetWinnerLo = 75, CadetWinnerHi = 95;
 
     static bool Bad(BattleDefinition def, int side, string style, int pct)
     {
-        if (style == "turtle") return pct > 15;
-        if (style == "counter") return pct > (Symmetric || side != def.HistoricalWinner ? CounterLoserMax : CounterWinnerMax);
+        if (style == "turtle") return pct > (Cadet ? 25 : 15);
+        if (style == "counter") return pct > (Cadet ? 60 : Symmetric || side != def.HistoricalWinner ? CounterLoserMax : CounterWinnerMax);
         if (style != "greedy") return false;
         var (lo, hi) = Band(def, side);
         return pct < lo || pct > hi;

@@ -24,7 +24,7 @@ namespace BattleGame.Core.Sim
         /// <summary>Only the front ranks can fight: men beyond this many add staying power, and strike at OverFrontagePercent.</summary>
         public const int Frontage = 5000;
         public const int OverFrontagePercent = 25;
-        public const int CadetPlayerDealtPercent = 115, CadetPlayerTakenPercent = 85;
+        public const int CadetPlayerDealtPercent = 104, CadetPlayerTakenPercent = 96;
 
         // Gunpowder rules (era-engine-extensions.md 1.4). Only units with the Firearm or Guns trait trigger them.
         /// <summary>Base losses per mille for a musket volley or a gun.</summary>
