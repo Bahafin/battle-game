@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 110,
+      "aiDamagePercent": 114,
       "weights": { "objective": 35, "casualties": 25, "tempo": 20, "survival": 10, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -54,7 +54,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 122,
+      "aiDamagePercent": 106,
       "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
       "flairTarget": 15,
       "objectives": [

@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 168,
+      "aiDamagePercent": 172,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -268,7 +268,8 @@
       ],
       "facing": "S",
       "strength": 8400,
-      "morale": 80
+      "morale": 80,
+      "quality": 99
     },
     {
       "id": "r_leg2",
@@ -346,7 +347,8 @@
       ],
       "facing": "S",
       "strength": 6720,
-      "morale": 65
+      "morale": 65,
+      "quality": 99
     },
     {
       "id": "r_allied",
@@ -407,6 +409,11 @@
         7,
         4
       ]
+    },
+    {
+      "turn": 1,
+      "unit": "c_gaul2",
+      "order": "hold"
     }
   ],
   "events": [

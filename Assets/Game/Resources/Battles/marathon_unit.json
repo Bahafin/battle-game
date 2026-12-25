@@ -37,7 +37,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "south",
-      "aiDamagePercent": 97,
+      "aiDamagePercent": 100,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -89,7 +89,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "north",
-      "aiDamagePercent": 134,
+      "aiDamagePercent": 126,
       "weights": {
         "objective": 30,
         "casualties": 20,
