@@ -500,3 +500,5 @@ Pictures: `elephants` (general, ancient), `parthian_horse_archers`, `parthian_ca
 
 ## 30. Frederick portrait redo
 `Resources/Generals/Portraits/frederick.jpg` replaced: middle-aged, tricorn, blue coat with red facings and star. Epaulettes likely anachronistic for the 1750s; flag for the owner dress review.
+## 29. Zama and Carrhae briefing paintings
+`Resources/Art/zama.jpg`, `carrhae.jpg` (klein, same crop as the other briefings). The select screen and briefing pick them up by battle id; `_unit` variants have no own picture (same as the other unit-turn entries).
