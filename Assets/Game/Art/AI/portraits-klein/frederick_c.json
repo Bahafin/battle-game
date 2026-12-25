@@ -1,0 +1,10 @@
+{
+  "id": "frederick_c",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 768,
+  "height": 768,
+  "seed": 965850936,
+  "steps": 6,
+  "prompt": "An austere 18th-century Prussian monarch-general in middle age, sallow thin face, large eyes, a long nose, dressed simply in a dark blue uniform coat with a silver star and a black tricorn hat, looking directly ahead. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore, young, hatless",
+  "date": "2026-12-25"
+}
