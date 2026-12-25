@@ -218,7 +218,7 @@ Files: `Assets/Game/Resources/Battles/carrhae.json` (Classic) and `carrhae_unit.
 - **Objectives.** Rome: capture the three town hexes, survive 12 turns, and break 400 per mille of the Parthians (the proposal's "or" is the average of the three, which is how all battles score objectives). Parthia: break 650 per mille of the Romans and also stay in the field 12 turns (the second goal was added so a Roman army that simply stands still does not score a free win on the survive goal). `breakThreshold` is 650.
 - **Script.** Classic: Parthian archers hold turns 1-2 and wings 4 and 5 withdraw on turn 3 (the feigned retreat); Rome holds its legions turns 1-2 and sends Publius's three units forward on turn 3. The proposal's early flank moves for the Parthian wings were dropped: they made the Parthian AI lose its wings against the legion line.
 
-**Levers (Classic / unit-turn):** `aiDamagePercent` Parthia 85 / 172, Rome 118 / 103. Quality: Classic none; unit-turn Parthian formations 103, Roman 98. Unit-turn script: only Parthian archer wings 1-4 hold turns 1-2 (the Classic wings-4-and-5 retreat is dropped), Roman script as Classic.
+**Levers (Classic / unit-turn), history-weighted retune 2026-12-25:** `aiDamagePercent` Parthia 165 / 188 (was 85 / 172), Rome 97 / 100 (was 118 / 103). Quality: Classic none; unit-turn Parthian formations 103, Roman 98. Unit-turn script: only Parthian archer wings 1-4 hold turn 1, wings 1-3 hold turn 2 (the turn-2 hold of wing 4 was removed in the retune; the Classic wings-4-and-5 retreat is dropped), Roman script as Classic. Classic script unchanged.
 
 **Balance table** (win percent for Parthia / Rome; human cells 100 runs per side, AI vs AI 200):
 
@@ -229,3 +229,23 @@ Files: `Assets/Game/Resources/Battles/carrhae.json` (Classic) and `carrhae_unit.
 
 With the proposal's strengths and deployment on rows 2-5, the Classic file scored (Parthia / Rome) 0 / 88 turtle, 0 / 100 counter and greedy and 0 / 100 AI vs AI. With Romans moved to rows 5-6 and the proposal's strengths, the unit-turn copy scored 0 / 0 turtle, 12 / 100 counter, 15 / 100 greedy, 0 / 100 AI vs AI.
 
+**History-weighted gate (Parthia won historically, so Rome is the harder side).** Win percent Parthia / Rome, 100 runs per human cell, 200 AI vs AI. "Before" is the 2026-12-24 values in the table above.
+
+| File | Cell | Before | After | Target (Parthia / Rome) |
+|---|---|---|---|---|
+| carrhae | Normal turtle | 0 / 0 | 0 / 0 | <=15 |
+| carrhae | Normal counter | 29 / 23 | **69** / 16 | <=55 / <=35 |
+| carrhae | Normal greedy | 44 / 43 | 64 / 28 | 60-80 / 20-40 |
+| carrhae | Normal AI vs AI | 40 / 59 | 67 / 33 | 60-80 / 20-40 |
+| carrhae | Cadet turtle | 0 / 0 | 0 / 0 | <=25 |
+| carrhae | Cadet counter | 30 / 25 | **96** / 24 | <=60 |
+| carrhae | Cadet greedy | 67 / 25 | 94 / 66 | 75-95 / 45-70 |
+| carrhae_unit | Normal turtle | 0 / 0 | 0 / 0 | <=15 |
+| carrhae_unit | Normal counter | 32 / 34 | **74** / 14 | <=55 / <=35 |
+| carrhae_unit | Normal greedy | 36 / 42 | 74 / 33 | 60-80 / 20-40 |
+| carrhae_unit | Normal AI vs AI | 43 / 57 | 72 / 27 | 60-80 / 20-40 |
+| carrhae_unit | Cadet turtle | 0 / 0 | 0 / 0 | <=25 |
+| carrhae_unit | Cadet counter | 82 / 73 | **86** / 26 | <=60 |
+| carrhae_unit | Cadet greedy | 82 / 67 | 88 / 53 | 75-95 / 45-70 |
+
+Bold cells are outside the gate and could not be fixed with the allowed levers: the Parthian counter proxy tracks the greedy proxy within a few points in both files (and Cadet counter tracks Cadet greedy), so counter <=55 with greedy >=60 (and Cadet counter <=60 with Cadet greedy >=75) has no window. Rome's `aiDamagePercent` (side 1) moves both together; breakThreshold 500-800 and Roman script holds were tried and did not separate them. Classic changes: Parthia/Rome percent only. Unit-turn changes: percent values and the removed Parthian wing-4 turn-2 hold. Parthian percent (side 0) only moves the Rome-human cells and has narrow cliffs (Classic 152-165 passes, 156 does not; unit-turn 188-190 passes, 183 and 192 do not).
