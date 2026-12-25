@@ -38,7 +38,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 70,
+      "aiDamagePercent": 58,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -108,7 +108,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 176,
+      "aiDamagePercent": 160,
       "weights": {
         "objective": 30,
         "casualties": 20,
@@ -354,7 +354,7 @@
       "facing": "N",
       "strength": 12000,
       "morale": 70,
-      "quality": 94
+      "quality": 92
     },
     {
       "id": "o_jan_f",
@@ -368,7 +368,7 @@
       "facing": "N",
       "strength": 7000,
       "morale": 85,
-      "quality": 114
+      "quality": 112
     },
     {
       "id": "o_guns_f",
@@ -395,7 +395,7 @@
       "facing": "N",
       "strength": 7000,
       "morale": 72,
-      "quality": 104
+      "quality": 102
     },
     {
       "id": "o_sip_l",
@@ -409,7 +409,7 @@
       "facing": "N",
       "strength": 7000,
       "morale": 72,
-      "quality": 104
+      "quality": 102
     },
     {
       "id": "o_kapi",
@@ -423,7 +423,7 @@
       "facing": "N",
       "strength": 5050,
       "morale": 85,
-      "quality": 114
+      "quality": 112
     },
     {
       "id": "o_tatar",
@@ -437,7 +437,7 @@
       "facing": "N",
       "strength": 6000,
       "morale": 55,
-      "quality": 94
+      "quality": 92
     },
     {
       "id": "o_vassal",
@@ -451,7 +451,7 @@
       "facing": "N",
       "strength": 3000,
       "morale": 55,
-      "quality": 89
+      "quality": 87
     },
     {
       "id": "o_jan_t1",
@@ -465,7 +465,7 @@
       "facing": "S",
       "strength": 4500,
       "morale": 88,
-      "quality": 110,
+      "quality": 108,
       "lockedUntil": 2
     },
     {
@@ -480,7 +480,7 @@
       "facing": "S",
       "strength": 4500,
       "morale": 88,
-      "quality": 110,
+      "quality": 108,
       "lockedUntil": 2
     },
     {
@@ -509,40 +509,11 @@
       "facing": "S",
       "strength": 2000,
       "morale": 70,
-      "quality": 90,
+      "quality": 88,
       "lockedUntil": 2
     }
   ],
-  "aiScript": [
-    {
-      "turn": 1,
-      "unit": "o_jan_f",
-      "order": "hold"
-    },
-    {
-      "turn": 2,
-      "unit": "o_jan_f",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "o_osman",
-      "order": "attack",
-      "target": "r_imp_foot"
-    },
-    {
-      "turn": 2,
-      "unit": "o_osman",
-      "order": "attack",
-      "target": "r_imp_foot"
-    },
-    {
-      "turn": 3,
-      "unit": "o_osman",
-      "order": "attack",
-      "target": "r_imp_foot"
-    }
-  ],
+  "aiScript": [],
   "events": [
     {
       "turn": 1,
