@@ -323,3 +323,22 @@ Turns are 55 minutes from 07:00: **T1 07:00, T2 07:55, T3 08:50, T4 09:45, T5 10
 - Needs profiles `line`, `artillery`, a `Slope` terrain and `arrives`/`lockedUntil` (Phase B). The `Town` terrain with fire defence is needed for Telnitz/Sokolnitz.
 - The 12-formation cap is the main fidelity cost; the owner may prefer collapsing the Russian Guard into one formation (infantry plus horse) to give the Allies a second artillery formation.
 - Balance of a first-time player on either side has not been tested; no sweep was run.
+
+### Battle files and balance values as shipped (history-weighted retune, 2026-12-25) [SCENARIO]
+
+Files: `Assets/Game/Resources/Battles/austerlitz.json` (Classic) and `austerlitz_unit.json` (unit-turn). Design values only; no [FACT] or [SOURCED] row above changed. Gate (BalanceRunner, `Band`/`Bad`): historical winner = the French army (side 0), historical loser = the Russo-Austrian army (side 1). Normal: turtle <=15; counter <=35 (loser) and <=55 (winner); greedy and AI vs AI loser 20-40, winner 60-80. Cadet (`--cadet yes`): greedy loser 45-70, winner 75-95; turtle <=25; counter <=60. Cells are win percent for French / Russo-Austrian (100 runs per human cell, 200 AI vs AI, seeds 1..N).
+
+Tags already followed the rule (French Normal, Russo-Austrian Hard); unchanged.
+
+**Levers:** Classic `aiDamagePercent` French 92 to 109, Russo-Austrian 84 to 81; the French historical-opening script entries (`f_legrand`, `f_lannes`, `f_bernadotte` holds on turn 1, `f_sthilaire` and `f_vandamme` moves on turn 2) are removed; the Russo-Austrian script is unchanged. Unit-turn: French 104 to 94, Russo-Austrian 84 to 62; script and French quality +5 unchanged.
+
+| File | Style | Before (French / Russo-Austrian) | After |
+|---|---|---|---|
+| austerlitz | Normal turtle / counter | 0 / 0, 7 / 0 | 0 / 0, 15 / 0 |
+| austerlitz | Normal greedy / AI vs AI | 48 / 51, 45 / 55 | 65 / 20, 64 / 36 |
+| austerlitz | Cadet turtle / counter / greedy | 0 / 0, 20 / 0, 73 / 80 | 0 / 0, 27 / 0, 80 / 62 |
+| austerlitz_unit | Normal turtle / counter | 0 / 0, 9 / 12 | 0 / 0, 3 / 6 |
+| austerlitz_unit | Normal greedy / AI vs AI | 40 / 47, 40 / 59 | 71 / 27, 76 / 23 |
+| austerlitz_unit | Cadet turtle / counter / greedy | 0 / 0, 16 / 18, 66 / 43 | 0 / 0, 50 / 1, 92 / 50 |
+
+All cells are inside the gate. Fragile: austerlitz Classic Russo-Austrian greedy 20 (floor 20) and AI vs AI French 64 (floor 60); without removing the French script the Classic AI-vs-AI French cell stayed at 28-55 for every Russo-Austrian percent 76-84. austerlitz_unit French AI vs AI 76 (cap 80) and Russo-Austrian Cadet greedy 50 (floor 45); the Russo-Austrian percent has cliffs (French greedy 71 at 62, 83-89 at 63-65).
