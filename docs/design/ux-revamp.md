@@ -497,3 +497,6 @@ Napoleonic skirmishers (`napoleonic_ranged`), medieval bombard (`medieval_artill
 
 ## 28. Elephants, Parthians and an elephant icon
 Pictures: `elephants` (general, ancient), `parthian_horse_archers`, `parthian_cavalry` (cataphracts), the last two used for any side whose name contains "Parthia" (`ArtSet`). New counter icon index 9 (`ArtKit`, id "elephants": body, head with raised trunk and tusk, four legs, tower), checked as a flat render only, not on a counter in the game because the elephants profile is in a different PR. The token glyph "E" for colour-blind mode is in the elephants branch.
+
+## 30. Frederick portrait redo
+`Resources/Generals/Portraits/frederick.jpg` replaced: middle-aged, tricorn, blue coat with red facings and star. Epaulettes likely anachronistic for the 1750s; flag for the owner dress review.

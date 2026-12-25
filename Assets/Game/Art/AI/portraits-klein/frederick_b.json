@@ -1,0 +1,10 @@
+{
+  "id": "frederick_b",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 768,
+  "height": 768,
+  "seed": 7918717,
+  "steps": 6,
+  "prompt": "A thin, sharp-featured Prussian general in his forties, 1750s, with a prominent nose, pale piercing eyes and a lined face, in a worn dark blue coat with red facings and an orange sash across the chest, black tricorn hat with white edging, grey hair tied back. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore, young, hatless",
+  "date": "2026-12-25"
+}
