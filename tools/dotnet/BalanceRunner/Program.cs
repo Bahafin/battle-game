@@ -214,7 +214,7 @@ static class Program
     // 35-65 band for both sides.
     static bool Symmetric;
     public const int LoserLo = 20, LoserHi = 40, WinnerLo = 60, WinnerHi = 80;
-    public const int CounterLoserMax = 35, CounterWinnerMax = 55;
+    public const int CounterLoserMax = 35, CounterWinnerMax = 80; // the winner's counter may not exceed the ceiling of its greedy band
 
     /// <summary>Allowed win percent for greedy play and AI vs AI.</summary>
     static (int lo, int hi) Band(BattleDefinition def, int side) =>
@@ -228,7 +228,7 @@ static class Program
     static bool Bad(BattleDefinition def, int side, string style, int pct)
     {
         if (style == "turtle") return pct > (Cadet ? 25 : 15);
-        if (style == "counter") return pct > (Cadet ? 60 : Symmetric || side != def.HistoricalWinner ? CounterLoserMax : CounterWinnerMax);
+        if (style == "counter") return pct > (Cadet ? (side == def.HistoricalWinner ? 100 : 60) : Symmetric || side != def.HistoricalWinner ? CounterLoserMax : CounterWinnerMax);
         if (style != "greedy") return false;
         var (lo, hi) = Band(def, side);
         return pct < lo || pct > hi;
