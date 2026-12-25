@@ -202,3 +202,22 @@ Method: raw text downloaded and searched, not summarised (sources listed under "
 4. Which denominator the scorer uses for lossPermille 250 (row 57).
 
 **Still open:** rows 13, 14 and 27 (text removed; no action needed); row 35 (Krentz, Sekunda and Hammond not read); row 58 (Krentz's 1,000-2,000 for Persian dead, second-hand); the 20,000 lower bound (row 31, second-hand); "strewed" against "sparse" in the Latin of Nepos 5 (critical edition not read); Synesius, Letter 54 (the Stoa Poikile painting with a Persian horseman, cited by Livius) not read.
+
+## Battle files and balance values as shipped (history-weighted gate, 2026-12-25)
+
+Historical winner Athens and Plataea (side 0, tag Normal); Persia is the historical loser (side 1, tag Hard). Cells are win % side 0 / side 1 (Athens / Persia); 100 runs per human cell, 200 AI vs AI. Gate as in the Cannae section. Scenario levers only.
+
+| File | Cell | Normal | Cadet |
+|---|---|---|---|
+| marathon (Classic) | turtle | 0 / 1 | 0 / **34** (cap 25) |
+| marathon | counter | 46 / 22 | **79** (cap 60) / 36 |
+| marathon | greedy | 73 / 23 | 83 / 48 |
+| marathon | AI vs AI | 73 / 26 | n/a |
+| marathon_unit | turtle | 0 / 2 | 0 / 9 |
+| marathon_unit | counter | 52 / 29 | **78** (cap 60) / 59 |
+| marathon_unit | greedy | 62 / 25 | 82 / 58 |
+| marathon_unit | AI vs AI | 60 / 39 | n/a |
+
+Before (Normal): marathon greedy 43 / 35, AI vs AI 44 / 55, Cadet turtle Persia 64; marathon_unit greedy 38 / 38, AI vs AI 37 / 62, Cadet greedy 64 / 63, Cadet counter 63 / 62.
+
+Levers changed: marathon: Athens aiDamagePercent 110 to 114, Persia 122 to 106. marathon_unit: Athens 97 to 100, Persia 134 to 126. Open cells (bold): Cadet counter Athens is 78 to 79 in both files and does not move with Persia's percent (120 and 126 gave the same 78), nor with an Athens breakEnemy target of 500 or 550 (identical results); Persian holds raise it (to 96-100) and removing the Persian `p_persians` hold lowers it only to 60 while breaking Cadet greedy. Marathon Classic Cadet turtle Persia is 34 (Athens percent 114); raising Athens' percent lowers it (115: 26, 116: 18) but takes Persia's Normal greedy under 20 (18 at 116) and Cadet greedy under 45 (40 at 115). Needs an owner decision (Cadet counter band for strong-defender winners, or the Cadet damage constants).

@@ -313,3 +313,22 @@ The battle files now exist: `Assets/Game/Resources/Battles/zama.json` (Classic) 
 Before tuning (first draft with proposal values and Rome script, AI 100 / 100): zama turtle 0/0, counter 40/0, greedy 93/2, AI vs AI 100/0; zama_unit counter 79/1, greedy 100/0, AI vs AI 100/0.
 Hannibal's roster entry (`generals.json`) now lists Zama side 1 as a home battle (a test requires every battle's general to list it).
 Fragile: Carthage greedy swings 69 to 23 for Rome `aiDamagePercent` 125 to 136 (Classic) and 66 to 41 for 66 to 70 (unit-turn); the elephants' morale of 90 is what lets the counter and greedy proxies both stay in band.
+
+## Battle files and balance values as shipped (history-weighted gate, 2026-12-25)
+
+Historical winner Rome (side 0, tag Normal); Carthage is the historical loser (side 1, tag Hard). Cells are win % side 0 / side 1 (Rome / Carthage); 100 runs per human cell, 200 AI vs AI. Gate as in the Cannae section. All cells inside the gate. Scenario levers only.
+
+| File | Cell | Normal | Cadet |
+|---|---|---|---|
+| zama (Classic) | turtle | 0 / 0 | 0 / 0 |
+| zama | counter | 19 / 6 | 21 / 24 |
+| zama | greedy | 62 / 34 | 92 / 54 |
+| zama | AI vs AI | 62 / 38 | n/a |
+| zama_unit | turtle | 0 / 0 | 0 / 0 |
+| zama_unit | counter | 22 / 12 | 35 / 10 |
+| zama_unit | greedy | 69 / 38 | 77 / 57 |
+| zama_unit | AI vs AI | 71 / 28 | n/a |
+
+Before (Normal): zama greedy 53 / 47, AI vs AI 51 / 49, Cadet greedy 69 / 79; zama_unit greedy 55 / 56, AI vs AI 55 / 44, Cadet greedy 67 / 80.
+
+Levers changed: zama: Rome aiDamagePercent 130 to 142, Carthage 124 to 118. zama_unit: Rome 68 to 72, Carthage 172 to 160. Fragile: Classic Rome greedy 62 and AI vs AI 62 are two points above the floor; Rome's AI-vs-AI result falls from 87 to 49 across Carthage 112 to 121; zama_unit Carthage Cadet greedy moves 57 to 41 between Rome 72 and 76.
