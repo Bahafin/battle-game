@@ -41,7 +41,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 60,
+      "aiDamagePercent": 58,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -108,7 +108,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 140,
+      "aiDamagePercent": 146,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -488,20 +488,7 @@
       "morale": 76
     }
   ],
-  "aiScript": [
-    {
-      "turn": 1,
-      "unit": "f_jerome",
-      "order": "attack",
-      "target": "a_hougoumont"
-    },
-    {
-      "turn": 2,
-      "unit": "f_jerome",
-      "order": "attack",
-      "target": "a_hougoumont"
-    }
-  ],
+  "aiScript": [],
   "events": [
     {
       "turn": 1,

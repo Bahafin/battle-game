@@ -34,7 +34,7 @@
       "commander": "Surena",
       "historicallyWon": true,
       "difficultyTag": "Normal",
-      "homeEdge": "south", "aiDamagePercent": 85,
+      "homeEdge": "south", "aiDamagePercent": 165,
       "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
       "flairTarget": 30,
       "objectives": [
@@ -57,7 +57,7 @@
       "commander": "Crassus",
       "historicallyWon": false,
       "difficultyTag": "Hard",
-      "homeEdge": "north", "aiDamagePercent": 118,
+      "homeEdge": "north", "aiDamagePercent": 97,
       "weights": { "objective": 30, "casualties": 25, "tempo": 10, "survival": 25, "flair": 10 },
       "flairTarget": 15,
       "objectives": [

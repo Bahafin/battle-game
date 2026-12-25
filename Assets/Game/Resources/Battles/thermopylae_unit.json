@@ -38,7 +38,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 126,
+      "aiDamagePercent": 118,
       "weights": {
         "objective": 30,
         "casualties": 25,
@@ -134,7 +134,7 @@
         "flairPoints": 8,
         "note": "Scenario estimate, pending sign-off. Herodotus claims 20,000 Persian dead, which most scholars reject; modern estimates run from under 1,000 to a few thousand of the troops engaged."
       },
-      "aiDamagePercent": 90
+      "aiDamagePercent": 91
     }
   ],
   "units": [

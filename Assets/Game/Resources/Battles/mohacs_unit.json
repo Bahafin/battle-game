@@ -36,9 +36,9 @@
       "commander": "Suleiman I",
       "general": "suleiman",
       "historicallyWon": true,
-      "difficultyTag": "Hard",
+      "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 68,
+      "aiDamagePercent": 65,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -88,9 +88,9 @@
       "name": "Hungarian army",
       "commander": "Louis II",
       "historicallyWon": false,
-      "difficultyTag": "Normal",
+      "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 150,
+      "aiDamagePercent": 140,
       "weights": {
         "objective": 30,
         "casualties": 20,

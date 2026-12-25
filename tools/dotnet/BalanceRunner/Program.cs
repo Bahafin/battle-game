@@ -23,6 +23,8 @@ static class Program
     static int Main(string[] args)
     {
         if (Array.IndexOf(args, "--manual") >= 0) return ManualTables.Write(Arg(args, "--manual"));
+        Symmetric = Array.IndexOf(args, "--symmetric") >= 0; // the old 35-65 band for both sides
+        Cadet = (Arg(args, "--cadet") ?? "no") == "yes";   // judge greedy and AI-vs-AI cells against the Cadet bands
         if (Array.IndexOf(args, "--sweep") >= 0) return Sweep(args);
         string battlePath = Arg(args, "--battle") ?? FindBattle("cannae");
         int runs = int.Parse(Arg(args, "--runs") ?? "200");
@@ -68,7 +70,8 @@ static class Program
         for (int side = 0; side < 2; side++)
         {
             int pct = wins[side] * 100 / runs;
-            string flag = pct < 35 || pct > 65 ? "  <-- outside 35-65% target" : "";
+            var (lo, hi) = Band(def, side);
+            string flag = pct < lo || pct > hi ? "  <-- outside " + lo + "-" + hi + "% target" : "";
             Console.WriteLine($"  {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score[side] / runs,3}{flag}");
         }
         Console.WriteLine($"  Average length: {(double)turns / runs:0.0} turns of {def.MaxTurns}");
@@ -173,7 +176,7 @@ static class Program
                 var (won, score, turns) = RunProxy(def, side, style, runs, cadet, g);
                 // Targets: doing nothing or only waiting must lose; plain aggression should be a fair fight, not a walkover.
                 int pct = won * 100 / runs;
-                Console.WriteLine($"  as {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score / runs,3}   avg length {(double)turns / runs:0.0} turns{(Bad(style, pct) ? "  <-- outside target" : "")}");
+                Console.WriteLine($"  as {def.Sides[side].Name,-10} wins {pct,3}%   avg score {score / runs,3}   avg length {(double)turns / runs:0.0} turns{(Bad(def, side, style, pct) ? "  <-- outside target" : "")}");
             }
         }
     }
@@ -206,7 +209,30 @@ static class Program
         }
     }
 
-    static bool Bad(string style, int pct) => style == "turtle" ? pct > 15 : style == "counter" ? pct > 35 : style == "greedy" && (pct < 35 || pct > 65);
+    // The gate (docs/design/balance-unit-turn.md, "History-weighted gate"). Default: the side that won historically must win
+    // more often than the side that lost, so the historical loser plays the harder game. --symmetric restores the old
+    // 35-65 band for both sides.
+    static bool Symmetric;
+    public const int LoserLo = 20, LoserHi = 40, WinnerLo = 60, WinnerHi = 80;
+    public const int CounterLoserMax = 35, CounterWinnerMax = 80; // the winner's counter may not exceed the ceiling of its greedy band
+
+    /// <summary>Allowed win percent for greedy play and AI vs AI.</summary>
+    static (int lo, int hi) Band(BattleDefinition def, int side) =>
+        Symmetric ? (35, 65) : Cadet ? (side == def.HistoricalWinner ? (CadetWinnerLo, CadetWinnerHi) : (CadetLoserLo, CadetLoserHi))
+        : side == def.HistoricalWinner ? (WinnerLo, WinnerHi) : (LoserLo, LoserHi);
+
+    // Cadet (the easy level) must mean something: the historical loser gets a fair fight, the winner is very likely to win.
+    static bool Cadet;
+    public const int CadetLoserLo = 45, CadetLoserHi = 70, CadetWinnerLo = 75, CadetWinnerHi = 95;
+
+    static bool Bad(BattleDefinition def, int side, string style, int pct)
+    {
+        if (style == "turtle") return pct > (Cadet ? 25 : 15);
+        if (style == "counter") return pct > (Cadet ? (side == def.HistoricalWinner ? 100 : 60) : Symmetric || side != def.HistoricalWinner ? CounterLoserMax : CounterWinnerMax);
+        if (style != "greedy") return false;
+        var (lo, hi) = Band(def, side);
+        return pct < lo || pct > hi;
+    }
 
     // generals.md 2.4: every battle x side x style, Classic and each general (AI general auto), as a markdown table.
     static int Sweep(string[] args)
@@ -243,15 +269,15 @@ static class Program
                 foreach (var style in styles)
                 {
                     int classic = RunProxy(def, side, style, runs, false, new Gen { Catalog = null }).won * 100 / runs;
-                    var row = new StringBuilder($"| {b} | {side} | {style} | {classic}{(Bad(style, classic) ? "*" : "")} |");
+                    var row = new StringBuilder($"| {b} | {side} | {style} | {classic}{(Bad(def, side, style, classic) ? "*" : "")} |");
                     foreach (var gn in columns)
                     {
                         int pct = RunProxy(def, side, style, runs, false, baseGen.With(gn)).won * 100 / runs;
                         int d = pct - classic;
                         string flag = "";
                         // The 2.4 gate. A cell already outside its target may not get more than 3 points worse.
-                        bool inTarget = !Bad(style, pct);
-                        if (style == "turtle" || style == "counter") { if (!inTarget && (!Bad(style, classic) || d > 3)) flag = "!"; }
+                        bool inTarget = !Bad(def, side, style, pct);
+                        if (style == "turtle" || style == "counter") { if (!inTarget && (!Bad(def, side, style, classic) || d > 3)) flag = "!"; }
                         else if (d > 12 || d < -5) flag = "!";
                         if (flag != "") bad++;
                         row.Append($" {pct} ({(d >= 0 ? "+" : "")}{d}){flag} |");

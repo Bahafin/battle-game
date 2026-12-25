@@ -218,3 +218,27 @@ New rows for text claims that had none: 64 "Hot Gates" (INFERENCE), 65 "on the s
 - Locrians: keep "Opuntian" (Hdt 7.203) and the 1,000 `infantry` unit (Diod 11.4.7), given Pausanias's "under Mount Cnemis" and 6,000 ceiling.
 
 **Still unverified after round 2:** Wikipedia's 900 helots (row 7); the modern book list (row 60); the date (row 2; Livius's 17-19 September seen, Sacks not read); modern casualty estimates (rows 47, 49); Salamis chapters Hdt 8.56-96 not re-read; no Greek text read.
+
+
+## Battle files and balance values as shipped (history-weighted retune, 2026-12-25) [SCENARIO]
+
+Files: `thermopylae.json` (Classic) and `thermopylae_unit.json`. Persia won historically (side 1), so the Greeks are the harder side. No [FACT] or [SOURCED] row above changed. Win percent Greeks / Persia; 100 runs per human cell, 200 AI vs AI.
+
+| File | Cell | Before | After | Target (Greeks / Persia) |
+|---|---|---|---|---|
+| thermopylae | Normal turtle | 6 / 0 | 4 / 0 | <=15 |
+| thermopylae | Normal counter | 34 / 20 | 21 / 2 | <=35 / <=55 |
+| thermopylae | Normal greedy | 35 / 51 | 24 / 70 | 20-40 / 60-80 |
+| thermopylae | Normal AI vs AI | 62 / 38 | 28 / 72 | 20-40 / 60-80 |
+| thermopylae | Cadet turtle | 11 / 0 | 9 / 0 | <=25 |
+| thermopylae | Cadet counter | 64 / 21 | 46 / 33 | <=60 |
+| thermopylae | Cadet greedy | 77 / 88 | 67 / 81 | 45-70 / 75-95 |
+| thermopylae_unit | Normal turtle | 11 / 0 | 13 / 0 | <=15 |
+| thermopylae_unit | Normal counter | 16 / 12 | 15 / 24 | <=35 / <=55 |
+| thermopylae_unit | Normal greedy | 37 / 42 | 32 / 76 | 20-40 / 60-80 |
+| thermopylae_unit | Normal AI vs AI | 40 / 59 | 38 / 61 | 20-40 / 60-80 |
+| thermopylae_unit | Cadet turtle | 15 / 0 | 8 / 0 | <=25 |
+| thermopylae_unit | Cadet counter | 93 / 34 | 5 / 54 | <=60 |
+| thermopylae_unit | Cadet greedy | 75 / 92 | 51 / 89 | 45-70 / 75-95 |
+
+Levers changed. Classic: Greek `aiDamagePercent` 170 to 165; Persia `aiDamagePercent` added at 102 (it had none); the four Greek turn-8 withdraw entries (Tegeans, Arcadians, Corinthians, Locrians) removed from the aiScript (turn-7 withdraws, Spartan and Phocian holds and the Hydarnes entries unchanged). Unit-turn: Greek 126 to 118, Persia 90 to 91. Fragile: Classic Persia percent has cliffs (Greek greedy and AI vs AI jump 20 to 90 points between 101 and 106, and 105 to 112); Unit-turn Persia 91 passes, 89 and 93 do not; Persian AI vs AI 61 is one point inside. Classic goldens for thermopylae were re-recorded.

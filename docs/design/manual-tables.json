@@ -5030,8 +5030,8 @@
     "flairRear": 2,
     "flairSurround": 3,
     "chargeNeedsMove": true,
-    "cadetDealtBonusPercent": 15,
-    "cadetTakenCutPercent": 15
+    "cadetDealtBonusPercent": 4,
+    "cadetTakenCutPercent": 4
   },
   "morale": {
     "shakenAt": 45,

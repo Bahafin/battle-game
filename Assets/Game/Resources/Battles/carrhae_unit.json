@@ -35,7 +35,7 @@
       "commander": "Surena",
       "historicallyWon": true,
       "difficultyTag": "Normal",
-      "homeEdge": "south", "aiDamagePercent": 172,
+      "homeEdge": "south", "aiDamagePercent": 188,
       "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
       "flairTarget": 30,
       "objectives": [
@@ -58,7 +58,7 @@
       "commander": "Crassus",
       "historicallyWon": false,
       "difficultyTag": "Hard",
-      "homeEdge": "north", "aiDamagePercent": 103,
+      "homeEdge": "north", "aiDamagePercent": 100,
       "weights": { "objective": 30, "casualties": 25, "tempo": 10, "survival": 25, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -109,7 +109,6 @@
     { "turn": 2, "unit": "p_arch1", "order": "hold" },
     { "turn": 2, "unit": "p_arch2", "order": "hold" },
     { "turn": 2, "unit": "p_arch3", "order": "hold" },
-    { "turn": 2, "unit": "p_arch4", "order": "hold" },
 
     { "turn": 1, "unit": "r_leg1", "order": "hold" },
     { "turn": 1, "unit": "r_leg2", "order": "hold" },
