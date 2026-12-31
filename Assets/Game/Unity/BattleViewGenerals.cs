@@ -31,7 +31,7 @@ namespace BattleGame.UnityView
                 {
                     var asset = Resources.Load<TextAsset>("Generals/generals");
                     if (asset != null) _genCat = GeneralLoader.FromJson(asset.text);
-                    string saved = PlayerPrefs.GetString("general", "");
+                    string saved = ShotOptions.Active ? "" : PlayerPrefs.GetString("general", "");   // store screenshots never show this PC's saved general
                     if (_genCat != null && saved.Length > 0) { var g = _genCat.Find(saved); if (g != null && Unlocked(g)) _general = g; }
                 }
                 catch (System.Exception e) { Debug.LogWarning("Generals not available: " + e.Message); _genCat = null; }

@@ -27,7 +27,8 @@ param(
     [string[]] $Sizes = @("iphone-landscape", "ipad-landscape"),
     [int] $Side = 0,
     [uint64] $Seed = 7,
-    [int] $Turn = 3
+    [int] $Turn = 3,
+    [int] $Minutes = 4
 )
 $ErrorActionPreference = "Stop"
 $table = @{
@@ -47,7 +48,7 @@ foreach ($size in $Sizes) {
         if ($t.Ui -gt 0) { $args += @("-ui-scale", $t.Ui.ToString([Globalization.CultureInfo]::InvariantCulture)) }
         Write-Host "$size $battle ..."
         $p = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
-        if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "$battle ($size) took more than 4 minutes" }
+        if (-not $p.WaitForExit($Minutes * 60000)) { $p.Kill(); throw "$battle ($size) took more than $Minutes minutes" }
         $files = Get-ChildItem $tmp -Filter *.png -ErrorAction SilentlyContinue
         if ($files.Count -lt 4) { throw "$battle ($size): only $($files.Count) of 4 screenshots were written" }
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
