@@ -59,7 +59,7 @@ jobs:
           containerRegistryImageVersion: '4'
           targetPlatform: iOS
           buildMethod: BattleGame.EditorTools.BuildScript.BuildIOS
-          customParameters: -bundleId ${{ vars.IOS_BUNDLE_ID }} -teamId ${{ secrets.APPLE_TEAM_ID }} -buildNumber ${{ github.run_number }}
+          customParameters: -bundleId ${{ vars.IOS_BUNDLE_ID }} -teamId ${{ secrets.APPLE_TEAM_ID }} -buildNumber ${{ github.run_number }} -testerBuild yes
       # Tar keeps the executable bits on Unity's Xcode build scripts; a plain artifact upload would drop them.
       - name: Pack Xcode project
         run: sudo tar -czf ios-xcode.tgz -C build iOS

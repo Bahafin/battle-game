@@ -19,6 +19,9 @@ namespace BattleGame.UnityView
             {
                 if (_enabled.HasValue) return _enabled.Value;
                 bool on = Application.isEditor || Debug.isDebugBuild;
+#if REFOUGHT_TESTER
+                on = true;   // TestFlight tester build (ios.yml passes -testerBuild yes): paid generals can be "bought" for free
+#endif
                 foreach (var a in Environment.GetCommandLineArgs()) if (a == "-shop-mock") on = true;
                 _enabled = on;
                 return on;
