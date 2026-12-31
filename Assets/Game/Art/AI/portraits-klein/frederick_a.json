@@ -1,10 +1,10 @@
 {
-  "id": "frederick_a",
+  "id": "frederick",
   "model": "@cf/black-forest-labs/flux-2-klein-4b",
   "width": 768,
   "height": 768,
-  "seed": 2134797485,
+  "seed": 572040709,
   "steps": 6,
-  "prompt": "A lean 45-year-old Prussian commander of the 1750s with a long straight nose, large bright eyes and a firm mouth, wearing a plain dark blue coat with red collar and cuffs, a small silver star on the chest, grey side curls and a black tricorn hat worn slightly tilted. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore, young, hatless",
-  "date": "2026-12-25"
+  "prompt": "A lean 45-year-old Prussian commander of the 1750s with a long straight nose and large bright eyes, wearing a plain dark blue coat without any shoulder ornaments, red turned-down collar, a small silver star on the chest, grey side curls and a black 18th-century tricorne, its wide brim folded up on three sides into a triangle with a pointed front corner. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame.\n\nAvoid: text, letters, signature, watermark, blood, corpses, modern clothing",
+  "date": "2026-12-30"
 }
