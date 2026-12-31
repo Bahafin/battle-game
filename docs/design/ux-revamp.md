@@ -500,3 +500,8 @@ Pictures: `elephants` (general, ancient), `parthian_horse_archers`, `parthian_ca
 
 ## 31. Unit pictures on the briefing
 Under each side card on the briefing: a wrapped row of the painted pictures for the kinds of formation that side fields (era and faction sets apply), with names. Seen on Windows at 932x430 for Waterloo (`screens/briefing-unit-pictures.png`; the name capitalisation was fixed after that screenshot). Not seen on a phone or at 1.5x text, or for the second side card (scrolled below).
+
+## 30. Frederick portrait redo
+`Resources/Generals/Portraits/frederick.jpg` replaced: middle-aged, tricorn, blue coat with red facings and star. Epaulettes likely anachronistic for the 1750s; flag for the owner dress review.
+## 29. Zama and Carrhae briefing paintings
+`Resources/Art/zama.jpg`, `carrhae.jpg` (klein, same crop as the other briefings). The select screen and briefing pick them up by battle id; `_unit` variants have no own picture (same as the other unit-turn entries).

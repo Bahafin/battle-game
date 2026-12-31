@@ -243,3 +243,22 @@ REVIEW.md section 1 status: every Cannae wording item in REVIEW.md section 7 (5,
 - Whether to apply P1-P5.
 
 **CSI rows remain pending.** The US Army Press CSI *Cannae* book was not available to this review. Every "pending CSI" cell above is left as "pending CSI"; nothing was guessed, and no tag depends on it.
+
+## Battle files and balance values as shipped (history-weighted gate, 2026-12-25)
+
+Historical winner Carthage (side 0, tag Normal); Rome is the historical loser (side 1, tag Hard). Cells are win % side 0 / side 1 (Carthage / Rome); 100 runs per human cell, 200 AI vs AI. Normal: turtle <=15, counter <=35 loser and <=55 winner, greedy and AI vs AI loser 20-40 and winner 60-80. Cadet: greedy loser 45-70 and winner 75-95, turtle <=25, counter <=60. All cells below are inside the gate. Scenario levers only (no army size, position, map, objective or text changed).
+
+| File | Cell | Normal | Cadet |
+|---|---|---|---|
+| cannae (Classic) | turtle | 0 / 5 | 0 / 23 |
+| cannae | counter | 42 / 29 | 57 / 54 |
+| cannae | greedy | 65 / 23 | 89 / 62 |
+| cannae | AI vs AI | 65 / 35 | n/a |
+| cannae_unit | turtle | 0 / 0 | 0 / 0 |
+| cannae_unit | counter | 19 / 12 | 22 / 55 |
+| cannae_unit | greedy | 76 / 32 | 75 / 54 |
+| cannae_unit | AI vs AI | 75 / 24 | n/a |
+
+Before (Normal): cannae greedy 56 / 37, AI vs AI 55 / 45, Cadet greedy 80 / 94; cannae_unit greedy 40 / 48, AI vs AI 41 / 59, Cadet greedy 72 / 74, Cadet counter Rome 68.
+
+Levers changed: cannae: Carthage aiDamagePercent 100 to 102, Rome aiDamagePercent (new) 97, Carthage aiScript entries for `c_afr_l` (turns 1-3 holds) removed. cannae_unit: Carthage aiDamagePercent 168 to 172 (Rome stays 85), Roman `r_velites` and `r_leg1` quality 99, Carthage aiScript entry added (`c_gaul2` holds on turn 1). Fragile: Cadet greedy Carthage 75 in cannae_unit sits on the band edge; Rome-human cells in Classic jump between 14 and 72 as Carthage's percent moves (100 to 160), and one extra script hold moves AI vs AI by 30 to 90 points.

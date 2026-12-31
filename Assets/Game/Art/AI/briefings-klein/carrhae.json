@@ -1,0 +1,10 @@
+{
+  "id": "carrhae",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 2042687892,
+  "steps": 6,
+  "prompt": "A painted view from above and behind of the Battle of Carrhae, 53 BC: on a flat, pale desert plain in Mesopotamia, a tight square of Roman legionaries with large red rectangular shields held overhead and in front, surrounded by wide circling bands of Parthian horse archers in long tunics shooting arrows in great arcs, a few heavy armoured Parthian lancers waiting at a distance, dust rising, arrows scattered on the ground. Small stylised figures in a painted battle atlas, harsh afternoon sun, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-24"
+}

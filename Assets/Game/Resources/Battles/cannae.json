@@ -36,7 +36,7 @@
       "general": "hannibal",
       "historicallyWon": true,
       "difficultyTag": "Normal",
-      "homeEdge": "south", "aiDamagePercent": 100,
+      "homeEdge": "south", "aiDamagePercent": 102,
       "weights": { "objective": 35, "casualties": 20, "tempo": 15, "survival": 10, "flair": 20 },
       "flairTarget": 40,
       "objectives": [
@@ -58,6 +58,7 @@
       "commander": "Varro and Paullus",
       "historicallyWon": false,
       "difficultyTag": "Hard",
+      "aiDamagePercent": 97,
       "homeEdge": "north",
       "weights": { "objective": 25, "casualties": 25, "tempo": 10, "survival": 30, "flair": 10 },
       "flairTarget": 20,
@@ -100,13 +101,10 @@
     { "id": "r_allied",   "name": "Allied Cavalry",            "side": 1, "type": "cavalry",  "at": [9, 2],  "facing": "S", "strength": 3024, "morale": 75 }
   ],
   "aiScript": [
-    { "turn": 1, "unit": "c_afr_l", "order": "hold" },
     { "turn": 1, "unit": "c_afr_r", "order": "hold" },
-    { "turn": 2, "unit": "c_afr_l", "order": "hold" },
     { "turn": 2, "unit": "c_afr_r", "order": "hold" },
     { "turn": 2, "unit": "c_gaul3", "order": "withdraw" },
     { "turn": 3, "unit": "c_gaul3", "order": "withdraw" },
-    { "turn": 3, "unit": "c_afr_l", "order": "hold" },
     { "turn": 3, "unit": "c_afr_r", "order": "hold" },
 
     { "turn": 1, "unit": "r_leg1", "order": "move", "to": [3, 4] },

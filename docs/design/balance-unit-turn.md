@@ -52,3 +52,55 @@ Re-run after the change: Vienna greedy 54/38 and AI vs AI 54/46, Waterloo greedy
 - Defend and the Wait/Defend triggers are scenario values (`DefendThreatRange = 2`, `OutnumberRange = 3`, strong ground 135%); they were chosen small, not tuned.
 - Turtle and counter proxies defend instead of holding; a proxy that never defends would be weaker, so the table is the harder test. Real players also have Wait; no proxy waits on purpose beyond what the AI chooses.
 - Not done: Austerlitz, Constantinople and the ancient battles have no unit-turn variant; leaderboards for unit-turn (there are none); the Stage 5 sweep over generals.
+
+## All battles, 2026-12-23 (PR #107)
+
+Seven more variants, tuned with scenario levers only and re-run together after merging (100 runs per human cell, 200 AI vs AI; side 0 / side 1; all inside the targets). Before the tuning the untuned copies were far outside (Cannae Rome 97% AI vs AI, Thermopylae Persia 100%, Mohacs Ottoman 96%).
+
+| Battle | turtle | counter | greedy | AI vs AI | Levers changed |
+|---|---|---|---|---|---|
+| cannae_unit (Carthage / Rome) | 0 / 0 | 21 / 21 | 40 / 48 | 41 / 59 | Carthage aiDamagePercent 168, Rome 85 added, Carthage aiScript removed |
+| marathon_unit (Athens / Persia) | 0 / 2 | 35 / 34 | 38 / 38 | 37 / 62 | Athens 97, Persia 134, Persian quality +6 |
+| thermopylae_unit (Greeks / Persia) | 11 / 0 | 16 / 12 | 37 / 42 | 40 / 59 | Greek 126 and quality 123, Persia 90, Greek holds and withdraws removed except Phocians |
+| leuctra_unit (Thebes / Sparta) | 0 / 8 | 18 / 4 | 47 / 51 | 46 / 54 | Thebes 80, Sparta 166, Thebes turn 1-3 holds removed |
+| mohacs_unit (Ottoman / Hungarian) | 0 / 0 | 30 / 23 | 53 / 37 | 45 / 54 | 68 / 150, Ottoman azab holds turns 1-3 |
+| constantinople_unit (Defenders / Ottoman) | 0 / 0 | 30 / 0 | 45 / 50 | 42 / 58 | 136 / 98 |
+| austerlitz_unit (French / Russo-Austrian) | 0 / 0 | 9 / 12 | 40 / 47 | 40 / 59 | French 104, Russian 84, French quality +5 |
+
+Fragile cells (1 to 3 points of margin, and cliffs where one point of AI strength moves a cell by 10 to 50 points): Marathon (Athens counter exactly 35, Persia counter 34), Thermopylae (Greek greedy 37, AI vs AI Greek 40; Persia 91 to 92 swings counter 70 to 18), Mohacs Hungarian greedy 37, Constantinople Ottoman percent cliff between 136 and 140, Cannae percent cliffs between 166 and 167 and 84 and 85, Austerlitz side 1 jumps 46 to 70 between 84 and 82. Any change to the AI, Wait or Defend, or combat means re-running all nine variants. Vienna and Waterloo were not re-run in this pass.
+
+## Zama (2026-12-23)
+
+`zama` (Classic) and `zama_unit`: Rome / Carthage as human side; levers and before/after in the ledger section "As built" of `docs/battles/ledgers/zama.md`. Classic turtle 0/0, counter 20/1, greedy 53/47, AI vs AI 51/49; unit-turn turtle 0/0, counter 12/13, greedy 55/56, AI vs AI 55/44. Levers: aiDamagePercent (Classic 130/124, unit 68/172), Carthaginian quality 116 in the unit file, no Rome aiScript, elephants morale 90 (shared).
+
+## Zama and Carrhae, 2026-12-24
+
+Both are new battles with a Classic and a unit-turn file (side 0 / side 1 win %; 100 runs per human cell, 200 AI vs AI; all inside the targets, re-run by the App dev session after merging).
+
+| Battle | turtle | counter | greedy | AI vs AI |
+|---|---|---|---|---|
+| zama (Rome / Carthage) | 0 / 0 | 20 / 1 | 53 / 47 | 51 / 49 |
+| zama_unit | 0 / 0 | 12 / 13 | 55 / 56 | 55 / 44 |
+| carrhae (Parthia / Rome) | 0 / 0 | 29 / 23 | 44 / 43 | 40 / 59 |
+| carrhae_unit | 0 / 0 | 32 / 34 | 36 / 42 | 43 / 57 |
+
+Fragile: Zama Carthage greedy swings sharply with Rome's aiDamagePercent; Carrhae unit-turn cells have 1 to 3 points of margin and every Parthian hold in its script moves AI vs AI by 10 to 40 points. Levers and departures from the ledger proposals are in each ledger's "as built" section. Any AI, Wait or Defend, or combat change means re-running all eleven unit-turn variants.
+
+## History-weighted gate, 2026-12-25 (replaces the symmetric 35-65 band)
+
+The owner pointed out that the old gate ignored history: both sides had to win 35 to 65%, so the side that lost historically won about half the time. The gate now uses `historicalWinner` in each battle file (`difficultyTag` "Hard" marks the historical loser; Mohacs was tagged the wrong way round and is fixed). `BalanceRunner --symmetric` restores the old band.
+
+| Cell | Historical loser | Historical winner |
+|---|---|---|
+| Normal turtle | 15 or less | 15 or less |
+| Normal counter | 35 or less | 80 or less (may not beat the greedy ceiling) |
+| Normal greedy and AI vs AI | 20 to 40 | 60 to 80 |
+| Cadet greedy (`--cadet yes`) | 45 to 70 | 75 to 95 |
+| Cadet turtle | 25 or less | 25 or less |
+| Cadet counter | 60 or less | no cap |
+
+Cadet (the easy level) was a walkover: +15% dealt and -15% taken gave the player 85 to 100% in nearly every battle, the historical loser included. `Combat.CadetPlayerDealtPercent/TakenPercent` are now 104/96. At 102/98 23 Cadet cells fail (too little lift for the loser), at 104/96 two do. Cadet games never go online; the Cadet lines of GoldenTests were re-recorded.
+
+All 22 battle files were retuned with scenario levers only (aiDamagePercent, quality, aiScript). Before: 79 cells outside the new gate. After: 2 (known exceptions below). Per-battle before/after tables, levers and fragile cells are in each ledger's "Battle files and balance values as shipped" section. Goldens re-recorded: the Classic lines of cannae, marathon, thermopylae and leuctra changed, so the live ancient leaderboards see a rule change (Classic mohacs, constantinople, austerlitz, vienna and waterloo boards too, although they have no goldens).
+
+Known exceptions (Cadet turtle for the historical loser, limit 25): leuctra_unit Sparta 73, marathon Classic Persia 34. A passive loser wins on Cadet in those two files; closing them with scenario levers broke the loser's Cadet greedy cells, and a weaker Cadet constant breaks many more.

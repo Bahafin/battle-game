@@ -40,7 +40,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 114,
+      "aiDamagePercent": 117,
       "weights": {
         "objective": 35,
         "casualties": 20,
@@ -107,7 +107,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 110,
+      "aiDamagePercent": 108,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -171,7 +171,7 @@
       "facing": "S",
       "strength": 3500,
       "morale": 88,
-      "quality": 110
+      "quality": 117
     },
     {
       "id": "a_right",
@@ -185,7 +185,7 @@
       "facing": "S",
       "strength": 13000,
       "morale": 82,
-      "quality": 105
+      "quality": 112
     },
     {
       "id": "a_lhs",
@@ -199,7 +199,7 @@
       "facing": "S",
       "strength": 1200,
       "morale": 84,
-      "quality": 105
+      "quality": 112
     },
     {
       "id": "a_centre",
@@ -212,7 +212,8 @@
       ],
       "facing": "S",
       "strength": 11000,
-      "morale": 80
+      "morale": 80,
+      "quality": 107
     },
     {
       "id": "a_picton",
@@ -226,7 +227,7 @@
       "facing": "S",
       "strength": 10000,
       "morale": 82,
-      "quality": 105
+      "quality": 112
     },
     {
       "id": "a_papelotte",
@@ -240,7 +241,7 @@
       "facing": "S",
       "strength": 5000,
       "morale": 72,
-      "quality": 90
+      "quality": 97
     },
     {
       "id": "a_cav",
@@ -253,7 +254,8 @@
       ],
       "facing": "S",
       "strength": 8500,
-      "morale": 80
+      "morale": 80,
+      "quality": 107
     },
     {
       "id": "a_guns",
@@ -266,7 +268,8 @@
       ],
       "facing": "S",
       "strength": 2500,
-      "morale": 78
+      "morale": 78,
+      "quality": 107
     },
     {
       "id": "p_bulow",
@@ -280,7 +283,8 @@
       "facing": "NW",
       "strength": 10500,
       "morale": 80,
-      "arrives": 7
+      "arrives": 7,
+      "quality": 107
     },
     {
       "id": "p_zieten1",
@@ -294,7 +298,8 @@
       "facing": "NW",
       "strength": 7500,
       "morale": 82,
-      "arrives": 10
+      "arrives": 10,
+      "quality": 107
     },
     {
       "id": "p_zieten2",
@@ -308,7 +313,8 @@
       "facing": "NW",
       "strength": 7500,
       "morale": 82,
-      "arrives": 11
+      "arrives": 11,
+      "quality": 107
     },
     {
       "id": "p_cav",
@@ -322,7 +328,8 @@
       "facing": "NW",
       "strength": 4500,
       "morale": 80,
-      "arrives": 9
+      "arrives": 9,
+      "quality": 107
     },
     {
       "id": "f_jerome",

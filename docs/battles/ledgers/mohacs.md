@@ -159,3 +159,22 @@ Source key. **Brod** = Brodarics, Hungarian translation on MEK (cited by episode
 ## Text corrections applied to `mohacs.json` (text only; units, map, scoring numbers unchanged)
 
 The briefing, historySummary, events, the four `sources` strings that described what was read, and the two `historical.note` strings were edited. The exact new text is in the json; the reasons are in the rows cited above. The numeric fields (strengths, morale, quality, permille, turns) were not touched.
+
+### Battle files and balance values as shipped (history-weighted retune, 2026-12-25) [SCENARIO]
+
+Files: `Assets/Game/Resources/Battles/mohacs.json` (Classic) and `mohacs_unit.json` (unit-turn). Design values only; no [FACT] or [SOURCED] row above changed. Gate (BalanceRunner, `Band`/`Bad`): historical winner = the Ottoman army (side 0), historical loser = the Hungarian army (side 1). Normal: turtle <=15; counter <=35 (loser) and <=55 (winner); greedy and AI vs AI loser 20-40, winner 60-80. Cadet (`--cadet yes`): greedy loser 45-70, winner 75-95; turtle <=25; counter <=60. Cells are win percent for Ottoman / Hungarian (100 runs per human cell, 200 AI vs AI, seeds 1..N).
+
+Tags: `difficultyTag` was inconsistent (Ottoman Hard, Hungarian Normal); now Ottoman Normal, Hungarian Hard in both files.
+
+**Levers:** Classic `aiDamagePercent` Ottoman 90 to 95, Hungarian 122 to 136, new Hungarian script entries (`h_levy` holds turns 1-3). Unit-turn: Ottoman 68 to 65, Hungarian 150 to 140; no script change.
+
+| File | Style | Before (Ottoman / Hungarian) | After |
+|---|---|---|---|
+| mohacs | Normal turtle / counter | 0 / 0, 35 / 9 | 0 / 0, 11 / 4 |
+| mohacs | Normal greedy / AI vs AI | 38 / 48, 39 / 61 | 73 / 31, 75 / 24 |
+| mohacs | Cadet turtle / counter / greedy | 0 / 0, 54 / 18, 72 / 58 | 0 / 0, 32 / 9, 81 / 54 |
+| mohacs_unit | Normal turtle / counter | 0 / 0, 30 / 23 | 0 / 0, 42 / 33 |
+| mohacs_unit | Normal greedy / AI vs AI | 53 / 37, 45 / 54 | 75 / 26, 65 / 34 |
+| mohacs_unit | Cadet turtle / counter / greedy | 0 / 0, 66 / 42, 88 / 38 | 0 / 0, **85** / 37, 94 / 54 |
+
+**Open cell (needs an owner decision):** mohacs_unit Cadet counter as the Ottoman army is 85 (cap 60). With the allowed levers the Ottoman cadet counter stayed at 64 or more wherever Ottoman Normal greedy was 60 or more (Hungarian percent 138-170, Hungarian quality, break threshold, Hungarian holds and charges, Ottoman unit quality were all tried); in the unit-turn rules a defending Ottoman line wins with the 4 percent cadet bonus almost whatever the Hungarians do. Everything else is inside the gate. Fragile cells: mohacs_unit Ottoman greedy 75 and AI vs AI 65 sit on a cliff (Hungarian percent 143 gives AI vs AI 55, 146 gives greedy 60); Hungarian counter 33 (cap 35); mohacs Classic Cadet Ottoman greedy 81 (floor 75).

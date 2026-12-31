@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "id": "zama",
+      "use": "Briefing illustration: Zama",
+      "out": "Assets/Game/Art/AI/briefings-klein/zama.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A painted view from above and behind of the Battle of Zama, 202 BC: on a dry North African plain, a line of Carthaginian war elephants with small towers advances in front of a dense army, toward a Roman army of legionaries with oval shields drawn up in separated blocks with open lanes between them, light skirmishers in the lanes, Numidian horsemen waiting on the wings. Golden dust in the air, small stylised figures in rows like a painted battle atlas, late morning light, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    },
+    {
+      "id": "carrhae",
+      "use": "Briefing illustration: Carrhae",
+      "out": "Assets/Game/Art/AI/briefings-klein/carrhae.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A painted view from above and behind of the Battle of Carrhae, 53 BC: on a flat, pale desert plain in Mesopotamia, a tight square of Roman legionaries with large red rectangular shields held overhead and in front, surrounded by wide circling bands of Parthian horse archers in long tunics shooting arrows in great arcs, a few heavy armoured Parthian lancers waiting at a distance, dust rising, arrows scattered on the ground. Small stylised figures in a painted battle atlas, harsh afternoon sun, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses"
+    }
+  ]
+}

@@ -194,3 +194,22 @@ See "How this check differs" and the Source key above.
 - Claims in the text with no row: "outer wall had been battered" (now cites row 18 and says "damaged"), "Mehmed II made Constantinople his capital" (now cites rows 32-33), "near dawn" (row 44), Italian volunteers (row 41) and Mehmed (row 38) were missing from the bracket list. All added. "Modern studies 50,000 to 80,000" widened to "most modern estimates 50,000 to 120,000" (WF body, WF infobox, EB). "About 30,000 enslaved" widened to a range. Kerkoporta now "doubted by some historians".
 - Broken or unverifiable references: Gibbon for row 24 and row 32 (fixed above); EB for Urban's gun on 6 April (fixed). Not re-checked by either pass: Gibbon's 100-foot ditch (kept as non-credible and unused), the 1460/61 remnants (row 33, UNVERIFIED), Mehmed's age, Leonard's recoil remark (row 39, UNVERIFIED), WF's last 90,000 characters and WW's last 157,000.
 - Residual risk: every "confirmed" is the reviewer's reading of a summary, not of raw text. No primary source and no Ottoman source was read by either pass.
+
+### Battle files and balance values as shipped (history-weighted retune, 2026-12-25) [SCENARIO]
+
+Files: `Assets/Game/Resources/Battles/constantinople.json` (Classic) and `constantinople_unit.json` (unit-turn). Design values only; no [FACT] or [SOURCED] row above changed. Gate (BalanceRunner, `Band`/`Bad`): historical winner = the Ottoman army (side 1), historical loser = the Defenders (side 0). Normal: turtle <=15; counter <=35 (loser) and <=55 (winner); greedy and AI vs AI loser 20-40, winner 60-80. Cadet (`--cadet yes`): greedy loser 45-70, winner 75-95; turtle <=25; counter <=60. Cells are win percent for Defenders / Ottoman (100 runs per human cell, 200 AI vs AI, seeds 1..N).
+
+Tags already followed the rule (Defenders Hard, Ottoman Normal); unchanged.
+
+**Levers:** Classic `aiDamagePercent` Defenders 85 to 52, Ottoman 110 to 113. Unit-turn: Defenders 136 to 124, Ottoman 98 to 92, Ottoman Lycus-valley battery (`o_lycus`) quality 100 to 103.
+
+| File | Style | Before (Defenders / Ottoman) | After |
+|---|---|---|---|
+| constantinople | Normal turtle / counter | 1 / 0, 27 / 0 | 1 / 0, 24 / 12 |
+| constantinople | Normal greedy / AI vs AI | 48 / 38, 46 / 54 | 31 / 69, 36 / 64 |
+| constantinople | Cadet turtle / counter / greedy | 0 / 0, 44 / 1, 36 / 50 | 0 / 0, 54 / 26, 56 / 84 |
+| constantinople_unit | Normal turtle / counter | 0 / 0, 30 / 0 | 0 / 0, 34 / 0 |
+| constantinople_unit | Normal greedy / AI vs AI | 45 / 50, 42 / 58 | 38 / 71, 39 / 61 |
+| constantinople_unit | Cadet turtle / counter / greedy | 0 / 0, 18 / 0, 32 / 70 | 2 / 0, 22 / 0, 47 / 83 |
+
+All cells are inside the gate. Fragile: constantinople_unit has 1 to 5 points of margin on five cells (Defenders counter 34 of 35, greedy 38 of 40, AI vs AI 39 of 40 and Ottoman 61 of 60, Cadet greedy 47 of 45); the Defender greedy cell is not monotonic in the Ottoman percent (91 to 93 and 101 to 102 give 43, 38, 37, 44, 35), so the shipped point was found by scanning the percent and then nudging the quality of a single battery by 3 points. constantinople Classic: Cadet Ottoman greedy 84 and Defender Cadet counter 54 (cap 60).

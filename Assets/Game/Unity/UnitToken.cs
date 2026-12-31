@@ -127,6 +127,7 @@ namespace BattleGame.UnityView
                 case "pike_shot": return "P";
                 case "artillery": return "A";
                 case "horse_archers": return "K";
+                case "elephants": return "E";
                 default: return null;
             }
         }

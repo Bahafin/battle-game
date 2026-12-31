@@ -283,3 +283,14 @@ These lines would be the briefing and history for a future `vienna-1683.json`. E
 - **Claims in the text with no row (now rowed or fixed):** the Ottoman retreat toward Győr (row 81), Tatar strength (82), the Hungarian contingent (83), German and Imperial cavalry in the charge (84), the July killing of prisoners (85). The proposed history text now names the actors for both killings, no longer says the captives were killed "that night" (Malden says before the battle), makes the charge combined, and drops "on the sultan's order" (row 60 is [DEBATED]). Scenario fixes: S8 basis and definitions, S16 (west and south-west face, not north-west), S20 (partly released at midday), S27 (now cites row 81), S4 (vassals are a [SCENARIO] unit), S10, S15, S21, S23.
 - **Broken or unverifiable references:** none found invented. The Wilanów translation was not checked against the Polish original (the 300,000 sentence is the point to check there); no Ottoman chronicle, Thürheim, Kantemir, Şakul, Podhorodecki or Tucker was read by author or reviewer.
 
+
+## Battle files and balance values as shipped
+
+History-weighted gate (Relief army = historical winner, side 0; Ottoman army = historical loser, side 1). Cells are win % for Relief / Ottoman; Normal turtle <=15 both, counter Relief <=55 and Ottoman <=35, greedy and AI vs AI Relief 60-80 and Ottoman 20-40; Cadet greedy Relief 75-95 and Ottoman 45-70, turtle <=25, counter <=60. Scenario levers only; no army, position, map, objective type or text changed.
+
+| File | Normal turtle | Normal counter | Normal greedy | Normal AI vs AI | Cadet greedy | Cadet turtle | Cadet counter |
+|---|---|---|---|---|---|---|---|
+| vienna (Classic) | 0 / 0 | 44 / 21 | 68 / 38 | 66 / 34 | 82 / 58 | 0 / 0 | **83** / 45 |
+| vienna_unit | 0 / 0 | 55 / 26 | 71 / 25 | 73 / 26 | 81 / 48 | 0 / 0 | **76** / 35 |
+
+Values: vienna keeps Relief 65 and Ottoman 178 `aiDamagePercent`, and the Ottoman script gains one entry (Osman holds on turn 5). vienna_unit: Relief 58, Ottoman 160, Ottoman units' `quality` -2 (units that had one), `aiScript` emptied (the earlier Janissary-foot holds on turns 1-2 are removed). Open: the Relief counter proxy at Cadet stays above 60 (bold). Every lever tried (Ottoman percent 140-192, Ottoman quality, Ottoman holds and attacks) either left it at 70-90 or lost the Relief greedy cells; it reaches 61 only at the 192 cap with greedy gone.

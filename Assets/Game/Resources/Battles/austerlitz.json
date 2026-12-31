@@ -38,7 +38,7 @@
       "historicallyWon": true,
       "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 92,
+      "aiDamagePercent": 109,
       "weights": {
         "objective": 35,
         "casualties": 25,
@@ -104,7 +104,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 84,
+      "aiDamagePercent": 81,
       "weights": {
         "objective": 30,
         "casualties": 20,
@@ -575,39 +575,6 @@
       "unit": "a_przyb",
       "order": "attack",
       "target": "f_legrand"
-    },
-    {
-      "turn": 2,
-      "unit": "f_sthilaire",
-      "order": "move",
-      "to": [
-        7,
-        5
-      ]
-    },
-    {
-      "turn": 2,
-      "unit": "f_vandamme",
-      "order": "move",
-      "to": [
-        6,
-        4
-      ]
-    },
-    {
-      "turn": 1,
-      "unit": "f_legrand",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "f_lannes",
-      "order": "hold"
-    },
-    {
-      "turn": 1,
-      "unit": "f_bernadotte",
-      "order": "hold"
     }
   ],
   "events": [

@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "id": "frederick_a",
+      "use": "General portrait: frederick (redo)",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_a.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A lean 45-year-old Prussian commander of the 1750s with a long straight nose, large bright eyes and a firm mouth, wearing a plain dark blue coat with red collar and cuffs, a small silver star on the chest, grey side curls and a black tricorn hat worn slightly tilted. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore, young, hatless"
+    },
+    {
+      "id": "frederick_b",
+      "use": "General portrait: frederick (redo)",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_b.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A thin, sharp-featured Prussian general in his forties, 1750s, with a prominent nose, pale piercing eyes and a lined face, in a worn dark blue coat with red facings and an orange sash across the chest, black tricorn hat with white edging, grey hair tied back. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore, young, hatless"
+    },
+    {
+      "id": "frederick_c",
+      "use": "General portrait: frederick (redo)",
+      "out": "Assets/Game/Art/AI/portraits-klein/frederick_c.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An austere 18th-century Prussian monarch-general in middle age, sallow thin face, large eyes, a long nose, dressed simply in a dark blue uniform coat with a silver star and a black tricorn hat, looking directly ahead. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.",
+      "negative": "text, letters, signature, photo, modern clothing, gore, young, hatless"
+    }
+  ]
+}

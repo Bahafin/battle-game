@@ -530,6 +530,11 @@
       "unit": "o_osman",
       "order": "attack",
       "target": "r_imp_foot"
+    },
+    {
+      "turn": 5,
+      "unit": "o_osman",
+      "order": "hold"
     }
   ],
   "events": [

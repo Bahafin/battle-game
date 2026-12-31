@@ -280,3 +280,14 @@ The arrival turns cannot be moved by the player. If the owner prefers a stricter
 
 ## Count check
 Rows in the ledger table: 80 (tags counted by script: ATTESTED 37, DEBATED 23, UNVERIFIED 12, SCENARIO 7, INFERENCE 3). Scenario-decision items S1-S31: 31, all [SCENARIO], giving the 38 above.
+
+## Battle files and balance values as shipped
+
+History-weighted gate (French army = historical loser, side 0; Anglo-allied army = historical winner, side 1). Cells are win % for French / Anglo-allied; Normal turtle <=15, counter French <=35 and Anglo <=55, greedy and AI vs AI French 20-40 and Anglo 60-80; Cadet greedy French 45-70 and Anglo 75-95, turtle <=25, counter <=60. Scenario levers only; no army size, position, map, objective type or text changed.
+
+| File | Normal turtle | Normal counter | Normal greedy | Normal AI vs AI | Cadet greedy | Cadet turtle | Cadet counter |
+|---|---|---|---|---|---|---|---|
+| waterloo (Classic) | 0 / 0 | 7 / 41 | 29 / 68 | 26 / 74 | 56 / 76 | 0 / 0 | 13 / 57 |
+| waterloo_unit | 0 / 0 | 3 / 36 | 36 / 62 | 33 / 67 | 59 / 77 | 0 / 1 | 8 / 46 |
+
+Values: waterloo: French `aiDamagePercent` 117, Anglo-allied 108, every Anglo-allied unit's `quality` +7 (capped at 125; units without one now 107), French aiScript kept. waterloo_unit: French 58, Anglo-allied 146, aiScript emptied (the Jerome attacks on Hougoumont are removed). All cells are inside the gate. Fragile: waterloo Cadet Anglo greedy 76 and counter 57; waterloo_unit Anglo greedy 62 and Cadet Anglo greedy 77. French percent has a cliff near 58-64 (unit-turn) and the AI vs AI cell jumps between 152 and 154 (unit) and 106 and 107 (Classic) on the Anglo percent.

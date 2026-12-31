@@ -36,9 +36,9 @@
       "commander": "Suleiman I",
       "general": "suleiman",
       "historicallyWon": true,
-      "difficultyTag": "Hard",
+      "difficultyTag": "Normal",
       "homeEdge": "north",
-      "aiDamagePercent": 90,
+      "aiDamagePercent": 95,
       "weights": { "objective": 35, "casualties": 25, "tempo": 15, "survival": 10, "flair": 15 },
       "flairTarget": 15,
       "objectives": [
@@ -53,9 +53,9 @@
       "name": "Hungarian army",
       "commander": "Louis II",
       "historicallyWon": false,
-      "difficultyTag": "Normal",
+      "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 122,
+      "aiDamagePercent": 136,
       "weights": { "objective": 30, "casualties": 20, "tempo": 10, "survival": 30, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -91,7 +91,10 @@
   ],
   "aiScript": [
     { "turn": 1, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
-    { "turn": 2, "unit": "h_knights1", "order": "charge", "target": "o_rum1" }
+    { "turn": 2, "unit": "h_knights1", "order": "charge", "target": "o_rum1" },
+    { "turn": 1, "unit": "h_levy", "order": "hold" },
+    { "turn": 2, "unit": "h_levy", "order": "hold" },
+    { "turn": 3, "unit": "h_levy", "order": "hold" }
   ],
   "events": [
     { "turn": 1, "text": "Afternoon on the plain of Mohács. The Hungarians have stood in formation since the morning. The Ottoman army is still coming down from the higher ground and taking up position; Ottoman accounts say the Hungarian guns fired first." },

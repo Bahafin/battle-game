@@ -1,0 +1,10 @@
+{
+  "id": "zama",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "width": 1024,
+  "height": 576,
+  "seed": 1392763308,
+  "steps": 6,
+  "prompt": "A painted view from above and behind of the Battle of Zama, 202 BC: on a dry North African plain, a line of Carthaginian war elephants with small towers advances in front of a dense army, toward a Roman army of legionaries with oval shields drawn up in separated blocks with open lanes between them, light skirmishers in the lanes, Numidian horsemen waiting on the wings. Golden dust in the air, small stylised figures in rows like a painted battle atlas, late morning light, no foreground heroes. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.\n\nAvoid: text, letters, signature, watermark, blood, corpses",
+  "date": "2026-12-24"
+}

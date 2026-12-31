@@ -39,7 +39,7 @@ namespace BattleGame.UnityView
         List<CatalogEntry> _unitEntries = new List<CatalogEntry>();
         readonly Dictionary<string, string> _variantOf = new Dictionary<string, string>();   // base id -> unit-turn id
         readonly Dictionary<string, string> _baseOf = new Dictionary<string, string>();      // unit-turn id -> base id
-        bool _playUnitTurn;
+        bool _playUnitTurn = true;   // Unit turn is the default (Heroes style); the briefing switch offers Classic
 
         string BaseIdOf(string id) => _baseOf.TryGetValue(id, out var b) ? b : id;
 

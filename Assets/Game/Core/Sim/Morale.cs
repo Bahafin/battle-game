@@ -51,6 +51,14 @@ namespace BattleGame.Core.Sim
                 if (u.Position.DistanceTo(source.Position) != 1) continue;
                 var um = s.ModsOf(u);
                 u.Morale -= um == null ? RoutSpread : Math.Max(0, RoutSpread - um.RoutSpreadCut);
+                if (source.Profile.Elephant)
+                {
+                    // A stampede: maddened elephants run through their own line.
+                    int trampled = (int)((long)u.Strength * Combat.ElephantTramplePermille / 1000);
+                    u.Strength -= trampled;
+                    u.Morale -= Combat.ElephantStampedeMorale;
+                    log.Add(new BattleEvent { Kind = BattleEventKind.Message, UnitId = source.Id, OtherId = u.Id, From = source.Position, To = u.Position, Text = source.Name + " stampedes through " + u.Name + ": " + trampled + " lost" });
+                }
                 Update(s, u, log);
             }
         }

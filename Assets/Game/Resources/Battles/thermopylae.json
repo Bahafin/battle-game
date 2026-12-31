@@ -38,7 +38,7 @@
       "historicallyWon": false,
       "difficultyTag": "Hard",
       "homeEdge": "south",
-      "aiDamagePercent": 170,
+      "aiDamagePercent": 165,
       "weights": { "objective": 30, "casualties": 25, "tempo": 5, "survival": 30, "flair": 10 },
       "flairTarget": 15,
       "objectives": [
@@ -61,6 +61,7 @@
       "commander": "Xerxes",
       "historicallyWon": true,
       "difficultyTag": "Normal",
+      "aiDamagePercent": 102,
       "homeEdge": "north",
       "weights": { "objective": 35, "casualties": 15, "tempo": 20, "survival": 10, "flair": 20 },
       "flairTarget": 20,
@@ -117,11 +118,7 @@
     { "turn": 7, "unit": "g_tegea", "order": "withdraw" },
     { "turn": 7, "unit": "g_arcadia", "order": "withdraw" },
     { "turn": 7, "unit": "g_corinth", "order": "withdraw" },
-    { "turn": 7, "unit": "g_locrians", "order": "withdraw" },
-    { "turn": 8, "unit": "g_tegea", "order": "withdraw" },
-    { "turn": 8, "unit": "g_arcadia", "order": "withdraw" },
-    { "turn": 8, "unit": "g_corinth", "order": "withdraw" },
-    { "turn": 8, "unit": "g_locrians", "order": "withdraw" }
+    { "turn": 7, "unit": "g_locrians", "order": "withdraw" }
   ],
   "events": [
     { "turn": 1, "text": "Xerxes has waited four days for the Greeks to withdraw. Now he orders the Medes and Cissians forward, to take them alive." },

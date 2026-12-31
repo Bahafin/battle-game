@@ -172,6 +172,7 @@ namespace BattleGame.UnityView
                 case "artillery": return "Ar";
                 case "horse_archers": return "HA";
                 case "line": return "Ln";
+                case "elephants": return "El";
                 default: return name.Length > 3 ? name.Substring(0, 3) : name;
             }
         }
