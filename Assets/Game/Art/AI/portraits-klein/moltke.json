@@ -1,10 +1,10 @@
 {
   "id": "moltke",
   "model": "@cf/black-forest-labs/flux-2-klein-4b",
-  "width": 1024,
-  "height": 1024,
-  "seed": 388939305,
+  "width": 768,
+  "height": 768,
+  "seed": 2094079988,
   "steps": 6,
-  "prompt": "An elderly Prussian chief of staff of 1870 with a white moustache, in a dark blue tunic with a high collar and a spiked leather helmet. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame, no weapons pointed at the viewer.\n\nAvoid: text, letters, signature, photo, modern clothing, gore",
-  "date": "2026-12-13"
+  "prompt": "An elderly clean-shaven Prussian field marshal of 1870, thin lined face, in a dark blue military tunic with a high red collar, wearing a plain peaked officer's cap with a red band. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame.\n\nAvoid: text, letters, signature, watermark, blood, corpses, modern clothing",
+  "date": "2026-12-30"
 }

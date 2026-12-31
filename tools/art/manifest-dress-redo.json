@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "id": "waterloo",
+      "use": "Dress redo: waterloo",
+      "out": "Assets/Game/Art/AI/redo/waterloo.png",
+      "aspect": "16:9",
+      "use_style": false,
+      "prompt": "A painted view of the Battle of Waterloo, 18 June 1815: across muddy fields of tall rye below a low ridge with a farmhouse, a British infantry square in red coats and tall black felt shako caps with flat tops and brass plates, the front rank kneeling with bayonets fixed, faces a charge of French cuirassiers in polished steel breastplates and steel helmets with black horsehair crests, long straight sabres raised, on dark horses. Hand-painted gouache and ink illustration, muted warm palette of ochre, olive, burnt sienna and cream paper, visible brush strokes and paper grain, soft light. Small stylised figures, calm serious museum-atlas feeling. The upper third is quiet sky. No text, no letters, no numbers, no signature, no gore.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    },
+    {
+      "id": "moltke",
+      "use": "Dress redo: moltke",
+      "out": "Assets/Game/Art/AI/redo/moltke.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "An elderly clean-shaven Prussian field marshal of 1870, thin lined face, in a dark blue military tunic with a high red collar, wearing a plain peaked officer's cap with a red band. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    },
+    {
+      "id": "frederick",
+      "use": "Dress redo: frederick",
+      "out": "Assets/Game/Art/AI/redo/frederick.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A lean 45-year-old Prussian commander of the 1750s with a long straight nose and large bright eyes, wearing a plain dark blue coat without any shoulder ornaments, red turned-down collar, a small silver star on the chest, grey side curls and a black 18th-century tricorne, its wide brim folded up on three sides into a triangle with a pointed front corner. Head-and-shoulders portrait of a historical military commander, hand-painted gouache and ink, vintage war-game box illustration, muted warm palette, soft even light, plain parchment-toned background, stylised and slightly simplified, not photographic, serious dignified expression. No text, no letters, no signature, no frame.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    },
+    {
+      "id": "napoleonic_artillery",
+      "use": "Dress redo: napoleonic_artillery",
+      "out": "Assets/Game/Art/AI/redo/napoleonic_artillery.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "A Napoleonic-era brass field gun on a wooden carriage with two gunners in dark blue coats and short black shako caps no taller than their heads are high, one holding a rammer. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    },
+    {
+      "id": "napoleonic_ranged",
+      "use": "Dress redo: napoleonic_ranged",
+      "out": "Assets/Game/Art/AI/redo/napoleonic_ranged.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three Napoleonic-era light infantry skirmishers in dark green jackets with short black shako caps with small green plumes, one kneeling to aim a musket, one standing and loading, one running. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    },
+    {
+      "id": "medieval_ranged",
+      "use": "Dress redo: medieval_ranged",
+      "out": "Assets/Game/Art/AI/redo/medieval_ranged.png",
+      "aspect": "1:1",
+      "use_style": false,
+      "prompt": "Three 14th-century crossbowmen in iron kettle hats and leather jerkins standing on bare earth, each holding a wooden crossbow with a short wide bow across the front of the stock, one winding it, one aiming, one behind a large rectangular pavise shield, no display bases. Painted miniature game piece in hand-painted gouache and ink, bold dark outline, simple readable silhouette, centred on a plain cream parchment background filling a square, slightly seen from above, muted warm palette, no text, no letters, no border.",
+      "negative": "text, letters, signature, watermark, blood, corpses, modern clothing"
+    }
+  ]
+}
