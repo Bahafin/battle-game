@@ -83,6 +83,16 @@ namespace BattleGame.EditorTools
             string number = Arg("-buildNumber");
             if (!string.IsNullOrEmpty(number)) PlayerSettings.iOS.buildNumber = number;
             PlayerSettings.iOS.targetOSVersionString = "15.0";
+            // TestFlight tester builds: -testerBuild yes turns on the mock generals shop (fake purchases) so paid generals can be tried.
+            // Leave it off for an App Store release build.
+            if (Arg("-testerBuild") == "yes")
+            {
+                var target = UnityEditor.Build.NamedBuildTarget.iOS;
+                PlayerSettings.GetScriptingDefineSymbols(target, out string[] defs);
+                var list = new System.Collections.Generic.List<string>(defs);
+                if (!list.Contains("REFOUGHT_TESTER")) list.Add("REFOUGHT_TESTER");
+                PlayerSettings.SetScriptingDefineSymbols(target, list.ToArray());
+            }
             Build(BuildTarget.iOS, "build/iOS");
         }
 

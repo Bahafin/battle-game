@@ -78,7 +78,8 @@ namespace BattleGame.UnityView
             _uiRectsNext.Add(new Rect(strip.x + _safe.x, strip.y + _safe.y, strip.width, strip.height));
             var e = Event.current;
             float chip = strip.height - pad * 0.5f;
-            float gap = 4f * _ui, classGap = 54f * _ui * Mathf.Max(1f, _textScale);
+            bool live = UnitTurn && _mode != Mode.Deploy && _chips != null && _chips.Count == _orderSlots.Count;   // unit turn: one plain queue, no class groups
+            float gap = 4f * _ui, classGap = live ? 0f : 54f * _ui * Mathf.Max(1f, _textScale);
             float labelW = 70f * _ui * Mathf.Max(1f, _textScale);
 
             // Total length, for clamping the scroll.
@@ -119,7 +120,7 @@ namespace BattleGame.UnityView
             for (int i = 0; i < _orderSlots.Count; i++)
             {
                 var s = _orderSlots[i];
-                if (s.InitiativeClass != lastClass) { GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.Label(new Rect(x, 0, classGap, strip.height), S.T(ClassKeys[Mathf.Clamp(s.InitiativeClass, 0, 3)]), _small); x += classGap; }
+                if (classGap > 0f && s.InitiativeClass != lastClass) { GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.Label(new Rect(x, 0, classGap, strip.height), S.T(ClassKeys[Mathf.Clamp(s.InitiativeClass, 0, 3)]), _small); x += classGap; }
                 lastClass = s.InitiativeClass;
                 var f = _session.State.Find(s.UnitId);
                 bool routing = f != null && f.State == FormationState.Routing;
@@ -158,7 +159,7 @@ namespace BattleGame.UnityView
                         if (tex != null) GUI.DrawTexture(new Rect(r.x + r.width * 0.3f, r.y + r.height * 0.32f, r.width * 0.64f, r.height * 0.64f), tex, ScaleMode.ScaleToFit, true);
                     }
                     GUI.color = new Color(1f, 1f, 1f, a);
-                    GUI.Label(new Rect(r.x + bw + 1f * _ui, r.y + bw * 0.5f, r.width, r.height * 0.6f), "<b>" + (i + 1) + "</b>", NumStyle(chip));
+                    if (chips == null) GUI.Label(new Rect(r.x + bw + 1f * _ui, r.y + bw * 0.5f, r.width, r.height * 0.6f), "<b>" + (i + 1) + "</b>", NumStyle(chip));
                     // Live queue marks, drawn in code and never colour alone: a tick for finished, two bars for "waited", a wider frame for the one to act.
                     if (qc != null && qc.Done) DrawTick(r, new Color(1f, 1f, 1f, 1f));
                     else if (qc != null && qc.Waited) DrawWaitMark(r, 1f);
@@ -218,6 +219,8 @@ namespace BattleGame.UnityView
         {
             float x = labelW;
             int lastClass = -1;
+            bool live = UnitTurn && _mode != Mode.Deploy && _chips != null && _chips.Count == _orderSlots.Count;
+            if (live) classGap = 0f;
             for (int i = 0; i < _orderSlots.Count; i++)
             {
                 if (_orderSlots[i].InitiativeClass != lastClass) x += classGap;

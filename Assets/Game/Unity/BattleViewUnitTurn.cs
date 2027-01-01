@@ -322,14 +322,8 @@ namespace BattleGame.UnityView
             _chips = UnitTurnUi.BuildQueue(st, view, cur);
             _orderSlots = new List<TurnSlot>(_chips.Count);
             foreach (var c in _chips) _orderSlots.Add(new TurnSlot { UnitId = c.UnitId, Side = c.Side, InitiativeClass = c.InitiativeClass });
+            // No numbers on the tokens in unit turn: the ring marks who acts, the queue strip shows the order.
             foreach (var kv in _tokens) kv.Value.SetOrderNumber(0, false);
-            int n = 0;
-            foreach (var c in _chips)
-            {
-                if (c.Done || !_tokens.TryGetValue(c.UnitId, out var tok)) continue;
-                var f = st.Find(c.UnitId);
-                tok.SetOrderNumber(++n, f != null && f.State == FormationState.Routing);
-            }
         }
 
         /// <summary>A tick drawn from two rotated bars (no font glyph needed): done.</summary>
