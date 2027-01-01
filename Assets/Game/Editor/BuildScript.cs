@@ -108,6 +108,10 @@ namespace BattleGame.EditorTools
         /// <summary>Stores need an app icon. Until real art exists, draw a gold hex on dark red.</summary>
         static void EnsurePlaceholderIcon()
         {
+            // The real icon (Brand/AppIcon-1024, wired by BrandTool) wins. This used to overwrite it on every CI build,
+            // so TestFlight kept showing the old placeholder hex.
+            var current = PlayerSettings.GetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, IconKind.Any);
+            if (current != null && current.Length > 0 && current[0] != null) return;
             if (!File.Exists(IconPath))
             {
                 const int n = 1024;
